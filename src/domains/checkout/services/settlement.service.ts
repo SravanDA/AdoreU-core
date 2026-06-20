@@ -1,0 +1,113 @@
+import { db } from "@/lib/db"
+import { expenseRepository } from "../repositories/expense.repository"
+import { eventBus, EventTypes } from "@/lib/events"
+
+export const settlementService = {
+  /**
+   * Generates a preview of the Daily Settlement for a given date
+   */
+  async previewDailySettlement(workspaceId: string, targetDate: Date) {
+    const start = new Date(targetDate)
+    start.setHours(0, 0, 0, 0)
+    const end = new Date(targetDate)
+    end.setHours(23, 59, 59, 999)
+
+    // 1. Calculate Cash Payments Received
+    const cashPayments = await db.payment.aggregate({
+      where: {
+        workspaceId,
+        method: "cash",
+        status: "completed",
+        receivedAt: { gte: start, lt: end }
+      },
+      _sum: { amount: true }
+    })
+    const totalCashIn = Number(cashPayments._sum.amount || 0)
+
+    // 2. Calculate Total Revenue (All Methods)
+    const allPayments = await db.payment.aggregate({
+      where: {
+        workspaceId,
+        status: "completed",
+        receivedAt: { gte: start, lt: end }
+      },
+      _sum: { amount: true }
+    })
+    const totalRevenue = Number(allPayments._sum.amount || 0)
+
+    // 3. Count Appointments Completed Today
+    const totalAppointments = await db.appointment.count({
+      where: {
+        workspaceId,
+        status: "completed",
+        completedAt: { gte: start, lt: end }
+      }
+    })
+
+    // 4. Calculate Expenses (Money taken from till)
+    const expenses = await expenseRepository.getExpensesForDate(workspaceId, targetDate)
+    const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount), 0)
+
+    // 5. Calculate Expected Cash
+    // Typically: Opening Float (let's assume 0 for MVP) + Cash Payments - Expenses = Expected Cash in drawer
+    const expectedCash = totalCashIn - totalExpenses
+
+    return {
+      date: start,
+      totalRevenue,
+      totalAppointments,
+      totalCashIn,
+      totalExpenses,
+      expectedCash,
+      expenses // Detailed list for review
+    }
+  },
+
+  /**
+   * Closes out the day and records the DailySettlement record.
+   */
+  async closeOutDay(workspaceId: string, targetDate: Date, actualCash: number, note?: string, performedBy?: string) {
+    const start = new Date(targetDate)
+    start.setHours(0, 0, 0, 0)
+    
+    // Check if already closed
+    const existing = await db.dailySettlement.findFirst({
+      where: { workspaceId, date: start }
+    })
+    
+    if (existing) {
+      throw new Error("This date has already been settled.")
+    }
+
+    const preview = await this.previewDailySettlement(workspaceId, targetDate)
+    const discrepancy = actualCash - preview.expectedCash
+
+    const settlement = await db.dailySettlement.create({
+      data: {
+        workspaceId,
+        date: start,
+        expectedCash: preview.expectedCash,
+        actualCash,
+        discrepancy,
+        discrepancyNote: note,
+        totalRevenue: preview.totalRevenue,
+        totalAppointments: preview.totalAppointments,
+        status: discrepancy === 0 ? "reconciled" : "discrepancy",
+        reconciledBy: performedBy,
+        reconciledAt: new Date()
+      }
+    })
+
+    await eventBus.emit(EventTypes.SETTLEMENT_COMPLETED, {
+      type: EventTypes.SETTLEMENT_COMPLETED,
+      workspaceId,
+      entityType: "settlement",
+      entityId: settlement.id,
+      timestamp: new Date(),
+      performedBy,
+      payload: { date: start, expectedCash: preview.expectedCash, actualCash, discrepancy }
+    })
+
+    return settlement
+  }
+}

@@ -1,0 +1,313 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * AdoreU Design System — Approved Palette
+ * Source of Truth: Founder's Design Directive (Jun 16, 2026)
+ *
+ * Principles:
+ *   - Predominantly dark
+ *   - Accents used sparingly
+ *   - Massive whitespace
+ *   - Fewer borders, separation through spacing
+ *   - Apple / Linear / Arc / CRED emotional feel
+ */
+
+@theme {
+  /* ===== SURFACES — Approved Palette ===== */
+  --color-adu-background: #111315;
+  --color-adu-surface: #292C2D;
+  --color-adu-surface-hover: #333638;
+  --color-adu-surface-active: #3A3D3F;
+  --color-adu-border: rgba(255, 255, 255, 0.06);
+  --color-adu-border-subtle: rgba(255, 255, 255, 0.03);
+
+  /* ===== TEXT — Approved Palette ===== */
+  --color-adu-text: #FFFFFF;
+  --color-adu-text-secondary: #989898;
+  --color-adu-text-muted: #555759;
+  --color-adu-text-inverse: #111315;
+
+  /* ===== ACCENTS — Approved Palette (use sparingly) ===== */
+  --color-adu-mint: #CFDDDB;
+  --color-adu-lavender: #E4CDED;
+  --color-adu-sky: #C2DBE9;
+  --color-adu-rose: #F1C8D0;
+  --color-adu-periwinkle: #C9CAEF;
+
+  /* ===== SEMANTIC ===== */
+  --color-adu-positive: #4ADE80;
+  --color-adu-positive-muted: rgba(74, 222, 128, 0.1);
+  --color-adu-warning: #FBBF24;
+  --color-adu-warning-muted: rgba(251, 191, 36, 0.1);
+  --color-adu-critical: #F87171;
+  --color-adu-critical-muted: rgba(248, 113, 113, 0.1);
+
+  /* ===== TYPOGRAPHY ===== */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* ===== TRANSITIONS ===== */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== SHADCN THEME BRIDGE ===== */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ===== :root — Dark-first. This IS the theme. ===== */
+:root {
+  --background: #111315;
+  --foreground: #FFFFFF;
+  --card: #1A1D1F;
+  --card-foreground: #FFFFFF;
+  --popover: #1A1D1F;
+  --popover-foreground: #FFFFFF;
+  --primary: #C9CAEF;
+  --primary-foreground: #111315;
+  --secondary: #292C2D;
+  --secondary-foreground: #FFFFFF;
+  --muted: #292C2D;
+  --muted-foreground: #989898;
+  --accent: #292C2D;
+  --accent-foreground: #FFFFFF;
+  --destructive: #F87171;
+  --border: rgba(255, 255, 255, 0.06);
+  --input: rgba(255, 255, 255, 0.06);
+  --ring: rgba(201, 202, 239, 0.3);
+  --chart-1: #C2DBE9;
+  --chart-2: #CFDDDB;
+  --chart-3: #E4CDED;
+  --chart-4: #F1C8D0;
+  --chart-5: #C9CAEF;
+  --radius: 0.75rem;
+  --sidebar: #111315;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #C9CAEF;
+  --sidebar-primary-foreground: #111315;
+  --sidebar-accent: rgba(255, 255, 255, 0.05);
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgba(255, 255, 255, 0.04);
+  --sidebar-ring: rgba(201, 202, 239, 0.3);
+}
+
+/* ===== BASE ===== */
+html {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== SCROLLBAR — nearly invisible ===== */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Utility to completely hide scrollbar but allow scrolling */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* ===== SELECTION ===== */
+::selection {
+  background-color: rgba(201, 202, 239, 0.15);
+  color: #FFFFFF;
+}
+
+/* ===== TYPOGRAPHY — Apple-scale hierarchy ===== */
+.text-display {
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.text-heading {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.text-subheading {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.text-body {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--color-adu-text-secondary);
+}
+
+.text-caption {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-adu-text-secondary);
+  line-height: 1.5;
+}
+
+.text-micro {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-adu-text-muted);
+  line-height: 1.4;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ===================================================
+ * AdoreU Loading System — Signature Animations
+ * Philosophy: The software is preparing. Not loading.
+ * =================================================== */
+
+/* Directional shimmer — left to right, like Apple Wallet */
+@keyframes adu-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+/* Fade + lift — for progressive section reveals */
+@keyframes adu-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fade in only — for data settling into place */
+@keyframes adu-settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* SVG stroke draw — sparklines draw themselves */
+@keyframes adu-draw {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ===== UTILITY CLASSES ===== */
+
+/* The shimmer surface — apply to skeleton blocks */
+.adu-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  background-size: 800px 100%;
+  animation: adu-shimmer 1.8s ease-in-out infinite;
+}
+
+/* Progressive section reveal */
+.adu-reveal {
+  animation: adu-reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Data settling into place */
+.adu-settle {
+  animation: adu-settle 0.3s ease-out both;
+}
+
+/* Stagger utilities for cascaded reveals */
+.adu-delay-0  { animation-delay: 0ms; }
+.adu-delay-1  { animation-delay: 50ms; }
+.adu-delay-2  { animation-delay: 120ms; }
+.adu-delay-3  { animation-delay: 200ms; }
+.adu-delay-4  { animation-delay: 290ms; }
+.adu-delay-5  { animation-delay: 390ms; }
+.adu-delay-6  { animation-delay: 500ms; }

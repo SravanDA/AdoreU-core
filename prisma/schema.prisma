@@ -1,0 +1,1767 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Workspace {
+  id                   String                    @id @default(cuid())
+  name                 String                    @db.VarChar(100)
+  slug                 String                    @unique
+  type                 WorkspaceType
+  timezone             String                    @default("Asia/Kolkata")
+  currency             String                    @default("INR") @db.VarChar(3)
+  country              String                    @default("IN") @db.VarChar(2)
+  phone                String?
+  email                String?
+  addressLine1         String?                   @map("address_line_1")
+  addressLine2         String?                   @map("address_line_2")
+  city                 String?
+  state                String?
+  postalCode           String?                   @map("postal_code")
+  logoUrl              String?                   @map("logo_url")
+  status               WorkspaceStatus           @default(active)
+  onboardingStage      OnboardingStage           @default(setup) @map("onboarding_stage")
+  createdAt            DateTime                  @default(now()) @map("created_at")
+  updatedAt            DateTime                  @updatedAt @map("updated_at")
+  taxSettings          Json?                     @map("tax_settings")
+  appointmentServices  AppointmentService[]
+  appointments         Appointment[]
+  auditLogs            AuditLog[]
+  hoursOverrides       BusinessHoursOverride[]
+  customerMemberships  CustomerMembership[]
+  customerPackages     CustomerPackage[]
+  customers            Customer[]
+  dailyBriefs          DailyBrief[]
+  dailySettlements     DailySettlement[]
+  events               Event[]
+  feedbacks            Feedback[]
+  healthSnapshots      HealthSnapshot[]
+  holidays             Holiday[]
+  interactionLogs      InteractionLog[]
+  inventoryItems       InventoryItem[]
+  invoiceItems         InvoiceItem[]
+  invoices             Invoice[]
+  locations            Location[]
+  membershipBenefits   MembershipBenefit[]
+  membershipPlans      MembershipPlan[]
+  membershipUsages     MembershipUsage[]
+  notifications        Notification[]
+  onboardingProgress   OnboardingProgress?
+  opportunities        Opportunity[]
+  packageDefinitions   PackageDefinition[]
+  packageRedemptions   PackageRedemption[]
+  packageServices      PackageService[]
+  payments             Payment[]
+  productCategories    ProductCategory[]
+  products             Product[]
+  relationshipMemories RelationshipMemory[]
+  resources            Resource[]
+  roles                Role[]
+  serviceCategories    ServiceCategory[]
+  serviceNotes         ServiceNote[]
+  serviceProducts      ServiceProduct[]
+  serviceResources     ServiceResource[]
+  services             Service[]
+  signals              Signal[]
+  staffCommissionRules StaffCommissionRule[]
+  commissionLedgers    CommissionLedger[]
+  waitlistEntries      WaitlistEntry[]
+  expenses             Expense[]
+  staffSchedules       StaffSchedule[]
+  staffServices        StaffService[]
+  stockMovements       StockMovement[]
+  purchaseOrders       PurchaseOrder[]
+  inventoryAudits      InventoryAudit[]
+  teamMembers          TeamMember[]
+  todayPriorities      TodayPriority[]
+  memberships          UserWorkspaceMembership[]
+  visits               Visit[]
+  workingHours         WorkingHour[]
+  serviceSessions      ServiceSession[]
+  businessDecisionRecords BusinessDecisionRecord[]
+
+  @@map("workspaces")
+}
+
+model User {
+  id            String                    @id @default(cuid())
+  authId        String                    @unique @map("auth_id")
+  email         String                    @unique
+  fullName      String                    @map("full_name")
+  phone         String?
+  avatarUrl     String?                   @map("avatar_url")
+  createdAt     DateTime                  @default(now()) @map("created_at")
+  updatedAt     DateTime                  @updatedAt @map("updated_at")
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  teamMembers   TeamMember[]
+  memberships   UserWorkspaceMembership[]
+
+  @@map("users")
+}
+
+model Role {
+  id          String                    @id @default(cuid())
+  workspaceId String                    @map("workspace_id")
+  name        String
+  displayName String                    @map("display_name")
+  permissions Json                      @default("{}")
+  isSystem    Boolean                   @default(true) @map("is_system")
+  createdAt   DateTime                  @default(now()) @map("created_at")
+  updatedAt   DateTime                  @updatedAt @map("updated_at")
+  workspace   Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  memberships UserWorkspaceMembership[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+  @@map("roles")
+}
+
+model UserWorkspaceMembership {
+  id            String              @id @default(cuid())
+  userId        String              @map("user_id")
+  workspaceId   String              @map("workspace_id")
+  roleId        String              @map("role_id")
+  status        UserWorkspaceStatus @default(active)
+  joinedAt      DateTime            @default(now()) @map("joined_at")
+  deactivatedAt DateTime?           @map("deactivated_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+  role          Role                @relation(fields: [roleId], references: [id])
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace     Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("user_workspace_memberships")
+}
+
+model WorkingHour {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  dayOfWeek   Int       @map("day_of_week")
+  opensAt     String    @map("opens_at")
+  closesAt    String    @map("closes_at")
+  isClosed    Boolean   @default(false) @map("is_closed")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, dayOfWeek])
+  @@map("working_hours")
+}
+
+model Holiday {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  date        DateTime  @db.Date
+  name        String
+  isRecurring Boolean   @default(false) @map("is_recurring")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("holidays")
+}
+
+model BusinessHoursOverride {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  date        DateTime  @db.Date
+  opensAt     String    @map("opens_at")
+  closesAt    String    @map("closes_at")
+  reason      String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("business_hours_overrides")
+}
+
+model Location {
+  id          String         @id @default(cuid())
+  workspaceId String         @map("workspace_id")
+  name        String
+  address     String?
+  phone       String?
+  isPrimary   Boolean        @default(true) @map("is_primary")
+  status      LocationStatus @default(active)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("locations")
+}
+
+model TeamMember {
+  id                       String                    @id @default(cuid())
+  workspaceId              String                    @map("workspace_id")
+  userId                   String?                   @map("user_id")
+  fullName                 String                    @map("full_name")
+  displayName              String?                   @map("display_name")
+  phone                    String?
+  email                    String?
+  avatarUrl                String?                   @map("avatar_url")
+  role                     TeamMemberRole
+  specialization           String?
+  status                   TeamMemberStatus          @default(active)
+  sortOrder                Int                       @default(0) @map("sort_order")
+  createdAt                DateTime                  @default(now()) @map("created_at")
+  updatedAt                DateTime                  @updatedAt @map("updated_at")
+  deletedAt                DateTime?                 @map("deleted_at")
+  appointmentsAsPrimary    Appointment[]             @relation("PrimaryStaff")
+  commissionRules          StaffCommissionRule[]
+  commissionLedgers        CommissionLedger[]
+  waitlistEntries          WaitlistEntry[]
+  staffSchedules           StaffSchedule[]
+  staffServices            StaffService[]
+  tipAllocations           TipAllocation[]
+  appointmentServiceStaffs AppointmentServiceStaff[]
+  user                     User?                     @relation(fields: [userId], references: [id])
+  workspace                Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sessionActors            SessionActor[]
+
+  @@unique([workspaceId, fullName])
+  @@index([workspaceId])
+  @@index([workspaceId, status])
+  @@map("team_members")
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  entityType  String    @map("entity_type")
+  entityId    String    @map("entity_id")
+  action      String
+  fieldName   String?   @map("field_name")
+  oldValue    String?   @map("old_value")
+  newValue    String?   @map("new_value")
+  performedBy String    @map("performed_by")
+  performedAt DateTime  @default(now()) @map("performed_at")
+  user        User      @relation(fields: [performedBy], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, entityType, entityId])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  userId      String    @map("user_id")
+  type        String
+  title       String
+  body        String?
+  actionUrl   String?   @map("action_url")
+  isRead      Boolean   @default(false) @map("is_read")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  expiresAt   DateTime? @map("expires_at")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model OnboardingProgress {
+  id                   String          @id @default(cuid())
+  workspaceId          String          @unique @map("workspace_id")
+  stage                OnboardingStage @default(setup)
+  completedSteps       Json            @default("[]") @map("completed_steps")
+  pendingSteps         Json            @default("[]") @map("pending_steps")
+  completionPercentage Int             @default(0) @map("completion_percentage")
+  completedAt          DateTime?       @map("completed_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+  workspace            Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("onboarding_progress")
+}
+
+model Customer {
+  id                 String               @id @default(cuid())
+  workspaceId        String               @map("workspace_id")
+  fullName           String               @map("full_name")
+  displayName        String?              @map("display_name")
+  phone              String
+  email              String?
+  gender             Gender?
+  dateOfBirth        DateTime?            @map("date_of_birth") @db.Date
+  address            String?
+  notes              String?
+  source             CustomerSource       @default(walk_in)
+  referredById       String?              @map("referred_by_id")
+  relationshipHealth RelationshipHealth   @default(active) @map("relationship_health")
+  isVip              Boolean              @default(false) @map("is_vip")
+  lastVisitDate      DateTime?            @map("last_visit_date") @db.Date
+  totalVisits        Int                  @default(0) @map("total_visits")
+  lifetimeValue      Decimal              @default(0) @map("lifetime_value") @db.Decimal(12, 2)
+  status             CustomerStatus       @default(active)
+  createdBy          String?              @map("created_by")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  deletedAt          DateTime?            @map("deleted_at")
+  vipOverride        VipOverride          @default(auto) @map("vip_override")
+  totalSavings       Decimal              @default(0) @map("total_savings") @db.Decimal(12, 2)
+  appointments       Appointment[]
+  memberships        CustomerMembership[]
+  packages           CustomerPackage[]
+  waitlistEntries    WaitlistEntry[]
+  referredBy         Customer?            @relation("CustomerReferrals", fields: [referredById], references: [id])
+  referrals          Customer[]           @relation("CustomerReferrals")
+  workspace          Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  feedbacks          Feedback[]
+  interactions       InteractionLog[]
+  invoices           Invoice[]
+  memories           RelationshipMemory[]
+  visits             Visit[]
+  serviceSessions    ServiceSession[]
+  complianceRecords  ComplianceRecord[]
+  formulas           Formula[]
+
+  @@unique([workspaceId, phone])
+  @@index([workspaceId])
+  @@index([workspaceId, fullName])
+  @@index([workspaceId, relationshipHealth])
+  @@index([workspaceId, isVip])
+  @@map("customers")
+}
+
+model RelationshipMemory {
+  id          String         @id @default(cuid())
+  workspaceId String         @map("workspace_id")
+  customerId  String         @map("customer_id")
+  category    MemoryCategory
+  content     String
+  isCritical  Boolean        @default(false) @map("is_critical")
+  source      String         @default("manual")
+  createdBy   String?        @map("created_by")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  customer    Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, customerId])
+  @@map("relationship_memories")
+}
+
+model Feedback {
+  id            String            @id @default(cuid())
+  workspaceId   String            @map("workspace_id")
+  customerId    String            @map("customer_id")
+  appointmentId String?           @map("appointment_id")
+  rating        Int
+  comment       String?
+  sentiment     FeedbackSentiment @default(neutral)
+  status        FeedbackStatus    @default(pending)
+  resolvedAt    DateTime?         @map("resolved_at")
+  resolvedBy    String?           @map("resolved_by")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  appointment   Appointment?      @relation(fields: [appointmentId], references: [id])
+  customer      Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  workspace     Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, customerId])
+  @@map("feedbacks")
+}
+
+model InteractionLog {
+  id          String               @id @default(cuid())
+  workspaceId String               @map("workspace_id")
+  customerId  String               @map("customer_id")
+  type        InteractionType
+  direction   InteractionDirection
+  content     String?
+  loggedBy    String?              @map("logged_by")
+  createdAt   DateTime             @default(now()) @map("created_at")
+  customer    Customer             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, customerId])
+  @@map("interaction_logs")
+}
+
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  name        String
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  services    Service[]
+
+  @@index([workspaceId])
+  @@map("service_categories")
+}
+
+model Service {
+  id                     String               @id @default(cuid())
+  workspaceId            String               @map("workspace_id")
+  categoryId             String?              @map("category_id")
+  name                   String               @db.VarChar(100)
+  description            String?              @db.VarChar(500)
+  durationMinutes        Int                  @map("duration_minutes")
+  recommendedRebookWeeks Int?                 @map("recommended_rebook_weeks")
+  price                  Decimal              @db.Decimal(10, 2)
+  priceType              PriceType            @default(fixed) @map("price_type")
+  taxRate                Decimal?             @map("tax_rate") @db.Decimal(5, 2)
+  depositRequired        Boolean              @default(false) @map("deposit_required")
+  depositAmount          Decimal?             @map("deposit_amount") @db.Decimal(10, 2)
+  isActive               Boolean              @default(true) @map("is_active")
+  sortOrder              Int                  @default(0) @map("sort_order")
+  createdAt              DateTime             @default(now()) @map("created_at")
+  updatedAt              DateTime             @updatedAt @map("updated_at")
+  deletedAt              DateTime?            @map("deleted_at")
+  appointmentServices    AppointmentService[]
+  packageServices        PackageService[]
+  serviceProducts        ServiceProduct[]
+  serviceResources       ServiceResource[]
+  waitlistEntries        WaitlistEntry[]
+  category               ServiceCategory?     @relation(fields: [categoryId], references: [id])
+  workspace              Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  staffServices          StaffService[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, isActive])
+  @@map("services")
+}
+
+model StaffService {
+  id               String     @id @default(cuid())
+  workspaceId      String     @map("workspace_id")
+  staffId          String     @map("staff_id")
+  serviceId        String     @map("service_id")
+  durationOverride Int?       @map("duration_override")
+  priceOverride    Decimal?   @map("price_override") @db.Decimal(10, 2)
+  createdAt        DateTime   @default(now()) @map("created_at")
+  service          Service    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  staff            TeamMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  workspace        Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, staffId, serviceId])
+  @@map("staff_services")
+}
+
+model Appointment {
+  id                       String               @id @default(cuid())
+  workspaceId              String               @map("workspace_id")
+  customerId               String?              @map("customer_id")
+  primaryStaffId           String               @map("primary_staff_id")
+  resourceId               String?              @map("resource_id")
+  visitId                  String?              @map("visit_id")
+  status                   AppointmentStatus    @default(booked)
+  depositPaid              Decimal?             @map("deposit_paid") @db.Decimal(10, 2)
+  depositPaymentId         String?              @map("deposit_payment_id")
+  startsAt                 DateTime             @map("starts_at")
+  endsAt                   DateTime             @map("ends_at")
+  estimatedDurationMinutes Int                  @map("estimated_duration_minutes")
+  type                     AppointmentType      @default(scheduled)
+  notes                    String?              @db.VarChar(500)
+  cancellationReason       String?              @map("cancellation_reason")
+  cancelledAt              DateTime?            @map("cancelled_at")
+  cancelledBy              String?              @map("cancelled_by")
+  checkedInAt              DateTime?            @map("checked_in_at")
+  serviceStartedAt         DateTime?            @map("service_started_at")
+  completedAt              DateTime?            @map("completed_at")
+  createdBy                String               @map("created_by")
+  createdAt                DateTime             @default(now()) @map("created_at")
+  updatedAt                DateTime             @updatedAt @map("updated_at")
+  deletedAt                DateTime?            @map("deleted_at")
+  appointmentServices      AppointmentService[]
+  customer                 Customer?            @relation(fields: [customerId], references: [id])
+  primaryStaff             TeamMember           @relation("PrimaryStaff", fields: [primaryStaffId], references: [id])
+  resource                 Resource?            @relation(fields: [resourceId], references: [id])
+  visit                    Visit?               @relation(fields: [visitId], references: [id])
+  workspace                Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  feedbacks                Feedback[]
+  invoices                 Invoice[]
+  packageRedemptions       PackageRedemption[]
+  serviceNotes             ServiceNote[]
+  serviceSessions          ServiceSession[]
+
+  @@index([workspaceId, startsAt])
+  @@index([workspaceId, customerId])
+  @@index([workspaceId, primaryStaffId, startsAt])
+  @@index([workspaceId, status])
+  @@index([workspaceId, resourceId, startsAt])
+  @@map("appointments")
+}
+
+model AppointmentService {
+  id              String                    @id @default(cuid())
+  workspaceId     String                    @map("workspace_id")
+  appointmentId   String                    @map("appointment_id")
+  serviceId       String                    @map("service_id")
+  durationMinutes Int                       @map("duration_minutes")
+  price           Decimal                   @db.Decimal(10, 2)
+  sortOrder       Int                       @default(0) @map("sort_order")
+  appointment     Appointment               @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  service         Service                   @relation(fields: [serviceId], references: [id])
+  workspace       Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  staff           AppointmentServiceStaff[]
+  serviceSession  ServiceSession?
+
+  @@index([appointmentId])
+  @@map("appointment_services")
+}
+
+model AppointmentServiceStaff {
+  id                   String             @id @default(cuid())
+  appointmentServiceId String             @map("appointment_service_id")
+  staffId              String             @map("staff_id")
+  appointmentService   AppointmentService @relation(fields: [appointmentServiceId], references: [id], onDelete: Cascade)
+  staff                TeamMember         @relation(fields: [staffId], references: [id])
+
+  @@unique([appointmentServiceId, staffId])
+  @@map("appointment_service_staff")
+}
+
+model ServiceNote {
+  id            String      @id @default(cuid())
+  workspaceId   String      @map("workspace_id")
+  appointmentId String      @map("appointment_id")
+  content       String
+  createdBy     String      @map("created_by")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  workspace     Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, appointmentId])
+  @@map("service_notes")
+}
+
+model Visit {
+  id           String        @id @default(cuid())
+  workspaceId  String        @map("workspace_id")
+  customerId   String        @map("customer_id")
+  totalAmount  Decimal       @default(0) @map("total_amount") @db.Decimal(12, 2)
+  serviceCount Int           @default(0) @map("service_count")
+  visitDate    DateTime      @map("visit_date") @db.Date
+  createdAt    DateTime      @default(now()) @map("created_at")
+  appointments Appointment[]
+  customer     Customer      @relation(fields: [customerId], references: [id])
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, customerId])
+  @@index([workspaceId, visitDate])
+  @@map("visits")
+}
+
+model Invoice {
+  id                String             @id @default(cuid())
+  workspaceId       String             @map("workspace_id")
+  customerId        String             @map("customer_id")
+  appointmentId     String?            @map("appointment_id")
+  invoiceNumber     String             @map("invoice_number")
+  subtotal          Decimal            @db.Decimal(12, 2)
+  discountAmount    Decimal            @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  discountType      DiscountType       @default(none) @map("discount_type")
+  discountValue     Decimal?           @map("discount_value") @db.Decimal(10, 2)
+  discountReason    String?            @map("discount_reason")
+  taxAmount         Decimal            @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  taxRate           Decimal            @default(0) @map("tax_rate") @db.Decimal(5, 2)
+  tipAmount         Decimal            @default(0) @map("tip_amount") @db.Decimal(10, 2)
+  totalAmount       Decimal            @map("total_amount") @db.Decimal(12, 2)
+  amountPaid        Decimal            @default(0) @map("amount_paid") @db.Decimal(12, 2)
+  balanceDue        Decimal            @default(0) @map("balance_due") @db.Decimal(12, 2)
+  status            InvoiceStatus      @default(draft)
+  finalizedAt       DateTime?          @map("finalized_at")
+  finalizedBy       String?            @map("finalized_by")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  items             InvoiceItem[]
+  appointment       Appointment?       @relation(fields: [appointmentId], references: [id])
+  customer          Customer           @relation(fields: [customerId], references: [id])
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  payments          Payment[]
+  refunds           Refund[]
+  tipAllocations    TipAllocation[]
+  commissionLedgers CommissionLedger[]
+
+  @@unique([workspaceId, invoiceNumber])
+  @@index([workspaceId])
+  @@index([workspaceId, createdAt])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id                   String             @id @default(cuid())
+  workspaceId          String             @map("workspace_id")
+  invoiceId            String             @map("invoice_id")
+  itemType             InvoiceItemType    @map("item_type")
+  itemId               String             @map("item_id")
+  itemName             String             @map("item_name")
+  quantity             Int                @default(1)
+  unitPrice            Decimal            @map("unit_price") @db.Decimal(10, 2)
+  totalPrice           Decimal            @map("total_price") @db.Decimal(10, 2)
+  taxRate              Decimal            @default(0) @map("tax_rate") @db.Decimal(5, 2)
+  taxAmount            Decimal            @default(0) @map("tax_amount") @db.Decimal(10, 2)
+  soldByStaffId        String?            @map("sold_by_staff_id")
+  recommendedByStaffId String?            @map("recommended_by_staff_id")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  invoice              Invoice            @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  workspace            Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  commissionLedgers    CommissionLedger[]
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  workspaceId String        @map("workspace_id")
+  invoiceId   String        @map("invoice_id")
+  amount      Decimal       @db.Decimal(12, 2)
+  method      PaymentMethod
+  status      PaymentStatus @default(completed)
+  referenceId String?       @map("reference_id")
+  receivedAt  DateTime      @default(now()) @map("received_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  invoice     Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([invoiceId])
+  @@map("payments")
+}
+
+model Refund {
+  id          String       @id @default(cuid())
+  workspaceId String       @map("workspace_id")
+  invoiceId   String       @map("invoice_id")
+  amount      Decimal      @db.Decimal(12, 2)
+  reason      String?
+  status      RefundStatus @default(completed)
+  performedBy String       @map("performed_by")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  invoice     Invoice      @relation(fields: [invoiceId], references: [id])
+  items       RefundItem[]
+
+  @@map("refunds")
+}
+
+model RefundItem {
+  id            String  @id @default(cuid())
+  refundId      String  @map("refund_id")
+  invoiceItemId String  @map("invoice_item_id")
+  amount        Decimal @db.Decimal(12, 2)
+  refund        Refund  @relation(fields: [refundId], references: [id])
+
+  @@map("refund_items")
+}
+
+model TipAllocation {
+  id          String     @id @default(cuid())
+  workspaceId String     @map("workspace_id")
+  invoiceId   String     @map("invoice_id")
+  staffId     String     @map("staff_id")
+  amount      Decimal    @db.Decimal(10, 2)
+  invoice     Invoice    @relation(fields: [invoiceId], references: [id])
+  staff       TeamMember @relation(fields: [staffId], references: [id])
+
+  @@map("tip_allocations")
+}
+
+model DailySettlement {
+  id                String           @id @default(cuid())
+  workspaceId       String           @map("workspace_id")
+  date              DateTime         @db.Date
+  expectedCash      Decimal          @map("expected_cash") @db.Decimal(12, 2)
+  actualCash        Decimal?         @map("actual_cash") @db.Decimal(12, 2)
+  discrepancy       Decimal?         @db.Decimal(12, 2)
+  discrepancyNote   String?          @map("discrepancy_note")
+  totalRevenue      Decimal          @default(0) @map("total_revenue") @db.Decimal(12, 2)
+  totalAppointments Int              @default(0) @map("total_appointments")
+  status            SettlementStatus @default(open)
+  reconciledBy      String?          @map("reconciled_by")
+  reconciledAt      DateTime?        @map("reconciled_at")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  workspace         Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, date])
+  @@index([workspaceId])
+  @@map("daily_settlements")
+}
+
+model MembershipPlan {
+  id           String                 @id @default(cuid())
+  workspaceId  String                 @map("workspace_id")
+  name         String
+  description  String?
+  billingCycle MembershipBillingCycle @map("billing_cycle")
+  price        Decimal                @db.Decimal(10, 2)
+  validityDays Int                    @map("validity_days")
+  isActive     Boolean                @default(true) @map("is_active")
+  sortOrder    Int                    @default(0) @map("sort_order")
+  createdAt    DateTime               @default(now()) @map("created_at")
+  updatedAt    DateTime               @updatedAt @map("updated_at")
+  deletedAt    DateTime?              @map("deleted_at")
+  memberships  CustomerMembership[]
+  benefits     MembershipBenefit[]
+  workspace    Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("membership_plans")
+}
+
+model MembershipBenefit {
+  id              String            @id @default(cuid())
+  workspaceId     String            @map("workspace_id")
+  planId          String            @map("plan_id")
+  benefitType     BenefitType       @map("benefit_type")
+  value           Decimal           @db.Decimal(10, 2)
+  description     String?
+  categoryId      String?           @map("category_id")
+  serviceId       String?           @map("service_id")
+  maxUsesPerCycle Int?              @map("max_uses_per_cycle")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  plan            MembershipPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  workspace       Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  usages          MembershipUsage[]
+
+  @@index([planId])
+  @@map("membership_benefits")
+}
+
+model CustomerMembership {
+  id          String            @id @default(cuid())
+  workspaceId String            @map("workspace_id")
+  customerId  String            @map("customer_id")
+  planId      String            @map("plan_id")
+  status      MembershipStatus  @default(active)
+  startDate   DateTime          @map("start_date") @db.Date
+  endDate     DateTime          @map("end_date") @db.Date
+  renewedAt   DateTime?         @map("renewed_at")
+  cancelledAt DateTime?         @map("cancelled_at")
+  paidAmount  Decimal           @map("paid_amount") @db.Decimal(10, 2)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+  customer    Customer          @relation(fields: [customerId], references: [id])
+  plan        MembershipPlan    @relation(fields: [planId], references: [id])
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  usages      MembershipUsage[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, customerId])
+  @@index([workspaceId, status])
+  @@map("customer_memberships")
+}
+
+model MembershipUsage {
+  id                   String             @id @default(cuid())
+  workspaceId          String             @map("workspace_id")
+  customerMembershipId String             @map("customer_membership_id")
+  benefitId            String             @map("benefit_id")
+  cycleStartDate       DateTime           @map("cycle_start_date") @db.Date
+  cycleEndDate         DateTime           @map("cycle_end_date") @db.Date
+  timesUsed            Int                @default(0) @map("times_used")
+  lastUsedAt           DateTime           @default(now()) @map("last_used_at")
+  benefit              MembershipBenefit  @relation(fields: [benefitId], references: [id], onDelete: Cascade)
+  customerMembership   CustomerMembership @relation(fields: [customerMembershipId], references: [id], onDelete: Cascade)
+  workspace            Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([customerMembershipId, benefitId, cycleStartDate])
+  @@map("membership_usages")
+}
+
+model PackageDefinition {
+  id              String            @id @default(cuid())
+  workspaceId     String            @map("workspace_id")
+  name            String
+  description     String?
+  price           Decimal           @db.Decimal(10, 2)
+  validityDays    Int               @map("validity_days")
+  isActive        Boolean           @default(true) @map("is_active")
+  sortOrder       Int               @default(0) @map("sort_order")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  deletedAt       DateTime?         @map("deleted_at")
+  purchases       CustomerPackage[]
+  workspace       Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  packageServices PackageService[]
+
+  @@index([workspaceId])
+  @@map("package_definitions")
+}
+
+model PackageService {
+  id           String            @id @default(cuid())
+  workspaceId  String            @map("workspace_id")
+  packageId    String            @map("package_id")
+  serviceId    String?           @map("service_id")
+  sessionCount Int               @map("session_count")
+  categoryId   String?           @map("category_id")
+  package      PackageDefinition @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  service      Service?          @relation(fields: [serviceId], references: [id])
+  workspace    Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, packageId, serviceId, categoryId])
+  @@map("package_services")
+}
+
+model CustomerPackage {
+  id          String              @id @default(cuid())
+  workspaceId String              @map("workspace_id")
+  customerId  String              @map("customer_id")
+  packageId   String              @map("package_id")
+  status      PackageStatus       @default(active)
+  startDate   DateTime            @map("start_date") @db.Date
+  expiryDate  DateTime            @map("expiry_date") @db.Date
+  paidAmount  Decimal             @map("paid_amount") @db.Decimal(10, 2)
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+  customer    Customer            @relation(fields: [customerId], references: [id])
+  package     PackageDefinition   @relation(fields: [packageId], references: [id])
+  workspace   Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  redemptions PackageRedemption[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, customerId])
+  @@index([workspaceId, status])
+  @@map("customer_packages")
+}
+
+model PackageRedemption {
+  id                String          @id @default(cuid())
+  workspaceId       String          @map("workspace_id")
+  customerPackageId String          @map("customer_package_id")
+  appointmentId     String?         @map("appointment_id")
+  serviceId         String          @map("service_id")
+  redeemedAt        DateTime        @default(now()) @map("redeemed_at")
+  appointment       Appointment?    @relation(fields: [appointmentId], references: [id])
+  customerPackage   CustomerPackage @relation(fields: [customerPackageId], references: [id], onDelete: Cascade)
+  workspace         Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([customerPackageId])
+  @@map("package_redemptions")
+}
+
+model ProductCategory {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  name        String
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  products    Product[]
+
+  @@index([workspaceId])
+  @@map("product_categories")
+}
+
+model Product {
+  id                  String               @id @default(cuid())
+  workspaceId         String               @map("workspace_id")
+  categoryId          String?              @map("category_id")
+  name                String               @db.VarChar(100)
+  description         String?              @db.VarChar(500)
+  sku                 String?
+  type                ProductType          @default(retail)
+  price               Decimal              @db.Decimal(10, 2)
+  costPrice           Decimal?             @map("cost_price") @db.Decimal(10, 2)
+  taxRate             Decimal?             @map("tax_rate") @db.Decimal(5, 2)
+  isActive            Boolean              @default(true) @map("is_active")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  deletedAt           DateTime?            @map("deleted_at")
+  inventoryItem       InventoryItem?
+  category            ProductCategory?     @relation(fields: [categoryId], references: [id])
+  workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  serviceProducts     ServiceProduct[]
+  stockMovements      StockMovement[]
+  purchaseOrderItems  PurchaseOrderItem[]
+  inventoryAuditItems InventoryAuditItem[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, isActive])
+  @@map("products")
+}
+
+model ServiceProduct {
+  id               String    @id @default(cuid())
+  workspaceId      String    @map("workspace_id")
+  serviceId        String    @map("service_id")
+  productId        String    @map("product_id")
+  quantityConsumed Decimal   @map("quantity_consumed") @db.Decimal(8, 2)
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  service          Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, serviceId, productId])
+  @@map("service_products")
+}
+
+model InventoryItem {
+  id                   String                @id @default(cuid())
+  workspaceId          String                @map("workspace_id")
+  productId            String                @unique @map("product_id")
+  currentStock         Decimal               @default(0) @map("current_stock") @db.Decimal(10, 2)
+  minStock             Decimal               @default(0) @map("min_stock") @db.Decimal(10, 2)
+  maxStock             Decimal?              @map("max_stock") @db.Decimal(10, 2)
+  unit                 String                @default("units")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  product              Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  workspace            Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  formulaComponents    FormulaComponent[]
+  internalConsumptions InternalConsumption[]
+
+  @@index([workspaceId])
+  @@map("inventory_items")
+}
+
+model StockMovement {
+  id          String            @id @default(cuid())
+  workspaceId String            @map("workspace_id")
+  productId   String            @map("product_id")
+  type        StockMovementType
+  quantity    Decimal           @db.Decimal(10, 2)
+  sourceType  String?           @map("source_type")
+  sourceId    String?           @map("source_id")
+  note        String?
+  performedBy String?           @map("performed_by")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  product     Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, productId])
+  @@map("stock_movements")
+}
+
+model PurchaseOrder {
+  id           String              @id @default(cuid())
+  workspaceId  String              @map("workspace_id")
+  supplierName String              @map("supplier_name")
+  orderNumber  String              @map("order_number")
+  status       PurchaseOrderStatus @default(draft)
+  expectedDate DateTime?           @map("expected_date") @db.Date
+  receivedDate DateTime?           @map("received_date") @db.Date
+  totalAmount  Decimal             @default(0) @map("total_amount") @db.Decimal(12, 2)
+  notes        String?
+  createdBy    String              @map("created_by")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  items     PurchaseOrderItem[]
+  workspace Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id               String  @id @default(cuid())
+  purchaseOrderId  String  @map("purchase_order_id")
+  productId        String  @map("product_id")
+  quantityOrdered  Int     @map("quantity_ordered")
+  quantityReceived Int     @default(0) @map("quantity_received")
+  unitCost         Decimal @map("unit_cost") @db.Decimal(10, 2)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id])
+
+  @@index([purchaseOrderId])
+  @@map("purchase_order_items")
+}
+
+model InventoryAudit {
+  id          String               @id @default(cuid())
+  workspaceId String               @map("workspace_id")
+  status      InventoryAuditStatus @default(in_progress)
+  notes       String?
+  performedBy String               @map("performed_by")
+  startedAt   DateTime             @default(now()) @map("started_at")
+  completedAt DateTime?            @map("completed_at")
+
+  items     InventoryAuditItem[]
+  workspace Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("inventory_audits")
+}
+
+model InventoryAuditItem {
+  id            String   @id @default(cuid())
+  auditId       String   @map("audit_id")
+  productId     String   @map("product_id")
+  expectedStock Decimal  @map("expected_stock") @db.Decimal(10, 2)
+  actualStock   Decimal? @map("actual_stock") @db.Decimal(10, 2)
+  discrepancy   Decimal? @db.Decimal(10, 2)
+
+  audit   InventoryAudit @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id])
+
+  @@index([auditId])
+  @@map("inventory_audit_items")
+}
+
+model Resource {
+  id                  String            @id @default(cuid())
+  workspaceId         String            @map("workspace_id")
+  name                String
+  type                ResourceType
+  description         String?
+  bufferMinutesBefore Int               @default(0) @map("buffer_minutes_before")
+  bufferMinutesAfter  Int               @default(0) @map("buffer_minutes_after")
+  status              ResourceStatus    @default(available)
+  sortOrder           Int               @default(0) @map("sort_order")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  appointments        Appointment[]
+  workspace           Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  serviceResources    ServiceResource[]
+  resourceBlocks      ResourceBlock[]
+
+  @@index([workspaceId])
+  @@map("resources")
+}
+
+model ServiceResource {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  serviceId   String    @map("service_id")
+  resourceId  String    @map("resource_id")
+  isRequired  Boolean   @default(true) @map("is_required")
+  resource    Resource  @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  service     Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, serviceId, resourceId])
+  @@map("service_resources")
+}
+
+model StaffSchedule {
+  id          String     @id @default(cuid())
+  workspaceId String     @map("workspace_id")
+  staffId     String     @map("staff_id")
+  date        DateTime   @db.Date
+  startsAt    String?    @map("starts_at")
+  endsAt      String?    @map("ends_at")
+  isOff       Boolean    @default(false) @map("is_off")
+  note        String?
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  staff       TeamMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, staffId, date])
+  @@index([workspaceId, date])
+  @@map("staff_schedules")
+}
+
+model StaffCommissionRule {
+  id             String         @id @default(cuid())
+  workspaceId    String         @map("workspace_id")
+  staffId        String         @map("staff_id")
+  commissionType CommissionType @map("commission_type")
+  rate           Decimal        @db.Decimal(10, 2)
+  categoryId     String?        @map("category_id")
+  effectiveFrom  DateTime       @map("effective_from") @db.Date
+  effectiveTo    DateTime?      @map("effective_to") @db.Date
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  staff          TeamMember     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  workspace      Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, staffId])
+  @@map("staff_commission_rules")
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  type        String
+  entityType  String    @map("entity_type")
+  entityId    String    @map("entity_id")
+  payload     Json      @default("{}")
+  performedBy String?   @map("performed_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, type])
+  @@index([workspaceId, entityType, entityId])
+  @@index([workspaceId, createdAt])
+  @@map("events")
+}
+
+model Signal {
+  id          String         @id @default(cuid())
+  workspaceId String         @map("workspace_id")
+  type        String
+  severity    SignalSeverity
+  status      SignalStatus   @default(active)
+  title       String
+  description String?
+  entityType  String?        @map("entity_type")
+  entityId    String?        @map("entity_id")
+  metadata    Json           @default("{}")
+  expiresAt   DateTime?      @map("expires_at")
+  readAt      DateTime?      @map("read_at")
+  dismissedAt DateTime?      @map("dismissed_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, status])
+  @@index([workspaceId, createdAt])
+  @@map("signals")
+}
+
+model Opportunity {
+  id             String              @id @default(cuid())
+  workspaceId    String              @map("workspace_id")
+  type           String
+  priority       OpportunityPriority
+  status         OpportunityStatus   @default(identified)
+  title          String
+  description    String?
+  potentialValue Decimal?            @map("potential_value") @db.Decimal(10, 2)
+  entityType     String?             @map("entity_type")
+  entityId       String?             @map("entity_id")
+  metadata       Json                @default("{}")
+  actionedAt     DateTime?           @map("actioned_at")
+  actionedBy     String?             @map("actioned_by")
+  expiresAt      DateTime?           @map("expires_at")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  workspace      Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, status])
+  @@index([workspaceId, createdAt])
+  @@map("opportunities")
+}
+
+model HealthSnapshot {
+  id          String     @id @default(cuid())
+  workspaceId String     @map("workspace_id")
+  type        HealthType
+  entityId    String?    @map("entity_id")
+  score       Int
+  status      String
+  factors     Json       @default("{}")
+  snapshotAt  DateTime   @map("snapshot_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, type, snapshotAt])
+  @@map("health_snapshots")
+}
+
+model DailyBrief {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  date        DateTime  @db.Date
+  role        String
+  content     String
+  metadata    Json      @default("{}")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, date, role])
+  @@index([workspaceId, date])
+  @@map("daily_briefs")
+}
+
+model TodayPriority {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  date        DateTime  @db.Date
+  role        String
+  title       String
+  description String?
+  actionType  String?   @map("action_type")
+  entityType  String?   @map("entity_type")
+  entityId    String?   @map("entity_id")
+  metadata    Json      @default("{}")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, date, role])
+  @@index([workspaceId, date])
+  @@map("today_priorities")
+}
+
+enum WorkspaceType {
+  salon
+  spa
+  clinic
+  fitness
+  wellness
+}
+
+enum WorkspaceStatus {
+  active
+  suspended
+  archived
+}
+
+enum OnboardingStage {
+  setup
+  operational
+  optimizing
+  scaling
+}
+
+enum UserWorkspaceStatus {
+  active
+  invited
+  deactivated
+}
+
+enum TeamMemberRole {
+  owner
+  manager
+  receptionist
+  professional
+}
+
+enum TeamMemberStatus {
+  active
+  inactive
+  on_leave
+}
+
+enum LocationStatus {
+  active
+  inactive
+}
+
+enum Gender {
+  male
+  female
+  other
+  prefer_not_to_say
+}
+
+enum CustomerSource {
+  walk_in
+  referral
+  online
+  social
+  other
+}
+
+enum CustomerStatus {
+  active
+  inactive
+  archived
+}
+
+enum RelationshipHealth {
+  healthy
+  active
+  at_risk
+  overdue
+  lost
+}
+
+enum VipOverride {
+  auto
+  manual_vip
+  manual_revoked
+}
+
+enum MemoryCategory {
+  personal
+  service
+  behavioral
+  medical
+  allergy
+  other
+}
+
+enum FeedbackSentiment {
+  positive
+  neutral
+  negative
+}
+
+enum FeedbackStatus {
+  pending
+  acknowledged
+  resolved
+  dismissed
+}
+
+enum InteractionType {
+  call
+  message
+  whatsapp
+  email
+  note
+}
+
+enum InteractionDirection {
+  inbound
+  outbound
+  internal
+}
+
+enum PriceType {
+  fixed
+  starting_from
+  variable
+}
+
+enum AppointmentStatus {
+  pending_deposit
+  booked
+  confirmed
+  checked_in
+  in_service
+  completed
+  cancelled
+  no_show
+}
+
+enum AppointmentType {
+  scheduled
+  walk_in
+  blocked
+}
+
+enum InvoiceStatus {
+  draft
+  finalized
+  paid
+  partially_paid
+  refunded
+  void
+}
+
+enum InvoiceItemType {
+  service
+  product
+  package
+  membership
+  other
+}
+
+enum DiscountType {
+  none
+  percentage
+  fixed
+  membership
+}
+
+enum PaymentMethod {
+  cash
+  card
+  upi
+  wallet
+  bank_transfer
+  other
+}
+
+enum PaymentStatus {
+  completed
+  refunded
+  failed
+}
+
+enum RefundStatus {
+  pending
+  completed
+  failed
+}
+
+enum SettlementStatus {
+  open
+  reconciled
+  discrepancy
+}
+
+enum MembershipBillingCycle {
+  monthly
+  quarterly
+  semi_annual
+  annual
+}
+
+enum MembershipStatus {
+  active
+  expired
+  cancelled
+  paused
+}
+
+enum BenefitType {
+  discount_percentage
+  discount_fixed
+  free_sessions
+  priority_booking
+}
+
+enum PackageStatus {
+  active
+  exhausted
+  expired
+  cancelled
+}
+
+enum ProductType {
+  retail
+  consumable
+}
+
+enum StockMovementType {
+  opening_stock
+  purchase
+  sale
+  consumption
+  adjustment
+  return
+  damage
+}
+
+enum ResourceType {
+  room
+  bed
+  equipment
+  machine
+}
+
+enum ResourceStatus {
+  available
+  occupied
+  maintenance
+  inactive
+}
+
+enum SignalSeverity {
+  info
+  warning
+  critical
+}
+
+enum SignalStatus {
+  active
+  read
+  dismissed
+  expired
+}
+
+enum OpportunityPriority {
+  high
+  medium
+  low
+}
+
+enum OpportunityStatus {
+  identified
+  actioned
+  dismissed
+  expired
+  converted
+}
+
+enum HealthType {
+  business
+  relationship
+}
+
+enum CommissionType {
+  percentage
+  fixed
+}
+
+model CommissionLedger {
+  id            String   @id @default(cuid())
+  workspaceId   String   @map("workspace_id")
+  staffId       String   @map("staff_id")
+  invoiceId     String   @map("invoice_id")
+  invoiceItemId String?  @map("invoice_item_id")
+  amount        Decimal  @db.Decimal(10, 2)
+  status        String   @default("pending") // pending, paid, cancelled
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  staff       TeamMember   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  invoice     Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoiceItem InvoiceItem? @relation(fields: [invoiceItemId], references: [id], onDelete: Cascade)
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, staffId])
+  @@index([workspaceId, invoiceId])
+  @@map("commission_ledgers")
+}
+
+model WaitlistEntry {
+  id            String    @id @default(cuid())
+  workspaceId   String    @map("workspace_id")
+  customerId    String    @map("customer_id")
+  serviceId     String?   @map("service_id")
+  staffId       String?   @map("staff_id")
+  notes         String?
+  status        String    @default("waiting") // waiting, fulfilled, cancelled
+  preferredDate DateTime? @map("preferred_date") @db.Date
+  preferredTime String?   @map("preferred_time") // morning, afternoon, evening, or specific
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  customer  Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  service   Service?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  staff     TeamMember? @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, customerId])
+  @@map("waitlist_entries")
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  workspaceId String   @map("workspace_id")
+  amount      Decimal  @db.Decimal(10, 2)
+  category    String
+  description String?
+  receiptUrl  String?  @map("receipt_url")
+  performedBy String   @map("performed_by")
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, date])
+  @@map("expenses")
+}
+
+enum PurchaseOrderStatus {
+  draft
+  ordered
+  partially_received
+  received
+  cancelled
+}
+
+enum InventoryAuditStatus {
+  in_progress
+  completed
+  cancelled
+}
+
+// --- SERVICE JOURNEY V2 MODELS ---
+
+enum SessionState {
+  pending
+  consultation
+  preparation
+  execution
+  processing
+  finishing
+  completed
+  rework
+  aborted
+}
+
+model ServiceSession {
+  id                   String       @id @default(cuid())
+  workspaceId          String       @map("workspace_id")
+  appointmentId        String       @map("appointment_id")
+  appointmentServiceId String       @unique @map("appointment_service_id")
+  customerId           String       @map("customer_id")
+  currentState         SessionState @default(pending) @map("current_state")
+
+  scheduledStartTime DateTime? @map("scheduled_start_time")
+  actualStartTime    DateTime? @map("actual_start_time")
+  actualEndTime      DateTime? @map("actual_end_time")
+
+  totalProcessingTimeMs Int @default(0) @map("total_processing_time_ms")
+  totalExecutionTimeMs  Int @default(0) @map("total_execution_time_ms")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  appointment        Appointment        @relation(fields: [appointmentId], references: [id])
+  appointmentService AppointmentService @relation(fields: [appointmentServiceId], references: [id])
+  customer           Customer           @relation(fields: [customerId], references: [id])
+  workspace          Workspace          @relation(fields: [workspaceId], references: [id])
+
+  eventLogs         SessionEventLog[]
+  resourceBlocks    ResourceBlock[]
+  actors            SessionActor[]
+  media             MediaAttachment[]
+  formulas          Formula[]
+  consumptions      InternalConsumption[]
+  complianceRecords ComplianceRecord[]
+
+  @@index([workspaceId, currentState])
+  @@index([customerId])
+  @@map("service_sessions")
+}
+
+model SessionEventLog {
+  id               String        @id @default(cuid())
+  serviceSessionId String        @map("service_session_id")
+  previousState    SessionState? @map("previous_state")
+  newState         SessionState  @map("new_state")
+  triggeredBy      String?       @map("triggered_by")
+  notes            String?       @db.Text
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  session ServiceSession @relation(fields: [serviceSessionId], references: [id], onDelete: Cascade)
+
+  @@index([serviceSessionId])
+  @@map("session_event_logs")
+}
+
+enum StaffRole {
+  primary
+  assistant
+}
+
+model SessionActor {
+  id               String    @id @default(cuid())
+  serviceSessionId String    @map("service_session_id")
+  staffId          String    @map("staff_id")
+  role             StaffRole @default(assistant)
+  durationSpentMs  Int       @default(0) @map("duration_spent_ms")
+  commissionSplit  Decimal?  @map("commission_split") @db.Decimal(5, 2)
+  tipAllocation    Decimal?  @map("tip_allocation") @db.Decimal(10, 2)
+
+  session ServiceSession @relation(fields: [serviceSessionId], references: [id], onDelete: Cascade)
+  staff   TeamMember     @relation(fields: [staffId], references: [id])
+
+  @@unique([serviceSessionId, staffId])
+  @@map("session_actors")
+}
+
+model ResourceBlock {
+  id               String   @id @default(cuid())
+  serviceSessionId String   @map("service_session_id")
+  resourceId       String   @map("resource_id")
+  startTime        DateTime @map("start_time")
+  endTime          DateTime @map("end_time")
+
+  session  ServiceSession @relation(fields: [serviceSessionId], references: [id], onDelete: Cascade)
+  resource Resource       @relation(fields: [resourceId], references: [id])
+
+  @@index([resourceId, startTime])
+  @@map("resource_blocks")
+}
+
+model ComplianceRecord {
+  id               String    @id @default(cuid())
+  workspaceId      String    @map("workspace_id")
+  customerId       String    @map("customer_id")
+  serviceSessionId String?   @map("service_session_id")
+  type             String
+  isSigned         Boolean   @default(false) @map("is_signed")
+  signedAt         DateTime? @map("signed_at")
+  documentUrl      String?   @map("document_url")
+
+  customer Customer        @relation(fields: [customerId], references: [id])
+  session  ServiceSession? @relation(fields: [serviceSessionId], references: [id])
+
+  @@map("compliance_records")
+}
+
+model Formula {
+  id               String   @id @default(cuid())
+  workspaceId      String   @map("workspace_id")
+  customerId       String   @map("customer_id")
+  serviceSessionId String?  @map("service_session_id")
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  components FormulaComponent[]
+  customer   Customer           @relation(fields: [customerId], references: [id])
+  session    ServiceSession?    @relation(fields: [serviceSessionId], references: [id])
+
+  @@map("formulas")
+}
+
+model FormulaComponent {
+  id              String  @id @default(cuid())
+  formulaId       String  @map("formula_id")
+  inventoryItemId String  @map("inventory_item_id")
+  quantity        Decimal @db.Decimal(10, 2)
+  unit            String
+
+  formula       Formula       @relation(fields: [formulaId], references: [id], onDelete: Cascade)
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  @@map("formula_components")
+}
+
+model InternalConsumption {
+  id               String   @id @default(cuid())
+  workspaceId      String   @map("workspace_id")
+  serviceSessionId String   @map("service_session_id")
+  inventoryItemId  String   @map("inventory_item_id")
+  amountMixed      Decimal  @map("amount_mixed") @db.Decimal(10, 2)
+  amountUsed       Decimal  @map("amount_used") @db.Decimal(10, 2)
+  amountWasted     Decimal  @map("amount_wasted") @db.Decimal(10, 2)
+  unit             String
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  session       ServiceSession @relation(fields: [serviceSessionId], references: [id])
+  inventoryItem InventoryItem  @relation(fields: [inventoryItemId], references: [id])
+
+  @@map("internal_consumptions")
+}
+
+enum MediaType {
+  before
+  inspiration
+  during
+  after
+}
+
+model MediaAttachment {
+  id               String    @id @default(cuid())
+  workspaceId      String    @map("workspace_id")
+  serviceSessionId String    @map("service_session_id")
+  type             MediaType @default(before)
+  url              String    @db.Text
+  uploadedBy       String?   @map("uploaded_by")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  session ServiceSession @relation(fields: [serviceSessionId], references: [id], onDelete: Cascade)
+
+  @@map("media_attachments")
+}
+
+enum BusinessDecisionStatus {
+  proposed
+  accepted
+  waiting_for_outcome
+  completed
+  snoozed
+  dismissed
+  expired
+}
+
+model BusinessDecisionRecord {
+  id              String                 @id @default(cuid())
+  workspaceId     String                 @map("workspace_id")
+  sourceType      String                 @map("source_type")
+  sourceId        String                 @map("source_id")
+  title           String
+  actionType      String                 @map("action_type")
+  status          BusinessDecisionStatus @default(proposed)
+  successCriteria Json?                  @map("success_criteria")
+  snoozedUntil    DateTime?              @map("snoozed_until")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  completedAt     DateTime?              @map("completed_at")
+  expiredAt       DateTime?              @map("expired_at")
+
+  workspace       Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@map("business_decision_records")
+}

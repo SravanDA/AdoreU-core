@@ -1,0 +1,63 @@
+import { z } from "zod"
+
+export const appointmentServiceItemSchema = z.object({
+  serviceId: z.string().min(1, "Invalid service ID"),
+  staffId: z.string().min(1, "Invalid staff ID"),
+  durationMinutes: z.number().int().min(5).max(480).optional(),
+  price: z.number().min(0).optional(),
+})
+
+export const bookAppointmentSchema = z.object({
+  customerId: z.string().min(1, "Invalid customer ID").optional(),
+  primaryStaffId: z.string().min(1, "Invalid staff ID"),
+  resourceId: z.string().optional(),
+  startsAt: z.coerce.date(),
+  type: z.enum(["scheduled", "walk_in", "blocked"]).default("scheduled"),
+  notes: z.string().max(500).optional(),
+  services: z.array(appointmentServiceItemSchema).default([]),
+  durationMinutes: z.number().int().optional(),
+  overrideConflict: z.boolean().optional().default(false),
+}).refine((data) => {
+  if (data.type !== "blocked" && data.services.length === 0) {
+    return false;
+  }
+  return true;
+}, { message: "At least one service is required", path: ["services"] });
+
+export const rescheduleSchema = z.object({
+  startsAt: z.coerce.date(),
+  primaryStaffId: z.string().optional(),
+})
+
+export const cancelSchema = z.object({
+  reason: z.string().max(500).optional(),
+})
+
+export const appointmentListFiltersSchema = z.object({
+  date: z.coerce.date().optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  customerId: z.string().optional(),
+  staffId: z.string().optional(),
+  status: z
+    .enum(["booked", "confirmed", "checked_in", "in_service", "completed", "cancelled", "no_show"])
+    .optional(),
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(200).default(50),
+})
+
+export type BookAppointmentSchema = z.infer<typeof bookAppointmentSchema>
+export type RescheduleSchema = z.infer<typeof rescheduleSchema>
+export type CancelSchema = z.infer<typeof cancelSchema>
+export type AppointmentListFiltersSchema = z.infer<typeof appointmentListFiltersSchema>
+
+export const validateIntegritySchema = z.object({
+  startsAt: z.coerce.date(),
+  endsAt: z.coerce.date(),
+  primaryStaffId: z.string().optional(),
+  services: z.array(z.object({
+    serviceId: z.string(),
+    staffId: z.string()
+  })),
+  excludeAppointmentId: z.string().optional()
+})

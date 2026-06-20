@@ -1,0 +1,210 @@
+AdoreU Profile Depth Review
+
+No further audit needed — I have the full schema in context. This is a focused, operator-level review of the seven profiles, grounded in the fields that actually exist today.
+
+A note on method: I distinguish **stored fields** (real columns) from **derivable** data (computable from relations but not surfaced as a profile fact). Many "missing" items are technically derivable but absent as a first-class, glanceable profile value — which is exactly what makes a product feel like a demo instead of a salon OS.
+
+---
+
+# 1. Customer Profile
+
+### Current Depth Score: 60/100
+The richest domain. Strong relationship spine (memory, health, VIP, LTV, referral, savings, visit count), allergies/medical via `RelationshipMemory`, before/after photos via `ServiceSession` media, formulas linked.
+
+### What exists today
+`fullName, displayName, phone, email, gender, dateOfBirth, address, notes, source, referredById, relationshipHealth, isVip/vipOverride, lastVisitDate, totalVisits, lifetimeValue, totalSavings, status`. Relations: appointments, visits, invoices, memberships, packages, feedbacks, interactions, memories, formulas, serviceSessions, compliance.
+
+### Missing Fields (stored)
+- **Communication preferences & consent** — preferred channel (WhatsApp/SMS/call), marketing opt-in, reminder opt-in, "do not disturb" hours. *Completely absent — the single biggest gap.*
+- **Preferred staff** (structured, not a free-text note) and **preferred services**.
+- **Anniversary** (wedding/first-visit) separate from birthday.
+- **Family/household links** (partner, child, who pays) — only a referral self-relation exists.
+- **Outstanding balance** as a surfaced field (today only derivable from `Invoice.balanceDue`).
+- **Pronouns / preferred name pronunciation**, occupation (for scheduling/upsell context).
+- **Tags/segments** (e.g., "color client", "bridal", "sensitive scalp").
+- **Photo/media consent flag** (separate from clinical compliance).
+
+### Missing Operational Information
+- **No-show / late-cancel history** as a glanceable count (derivable from appointment status, not surfaced).
+- **Outstanding balance & deposits held.**
+- **Rebooking status** — is the next visit booked? (rebook-prediction exists; not shown as a profile state.)
+- **Retail purchase history** (derivable from invoice items, not summarized on profile).
+- **Preferred appointment times / typical day-part.**
+
+### Missing Hospitality Information
+- **"The usual"** — last service + formula + preferred staff, one-glance.
+- **Beverage / amenity preference, conversation preference, "do not upsell" flag.**
+- **VIP arrival note** for front desk.
+- **Last conversation / personal milestone** surfaced (kids, travel, events) — memory exists but is uncategorized for hospitality.
+
+### Missing Intelligence
+- Visit-rhythm deviation ("usually every 4 weeks, now 9"), churn signal on the profile, next-best-service suggestion from formula history, lifetime trajectory (rising/declining spend), referral value rollup.
+
+### Recommended Final Profile Layout
+1. **Header:** photo, name + pronunciation, VIP badge, health state, phone (one-tap WhatsApp/call), preferred channel, outstanding balance.
+2. **The Usual:** last service, formula, preferred staff, typical rhythm, next visit (booked? overdue?).
+3. **Care & Safety:** allergies, sensitivities, medical/contra notes, consent flags.
+4. **Relationship:** memory notes (personal/preferences), milestones, family links.
+5. **Value:** LTV, total savings, retail vs service split, membership/package status, referrals.
+6. **History:** visit timeline, feedback, no-shows, before/after gallery.
+
+---
+
+# 2. Staff Profile
+
+### Current Depth Score: 38/100
+The thinnest profile relative to expectation. It is an operational actor record, not a staff file.
+
+### What exists today
+`fullName, displayName, phone, email, avatarUrl, role, specialization, status, sortOrder`. Relations: services offered (`StaffService` with price/duration override), commission rules, schedules, tips, session actors.
+
+### Missing Fields (stored)
+- **Employment type** (full-time/part-time/contract/booth-rent), **joining date**, **experience level/seniority**, **bio**.
+- **Skills** and **certifications/licenses with expiry** (critical for clinics/coloring liability).
+- **Emergency contact**, **address**, **date of birth**.
+- **Documents** (ID, contract, certificates).
+- **Internal notes** (HR/manager-only).
+- **Targets** (revenue, retail, rebooking goals).
+
+### Missing Operational Information
+- **Per-staff working hours / shift template** — only date-by-date `StaffSchedule` exists; no recurring rota.
+- **Attendance / time clock, leave balance, leave requests.**
+- **Utilization %** (booked vs available), revenue generated, **retail sales**, **rebooking rate**, **customer retention** — all derivable, none surfaced.
+- **Service eligibility gated by certification.**
+
+### Missing Hospitality Information
+- **Customer requests/preference counts** ("32 clients request Anjali"), favorite-of-VIPs flag, languages spoken.
+
+### Missing Intelligence
+- Performance trend (rising/declining), rebooking-rate vs team average, retail attach rate, no-show rate of their bookings, "coaching" signal — explicitly the team's stated "coach, not surveil" framing, currently unmodeled.
+
+### Recommended Final Profile Layout
+1. **Header:** photo, name, role, employment type, status, joining date, tenure.
+2. **Capabilities:** services offered (+overrides), skills, certifications with expiry alerts.
+3. **Schedule:** working hours/rota, leave balance, attendance, upcoming time off.
+4. **Performance (manager view):** revenue, utilization, rebooking rate, retail attach, retention, vs-team and vs-target.
+5. **HR:** emergency contact, documents, internal notes, commission rules.
+
+---
+
+# 3. Service Profile
+
+### Current Depth Score: 55/100
+Solid commercial definition; weak on the *delivery* and *safety* reality of a salon service.
+
+### What exists today
+`name, description, durationMinutes, recommendedRebookWeeks, price, priceType, taxRate, depositRequired, depositAmount, category`, links to required products, required resources, eligible staff.
+
+### Missing Fields (stored)
+- **Prep / processing / finishing time split** — only one `durationMinutes`. (Time data lives in `ServiceSession`, but the *definition* has no phase breakdown, so the calendar can't schedule a stylist onto another client during a color's processing gap.)
+- **Buffer / turnaround time** (cleanup, room reset).
+- **Consultation required** flag, **patch test required** + validity window.
+- **Contraindications / warnings.**
+- **Add-on / linked-service opportunities.**
+- **Online-bookable** flag, **expected outcome** text, **required before/after photo** flag.
+- **Cost of service** (product consumption cost) for margin.
+- **Membership/package eligibility** flags (derivable, not declared on the service).
+
+### Missing Operational Information
+- Concurrent-capacity rules (can one stylist run two processing clients?), variant/add-on pricing, commission override per service, skill level required to perform.
+
+### Missing Hospitality Information
+- Expected results, aftercare instructions, "what to expect" description for the guest, retail products recommended post-service.
+
+### Missing Intelligence
+- Demand trend, rebooking rate per service, average actual vs scheduled duration (ServiceSession has the data — not fed back into the definition), margin per service, upsell-conversion rate.
+
+### Recommended Final Profile Layout
+1. **Commercial:** category, price (+variants/add-ons), tax, deposit, online-bookable.
+2. **Delivery:** prep/processing/finishing/buffer times, required resources, required products, eligible staff + skill level, concurrency rule.
+3. **Safety:** consultation/patch-test/contraindications, before/after photo requirement, consent.
+4. **Outcome:** expected results, aftercare, recommended retail, rebooking cycle.
+5. **Performance:** actual-vs-scheduled duration, margin, demand & rebooking trend.
+
+---
+
+# 4. Product & Inventory
+
+### Current Depth Score: 50/100
+Movement/audit/PO machinery is genuinely good; the **item master and procurement metadata** are thin.
+
+### What exists today
+**Product:** `name, description, sku, type (retail/consumable), price, costPrice, taxRate, category`. **InventoryItem:** `currentStock, minStock, maxStock, unit`. Plus stock movements, PO items, audit items.
+
+### Missing Fields (stored)
+- **Supplier entity** — POs store `supplierName` as a free string; no supplier master, contact, lead time, or terms.
+- **Brand**, **barcode** (only SKU), **image**.
+- **Reorder point** distinct from `minStock`, **reorder quantity**, **lead time**.
+- **Purchase unit vs consumption unit** + conversion (e.g., buy 1L, consume in ml) — only one `unit`.
+- **Expiry date / batch / lot** — absent; a real liability for clinics and color.
+- **Profit margin** (derivable from price−costPrice, not surfaced).
+- **Shelf location / bin.**
+
+### Missing Operational Information
+- Reorder alerts/automation, value-on-hand, stock aging, professional-use vs retail consumption split, supplier performance.
+
+### Missing Intelligence
+- Consumption forecast by booking demand, "weeks of cover" remaining, wastage rate (ServiceSession `InternalConsumption` tracks waste — not surfaced on the product), slow-mover/dead-stock flag, margin contribution.
+
+### Recommended Final Profile Layout
+1. **Identity:** name, brand, image, SKU, barcode, category, type.
+2. **Pricing & Margin:** cost, sell, margin %, tax.
+3. **Stock:** on-hand, value, min/reorder point/max, purchase unit ↔ consumption unit, weeks of cover.
+4. **Procurement:** supplier, lead time, last/next order, terms.
+5. **Compliance:** batch/lot, expiry, aging alerts.
+6. **Usage:** movement history, consumption vs retail, wastage rate.
+
+---
+
+# 5. Membership
+
+### Current Depth Score: 45/100 (plan modeling decent; owner reporting absent)
+`MembershipPlan` (billingCycle, price, validityDays, benefits with maxUsesPerCycle), `CustomerMembership` (status, dates, paidAmount, usages), recurring billing job. **But there is no aggregate/owner view modeled at all.**
+
+### Missing (owner-facing)
+- **Active / expired / paused / cancelled counts.**
+- **Revenue generated** (MRR/total), **renewal rate**, **churn**, **usage rate** (benefits used vs granted).
+- **Upcoming renewals** queue (and failed-renewal/dunning state).
+- **Most valuable plans**, **retention impact** (do members visit/spend more — derivable, not shown).
+
+### Missing Fields/Operational
+- Pause/freeze policy fields, upgrade/downgrade + proration, family/shared membership, real payment-method-on-file (billing is simulated), failed-payment status.
+
+### Missing Intelligence
+- At-risk-of-non-renewal signal, under-utilizing members (paid but not visiting), upsell-to-higher-tier candidates.
+
+### Recommended Owner View
+KPI strip (active members, MRR, renewal rate, usage rate) → **Upcoming renewals** (with at-risk flags) → **Plan performance** table (revenue, members, renewal rate, utilization) → **Member list** filterable by status/utilization.
+
+---
+
+# 6. Package
+
+### Current Depth Score: 45/100
+`PackageDefinition` (price, validityDays, services×sessionCount), `CustomerPackage` (status, dates, paidAmount), redemptions. Again, **no owner-level rollup.**
+
+### Missing (owner-facing)
+- **Purchasers count**, **sessions remaining** (aggregate + per customer), **expiry-risk queue** (paid sessions about to lapse = trust + revenue risk), **revenue generated**, **utilization %**, **popular services within packages**, **upsell opportunity** (near-exhausted → re-sell).
+
+### Missing Fields/Operational
+- Package transfer/sharing, partial-refund valuation on unused sessions, deferred-revenue tracking (liability of unredeemed sessions), per-session value.
+
+### Missing Intelligence
+- "Expiring with unused sessions" alert (the most actionable retention play in packages), low-utilization buyers, re-purchase candidates.
+
+### Recommended Owner View
+KPI strip (active packages, deferred revenue/liability, utilization) → **Expiry-risk queue** (customer, sessions left, days to expiry) → **Package performance** (revenue, buyers, utilization) → **Buyer list** with sessions-remaining and last-redemption.
+
+---
+
+# Cross-Cutting Verdict — What Stops It Feeling Like a Demo
+
+Three gaps repeat across every profile and are the real reason it reads "demo":
+
+1. **No communication preference / consent anywhere.** Every profile shows who the person is but not how (or whether) you're allowed to reach them. A salon OS lives and dies on reminders and rebooking — this must exist on Customer and Staff.
+
+2. **Derivable ≠ visible.** Outstanding balance, no-show count, rebooking status, revenue-per-staff, sessions-remaining, weeks-of-stock-cover, renewal queue — the data is all in the schema, but none of it is surfaced as a glanceable profile fact. **The single highest-leverage move is rolling up existing relations into the profile header.** This alone closes most of the perceived shallowness without new data capture.
+
+3. **No "owner glance" aggregate for Membership, Package, Inventory.** These three have transactional models but no summary view, so the owner can't answer "how's my membership program doing?" in five seconds.
+
+If AdoreU does only two things: **(a) add communication preference + consent + preferred-staff to Customer/Staff, and (b) surface the already-derivable rollups (balance, no-shows, rebooking, renewals, expiry-risk, weeks-of-cover) on every profile header** — the product stops feeling like a CRUD demo and starts feeling like a salon that actually knows its business.
