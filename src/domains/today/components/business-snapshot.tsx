@@ -107,3 +107,14 @@ export function SnapshotSkeleton() {
     </div>
   )
 }
+
+// ─── Empty State ─────────────────────────────────────────────────────────────
+
+export function SnapshotEmpty() {
+  return (
+    <div className="rounded-2xl border border-white/10 p-6 flex flex-col items-center justify-center text-center h-[300px]">
+      <h2 className="text-heading text-white">Upcoming appointments</h2>
+      <p className="text-body2 text-white/40 mt-2">No upcoming appointments in the next 7 days.</p>
+    </div>
+  )
+}
