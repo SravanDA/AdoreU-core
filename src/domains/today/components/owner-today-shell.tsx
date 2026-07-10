@@ -41,45 +41,51 @@ export async function OwnerTodayShell({ branchId }: OwnerTodayShellProps) {
 
   return (
     <main 
-      className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-[#000000] text-white font-sans antialiased flex flex-col"
-      aria-label="Today — Business Operating System"
+      className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-black text-white font-sans antialiased"
+      aria-label="Today — Business Dashboard"
     >
-      <div className="relative z-10 w-full min-h-screen flex flex-col">
-        {/* Section 1: Business Hero */}
-        {section1 && (
-          <Suspense fallback={<section aria-label={`${section1.name} (Loading)`} className="w-full"><section1.loadingComponent /></section>}>
-            <ServerWidgetResolver widget={section1} meta={meta} branchId={branchId} />
-          </Suspense>
-        )}
-
-        {/* Section 2: Today's Mission */}
-        {section2 && (
-          <Suspense fallback={<section aria-label={`${section2.name} (Loading)`} className="w-full"><section2.loadingComponent /></section>}>
-            <ServerWidgetResolver widget={section2} meta={meta} branchId={branchId} />
-          </Suspense>
-        )}
-
-        {/* Sections 3 & 4: Business Snapshot + Live Business (Side-by-side on desktop) */}
-        {(section3 || section4) && (
-          <div className="w-full grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/[0.04] border-t border-b border-white/[0.04]">
+      <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 py-8 md:px-10 md:py-10 lg:px-12 space-y-6">
+        
+        {/* Row 1: Recent Sales (left ~60%) + Upcoming Appointments (right ~40%) */}
+        {(section1 || section3) && (
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+            {section1 && (
+              <div className="md:col-span-3">
+                <Suspense fallback={<section aria-label={`${section1.name} (Loading)`}><section1.loadingComponent /></section>}>
+                  <ServerWidgetResolver widget={section1} meta={meta} branchId={branchId} />
+                </Suspense>
+              </div>
+            )}
             {section3 && (
-              <Suspense fallback={<section aria-label={`${section3.name} (Loading)`} className="w-full"><section3.loadingComponent /></section>}>
-                <ServerWidgetResolver widget={section3} meta={meta} branchId={branchId} />
+              <div className="md:col-span-2">
+                <Suspense fallback={<section aria-label={`${section3.name} (Loading)`}><section3.loadingComponent /></section>}>
+                  <ServerWidgetResolver widget={section3} meta={meta} branchId={branchId} />
+                </Suspense>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Row 2: Appointments Activity (left) + Today's Next Appointments (right) */}
+        {(section5 || section4) && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {section5 && (
+              <Suspense fallback={<section aria-label={`${section5.name} (Loading)`}><section5.loadingComponent /></section>}>
+                <ServerWidgetResolver widget={section5} meta={meta} branchId={branchId} />
               </Suspense>
             )}
-            
             {section4 && (
-              <Suspense fallback={<section aria-label={`${section4.name} (Loading)`} className="w-full"><section4.loadingComponent /></section>}>
+              <Suspense fallback={<section aria-label={`${section4.name} (Loading)`}><section4.loadingComponent /></section>}>
                 <ServerWidgetResolver widget={section4} meta={meta} branchId={branchId} />
               </Suspense>
             )}
           </div>
         )}
 
-        {/* Section 5: Opportunities */}
-        {section5 && (
-          <Suspense fallback={<section aria-label={`${section5.name} (Loading)`} className="w-full mt-8"><section5.loadingComponent /></section>}>
-            <ServerWidgetResolver widget={section5} meta={meta} branchId={branchId} />
+        {/* Row 3: Top Services + Top Team Member (handled by MissionZone internally) */}
+        {section2 && (
+          <Suspense fallback={<section aria-label={`${section2.name} (Loading)`}><section2.loadingComponent /></section>}>
+            <ServerWidgetResolver widget={section2} meta={meta} branchId={branchId} />
           </Suspense>
         )}
       </div>
@@ -123,7 +129,7 @@ async function ServerWidgetResolver({
   // 1. Error State
   if (isZoneError(zoneData)) {
     return (
-      <section aria-label={`${widget.name} (Error)`} className="my-4">
+      <section aria-label={`${widget.name} (Error)`}>
         <widget.errorComponent retry={() => {}} />
       </section>
     )
@@ -137,7 +143,7 @@ async function ServerWidgetResolver({
 
   if (isEmpty) {
     return (
-      <section aria-label={`${widget.name} (Empty)`} className="w-full h-full pt-8">
+      <section aria-label={`${widget.name} (Empty)`}>
         <widget.emptyComponent />
       </section>
     )
@@ -145,7 +151,7 @@ async function ServerWidgetResolver({
 
   // 3. Loaded State
   return (
-    <section aria-label={widget.name} className={widget.id === "floor" || widget.id === "snapshot" ? "w-full pt-8" : "w-full"}>
+    <section aria-label={widget.name}>
       <widget.component data={zoneData} phase={meta.dayPhase} />
     </section>
   )

@@ -225,7 +225,7 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="w-full sm:max-w-[760px] flex flex-row gap-0 h-full outline-none bg-transparent p-0 border-l border-white/10 shadow-2xl"
+        className="w-full sm:max-w-[760px] flex flex-row gap-0 h-full outline-none bg-black p-0 shadow-2xl border-l border-white/10"
       >
         {acting ? (
           <div className="w-full h-full flex flex-col items-center justify-center bg-black">

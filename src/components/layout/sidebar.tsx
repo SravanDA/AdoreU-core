@@ -289,7 +289,7 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
 
                   const linkClass = cn(
                     "relative flex items-center justify-center w-12 h-12 rounded-[16px] transition-all duration-200 group/icon outline-none bg-transparent",
-                    active ? "bg-white/[0.08]" : "hover:bg-white/[0.08]"
+                    active ? "bg-white/[0.10]" : "hover:bg-white/[0.06]"
                   )
 
                   return (
@@ -341,8 +341,16 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
         </nav>
 
         {/* Bottom Section: Help + User Avatar */}
-        <div className="flex items-center justify-center h-[60px] shrink-0 border-t border-white/15">
-          {/* Help icon removed */}
+        <div className="flex flex-col items-center gap-2 py-3 shrink-0 border-t border-white/10">
+          {/* Help Icon — Fresha has this at the very bottom */}
+          <Tooltip>
+            <TooltipTrigger render={
+              <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-white/[0.06] transition-all text-white/50 hover:text-white">
+                <HelpCircle className="w-[24px] h-[24px]" strokeWidth={1.75} />
+              </button>
+            } />
+            <TooltipContent side="right" sideOffset={12} className="bg-black text-white text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]">Help</TooltipContent>
+          </Tooltip>
           {/* User Avatar with Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -361,9 +369,9 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
               side="right"
               align="end"
               sideOffset={8}
-              className="w-56 bg-black border border-white/15 text-white rounded-[24px] shadow-2xl p-0"
+              className="w-56 bg-black border border-white/10 text-white rounded-[24px] shadow-2xl p-0"
             >
-              <div className="px-4 py-3 border-b border-white/15">
+              <div className="px-4 py-3 border-b border-white/10">
                 <p className="text-subtitle2 text-white truncate">{user?.fullName}</p>
                 <p className="text-caption2 text-white/40 truncate mt-0.5">{workspace?.name}</p>
               </div>

@@ -1,8 +1,8 @@
 "use client"
 
-// AdoreU — Live Business (Floor Zone)
-// Design: Clustered status bars. Progressive disclosure. No endless lists.
-// Rule: Default stays compact. Click expands. Never show fake graphics.
+// AdoreU — Today's Next Appointments (Fresha 1:1)
+// Design: "Today's next appointments" card — right column row 2.
+// Shows live floor status: Running, Waiting, Next Up as appointment items.
 
 import { useState } from "react"
 import type {
@@ -12,161 +12,23 @@ import type {
   FloorWaiting,
 } from "../types/owner-today.types"
 import { cn } from "@/lib/utils"
-import { ChevronDown, Clock, Sparkles, Zap } from "lucide-react"
+import { Clock } from "lucide-react"
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
-function getFlags(flags: string[]) {
-  if (!flags || flags.length === 0) return null
-
-  return (
-    <div className="flex gap-1 ml-2">
-      {flags.includes("vip") && (
-        <span className="bg-[#E8FF37]/20 text-[#E8FF37] text-[9px] uppercase tracking-widest font-bold px-1.5 py-0.5 rounded">
-          VIP
-        </span>
-      )}
-      {flags.includes("birthday") && (
-        <span className="bg-purple-500/20 text-purple-400 text-[9px] uppercase tracking-widest font-bold px-1.5 py-0.5 rounded">
-          B-DAY
-        </span>
-      )}
-      {flags.includes("first_timer") && (
-        <span className="bg-blue-500/20 text-blue-400 text-[9px] uppercase tracking-widest font-bold px-1.5 py-0.5 rounded">
-          NEW
-        </span>
-      )}
-    </div>
-  )
+function StatusDot({ color }: { color: string }) {
+  return <div className={cn("w-2 h-2 rounded-full shrink-0", color)} />
 }
 
-function getStaffSummary(staff: FloorData["staff"]) {
-  const ready = staff.filter((s) => s.status === "ready").length
-  const busy = staff.filter((s) => s.status === "in_service").length
-  const breakTime = staff.filter((s) => s.status === "break").length
-
-  const parts = []
-  if (ready > 0) parts.push(<span key="r" className="text-[#4ADE80]">Ready: {ready}</span>)
-  if (busy > 0) parts.push(<span key="b" className="text-white/60">Busy: {busy}</span>)
-  if (breakTime > 0) parts.push(<span key="br" className="text-[#FBBF24]">Break: {breakTime}</span>)
-
-  if (parts.length === 0) return <span className="text-white/40">No staff on floor</span>
-
-  return (
-    <div className="flex items-center gap-2">
-      {parts.reduce((prev, curr) => (
-        <>{prev}<span className="text-white/20">·</span>{curr}</>
-      ))}
-    </div>
-  )
-}
-
-// ─── Block Bar Component ────────────────────────────────────────────────────
-
-function BlockBar({
-  count,
-  colorClass,
-  maxBlocks = 12,
-}: {
-  count: number
-  colorClass: string
-  maxBlocks?: number
-}) {
-  const displayCount = Math.min(count, maxBlocks)
-  
-  if (count === 0) {
-    return <span className="text-[12px] text-white/20 font-mono tracking-widest ml-3">---</span>
+function FlagBadge({ flag }: { flag: string }) {
+  const styles: Record<string, string> = {
+    vip: "bg-[#E8FF37]/15 text-[#E8FF37]",
+    birthday: "bg-purple-500/15 text-purple-400",
+    first_timer: "bg-blue-500/15 text-blue-400",
   }
-
+  const labels: Record<string, string> = { vip: "VIP", birthday: "B-Day", first_timer: "New" }
   return (
-    <div className="flex items-center gap-0.5 ml-3">
-      {Array.from({ length: displayCount }).map((_, i) => (
-        <div
-          key={i}
-          className={cn("w-1.5 h-3.5 rounded-[1px] opacity-90", colorClass)}
-        />
-      ))}
-      {count > maxBlocks && (
-        <span className="text-[10px] text-white/40 ml-1 font-semibold">+{count - maxBlocks}</span>
-      )}
-    </div>
-  )
-}
-
-// ─── Collapsible Cluster ────────────────────────────────────────────────────
-
-function Cluster<T>({
-  label,
-  count,
-  colorClass,
-  items,
-  renderItem,
-}: {
-  label: string
-  count: number
-  colorClass: string
-  items: T[]
-  renderItem: (item: T, idx: number) => React.ReactNode
-}) {
-  const [isExpanded, setIsExpanded] = useState(false)
-
-  if (count === 0) {
-    return (
-      <div className="flex items-center py-3 border-b border-white/[0.04] opacity-40">
-        <div className="w-[80px] shrink-0">
-          <span className="text-[12px] text-white/50 font-semibold uppercase tracking-[0.1em]">
-            {label}
-          </span>
-        </div>
-        <BlockBar count={0} colorClass={colorClass} />
-        <span className="text-[14px] text-white/30 font-medium ml-auto">0</span>
-      </div>
-    )
-  }
-
-  return (
-    <div className="border-b border-white/[0.04]">
-      {/* Header Row */}
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center py-3 hover:bg-white/[0.02] transition-colors rounded-lg -mx-2 px-2 group"
-      >
-        <div className="w-[80px] shrink-0 text-left">
-          <span className="text-[12px] text-white/70 font-semibold uppercase tracking-[0.1em]">
-            {label}
-          </span>
-        </div>
-        
-        <BlockBar count={count} colorClass={colorClass} />
-        
-        <div className="ml-auto flex items-center gap-3">
-          <span className="text-[14px] text-white font-semibold">{count}</span>
-          <ChevronDown
-            className={cn(
-              "w-4 h-4 text-white/30 transition-transform duration-200",
-              isExpanded && "rotate-180"
-            )}
-          />
-        </div>
-      </button>
-
-      {/* Expanded Content */}
-      <div
-        className={cn(
-          "overflow-hidden transition-all duration-300 ease-out-quart",
-          isExpanded ? "max-h-[800px] opacity-100 mb-4" : "max-h-0 opacity-0"
-        )}
-      >
-        <div className="pl-[88px] flex flex-col gap-1 mt-1 pr-2">
-          {items.slice(0, 4).map(renderItem)}
-          {items.length > 4 && (
-            <div className="text-[11px] text-white/40 font-medium uppercase tracking-widest pt-2 pl-2">
-              + {items.length - 4} more
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <span className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded", styles[flag] || "bg-white/10 text-white/50")}>
+      {labels[flag] || flag}
+    </span>
   )
 }
 
@@ -175,118 +37,94 @@ function Cluster<T>({
 export function FloorStatus({ data, phase }: { data: FloorData; phase: DayPhase }) {
   if (phase === "closing") return null
 
-  const lateWaiting = data.waiting.filter((w) => w.waitingMinutes > 15)
-  const normalWaiting = data.waiting.filter((w) => w.waitingMinutes <= 15)
+  // Combine all appointments into a single list with status labels
+  const allItems: { id: string; name: string; staff: string; time?: string; status: string; statusColor: string; detail: string; flags: string[] }[] = [
+    ...data.inService.map(apt => ({
+      id: apt.id || `in-${apt.customerName}`,
+      name: apt.customerName,
+      staff: apt.staffName || "",
+      time: apt.time,
+      status: "In Service",
+      statusColor: "bg-[#4ADE80]",
+      detail: apt.elapsedMinutes !== undefined && apt.totalMinutes ? `${apt.elapsedMinutes}/${apt.totalMinutes}min` : apt.serviceName || "",
+      flags: apt.flags || [],
+    })),
+    ...data.waiting.map(w => ({
+      id: w.id || `wait-${w.customerName}`,
+      name: w.customerName,
+      staff: w.assignedStaff || "",
+      time: undefined as string | undefined,
+      status: w.waitingMinutes > 15 ? "Late" : "Waiting",
+      statusColor: w.waitingMinutes > 15 ? "bg-[#F87171]" : "bg-[#FBBF24]",
+      detail: `${w.waitingMinutes}min wait`,
+      flags: w.flags || [],
+    })),
+    ...data.nextUp.map(apt => ({
+      id: apt.id || `next-${apt.customerName}`,
+      name: apt.customerName,
+      staff: apt.staffName || "",
+      time: apt.time,
+      status: "Next Up",
+      statusColor: "bg-white/40",
+      detail: apt.serviceName || "",
+      flags: apt.flags || [],
+    })),
+  ]
 
   return (
-    <div className="w-full px-6 pb-6 md:px-10 md:pb-8 lg:px-12" aria-label="Live Business">
-      <p className="text-[10px] text-white/25 font-semibold uppercase tracking-[0.18em] mb-4">
-        Live Business
-      </p>
+    <div
+      className="rounded-2xl border border-white/10 p-6"
+      aria-label="Today's next appointments"
+    >
+      <h2 className="text-heading text-white">Today&apos;s next appointments</h2>
+      <p className="text-caption2 text-white/40 mt-0.5">Live floor status</p>
 
-      <div className="bg-white/[0.015] border border-white/[0.05] rounded-xl p-4 md:p-6">
-        
-        {/* Running */}
-        <Cluster
-          label="Running"
-          count={data.inService.length}
-          colorClass="bg-[#4ADE80]"
-          items={data.inService}
-          renderItem={(apt: FloorAppointment, idx) => (
-            <div key={apt.id || idx} className="flex items-center justify-between py-2 border-b border-white/[0.03] last:border-0 group">
-              <div className="flex items-center">
-                <span className="text-[13px] text-white/90 font-medium">{apt.customerName}</span>
-                {getFlags(apt.flags)}
+      <div className="mt-5 space-y-0">
+        {allItems.length === 0 ? (
+          <p className="text-body2 text-white/40 py-8 text-center">No live operations</p>
+        ) : (
+          allItems.map((item, i) => (
+            <div
+              key={item.id}
+              className={cn(
+                "flex items-center gap-3 py-3",
+                i < allItems.length - 1 && "border-b border-white/[0.06]"
+              )}
+            >
+              <StatusDot color={item.statusColor} />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-subtitle2 text-white truncate">{item.name}</span>
+                  {item.flags.map(f => <FlagBadge key={f} flag={f} />)}
+                </div>
+                <p className="text-caption2 text-white/40 mt-0.5">
+                  {item.staff}{item.detail ? ` · ${item.detail}` : ""}
+                </p>
               </div>
-              <div className="flex items-center gap-3 text-[12px]">
-                <span className="text-white/40">{apt.staffName}</span>
-                {apt.elapsedMinutes !== undefined && apt.totalMinutes && (
-                  <span className="text-[#4ADE80] font-medium tabular-nums min-w-[40px] text-right">
-                    {apt.elapsedMinutes}/{apt.totalMinutes}m
-                  </span>
+              <div className="shrink-0 text-right">
+                <span className="text-caption2 text-white/50">{item.status}</span>
+                {item.time && (
+                  <p className="text-caption2 text-white/30">{item.time}</p>
                 )}
               </div>
             </div>
-          )}
-        />
-
-        {/* Late */}
-        {lateWaiting.length > 0 && (
-          <Cluster
-            label="Late"
-            count={lateWaiting.length}
-            colorClass="bg-[#F87171]"
-            items={lateWaiting}
-            renderItem={(w: FloorWaiting, idx) => (
-              <div key={w.id || idx} className="flex items-center justify-between py-2 border-b border-white/[0.03] last:border-0">
-                <div className="flex items-center">
-                  <span className="text-[13px] text-white/90 font-medium">{w.customerName}</span>
-                  {getFlags(w.flags)}
-                </div>
-                <div className="flex items-center gap-3 text-[12px]">
-                  <span className="text-white/40">{w.assignedStaff}</span>
-                  <span className="text-[#F87171] font-medium tabular-nums flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> {w.waitingMinutes}m
-                  </span>
-                </div>
-              </div>
-            )}
-          />
+          ))
         )}
+      </div>
 
-        {/* Waiting */}
-        <Cluster
-          label="Waiting"
-          count={normalWaiting.length}
-          colorClass="bg-[#FBBF24]"
-          items={normalWaiting}
-          renderItem={(w: FloorWaiting, idx) => (
-            <div key={w.id || idx} className="flex items-center justify-between py-2 border-b border-white/[0.03] last:border-0">
-              <div className="flex items-center">
-                <span className="text-[13px] text-white/90 font-medium">{w.customerName}</span>
-                {getFlags(w.flags)}
-              </div>
-              <div className="flex items-center gap-3 text-[12px]">
-                <span className="text-white/40">{w.assignedStaff}</span>
-                <span className="text-[#FBBF24] font-medium tabular-nums flex items-center gap-1">
-                  <Clock className="w-3 h-3" /> {w.waitingMinutes}m
-                </span>
-              </div>
-            </div>
-          )}
-        />
-
-        {/* Next Up */}
-        <Cluster
-          label="Next Up"
-          count={data.nextUp.length}
-          colorClass="bg-white/40"
-          items={data.nextUp}
-          renderItem={(apt: FloorAppointment, idx) => (
-            <div key={apt.id || idx} className="flex items-center justify-between py-2 border-b border-white/[0.03] last:border-0">
-              <div className="flex items-center">
-                <span className="text-[13px] text-white/90 font-medium">{apt.customerName}</span>
-                {getFlags(apt.flags)}
-              </div>
-              <div className="flex items-center gap-3 text-[12px]">
-                <span className="text-white/40">{apt.serviceName}</span>
-                <span className="text-white/60 font-medium">{apt.time}</span>
-              </div>
-            </div>
-          )}
-        />
-
-        {/* Staff Summary Footer */}
-        <div className="mt-4 pt-4 border-t border-white/[0.04] flex items-center justify-between">
-          <span className="text-[12px] text-white/50 font-semibold uppercase tracking-[0.1em]">
-            Staff
-          </span>
-          <div className="text-[12px] font-medium">
-            {getStaffSummary(data.staff)}
+      {/* Staff Summary Footer */}
+      {data.staff.length > 0 && (
+        <div className="mt-4 pt-4 border-t border-white/[0.06] flex items-center justify-between">
+          <span className="text-caption2 text-white/40">Staff on floor</span>
+          <div className="flex items-center gap-3 text-caption2">
+            <span className="text-[#4ADE80]">{data.staff.filter(s => s.status === "ready").length} Ready</span>
+            <span className="text-white/50">{data.staff.filter(s => s.status === "in_service").length} Busy</span>
+            {data.staff.filter(s => s.status === "break").length > 0 && (
+              <span className="text-[#FBBF24]">{data.staff.filter(s => s.status === "break").length} Break</span>
+            )}
           </div>
         </div>
-
-      </div>
+      )}
     </div>
   )
 }
@@ -295,24 +133,19 @@ export function FloorStatus({ data, phase }: { data: FloorData; phase: DayPhase 
 
 export function FloorSkeleton() {
   return (
-    <div className="w-full px-6 pb-6 md:px-10 md:pb-8 lg:px-12" aria-hidden="true">
-      <div className="adu-shimmer h-3 w-24 rounded mb-4" />
-      <div className="bg-white/[0.015] border border-white/[0.05] rounded-xl p-4 md:p-6 space-y-4">
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="flex items-center justify-between py-2 border-b border-white/[0.03] last:border-0">
-            <div className="adu-shimmer h-4 w-16 rounded" />
-            <div className="flex items-center gap-1">
-              <div className="adu-shimmer h-3.5 w-1.5 rounded-[1px]" />
-              <div className="adu-shimmer h-3.5 w-1.5 rounded-[1px]" />
-              <div className="adu-shimmer h-3.5 w-1.5 rounded-[1px]" />
+    <div className="rounded-2xl border border-white/10 p-6" aria-hidden="true">
+      <div className="adu-shimmer h-6 w-52 rounded-md" />
+      <div className="adu-shimmer h-4 w-24 rounded-md mt-1" />
+      <div className="space-y-3 mt-5">
+        {[1, 2, 3, 4].map(i => (
+          <div key={i} className="flex items-center gap-3">
+            <div className="adu-shimmer w-2 h-2 rounded-full" />
+            <div className="flex-1 space-y-1">
+              <div className="adu-shimmer h-4 w-28 rounded-md" />
+              <div className="adu-shimmer h-3 w-36 rounded-md" />
             </div>
-            <div className="adu-shimmer h-4 w-4 rounded ml-auto" />
           </div>
         ))}
-        <div className="mt-4 pt-4 border-t border-white/[0.04] flex justify-between">
-          <div className="adu-shimmer h-4 w-12 rounded" />
-          <div className="adu-shimmer h-4 w-32 rounded" />
-        </div>
       </div>
     </div>
   )
@@ -322,13 +155,10 @@ export function FloorSkeleton() {
 
 export function FloorEmpty() {
   return (
-    <div className="w-full px-6 pb-6 md:px-10 md:pb-8 lg:px-12">
-      <p className="text-[10px] text-white/25 font-semibold uppercase tracking-[0.18em] mb-4">
-        Live Business
-      </p>
-      <div className="bg-white/[0.015] border border-white/[0.05] rounded-xl p-6 text-center">
-        <p className="text-[13px] text-white/40">No live operations currently.</p>
-      </div>
+    <div className="rounded-2xl border border-white/10 p-6">
+      <h2 className="text-heading text-white">Today&apos;s next appointments</h2>
+      <p className="text-caption2 text-white/40 mt-0.5">Live floor status</p>
+      <p className="text-body2 text-white/40 py-8 text-center mt-4">No live operations currently</p>
     </div>
   )
 }

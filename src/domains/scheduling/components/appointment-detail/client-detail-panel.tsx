@@ -12,7 +12,7 @@ interface Props {
 export function ClientDetailPanel({ customer }: Props) {
   if (!customer) {
     return (
-      <div className="w-[320px] bg-adu-background border-r border-white/10 shrink-0 h-full flex flex-col items-center justify-center pt-8 px-8 z-50">
+      <div className="w-[320px] bg-transparent border-r border-white/10 shrink-0 h-full flex flex-col items-center justify-center pt-8 px-8 z-50">
         <div className="w-[88px] h-[88px] rounded-full bg-white/[0.02] flex items-center justify-center mb-6 border border-white/10 shadow-lg relative">
           <div className="absolute inset-0 rounded-full bg-[#5C45FD]/5 blur-xl"></div>
           <div className="w-12 h-12 rounded-full bg-[#5C45FD]/10 flex items-center justify-center border border-[#5C45FD]/20 relative z-10">
@@ -43,7 +43,7 @@ export function ClientDetailPanel({ customer }: Props) {
     : "?"
 
   return (
-    <div className="w-[320px] bg-adu-background border-r border-white/10 shrink-0 h-full flex flex-col pt-16 px-6 pb-6 overflow-y-auto hide-scrollbar z-50">
+    <div className="w-[320px] bg-transparent border-r border-white/10 shrink-0 h-full flex flex-col pt-16 px-6 pb-6 overflow-y-auto hide-scrollbar z-50">
       
       {/* Top Profile Section */}
       <div className="flex flex-col items-center text-center mt-12 mb-8">

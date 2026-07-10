@@ -584,7 +584,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
   return (
     <div className="flex flex-col h-full w-full min-h-0">
       {/* ─── Header ─────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/15 bg-black shrink-0">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black shrink-0">
         {/* Left Side Controls */}
         <div className="flex items-center gap-3">
           <Button
@@ -622,7 +622,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                 {(viewMode === "day" ? dayStaffId : weekStaffId) === "all" ? "All team" : staff.find(s => s.id === (viewMode === "day" ? dayStaffId : weekStaffId))?.fullName || "All team"}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="bg-black border border-white/15 rounded-[20px]">
+            <SelectContent className="bg-black border border-white/10 rounded-[20px]">
               <SelectItem value="all" className="rounded-[16px] hover:bg-white/5">All team</SelectItem>
               {staff.map(s => (
                 <SelectItem key={s.id} value={s.id} className="rounded-[16px] hover:bg-white/5">{s.fullName}</SelectItem>
@@ -641,7 +641,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
               <Button className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors outline-none cursor-pointer"> <Settings className="w-[18px] h-[18px]" strokeWidth={1.5} />
               </Button>
             } />
-            <DropdownMenuContent align="end" className="w-48 bg-black border border-white/15 rounded-[20px] p-1.5 shadow-2xl">
+            <DropdownMenuContent align="end" className="w-48 bg-black border border-white/10 rounded-[20px] p-1.5 shadow-2xl">
               <DropdownMenuLabel>Row Height</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuRadioGroup value={density} onValueChange={(v) => setDensity(v as DensityMode)}>
@@ -685,7 +685,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                 {viewMode === "day" ? "Day" : "Week"}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="bg-black border border-white/15 rounded-[20px] min-w-[120px]">
+            <SelectContent className="bg-black border border-white/10 rounded-[20px] min-w-[120px]">
               <SelectItem value="day" className="rounded-[16px] hover:bg-white/5">Day</SelectItem>
               <SelectItem value="week" className="rounded-[16px] hover:bg-white/5">Week</SelectItem>
             </SelectContent>
@@ -720,7 +720,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
         ) : (
           <div className="relative mt-2" style={{ minWidth: `${totalMinWidth}px` }}>
             {/* Column headers */}
-            <div className="flex items-center sticky top-0 z-30 bg-black border-b border-white/15">
+            <div className="flex items-center sticky top-0 z-30 bg-black border-b border-white/10">
               {/* Top-left corner spacer to cover time labels when scrolling down */}
               <div className="shrink-0 bg-adu-background z-40 self-stretch" style={{ width: `${TIME_COL_WIDTH}px` }} />
               {viewMode === "day" ? (
@@ -801,12 +801,12 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                         {hour === 24 ? "12 AM" : hour > 12 ? `${hour - 12} PM` : hour === 12 ? "12 PM" : `${hour} AM`}
                       </span>
                     </div>
-                    <div className="flex-1 border-t border-white/20 relative">
+                    <div className="flex-1 border-t border-white/10 relative">
                       {snapInterval === 15 && (
                         <>
-                          <div className="absolute left-0 right-0 border-t border-white/10 border-dotted" style={{ top: "25%" }} />
-                          <div className="absolute left-0 right-0 border-t border-white/10 border-dotted" style={{ top: "50%" }} />
-                          <div className="absolute left-0 right-0 border-t border-white/10 border-dotted" style={{ top: "75%" }} />
+                          <div className="absolute left-0 right-0 border-t border-white/[0.06] border-dotted" style={{ top: "25%" }} />
+                          <div className="absolute left-0 right-0 border-t border-white/[0.06] border-dotted" style={{ top: "50%" }} />
+                          <div className="absolute left-0 right-0 border-t border-white/[0.06] border-dotted" style={{ top: "75%" }} />
                         </>
                       )}
                       {snapInterval === 30 && (

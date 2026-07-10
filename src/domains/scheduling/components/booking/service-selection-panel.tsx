@@ -98,7 +98,7 @@ export function ServiceSelectionPanel({
   const formattedTime = format(baseStartTime, "h:mma").toLowerCase()
 
   return (
-    <div className="w-[400px] h-full flex flex-col bg-transparent border-l border-white/5 relative shrink-0">
+    <div className="w-[400px] h-full flex flex-col bg-transparent border-l border-white/10 relative shrink-0">
       
       {/* Top Close Button (Floating outside or top right) */}
       <Button 
@@ -109,7 +109,7 @@ export function ServiceSelectionPanel({
       {isSummaryView ? (
         // STATE 1: SUMMARY VIEW
         <div className="flex-1 flex flex-col h-full overflow-hidden">
-          <div className="p-6 pb-4 border-b border-white/5">
+          <div className="p-6 pb-4 border-b border-white/10">
             <Button className="flex items-center gap-2 text-h4 hover:opacity-80 transition-opacity"> {formattedDate} <ChevronDown className="w-5 h-5 text-white/60" />
             </Button>
             <p className="text-body2 text-white/60 mt-1">
@@ -194,14 +194,14 @@ export function ServiceSelectionPanel({
             </div>
 
             <div className="flex items-center gap-3">
-              <Button className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/[0.02] flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.08] transition-all"> <MoreHorizontal className="w-5 h-5" />
+              <Button className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 transition-all"> <MoreHorizontal className="w-5 h-5" />
               </Button>
               <Button 
                 onClick={onCheckout}
                 disabled={!selectedCustomer}
-                className="flex-1 h-14 rounded-full border border-white/10 bg-white/[0.02] flex items-center justify-center text-caption2 uppercase tracking-widest font-semibold text-white/80 hover:text-white hover:bg-white/[0.08] transition-all disabled:opacity-50 disabled:cursor-not-allowed" > Checkout </Button> <Button onClick={onSave} disabled={!selectedCustomer} className="flex-1 h-14 rounded-full bg-white flex items-center justify-center text-caption2 uppercase tracking-widest font-bold hover:bg-gray-200 transition-all active:scale-95 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" > Save </Button> </div> </div> </div> ) : !selectedCustomer ? ( /* STATE 3: REQUIRE CUSTOMER SELECTION */ 
+                className="flex-1 h-14 rounded-full border border-white/10 bg-white/10 flex items-center justify-center text-caption2 uppercase tracking-widest font-semibold text-white/80 hover:text-white hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed" > Checkout </Button> <Button onClick={onSave} disabled={!selectedCustomer} className="flex-1 h-14 rounded-full bg-[#006AFE] flex items-center justify-center text-caption2 uppercase tracking-widest font-bold hover:bg-[#006AFE]/90 transition-all active:scale-95 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" > Save </Button> </div> </div> </div> ) : !selectedCustomer ? ( /* STATE 3: REQUIRE CUSTOMER SELECTION */ 
         <div className="flex-1 flex flex-col items-center justify-center h-full px-8"> 
-          <div className="w-[88px] h-[88px] rounded-full bg-white/[0.02] flex items-center justify-center mb-6 border border-white/10 shadow-lg relative">
+          <div className="w-[88px] h-[88px] rounded-full bg-white/10 flex items-center justify-center mb-6 border border-white/10 shadow-lg relative">
             <div className="absolute inset-0 rounded-full bg-[#5C45FD]/5 blur-xl"></div>
             <div className="w-12 h-12 rounded-full bg-[#5C45FD]/10 flex items-center justify-center border border-[#5C45FD]/20 relative z-10">
               <User className="w-5 h-5 text-[#8271FF]" />
@@ -219,7 +219,7 @@ export function ServiceSelectionPanel({
             <h2 className="text-h6 text-white mb-6">Select a service</h2>
             <div className={cn(
               "relative flex items-center w-full h-12 rounded-[12px] border border-white/10 bg-white/[0.03] transition-colors",
-              searchFocused ? "border-[#5C45FD] ring-1 ring-[#5C45FD]" : "hover:border-white/20"
+              searchFocused ? "border-[#006AFE] ring-1 ring-[#006AFE]" : "hover:border-white/20"
             )}>
               <Search className="absolute left-3.5 w-5 h-5 text-white/40" />
               <input

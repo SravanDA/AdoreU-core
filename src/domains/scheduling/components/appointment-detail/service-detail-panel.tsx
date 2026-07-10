@@ -43,9 +43,9 @@ export function ServiceDetailPanel({ appointment, onClose, onCheckout, onAction,
   }
 
   return (
-    <div className="flex-1 bg-adu-background flex flex-col relative h-full">
+    <div className="flex-1 bg-black flex flex-col relative h-full">
       {/* Top Header */}
-      <div className="p-6 pb-6 bg-adu-primary flex flex-col gap-4">
+      <div className="p-6 pb-6 bg-black flex flex-col gap-4">
         <div className="flex justify-between items-start">
           <div className="flex flex-col">
             <h2 className="text-[28px] font-semibold text-white tracking-tight flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
@@ -89,7 +89,7 @@ export function ServiceDetailPanel({ appointment, onClose, onCheckout, onAction,
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto px-6 py-6 hide-scrollbar bg-adu-background">
+      <div className="flex-1 overflow-y-auto px-6 py-6 hide-scrollbar bg-black">
         
         {/* Client Info */}
         <div className="mb-8">

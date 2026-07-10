@@ -35,6 +35,7 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
   const [quickSaleOpen, setQuickSaleOpen] = useState(false)
   const [insightsOpen, setInsightsOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   // Sub-navigation state
   const [subNavItem, setSubNavItem] = useState<NavItemConfig | null>(null)
@@ -109,6 +110,7 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onQuickSale={() => setQuickSaleOpen(true)}
           onInsightsOpen={() => setInsightsOpen(true)}
           onNotificationsOpen={() => setNotificationsOpen(true)}
+          onSearchOpen={() => setSearchOpen(true)}
         />
 
         <div className="flex flex-1 overflow-hidden">

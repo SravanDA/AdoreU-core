@@ -47,7 +47,7 @@ export function ClientSelectionPanel({ customers, selectedCustomer, onSelectCust
   // STATE 1: Client is Selected
   if (selectedCustomer) {
     return (
-      <div className="w-[320px] transition-all duration-300 ease-in-out h-full flex flex-col border-r border-white/5 bg-transparent shrink-0">
+      <div className="w-[320px] transition-all duration-300 ease-in-out h-full flex flex-col border-r border-white/10 bg-transparent shrink-0">
         <div className="flex-1 flex flex-col p-6 items-center">
           {/* Avatar Header */}
           <div className="flex flex-col items-center mb-6 pt-8 w-full">
@@ -97,7 +97,7 @@ export function ClientSelectionPanel({ customers, selectedCustomer, onSelectCust
   // STATE 2: Empty Initial State (Just circular button)
   if (!isSearchActive) {
     return (
-      <div className="w-[200px] transition-all duration-300 ease-in-out h-full flex flex-col items-center justify-start pt-16 border-r border-white/5 bg-transparent shrink-0">
+      <div className="w-[200px] transition-all duration-300 ease-in-out h-full flex flex-col items-center justify-start pt-16 border-r border-white/10 bg-transparent shrink-0">
         <Button 
           onClick={() => setIsSearchActive(true)}
           className="w-[72px] h-[72px] rounded-full bg-[#1E1B38] hover:bg-[#28244A] flex items-center justify-center text-[#8271FF] transition-colors mb-5"
@@ -112,12 +112,12 @@ export function ClientSelectionPanel({ customers, selectedCustomer, onSelectCust
 
   // STATE 3: Search / Selection State
   return (
-    <div className="w-[320px] transition-all duration-300 ease-in-out h-full flex flex-col border-r border-white/5 bg-transparent shrink-0">
+    <div className="w-[320px] transition-all duration-300 ease-in-out h-full flex flex-col border-r border-white/10 bg-transparent shrink-0">
       <div className="p-6 pb-2 flex-shrink-0">
         <h2 className="text-h6 text-white mb-4">Select a client</h2>
         <div className={cn(
           "relative flex items-center w-full h-12 rounded-[12px] border border-white/10 bg-white/[0.03] transition-colors",
-          searchFocused ? "border-[#5C45FD] ring-1 ring-[#5C45FD]" : "hover:border-white/20"
+          searchFocused ? "border-[#006AFE] ring-1 ring-[#006AFE]" : "hover:border-white/20"
         )}>
           <Search className="absolute left-3.5 w-5 h-5 text-white/40" />
           <input

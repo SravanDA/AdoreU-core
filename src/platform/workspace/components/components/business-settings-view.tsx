@@ -95,7 +95,7 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
             {SETTINGS_CARDS.map(card => (
               <Card 
                 key={card.id} 
-                className="cursor-pointer hover:bg-white/[0.08] transition-colors bg-black border-white/15 rounded-[24px] flex flex-col h-full"
+                className="cursor-pointer hover:bg-white/[0.08] transition-colors bg-black border-white/10 rounded-[24px] flex flex-col h-full"
                 onClick={() => setActiveItem(card.id)}
               >
                 <CardHeader className="flex-1">
@@ -111,10 +111,10 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
         )}
 
         {/* Sign Out Action at Bottom of Settings */}
-        <div className="mt-20 pt-8 border-t border-white/15 max-w-[200px]">
+        <div className="mt-20 pt-8 border-t border-white/10 max-w-[200px]">
           <button 
             onClick={onSignOut}
-            className="w-full py-2.5 px-4 rounded-full border border-white/20 hover:bg-white transition-colors text-sm font-semibold !"
+            className="w-full py-2.5 px-4 rounded-full border border-white/10 hover:bg-white transition-colors text-sm font-semibold text-white hover:text-black"
           >
             Sign Out
           </button>

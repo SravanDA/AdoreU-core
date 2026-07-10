@@ -119,7 +119,7 @@ export function CustomerListView() {
   ]
 
   return (
-    <div className="flex h-full bg-[#0a0a0a]">
+    <div className="flex h-full bg-black">
       {/* Sub Navigation Sidebar */}
       <div className="w-[240px] shrink-0 border-r border-white/10 bg-black pt-6 px-3 flex flex-col gap-4">
         <h2 className="text-[20px] font-bold text-white px-3 tracking-tight">Clients</h2>

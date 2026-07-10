@@ -60,7 +60,7 @@ export function PosRightPanel({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-transparent relative border-l border-white/10">
+    <div className="flex-1 flex flex-col h-full bg-transparent relative">
       {/* Top: Selected Client Block */}
       <div className="p-6 pb-4 shrink-0 z-10 border-b border-white/5">
         <div className="flex items-center justify-between">

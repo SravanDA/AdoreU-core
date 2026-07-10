@@ -222,11 +222,11 @@ export function BookAppointmentSheet({
           className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 border-none shadow-2xl justify-end !w-full"
         >
         {loading ? (
-          <div className="w-[720px] h-full flex flex-col items-center justify-center bg-black border-l border-white/10 shadow-2xl">
+          <div className="w-[720px] h-full flex flex-col items-center justify-center bg-black shadow-2xl">
             <Loader2 className="w-6 h-6 animate-spin text-white/50" />
           </div>
         ) : (
-          <div className="flex h-full bg-black border-l border-white/10 shadow-2xl">
+          <div className="flex h-full bg-black shadow-2xl">
             <ClientSelectionPanel 
               customers={customers}
               selectedCustomer={selectedCustomer}
