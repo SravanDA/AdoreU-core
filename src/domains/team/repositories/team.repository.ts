@@ -8,6 +8,8 @@ import type {
   TeamListFilters,
   CreateScheduleInput,
   CreateCommissionRuleInput,
+  CreateStaffCertificationInput,
+  UpdateStaffServiceInput
 } from "../types/team.types"
 
 const ACTIVE_MEMBER = { deletedAt: null }
@@ -168,7 +170,7 @@ export const teamRepository = {
     })
   },
 
-  async updateStaffServices(workspaceId: string, staffId: string, services: { serviceId: string, durationOverride?: number | null, priceOverride?: number | null }[]) {
+  async updateStaffServices(workspaceId: string, staffId: string, services: UpdateStaffServiceInput[]) {
     return db.$transaction(async (tx) => {
       await tx.staffService.deleteMany({ where: { workspaceId, staffId } })
       
@@ -180,12 +182,39 @@ export const teamRepository = {
             serviceId: s.serviceId,
             durationOverride: s.durationOverride ?? null,
             priceOverride: s.priceOverride ?? null,
+            skillLevel: s.skillLevel,
+            priority: s.priority,
+            confidenceScore: s.confidenceScore,
+            isSpecialty: s.isSpecialty
           }))
         })
       }
       
       return tx.staffService.findMany({ where: { workspaceId, staffId }, include: { service: true } })
     })
+  },
+
+  // ─── Certifications ───────────────────────────────────────
+
+  async getCertifications(workspaceId: string, staffId: string) {
+    return db.staffCertification.findMany({
+      where: { workspaceId, staffId },
+      orderBy: { issuedAt: "desc" },
+    })
+  },
+
+  async addCertification(workspaceId: string, staffId: string, input: CreateStaffCertificationInput) {
+    return db.staffCertification.create({
+      data: {
+        workspaceId,
+        staffId,
+        ...input,
+      },
+    })
+  },
+
+  async deleteCertification(workspaceId: string, id: string) {
+    return db.staffCertification.delete({ where: { id, workspaceId } })
   },
 
   // ─── Availability Check ───────────────────────────────────

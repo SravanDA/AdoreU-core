@@ -41,6 +41,48 @@ async function seed() {
   })
   console.log(`  ✓ User: ${user.fullName}`)
 
+  // 2.5 Seed Capabilities
+  const capabilitiesData = [
+    // Schedule
+    { code: "schedule:view_all", domain: "schedule", displayName: "View all schedules" },
+    { code: "schedule:view_own", domain: "schedule", displayName: "View own schedule" },
+    { code: "schedule:create", domain: "schedule", displayName: "Create appointment" },
+    { code: "schedule:modify", domain: "schedule", displayName: "Modify appointment" },
+    { code: "schedule:delete", domain: "schedule", displayName: "Delete appointment", requiresApproval: true },
+
+    // Checkout
+    { code: "checkout:process_payment", domain: "checkout", displayName: "Process payment" },
+    { code: "checkout:apply_discount", domain: "checkout", displayName: "Apply discount" },
+    { code: "checkout:issue_refund", domain: "checkout", displayName: "Issue refund" },
+    { code: "checkout:void", domain: "checkout", displayName: "Void transaction", requiresApproval: true },
+    { code: "checkout:override_price", domain: "checkout", displayName: "Override pricing", requiresApproval: true },
+
+    // Customers
+    { code: "customer:delete", domain: "customer", displayName: "Delete customer", requiresApproval: true },
+
+    // Staff
+    { code: "staff:deactivate", domain: "staff", displayName: "Deactivate staff" },
+
+    // Business
+    { code: "business:settle_day", domain: "business", displayName: "Settle day" },
+
+    // AI
+    { code: "ai:view_recommendations", domain: "ai", displayName: "View AI recommendations" },
+    { code: "ai:approve_actions", domain: "ai", displayName: "Approve AI actions" },
+    { code: "ai:configure_trust_levels", domain: "ai", displayName: "Configure trust levels", requiresApproval: true },
+    { code: "ai:override_trust_levels", domain: "ai", displayName: "Override trust levels", requiresApproval: true },
+    { code: "ai:view_ai_audit_trail", domain: "ai", displayName: "View AI audit trail" },
+  ];
+
+  for (const cap of capabilitiesData) {
+    await db.capability.upsert({
+      where: { code: cap.code },
+      update: { ...cap },
+      create: { ...cap },
+    });
+  }
+  console.log(`  ✓ Capabilities seeded`)
+
   // 3. Create system roles
   const ownerRole = await db.role.upsert({
     where: {
@@ -49,12 +91,14 @@ async function seed() {
         name: "owner",
       },
     },
-    update: {},
+    update: {
+      experienceTemplate: "owner_experience"
+    },
     create: {
       workspaceId: workspace.id,
       name: "owner",
       displayName: "Owner",
-      permissions: JSON.stringify({ "*": true }),
+      experienceTemplate: "owner_experience",
       isSystem: true,
     },
   })
@@ -66,18 +110,14 @@ async function seed() {
         name: "manager",
       },
     },
-    update: {},
+    update: {
+      experienceTemplate: "manager_experience"
+    },
     create: {
       workspaceId: workspace.id,
       name: "manager",
       displayName: "Manager",
-      permissions: JSON.stringify({
-        today: true,
-        schedule: true,
-        relationships: true,
-        business: true,
-        workspace: "limited",
-      }),
+      experienceTemplate: "manager_experience",
       isSystem: true,
     },
   })
@@ -89,38 +129,48 @@ async function seed() {
         name: "professional",
       },
     },
-    update: {},
+    update: {
+      experienceTemplate: "professional_experience"
+    },
     create: {
       workspaceId: workspace.id,
       name: "professional",
       displayName: "Professional",
-      permissions: JSON.stringify({
-        today: "my_day",
-        schedule: "my_schedule",
-        relationships: "my_clients",
-      }),
+      experienceTemplate: "professional_experience",
       isSystem: true,
     },
   })
 
   console.log(`  ✓ Roles: owner, manager, professional`)
 
+  // Assign capabilities to Owner Role (Everything)
+  for (const cap of capabilitiesData) {
+    await db.roleCapability.upsert({
+      where: { roleId_capabilityCode: { roleId: ownerRole.id, capabilityCode: cap.code } },
+      update: {},
+      create: {
+        roleId: ownerRole.id,
+        capabilityCode: cap.code,
+        scope: "all"
+      }
+    });
+  }
+
   // 4. Link user to workspace
-  await db.userWorkspaceMembership.upsert({
-    where: {
-      userId_workspaceId: {
+  let membership = await db.userWorkspaceMembership.findFirst({
+    where: { userId: user.id, workspaceId: workspace.id }
+  })
+  if (!membership) {
+    membership = await db.userWorkspaceMembership.create({
+      data: {
         userId: user.id,
         workspaceId: workspace.id,
+        roleId: ownerRole.id,
+        status: "active",
+        isPrimaryOwner: true,
       },
-    },
-    update: {},
-    create: {
-      userId: user.id,
-      workspaceId: workspace.id,
-      roleId: ownerRole.id,
-      status: "active",
-    },
-  })
+    })
+  }
   console.log(`  ✓ Membership: ${user.fullName} → Owner`)
 
   // 5. Create team members
@@ -133,22 +183,21 @@ async function seed() {
   ]
 
   for (const member of teamMembers) {
-    await db.teamMember.upsert({
-      where: {
-        workspaceId_fullName: {
+    let existingMember = await db.teamMember.findFirst({
+      where: { workspaceId: workspace.id, fullName: member.fullName }
+    });
+    
+    if (!existingMember) {
+      await db.teamMember.create({
+        data: {
           workspaceId: workspace.id,
           fullName: member.fullName,
+          role: member.role,
+          userId: member.userId,
+          status: "active",
         },
-      },
-      update: {},
-      create: {
-        workspaceId: workspace.id,
-        fullName: member.fullName,
-        role: member.role,
-        userId: member.userId,
-        status: "active",
-      },
-    })
+      })
+    }
   }
   console.log(`  ✓ Team: ${teamMembers.map((m) => m.fullName).join(", ")}`)
 

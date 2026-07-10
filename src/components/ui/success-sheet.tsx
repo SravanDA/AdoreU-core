@@ -1,0 +1,98 @@
+"use client"
+
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import { Check } from "lucide-react"
+import { cn } from "@/lib/utils"
+
+export type SuccessVariant = "payment" | "booking" | "membership" | "package" | "refund" | "settlement"
+
+export interface SuccessConfig {
+  variant: SuccessVariant
+  headline: string
+  primaryMessage: string
+  supportingContext: string
+  financialSummary?: { label: string; value: string; method?: string }
+  primaryAction: { label: string; onClick: () => void }
+  secondaryAction?: { label: string; onClick: () => void }
+}
+
+interface Props {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  config: SuccessConfig | null
+}
+
+export function SuccessSheet({ open, onOpenChange, config }: Props) {
+  if (!config) return null
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent 
+        showCloseButton={false}
+        className={cn(
+          "max-w-[420px] p-10 flex flex-col items-center text-center sm:rounded-[20px] outline-none",
+          // The strict animation overrides
+          "duration-[220ms] data-closed:duration-[180ms]",
+          "data-open:zoom-in-[0.98] data-closed:zoom-out-[0.98]"
+        )}
+      >
+        <DialogTitle className="sr-only">{config.headline}</DialogTitle>
+        <DialogDescription className="sr-only">{config.primaryMessage}</DialogDescription>
+        
+        {/* Visual Anchor */}
+        <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0 mb-2">
+          <Check className="w-5 h-5 text-white/80" strokeWidth={1.5} />
+        </div>
+
+        {/* Text Content */}
+        <div className="space-y-4 w-full">
+          <p className="text-[10px] uppercase tracking-[0.25em] font-medium text-white/90">
+            {config.headline}
+          </p>
+          <p className="text-2xl font-light text-white leading-tight">
+            {config.primaryMessage}
+          </p>
+          <p className="text-sm text-white/60 mx-auto leading-relaxed px-4">
+            {config.supportingContext}
+          </p>
+        </div>
+
+        {/* Financial Summary */}
+        {config.financialSummary && (
+          <div className="w-full border-t border-b border-white/15 py-5 mt-4 flex flex-col items-center">
+            <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] mb-2">{config.financialSummary.label}</p>
+            <p className="text-xl font-light text-white">{config.financialSummary.value}</p>
+            {config.financialSummary.method && (
+              <p className="text-xs text-white/40 mt-1">Paid via {config.financialSummary.method}</p>
+            )}
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="w-full space-y-3 mt-6">
+          <button 
+            onClick={() => {
+              config.primaryAction.onClick()
+              onOpenChange(false)
+            }}
+            className="w-full h-12 bg-white text-black text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+          >
+            {config.primaryAction.label}
+          </button>
+          
+          {config.secondaryAction && (
+            <button 
+              onClick={() => {
+                config.secondaryAction?.onClick()
+                onOpenChange(false)
+              }}
+              className="w-full h-12 bg-transparent text-white/60 hover:text-white border border-white/15 hover:border-white/20 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors"
+            >
+              {config.secondaryAction.label}
+            </button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

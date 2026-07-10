@@ -1,0 +1,56 @@
+src/domains/intelligence/core/revenue-recovery.service.ts(3,42): error TS2307: Cannot find module '@/domains/revenue/memberships/services/membership-renewal.service' or its corresponding type declarations.
+src/domains/intelligence/engines/action-engine.service.ts(64,45): error TS7006: Parameter 'g' implicitly has an 'any' type.
+src/domains/intelligence/projections/projection-engine.service.ts(87,9): error TS2353: Object literal may only specify known properties, and 'appointments' does not exist in type 'TeamMemberInclude<DefaultArgs>'.
+src/domains/intelligence/projections/projection-engine.service.ts(95,27): error TS2339: Property 'appointments' does not exist on type '{ id: string; phone: string | null; email: string | null; status: TeamMemberStatus; createdAt: Date; updatedAt: Date; workspaceId: string; sortOrder: number; ... 24 more ...; aiGrowthOpportunities: JsonValue; }'.
+src/domains/intelligence/projections/projection-engine.service.ts(97,45): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/domains/intelligence/projections/projection-engine.service.ts(97,50): error TS7006: Parameter 'app' implicitly has an 'any' type.
+src/domains/intelligence/projections/projection-engine.service.ts(98,43): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/domains/intelligence/projections/projection-engine.service.ts(98,46): error TS7006: Parameter 'inv' implicitly has an 'any' type.
+src/domains/intelligence/views/owner-intelligence.service.ts(694,23): error TS2339: Property 'package' does not exist on type 'never'.
+src/domains/intelligence/views/owner-intelligence.service.ts(694,55): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/domains/intelligence/views/owner-intelligence.service.ts(694,58): error TS7006: Parameter 'ps' implicitly has an 'any' type.
+src/domains/intelligence/views/owner-intelligence.service.ts(695,29): error TS2339: Property 'redemptions' does not exist on type 'never'.
+src/domains/intelligence/views/owner-intelligence.service.ts(874,23): error TS2339: Property 'customer' does not exist on type '{ owner: { id: string; fullName: string; }; blueprint: { name: string; }; } & { id: string; status: EntitlementStatus; createdAt: Date; updatedAt: Date; workspaceId: string; ... 4 more ...; autoRenew: boolean; }'.
+src/domains/intelligence/views/owner-intelligence.service.ts(875,25): error TS2339: Property 'customer' does not exist on type '{ owner: { id: string; fullName: string; }; blueprint: { name: string; }; } & { id: string; status: EntitlementStatus; createdAt: Date; updatedAt: Date; workspaceId: string; ... 4 more ...; autoRenew: boolean; }'.
+src/domains/intelligence/views/owner-intelligence.service.ts(876,26): error TS2339: Property 'customer' does not exist on type '{ owner: { id: string; fullName: string; }; blueprint: { name: string; }; } & { id: string; status: EntitlementStatus; createdAt: Date; updatedAt: Date; workspaceId: string; ... 4 more ...; autoRenew: boolean; }'.
+src/domains/intelligence/views/owner-intelligence.service.ts(877,49): error TS2339: Property 'endDate' does not exist on type '{ owner: { id: string; fullName: string; }; blueprint: { name: string; }; } & { id: string; status: EntitlementStatus; createdAt: Date; updatedAt: Date; workspaceId: string; ... 4 more ...; autoRenew: boolean; }'.
+src/domains/intelligence/views/owner-intelligence.service.ts(878,25): error TS2339: Property 'plan' does not exist on type '{ owner: { id: string; fullName: string; }; blueprint: { name: string; }; } & { id: string; status: EntitlementStatus; createdAt: Date; updatedAt: Date; workspaceId: string; ... 4 more ...; autoRenew: boolean; }'.
+src/domains/intelligence/views/owner-intelligence.service.ts(881,25): error TS2339: Property 'package' does not exist on type 'never'.
+src/domains/intelligence/views/owner-intelligence.service.ts(881,57): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/domains/intelligence/views/owner-intelligence.service.ts(881,60): error TS7006: Parameter 'ps' implicitly has an 'any' type.
+src/domains/intelligence/views/owner-intelligence.service.ts(883,25): error TS2339: Property 'customerId' does not exist on type 'never'.
+src/domains/intelligence/views/owner-intelligence.service.ts(884,27): error TS2339: Property 'customer' does not exist on type 'never'.
+src/domains/intelligence/views/owner-intelligence.service.ts(885,28): error TS2339: Property 'customer' does not exist on type 'never'.
+src/domains/intelligence/views/owner-intelligence.service.ts(886,35): error TS2339: Property 'redemptions' does not exist on type 'never'.
+src/domains/intelligence/views/owner-intelligence.service.ts(887,27): error TS2339: Property 'package' does not exist on type 'never'.
+src/domains/scheduling/exceptions/services/exception-detector.service.ts(36,11): error TS2353: Object literal may only specify known properties, and 'activeExceptions' does not exist in type 'ActiveExceptionWhereInput'.
+src/domains/scheduling/exceptions/services/exception-detector.service.ts(50,13): error TS2353: Object literal may only specify known properties, and 'activeExceptions' does not exist in type 'Without<ActiveExceptionCreateInput, ActiveExceptionUncheckedCreateInput> & ActiveExceptionUncheckedCreateInput'.
+src/lib/events/listeners/membership.listeners.ts(6,12): error TS2339: Property 'subscribe' does not exist on type 'EventBus'.
+src/lib/events/listeners/membership.listeners.ts(6,62): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+src/lib/events/listeners/membership.listeners.ts(16,60): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'EnumTeamMemberRoleFilter<"TeamMember">'.
+src/lib/events/listeners/membership.listeners.ts(38,12): error TS2339: Property 'subscribe' does not exist on type 'EventBus'.
+src/lib/events/listeners/membership.listeners.ts(38,60): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+src/lib/events/listeners/membership.listeners.ts(48,60): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'EnumTeamMemberRoleFilter<"TeamMember">'.
+src/lib/events/listeners/notification.listeners.ts(6,12): error TS2339: Property 'subscribe' does not exist on type 'EventBus'.
+src/lib/events/listeners/notification.listeners.ts(6,59): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+src/lib/events/listeners/notification.listeners.ts(8,33): error TS2339: Property 'visitFeedback' does not exist on type 'PrismaClient<{ adapter: PrismaPg; log: ("query" | "warn" | "error")[]; }, "query" | "warn" | "error", DefaultArgs>'.
+src/lib/events/listeners/notification.listeners.ts(20,21): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'EnumTeamMemberRoleFilter<"TeamMember">'.
+src/lib/events/listeners/package.listeners.ts(6,12): error TS2339: Property 'subscribe' does not exist on type 'EventBus'.
+src/lib/events/listeners/package.listeners.ts(6,59): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+src/lib/events/listeners/package.listeners.ts(16,60): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'EnumTeamMemberRoleFilter<"TeamMember">'.
+src/lib/events/listeners/package.listeners.ts(38,12): error TS2339: Property 'subscribe' does not exist on type 'EventBus'.
+src/lib/events/listeners/package.listeners.ts(38,59): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+src/lib/events/listeners/package.listeners.ts(48,60): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'EnumTeamMemberRoleFilter<"TeamMember">'.
+src/platform/search/actions/search.actions.ts(73,10): error TS2339: Property 'membershipPlan' does not exist on type 'PrismaClient<{ adapter: PrismaPg; log: ("query" | "warn" | "error")[]; }, "query" | "warn" | "error", DefaultArgs>'.
+src/platform/search/actions/search.actions.ts(80,10): error TS2339: Property 'packageDefinition' does not exist on type 'PrismaClient<{ adapter: PrismaPg; log: ("query" | "warn" | "error")[]; }, "query" | "warn" | "error", DefaultArgs>'.
+src/platform/search/services/smart-query.service.ts(19,15): error TS2339: Property 'customerMembership' does not exist on type 'PrismaClient<{ adapter: PrismaPg; log: ("query" | "warn" | "error")[]; }, "query" | "warn" | "error", DefaultArgs>'.
+src/platform/workspace/actions/workspace.actions.ts(66,95): error TS2554: Expected 2 arguments, but got 3.
+src/platform/workspace/components/business-profile.tsx(46,17): error TS2345: Argument of type 'Promise<{ brandName: string; legalName?: string | undefined; taxId?: string | undefined; primaryPhone?: string | undefined; supportEmail?: string | undefined; website?: string | undefined; ... 5 more ...; invoiceSettings?: { ...; } | undefined; }>' is not assignable to parameter of type 'SetStateAction<{ brandName: string; legalName?: string | undefined; taxId?: string | undefined; primaryPhone?: string | undefined; supportEmail?: string | undefined; website?: string | undefined; ... 5 more ...; invoiceSettings?: { ...; } | undefined; }>'.
+src/platform/workspace/components/extensions.tsx(65,21): error TS2345: Argument of type 'Promise<string[]>' is not assignable to parameter of type 'SetStateAction<string[]>'.
+src/platform/workspace/components/extensions.tsx(76,19): error TS2345: Argument of type 'Promise<string[]>' is not assignable to parameter of type 'SetStateAction<string[]>'.
+src/platform/workspace/components/guest-experience.tsx(52,17): error TS2345: Argument of type 'Promise<{ onlineBookingEnabled: boolean; waitlistEnabled: boolean; bookingConfirmationsEnabled: boolean; remindersEnabled: boolean; followUpsEnabled: boolean; suggestedServicesEnabled: boolean; }>' is not assignable to parameter of type 'SetStateAction<{ onlineBookingEnabled: boolean; waitlistEnabled: boolean; bookingConfirmationsEnabled: boolean; remindersEnabled: boolean; followUpsEnabled: boolean; suggestedServicesEnabled: boolean; } | null>'.
+src/platform/workspace/services/workspace.service.ts(1,15): error TS2300: Duplicate identifier 'BusinessProfileInput'.
+src/platform/workspace/services/workspace.service.ts(1,37): error TS2300: Duplicate identifier 'GuestExperienceSettingsInput'.
+src/platform/workspace/services/workspace.service.ts(4,15): error TS2300: Duplicate identifier 'BusinessProfileInput'.
+src/platform/workspace/services/workspace.service.ts(4,37): error TS2300: Duplicate identifier 'GuestExperienceSettingsInput'.
+src/platform/workspace/services/workspace.service.ts(28,7): error TS2322: Type 'string' is not assignable to type '"INR" | "USD" | "EUR" | undefined'.

@@ -25,16 +25,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center min-h-[50vh]",
+        "flex flex-col items-center justify-center py-12",
         className
       )}
     >
       <div className="max-w-md text-center space-y-4">
-        <h2 className="text-heading text-white">
+        <h2 className="text-h4 text-white">
           {heading}
         </h2>
         {body && (
-          <p className="text-body leading-relaxed">
+          <p className="text-body1 text-white/60">
             {body}
           </p>
         )}
@@ -42,7 +42,7 @@ export function EmptyState({
           <div className="pt-6">
             <Button 
               onClick={action.onClick}
-              className="bg-adu-periwinkle text-adu-text-inverse hover:opacity-90 rounded-none px-6 h-11 text-[13px] font-semibold"
+              className="bg-adu-periwinkle text-adu-text-inverse hover:opacity-90 rounded-[20px] px-6 h-11 font-button2"
             >
               {action.label}
             </Button>

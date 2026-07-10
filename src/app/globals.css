@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -17,26 +18,46 @@
  */
 
 @theme {
-  /* ===== SURFACES — Approved Palette ===== */
-  --color-adu-background: #111315;
-  --color-adu-surface: #292C2D;
-  --color-adu-surface-hover: #333638;
-  --color-adu-surface-active: #3A3D3F;
-  --color-adu-border: rgba(255, 255, 255, 0.06);
-  --color-adu-border-subtle: rgba(255, 255, 255, 0.03);
+  /* GLOBAL OVERRIDES */
+  --color-black: #000000;
+  --color-white: #ffffff;
 
-  /* ===== TEXT — Approved Palette ===== */
-  --color-adu-text: #FFFFFF;
-  --color-adu-text-secondary: #989898;
-  --color-adu-text-muted: #555759;
-  --color-adu-text-inverse: #111315;
+  /* ===== SURFACES — Reference Dashboard Palette ===== */
+  /* Pure black base — matches reference exactly */
+  /* Pure black base — true 'all black' look */
+  --color-adu-background: #000000;
+  --color-adu-surface: #000000;
+  --color-adu-surface-hover: #000000;
+  --color-adu-surface-active: #000000;
+  --color-adu-border: rgba(255, 255, 255, 0.15);
+  --color-adu-border-subtle: rgba(255, 255, 255, 0.10);
 
-  /* ===== ACCENTS — Approved Palette (use sparingly) ===== */
+  /* ===== TEXT — Reference Dashboard Palette ===== */
+  --color-white: #ffffff;
+  --color-adu-text: #ffffff;
+  /* reference uses ~55% opacity white for secondary */
+  --color-adu-text-secondary: rgba(255, 255, 255, 0.55);
+  /* muted at ~30% opacity */
+  --color-adu-text-muted: rgba(255, 255, 255, 0.30);
+  --color-adu-text-inverse: #0A0A0A;
+
+  /* ===== ACCENTS — Reference Dashboard Palette ===== */
+  /* Neon yellow — the hero accent, use very sparingly */
+  --color-adu-neon: #E8FF37;
+  --color-adu-neon-muted: rgba(232, 255, 55, 0.12);
   --color-adu-mint: #CFDDDB;
   --color-adu-lavender: #E4CDED;
   --color-adu-sky: #C2DBE9;
   --color-adu-rose: #F1C8D0;
   --color-adu-periwinkle: #C9CAEF;
+
+  /* Brand Status Colors */
+  --color-adu-fluff: #f4b5de;
+  --color-adu-poison: #dff700;
+  --color-adu-busy: #fa58a7;
+  --color-adu-zoom: #006AFE;
+  --color-adu-meeting: #05e27d;
+  --color-adu-giraffe: #efca62;
 
   /* ===== SEMANTIC ===== */
   --color-adu-positive: #4ADE80;
@@ -47,12 +68,15 @@
   --color-adu-critical-muted: rgba(248, 113, 113, 0.1);
 
   /* ===== TYPOGRAPHY ===== */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Epilogue', system-ui, -apple-system, sans-serif;
 
   /* ===== TRANSITIONS ===== */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out-quart);
+  --transition-base: 250ms var(--ease-out-quart);
+  --transition-slow: 400ms var(--ease-out-quint);
 }
 
 /* ===== SHADCN THEME BRIDGE ===== */
@@ -88,49 +112,63 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Radius scale — base 1rem (16px), scaled to match reference exactly:
+   * sm  = ~10px (close button chips)
+   * md  = ~13px (input group inner)
+   * lg  = ~16px (base)
+   * xl  = ~20px (inputs, select triggers)
+   * 2xl = ~24px (dropdowns)
+   * 3xl = ~28px (cards, dialogs)
+   * 4xl = ~32px (large hero cards)
+   */
+  --radius-sm: calc(var(--radius) * 0.625);
+  --radius-md: calc(var(--radius) * 0.8125);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 1.75);
+  --radius-4xl: calc(var(--radius) * 2);
 }
 
-/* ===== :root — Dark-first. This IS the theme. ===== */
+/* ===== :root — Reference dashboard palette. Dark-first. ===== */
 :root {
-  --background: #111315;
-  --foreground: #FFFFFF;
-  --card: #1A1D1F;
-  --card-foreground: #FFFFFF;
-  --popover: #1A1D1F;
-  --popover-foreground: #FFFFFF;
-  --primary: #C9CAEF;
-  --primary-foreground: #111315;
-  --secondary: #292C2D;
-  --secondary-foreground: #FFFFFF;
-  --muted: #292C2D;
-  --muted-foreground: #989898;
-  --accent: #292C2D;
-  --accent-foreground: #FFFFFF;
+  /* Pure black base */
+  --background: #000000;
+  --foreground: #ffffff;
+  /* iOS-grey dark card surfaces */
+  --card: #1C1C1C;
+  --card-foreground: #ffffff;
+  --popover: #1C1C1C;
+  --popover-foreground: #ffffff;
+  /* White as primary — buttons, CTAs */
+  --primary: #ffffff;
+  --primary-foreground: #0A0A0A;
+  --secondary: #2C2C2E;
+  --secondary-foreground: #ffffff;
+  --muted: #2C2C2E;
+  --muted-foreground: rgba(255, 255, 255, 0.40);
+  --accent: #2C2C2E;
+  --accent-foreground: #ffffff;
   --destructive: #F87171;
-  --border: rgba(255, 255, 255, 0.06);
-  --input: rgba(255, 255, 255, 0.06);
-  --ring: rgba(201, 202, 239, 0.3);
+  /* Visible borders */
+  --border: rgba(255, 255, 255, 0.15);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: rgba(255, 255, 255, 0.25);
   --chart-1: #C2DBE9;
   --chart-2: #CFDDDB;
   --chart-3: #E4CDED;
   --chart-4: #F1C8D0;
   --chart-5: #C9CAEF;
-  --radius: 0.75rem;
-  --sidebar: #111315;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #C9CAEF;
-  --sidebar-primary-foreground: #111315;
-  --sidebar-accent: rgba(255, 255, 255, 0.05);
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: rgba(255, 255, 255, 0.04);
-  --sidebar-ring: rgba(201, 202, 239, 0.3);
+  /* Base radius = 1.25rem (20px). Components scale up from here. */
+  --radius: 1.25rem;
+  --sidebar: #000000;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #0A0A0A;
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.15);
+  --sidebar-ring: rgba(255, 255, 255, 0.25);
 }
 
 /* ===== BASE ===== */
@@ -144,23 +182,27 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ===== SCROLLBAR — nearly invisible ===== */
+/* ===== SCROLLBAR — Subtle styling ===== */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.2);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
 }
 
-/* Utility to completely hide scrollbar but allow scrolling */
+/* Utility to completely hide scrollbar but allow scrolling if explicitly needed */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -172,47 +214,50 @@ body {
 /* ===== SELECTION ===== */
 ::selection {
   background-color: rgba(201, 202, 239, 0.15);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
-/* ===== TYPOGRAPHY — Apple-scale hierarchy ===== */
+/* ===== TYPOGRAPHY — Reference dashboard scale ===== */
+/* Hero metrics: large bold numbers like 535, 129, 84 */
 .text-display {
-  font-size: 2.25rem;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+  font-size: 3.5rem; /* 56px */
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.0;
 }
 
+/* Section headings */
 .text-heading {
-  font-size: 1.375rem;
+  font-size: 1.25rem; /* 20px */
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
+/* Sub-section labels like "Best Sales", "Top Leads funnels" */
 .text-subheading {
-  font-size: 1rem;
+  font-size: 0.9375rem; /* 15px */
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.4;
 }
 
 .text-body {
-  font-size: 0.9375rem;
+  font-size: 0.875rem; /* 14px */
   font-weight: 400;
   line-height: 1.6;
   color: var(--color-adu-text-secondary);
 }
 
 .text-caption {
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* 13px */
   font-weight: 400;
   color: var(--color-adu-text-secondary);
   line-height: 1.5;
 }
 
 .text-micro {
-  font-size: 0.6875rem;
+  font-size: 0.6875rem; /* 11px */
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -222,14 +267,32 @@ body {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+    background: 
+      radial-gradient(circle at 80% 20%, rgba(61, 55, 150, 0.25) 0%, transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba(61, 55, 150, 0.15) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E"),
+      #000000;
+    background-attachment: fixed;
+    background-size: cover;
   }
   html {
     @apply font-sans;
   }
+}
+
+/* ===== FOCUS SYSTEM — WCAG 2.2 AA ===== */
+:focus-visible {
+  outline: 2px solid rgba(201, 202, 239, 0.7); /* adu-periwinkle at 70% */
+  outline-offset: 2px;
+}
+
+/* Remove outline for mouse users, keep for keyboard */
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* ===================================================
@@ -281,6 +344,31 @@ body {
 
 /* ===== UTILITY CLASSES ===== */
 
+/* Glass surface — replaces ad-hoc bg-white/[0.04] */
+.adu-glass {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+}
+
+/* Elevated surface — cards, sheets, drawers */
+.adu-elevated {
+  background: #1A1D1F;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Interactive surface — buttons, clickable cards */
+.adu-interactive {
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+.adu-interactive:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.adu-interactive:active {
+  background: rgba(255, 255, 255, 0.06);
+  transform: scale(0.98);
+}
+
 /* The shimmer surface — apply to skeleton blocks */
 .adu-shimmer {
   background: linear-gradient(
@@ -311,3 +399,81 @@ body {
 .adu-delay-4  { animation-delay: 290ms; }
 .adu-delay-5  { animation-delay: 390ms; }
 .adu-delay-6  { animation-delay: 500ms; }
+
+/* ===== FRESHA 2.0 ADDITIONS ===== */
+
+/* Custom scrollbar — minimal dark style */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+
+
+/* Premium focus ring */
+.adu-focus-ring:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.5);
+  outline-offset: 2px;
+}
+
+
+
+/* Subtle gradient backgrounds */
+.adu-gradient-blue {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), transparent);
+}
+.adu-gradient-purple {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), transparent);
+}
+.adu-gradient-green {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), transparent);
+}
+
+/* ===== EPILOGUE TYPOGRAPHY SCALE ===== */
+@layer utilities {
+  .text-h1 { font-size: 96px; line-height: 116px; font-weight: 600; }
+  .text-h2 { font-size: 60px; line-height: 60px; font-weight: 600; }
+  .text-h3 { font-size: 48px; line-height: 48px; font-weight: 600; }
+  .text-h4 { font-size: 36px; line-height: 40px; font-weight: 600; }
+  .text-h5 { font-size: 24px; line-height: 32px; font-weight: 600; }
+  .text-h6 { font-size: 20px; line-height: 28px; font-weight: 600; }
+  
+  .text-subtitle1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .text-subtitle2 { font-size: 14px; line-height: 20px; font-weight: 600; }
+  
+  .text-body1 { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .text-body2 { font-size: 14px; line-height: 20px; font-weight: 400; }
+  
+  .text-caption1 { font-size: 12px; line-height: 16px; font-weight: 600; }
+  .text-caption2 { font-size: 12px; line-height: 16px; font-weight: 400; }
+  
+  .font-button1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .font-button2 { font-size: 14px; line-height: 20px; font-weight: 600; }
+}
+
+/* USER RULE: Fix white buttons having white text */
+@layer base {
+  /* Ensure solid white buttons always have black text */
+  button.bg-white,
+  a.bg-white,
+  .bg-white {
+    color: #000000 !important;
+  }
+
+  /* Handle hover states that turn background white */
+  button.hover\:bg-white:hover,
+  a.hover\:bg-white:hover,
+  .hover\:bg-white:hover {
+    color: #000000 !important;
+  }
+}

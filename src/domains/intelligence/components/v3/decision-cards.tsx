@@ -1,0 +1,155 @@
+"use client"
+
+// AdoreU — Decision Cards
+// Question: "What does AdoreU recommend I do, and why?"
+// Design: Stack of 1-3 recommendation cards with confidence + CTA.
+
+import { useState } from "react"
+import { executeRecommendationAction } from "../../actions/apex.actions"
+import type { IntelligenceRecommendation } from "../../types/pipeline.types"
+import { ChevronDown, ChevronUp, Loader2 } from "lucide-react"
+
+interface Props {
+  recommendations: IntelligenceRecommendation[]
+}
+
+export function DecisionCards({ recommendations }: Props) {
+  const top = recommendations.slice(0, 3)
+
+  return (
+    <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
+      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-8">
+        Recommended Decisions
+      </p>
+
+      {top.length === 0 ? (
+        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+          <div className="w-2 h-2 rounded-full bg-[#4ADE80]" style={{ boxShadow: "0 0 6px rgba(74,222,128,0.3)" }} />
+          <p className="text-[14px] text-white/40 font-light">
+            No pending decisions. You're on top of everything.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {top.map((rec) => (
+            <RecommendationCard key={rec.id} rec={rec} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
+  const [showWhy, setShowWhy] = useState(false)
+  const [executing, setExecuting] = useState(false)
+  const [executed, setExecuted] = useState(false)
+
+  const handleExecute = async () => {
+    setExecuting(true)
+    await executeRecommendationAction(rec.id)
+    setExecuting(false)
+    setExecuted(true)
+  }
+
+  const confidencePct = rec.explainability.confidence / 100
+  const impactValue = rec.explainability.financialImpact
+
+  return (
+    <div className={`rounded-xl border p-5 md:p-6 transition-all duration-300 ${
+      executed 
+        ? "border-[#4ADE80]/20 bg-[#4ADE80]/[0.02]" 
+        : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.1]"
+    }`}>
+      <div className="flex flex-col md:flex-row md:items-start gap-4">
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          <h3 className="text-[16px] md:text-[18px] font-medium text-white/85 leading-snug">
+            {rec.title}
+          </h3>
+
+          {/* Metrics row */}
+          <div className="flex flex-wrap items-center gap-4 mt-3">
+            {impactValue && impactValue > 0 && (
+              <span className="text-[13px] font-semibold text-[#4ADE80] tabular-nums">
+                +₹{impactValue.toLocaleString("en-IN")}
+              </span>
+            )}
+            <ConfidenceRing pct={confidencePct} />
+            <span className="text-[11px] text-white/25 uppercase tracking-wider">
+              {rec.timeHorizon}
+            </span>
+          </div>
+
+          {/* Expandable "Why?" */}
+          <button
+            onClick={() => setShowWhy(!showWhy)}
+            className="flex items-center gap-1 mt-3 text-[12px] text-white/30 hover:text-white/50 transition-colors"
+          >
+            Why this?
+            {showWhy ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+          </button>
+
+          {showWhy && (
+            <div className="mt-3 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+              <p className="text-[13px] text-white/45 font-light leading-relaxed">
+                {rec.narrative.explanation}
+              </p>
+              {rec.narrative.coachingNote && (
+                <p className="text-[12px] text-[#A78BFA]/60 font-light leading-relaxed italic">
+                  {rec.narrative.coachingNote}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* CTA */}
+        <div className="shrink-0">
+          {executed ? (
+            <span className="text-[13px] text-[#4ADE80] font-medium">Done ✓</span>
+          ) : (
+            <button
+              onClick={handleExecute}
+              disabled={executing}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black text-[13px] font-semibold hover:bg-white/90 active:scale-[0.98] transition-all disabled:opacity-50"
+            >
+              {executing ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                rec.execution.intent === "unavailable" ? "View Details" : "Execute"
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ConfidenceRing({ pct }: { pct: number }) {
+  const size = 20
+  const r = 7
+  const circ = 2 * Math.PI * r
+  const fill = circ * pct
+  const color = pct >= 0.7 ? "#4ADE80" : pct >= 0.4 ? "#FBBF24" : "#F87171"
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={2} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={2}
+          strokeDasharray={`${fill} ${circ}`}
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="text-[11px] text-white/30 tabular-nums">{Math.round(pct * 100)}%</span>
+    </div>
+  )
+}

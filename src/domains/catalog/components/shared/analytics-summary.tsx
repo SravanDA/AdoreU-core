@@ -1,0 +1,44 @@
+"use client"
+
+import { Card } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
+
+export interface AnalyticsMetric {
+  id: string
+  label: string
+  value: string
+  trend?: number
+  format?: "currency" | "number" | "percentage"
+}
+
+export interface AnalyticsSummaryCardsProps {
+  metrics: AnalyticsMetric[]
+}
+
+export function AnalyticsSummaryCards({ metrics }: AnalyticsSummaryCardsProps) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {metrics.map((metric) => (
+        <Card key={metric.id} className="bg-white/[0.02] border-white/5 p-5">
+          <div className="flex flex-col gap-1">
+            <span className="text-caption1 text-white/50">{metric.label}</span>
+            <div className="flex items-end justify-between">
+              <span className="text-2xl font-medium text-white">{metric.value}</span>
+              {metric.trend !== undefined && (
+                <span
+                  className={cn(
+                    "text-caption1 font-medium mb-1",
+                    metric.trend > 0 ? "text-emerald-400" : metric.trend < 0 ? "text-red-400" : "text-white/40"
+                  )}
+                >
+                  {metric.trend > 0 ? "+" : ""}
+                  {metric.trend}%
+                </span>
+              )}
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  )
+}

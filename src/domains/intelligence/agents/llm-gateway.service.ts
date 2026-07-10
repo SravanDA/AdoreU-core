@@ -1,0 +1,62 @@
+import { AICostAccountingService } from "./cost-accounting.service"
+import { maskPII } from "@/lib/utils/data-classification"
+import { GoogleGenAI } from "@google/genai"
+
+const ai = new GoogleGenAI({ 
+  apiKey: process.env.GEMINI_API_KEY
+})
+
+export interface LLMPrompt {
+  system: string
+  user: string
+  context?: any
+}
+
+export class LLMGatewayService {
+  /**
+   * Central gateway for all LLM calls.
+   * Handles PII masking, cost tracking, and provider routing.
+   */
+  static async generateCompletion(workspaceId: string, feature: string, prompt: LLMPrompt): Promise<string> {
+    const startTime = Date.now()
+
+    // 1. Mask PII in context
+    const safeContext = maskPII(prompt.context)
+
+    // 2. Assemble prompt
+    const fullPrompt = `${prompt.system}\n\nContext:\n${JSON.stringify(safeContext)}\n\nUser:\n${prompt.user}`
+
+    // 3. Call LLM Provider
+    let result = "{}"
+    try {
+      const response = await ai.models.generateContent({
+        model: process.env.LLM_MODEL || "gemini-1.5-flash",
+        contents: `${prompt.system}\n\nContext:\n${JSON.stringify(safeContext)}\n\nUser:\n${prompt.user}`,
+        config: {
+          temperature: 0.3,
+          maxOutputTokens: 400
+        }
+      })
+      result = response.text || "{}"
+      // Strip markdown code block if present
+      if (result.startsWith('```')) {
+        result = result.replace(/```(?:json)?\n?/, '').replace(/```\n?$/, '').trim()
+      }
+    } catch (e) {
+      console.error("LLM Gateway Error:", e)
+      result = "{}"
+    }
+    
+    const computeMs = Date.now() - startTime
+
+    // 4. Track Costs (Estimated)
+    await AICostAccountingService.recordCost({
+      workspaceId,
+      feature,
+      computeMs,
+      apiCost: 0.002
+    })
+
+    return result
+  }
+}

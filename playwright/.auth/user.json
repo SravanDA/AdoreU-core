@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "adoreu_mock_auth_id",
+      "value": "dev-auth-001",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

@@ -1,17 +1,29 @@
 "use client"
 
-// AdoreU — Team Management
-// CRUD for team members within Workspace tab.
+// AdoreU — Team Management (Fresha 2.0 Redesign)
+// Design: Fresha-style team members data table with avatar cells, role badges,
+// and options dropdown. Sub-nav for Shifts, Timesheets, Pay Runs handled at page level.
 
 import { useState, useEffect, useCallback } from "react"
-import { listTeamMembersAction, createTeamMemberAction, removeTeamMemberAction } from "../actions/team.actions"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useRouter } from "next/navigation"
-import { ImageCropUpload } from "@/components/ui/image-crop-upload"
+import { listTeamMembersAction, removeTeamMemberAction } from "../actions/team.actions"
+import { listPendingInvitationsAction, revokeInvitationAction } from "../actions/invitation.actions"
+import { InviteStaffDialog } from "./invite-staff-dialog"
+import { TeamMemberModal } from "./team-member-modal"
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { DestructiveActionDialog } from "@/components/ui/destructive-action-dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Search, Plus, Download, ChevronDown, MoreVertical, Mail, Trash2 } from "lucide-react"
+import { motion } from "framer-motion"
+import { Button } from "@/components/ui/button"
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Owner",
@@ -20,11 +32,11 @@ const ROLE_LABELS: Record<string, string> = {
   professional: "Professional",
 }
 
-const ROLE_ACCENTS: Record<string, string> = {
-  owner: "text-adu-lavender",
-  manager: "text-adu-periwinkle",
-  receptionist: "text-adu-sky",
-  professional: "text-adu-mint",
+const ROLE_COLORS: Record<string, string> = {
+  owner: "text-adu-lavender bg-adu-lavender/5 border border-adu-lavender/20 shadow-[0_0_10px_rgba(201,202,239,0.05)]",
+  manager: "text-adu-periwinkle bg-adu-periwinkle/5 border border-adu-periwinkle/20 shadow-[0_0_10px_rgba(194,219,233,0.05)]",
+  receptionist: "text-adu-sky bg-adu-sky/5 border border-adu-sky/20 shadow-[0_0_10px_rgba(135,206,235,0.05)]",
+  professional: "text-adu-mint bg-adu-mint/5 border border-adu-mint/20 shadow-[0_0_10px_rgba(152,255,152,0.05)]",
 }
 
 interface TeamMember {
@@ -39,191 +51,270 @@ interface TeamMember {
   status: string
 }
 
+interface PendingInvite {
+  id: string
+  email: string
+  role: { displayName: string }
+  expiresAt: Date | string
+}
+
 export function TeamManagement() {
   const router = useRouter()
   const [members, setMembers] = useState<TeamMember[]>([])
+  const [invites, setInvites] = useState<PendingInvite[]>([])
   const [loading, setLoading] = useState(true)
-  const [addOpen, setAddOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [createOpen, setCreateOpen] = useState(false)
+  const [editId, setEditId] = useState<string | undefined>(undefined)
 
-  // Form
-  const [name, setName] = useState("")
-  const [phone, setPhone] = useState("")
-  const [email, setEmail] = useState("")
-  const [role, setRole] = useState("professional")
-  const [specialization, setSpecialization] = useState("")
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
+  const [removeId, setRemoveId] = useState<string | null>(null)
+  const [isRemoving, setIsRemoving] = useState(false)
 
-  const fetch = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
-    const result = await listTeamMembersAction({})
-    if (result.success) setMembers(result.data as TeamMember[])
+    const [membersRes, invitesRes] = await Promise.all([
+      listTeamMembersAction(),
+      listPendingInvitationsAction(),
+    ])
+    if (membersRes.success) setMembers(membersRes.data)
+    if (invitesRes.success) setInvites(invitesRes.data)
     setLoading(false)
   }, [])
 
-  useEffect(() => { fetch() }, [fetch])
+  useEffect(() => {
+    loadData()
+  }, [loadData])
 
-  async function handleCreate() {
-    if (!name) return
-    setCreating(true)
-    const result = await createTeamMemberAction({
-      fullName: name,
-      phone: phone || undefined,
-      email: email || undefined,
-      avatarUrl: avatarUrl || undefined,
-      role,
-      specialization: specialization || undefined,
-    })
-    setCreating(false)
-    if (result.success) {
-      setAddOpen(false)
-      setName("")
-      setPhone("")
-      setEmail("")
-      setRole("professional")
-      setSpecialization("")
-      setAvatarUrl(null)
-      fetch()
+  async function handleRemoveMember() {
+    if (!removeId) return
+    setIsRemoving(true)
+    const res = await removeTeamMemberAction(removeId)
+    if (res.success) {
+      setRemoveId(null)
+      loadData()
     }
+    setIsRemoving(false)
   }
 
-  async function handleRemove(id: string) {
-    await removeTeamMemberAction(id)
-    fetch()
-  }
+  const filteredMembers = searchQuery
+    ? members.filter(m =>
+        m.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        m.email?.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : members
+
+  const columns: DataTableColumn<TeamMember>[] = [
+    {
+      id: "name",
+      header: "Name",
+      sortable: true,
+      accessorKey: "fullName",
+      cell: (row) => (
+        <div className="flex items-center gap-3">
+          <Avatar className="w-9 h-9">
+            <AvatarImage src={row.avatarUrl || undefined} alt={row.fullName} />
+            <AvatarFallback className="bg-adu-surface text-micro font-medium text-adu-text-secondary">
+              {row.fullName?.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2)}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <span className="text-sm font-medium text-white">{row.fullName}</span>
+            {row.specialization && (
+              <p className="text-xs text-adu-text-muted">{row.specialization}</p>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "contact",
+      header: "Contact",
+      className: "text-left",
+      headerClassName: "text-left",
+      cell: (row) => (
+        <div>
+          {row.email && <p className="text-sm text-white truncate max-w-[200px]">{row.email}</p>}
+          {row.phone && <p className="text-xs text-adu-text-muted">{row.phone}</p>}
+          {!row.email && !row.phone && <span className="text-sm text-adu-text-muted">—</span>}
+        </div>
+      ),
+    },
+    {
+      id: "role",
+      header: "Permission",
+      sortable: true,
+      accessorKey: "role",
+      className: "text-left",
+      headerClassName: "text-left",
+      cell: (row) => (
+        <span className={`text-micro font-medium px-2 py-0.5 rounded border ${ROLE_COLORS[row.role] || "text-adu-text-muted bg-white/[0.04] border-adu-border"}`}>
+          {ROLE_LABELS[row.role] || row.role}
+        </span>
+      ),
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (row) => <StatusBadge status={row.status} />,
+    },
+    {
+      id: "actions",
+      header: "",
+      className: "w-10",
+      cell: (row) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                onClick={(e) => e.stopPropagation()}
+                className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.04] transition-all"
+              />
+            }
+          >
+            <MoreVertical className="w-4 h-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="bg-adu-background border border-white/15 text-white rounded-[20px] shadow-2xl p-1">
+            <DropdownMenuItem
+              onClick={(e) => { e.stopPropagation(); setEditId(row.id); }}
+              className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04]"
+            >
+              Edit member
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-white/[0.06] m-0" />
+            <DropdownMenuItem
+              onClick={(e) => { e.stopPropagation(); setRemoveId(row.id); }}
+              className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04] text-adu-critical"
+            >
+              <Trash2 className="w-4 h-4 mr-2" /> Remove
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
+    },
+  ]
 
   return (
-    <div className="w-full flex flex-col h-full">
-      <div className="flex items-center justify-between px-8 md:px-12 py-8 border-b border-white/[0.08] bg-white/[0.01]">
-        <div>
-          <h1 className="text-[28px] text-white font-medium tracking-tight">Team Members</h1>
-          <p className="text-adu-text-secondary text-[12px] uppercase tracking-widest font-bold mt-2">
-            {members.length} member{members.length !== 1 ? "s" : ""}
-          </p>
-        </div>
-        <Button
-          onClick={() => setAddOpen(true)}
-          className="bg-white text-black hover:bg-gray-200 rounded-none h-12 px-6 text-[12px] uppercase tracking-wider font-bold transition-colors shadow-none"
-        >
-          + Add Member
-        </Button>
-      </div>
-
-      {loading ? (
-        <div className="flex flex-col relative overflow-hidden">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="flex items-center gap-6 px-8 md:px-12 py-6 border-b border-white/[0.04]">
-              <div className="w-10 h-10 rounded-full bg-transparent border border-white/[0.06] adu-shimmer shrink-0" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3 w-32 bg-transparent border border-white/[0.06] adu-shimmer rounded-none" />
-                <div className="h-2 w-24 bg-transparent border border-white/[0.06] adu-shimmer rounded-none" />
-              </div>
-              <div className="h-2 w-20 bg-transparent border border-white/[0.06] adu-shimmer rounded-none" />
-              <div className="w-2 h-2 rounded-full bg-transparent border border-white/[0.06] adu-shimmer" />
-            </div>
-          ))}
-        </div>
-      ) : members.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-32 gap-3">
-          <p className="text-adu-text-secondary text-[14px]">No team members yet</p>
-          <Button onClick={() => setAddOpen(true)} variant="outline" className="rounded-none border-white/[0.08] text-[13px]">
-            Add your first team member
-          </Button>
-        </div>
-      ) : (
-        <div className="flex flex-col">
-          {members.map((m) => (
-            <div
-              key={m.id}
-              onClick={() => router.push(`/workspace/team/${m.id}`)}
-              className="flex items-center gap-6 px-8 md:px-12 py-6 border-b border-white/[0.04] hover:bg-white/[0.02] transition-colors cursor-pointer group"
-            >
-              <div className="w-10 h-10 rounded-full bg-white/[0.02] border border-white/[0.08] flex items-center justify-center text-[12px] font-bold text-adu-text-secondary shrink-0 overflow-hidden">
-                {m.avatarUrl ? (
-                  <img src={m.avatarUrl} alt={m.fullName} className="w-full h-full object-cover" />
-                ) : (
-                  m.fullName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <p className="text-[14px] font-medium text-white truncate">{m.fullName}</p>
-                {m.specialization && <p className="text-[12px] text-adu-text-muted">{m.specialization}</p>}
-              </div>
-
-              <span className={`text-[11px] font-semibold uppercase tracking-wider ${ROLE_ACCENTS[m.role] || "text-adu-text-secondary"}`}>
-                {ROLE_LABELS[m.role] || m.role}
-              </span>
-
-              <span className={`w-2 h-2 rounded-full ${m.status === "active" ? "bg-adu-positive" : m.status === "on_leave" ? "bg-adu-warning" : "bg-adu-text-muted"}`} />
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleRemove(m.id)
-                }}
-                className="opacity-0 group-hover:opacity-100 text-[11px] text-adu-critical/60 hover:text-adu-critical transition-opacity font-bold uppercase tracking-widest"
+    <div className="w-full min-h-full">
+      <div className="max-w-[1400px] mx-auto px-6 md:px-10 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-xl font-semibold text-white">Team members</h1>
+            <p className="text-sm text-adu-text-muted mt-1">
+              {members.length} member{members.length !== 1 ? "s" : ""}
+              {invites.length > 0 && ` · ${invites.length} pending invite${invites.length !== 1 ? "s" : ""}`}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button className="flex items-center gap-2 px-3 py-2 rounded-[20px] text-sm text-adu-text-secondary border border-white/15 hover:bg-white/[0.04] transition-all ! ! !" />
+                }
               >
-                Remove
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Add Member Dialog */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="bg-adu-background border-adu-border rounded-none max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-[1.2rem] font-semibold text-white">Add Team Member</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-5 pt-4">
-            <div className="flex flex-col items-center justify-center mb-6">
-              <Label className="text-[12px] text-adu-text-secondary mb-3">Photo</Label>
-              <ImageCropUpload
-                currentUrl={avatarUrl}
-                onUploaded={setAvatarUrl}
-                storagePath={`team-avatars/${Date.now()}`}
-                size="lg"
-              />
-            </div>
-            <div>
-              <Label className="text-[12px] text-adu-text-secondary mb-2 block">Name</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Team member name" className="bg-adu-surface border-0 h-11 text-white rounded-none" />
-            </div>
-            <div>
-              <Label className="text-[12px] text-adu-text-secondary mb-2 block">Role</Label>
-              <Select value={role} onValueChange={(v) => v && setRole(v)}>
-                <SelectTrigger className="bg-adu-surface border-0 h-11 text-white rounded-none"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-adu-surface border-adu-border rounded-none">
-                  <SelectItem value="professional">Professional</SelectItem>
-                  <SelectItem value="receptionist">Receptionist</SelectItem>
-                  <SelectItem value="manager">Manager</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="text-[12px] text-adu-text-secondary mb-2 block">Specialization</Label>
-              <Input value={specialization} onChange={(e) => setSpecialization(e.target.value)} placeholder="e.g. Hair Stylist, Nail Artist" className="bg-adu-surface border-0 h-11 text-white rounded-none" />
-            </div>
-            <div>
-              <Label className="text-[12px] text-adu-text-secondary mb-2 block">Phone</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" className="bg-adu-surface border-0 h-11 text-white rounded-none" />
-            </div>
-            <div>
-              <Label className="text-[12px] text-adu-text-secondary mb-2 block">Email</Label>
-              <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="team@salon.com" className="bg-adu-surface border-0 h-11 text-white rounded-none" />
-            </div>
-            <Button
-              onClick={handleCreate}
-              disabled={!name || creating}
-              className="w-full bg-adu-mint/80 text-adu-text-inverse hover:bg-adu-mint rounded-none h-11 text-[13px] font-semibold"
-            >
-              {creating ? "Saving…" : "Add Member"}
+                Options
+                <ChevronDown className="w-4 h-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="bg-adu-background border border-white/15 text-white rounded-[20px] shadow-2xl p-1">
+                <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04]">
+                  <Mail className="w-4 h-4 mr-2 opacity-60" /> Invite via email
+                </DropdownMenuItem>
+                <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04]">
+                  <Download className="w-4 h-4 mr-2 opacity-60" /> Export CSV
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button 
+              className="bg-white hover:bg-gray-200 h-10 px-4 rounded-[20px] shadow-lg transition-transform active:scale-95" onClick={() => { setEditId(undefined); setCreateOpen(true); }} > <Plus className="w-4 h-4 mr-2" />
+              Add Team Member
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+
+        {/* Search */}
+        <div className="flex items-center gap-3 mb-4">
+          <div className="relative flex-1 max-w-[300px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search team members..."
+              className="w-full h-10 pl-10 pr-4 rounded-[20px] bg-white/[0.04] border border-white/15 text-sm text-white placeholder:text-adu-text-muted outline-none focus:border-white/[0.15] transition-colors"
+            />
+          </div>
+        </div>
+
+        {/* Data Table */}
+        <div className="border border-adu-border bg-white/[0.01] rounded-[16px] overflow-hidden">
+          <DataTable
+            columns={columns}
+            data={filteredMembers}
+            keyAccessor={(row) => row.id}
+            selectable
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            onRowClick={(row) => router.push(`/operations/team/${row.id}`)}
+            loading={loading}
+            emptyMessage="No team members"
+            pageSize={25}
+          />
+        </div>
+
+        {/* Pending Invitations */}
+        {invites.length > 0 && (
+          <div className="mt-6">
+            <h2 className="text-sm font-semibold text-adu-text-secondary mb-3">Pending invitations</h2>
+            <div className="space-y-2">
+              {invites.map(inv => (
+                <div key={inv.id} className="flex items-center justify-between px-4 py-3 border border-adu-border bg-white/[0.02] rounded-[16px]">
+                  <div>
+                    <p className="text-sm text-white">{inv.email}</p>
+                    <p className="text-xs text-adu-text-muted">{inv.role.displayName}</p>
+                  </div>
+                  <Button
+                    onClick={() => revokeInvitationAction(inv.id).then(() => loadData())}
+                    className="text-xs text-adu-text-muted hover:text-adu-critical transition-colors"
+                  >
+                    Revoke
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Team Member Modals */}
+      <TeamMemberModal 
+        open={createOpen} 
+        onOpenChange={setCreateOpen} 
+        onSuccess={loadData} 
+      />
+      
+      {editId && (
+        <TeamMemberModal 
+          open={!!editId} 
+          onOpenChange={(open) => { if (!open) setEditId(undefined) }} 
+          teamMemberId={editId}
+          onSuccess={loadData} 
+        />
+      )}
+
+      {/* Invite Dialog */}
+      <InviteStaffDialog />
+
+      {/* Remove Confirmation */}
+      <DestructiveActionDialog
+        open={!!removeId}
+        onOpenChange={() => setRemoveId(null)}
+        onConfirm={handleRemoveMember}
+        title="Remove team member"
+        impact="This will remove the team member from your workspace. This action cannot be undone."
+        actionLabel="Remove"
+        isProcessing={isRemoving}
+      />
     </div>
   )
 }

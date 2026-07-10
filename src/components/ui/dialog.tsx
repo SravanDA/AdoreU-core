@@ -5,7 +5,8 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { CloseButton } from "@/components/ui/close-button"
+import { motion } from "framer-motion"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -52,8 +53,10 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        render={<motion.div initial={{ opacity: 0, scale: 0.96, x: "-50%", y: "-50%" }} animate={{ opacity: 1, scale: 1, x: "-50%", y: "-50%" }} transition={{ type: "spring", stiffness: 400, damping: 28 }} />}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-none bg-[#0A0A0A] border border-white/[0.08] p-6 text-[13px] font-medium tracking-wide text-white shadow-xl duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          // 28px radius — matches reference large card style
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-[28px] bg-black border border-white/15 p-7 text-[14px] font-medium tracking-wide text-white shadow-2xl duration-100 outline-none sm:max-w-sm data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}
@@ -62,18 +65,8 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-2 right-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon
-            />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
+            render={<CloseButton className="absolute top-5 right-5 z-50" />}
+          />
         )}
       </DialogPrimitive.Popup>
     </DialogPortal>
@@ -102,7 +95,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-6 -mb-6 flex flex-col-reverse gap-2 rounded-none border-t border-white/[0.08] bg-white/[0.02] p-6 sm:flex-row sm:justify-end mt-4",
+        "-mx-7 -mb-7 flex flex-col-reverse gap-2 rounded-b-[28px] border-t border-white/15 bg-white/[0.02] p-7 sm:flex-row sm:justify-end mt-4",
         className
       )}
       {...props}

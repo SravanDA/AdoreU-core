@@ -1,26 +1,210 @@
-// AdoreU — Sidebar
-// Design: Lightweight, airy. Text-only nav. Separation through spacing.
-// Emotion: Calm, premium, minimal.
+// AdoreU — Sidebar (Fresha 2.0 Redesign)
+// Design: Icon-only vertical sidebar (~64px). Fresha-level UX intelligence.
+// Always narrow. Tooltips on hover. Left accent bar for active state.
+// Sub-navigation panels triggered by clicking icons with children.
 
 "use client"
 
 import Link from "next/link"
 import Image from "next/image"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useState, useEffect } from "react"
-import { Sun, CalendarDays, Users, BriefcaseBusiness, Settings2, ChevronLeft, ChevronRight } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+import {
+  Home,
+  Calendar,
+  Smile,
+  Tag,
+  BookOpen,
+  LineChart,
+  Sparkles,
+  Megaphone,
+  LayoutGrid,
+  Settings,
+  HelpCircle,
+  LogOut,
+  BrainCircuit,
+} from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip"
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@/components/ui/tooltip"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { useWorkspace } from "@/lib/workspace-context"
 
-const NAV_ITEMS = [
-  { id: "today", label: "Today", href: "/today", icon: Sun },
-  { id: "schedule", label: "Schedule", href: "/schedule", icon: CalendarDays },
-  { id: "relationships", label: "Relationships", href: "/relationships", icon: Users },
-  { id: "business", label: "Business", href: "/business", icon: BriefcaseBusiness },
-  { id: "workspace", label: "Workspace", href: "/workspace", icon: Settings2 },
-] as const
+export interface SubNavItem {
+  id: string
+  label: string
+  href: string
+  badge?: number
+  section?: string
+}
+
+export interface NavItemConfig {
+  id: string
+  label: string
+  href: string
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
+  showFor: string[]
+  subItems?: SubNavItem[]
+}
+
+export interface NavSection {
+  title: string
+  items: NavItemConfig[]
+}
+
+const NAV_SECTIONS: NavSection[] = [
+  {
+    title: "RUN",
+    items: [
+      {
+        id: "today",
+        label: "Today",
+        href: "/today",
+        icon: Home,
+        showFor: ["owner_experience", "manager_experience", "reception_experience", "professional_experience"],
+      },
+      {
+        id: "intelligence",
+        label: "Business Intelligence",
+        href: "/intelligence",
+        icon: BrainCircuit,
+        showFor: ["owner_experience", "manager_experience"],
+      },
+      {
+        id: "calendar",
+        label: "Calendar",
+        href: "/calendar",
+        icon: Calendar,
+        showFor: ["owner_experience", "manager_experience", "reception_experience", "professional_experience"],
+      },
+      {
+        id: "customers",
+        label: "Customers",
+        href: "/customers",
+        icon: Smile,
+        showFor: ["owner_experience", "manager_experience", "reception_experience", "professional_experience"],
+        subItems: [
+          { id: "list", label: "Client List", href: "/customers?tab=list", section: "Customers" },
+          { id: "reviews", label: "Reviews", href: "/customers?tab=reviews", section: "Customers" },
+          { id: "forms", label: "Forms", href: "/customers?tab=forms", section: "Customers" },
+        ],
+      },
+      {
+        id: "sales",
+        label: "Sales",
+        href: "/sales",
+        icon: Tag,
+        showFor: ["owner_experience", "manager_experience", "reception_experience"],
+        subItems: [
+          { id: "new-sale", label: "New Sale", href: "/sales?tab=new-sale", section: "Primary Actions" },
+          { id: "appointment-checkout", label: "Appointment Checkout", href: "/sales?tab=appointment-checkout", section: "Primary Actions" },
+          { id: "collect-payment", label: "Collect Payment", href: "/sales?tab=collect-payment", section: "Primary Actions" },
+          { id: "refund", label: "Refund", href: "/sales?tab=refund", section: "Primary Actions" },
+          { id: "recent-transactions", label: "Recent Transactions", href: "/sales?tab=recent-transactions", section: "Secondary Sections" },
+          { id: "pending-payments", label: "Pending Payments", href: "/sales?tab=pending-payments", section: "Secondary Sections" },
+          { id: "draft-bills", label: "Draft Bills", href: "/sales?tab=draft-bills", section: "Secondary Sections" },
+          { id: "receipts", label: "Receipts", href: "/sales?tab=receipts", section: "Secondary Sections" },
+          { id: "transaction-search", label: "Transaction Search", href: "/sales?tab=transaction-search", section: "Secondary Sections" },
+        ],
+      }
+    ]
+  },
+  {
+    title: "MANAGE",
+    items: [
+      {
+        id: "catalog",
+        label: "Catalog",
+        href: "/catalog",
+        icon: BookOpen,
+        showFor: ["owner_experience", "manager_experience"],
+        subItems: [
+          { id: "services", label: "Service menu", href: "/catalog?tab=services", section: "Catalog" },
+          { id: "memberships", label: "Memberships", href: "/catalog?tab=memberships", section: "Catalog" },
+          { id: "products", label: "Products", href: "/catalog?tab=products", section: "Catalog" },
+          { id: "packages", label: "Packages", href: "/catalog?tab=packages", section: "Catalog" },
+          { id: "gift-cards", label: "Gift Cards", href: "/catalog?tab=gift-cards", section: "Catalog" },
+        ],
+      },
+      {
+        id: "operations",
+        label: "Operations",
+        href: "/operations",
+        icon: LayoutGrid,
+        showFor: ["owner_experience", "manager_experience"],
+        subItems: [
+          { id: "members", label: "Team Members", href: "/operations?tab=members", section: "Team" },
+          { id: "shifts", label: "Shifts", href: "/operations?tab=shifts", section: "Team" },
+          { id: "timesheets", label: "Timesheets", href: "/operations?tab=timesheets", section: "Team" },
+          { id: "pay-runs", label: "Pay Runs", href: "/operations?tab=pay-runs", section: "Team" },
+          { id: "resources", label: "Resources", href: "/operations?tab=resources", section: "Facilities" },
+          { id: "stocktakes", label: "Stocktakes", href: "/operations?tab=stocktakes", section: "Inventory" },
+          { id: "stock-orders", label: "Stock orders", href: "/operations?tab=orders", section: "Inventory" },
+          { id: "suppliers", label: "Suppliers", href: "/operations?tab=suppliers", section: "Inventory" },
+        ],
+      },
+    ]
+  },
+  {
+    title: "GROW",
+    items: [
+      {
+        id: "growth",
+        label: "Growth",
+        href: "/growth",
+        icon: Megaphone,
+        showFor: ["owner_experience", "manager_experience"],
+        subItems: [
+          { id: "campaigns", label: "Campaigns", href: "/growth?tab=campaigns", section: "Marketing" },
+          { id: "automations", label: "Automations", href: "/growth?tab=automations", section: "Marketing" },
+          { id: "broadcasts", label: "Broadcasts", href: "/growth?tab=broadcasts", section: "Marketing" },
+        ],
+      }
+    ]
+  },
+  {
+    title: "MEASURE",
+    items: [
+      {
+        id: "insights",
+        label: "Insights",
+        href: "/insights",
+        icon: LineChart,
+        showFor: ["owner_experience", "manager_experience"],
+        subItems: [
+          { id: "dashboard", label: "Dashboard", href: "/insights?tab=dashboard", section: "Analytics" },
+          { id: "reports", label: "Reports", href: "/insights?tab=reports", section: "Analytics" },
+          { id: "staff", label: "Staff Performance", href: "/insights?tab=staff", section: "Analytics" },
+        ],
+      }
+    ]
+  },
+  {
+    title: "CONFIGURE",
+    items: [
+      {
+        id: "settings",
+        label: "Settings",
+        href: "/settings",
+        icon: Settings,
+        showFor: ["owner_experience", "manager_experience"],
+      },
+    ]
+  }
+]
 
 interface SidebarProps {
   user?: {
@@ -33,27 +217,21 @@ interface SidebarProps {
     branch?: string
   }
   onSignOut?: () => void
+  onSubNavOpen?: (item: NavItemConfig | null) => void
+  activeSubNavId?: string | null
 }
 
-export function Sidebar({ user, workspace, onSignOut }: SidebarProps) {
+export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNavId }: SidebarProps) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { membership } = useWorkspace()
+  const template = membership?.experienceTemplate || "professional_experience"
   
-  const [isCollapsed, setIsCollapsed] = useState(false)
-  const [isMounted, setIsMounted] = useState(false)
-
-  useEffect(() => {
-    setIsMounted(true)
-    const stored = localStorage.getItem("adoreu:sidebar:collapsed")
-    if (stored === "true") setIsCollapsed(true)
-  }, [])
-
-  function toggleCollapse() {
-    setIsCollapsed(prev => {
-      const next = !prev
-      localStorage.setItem("adoreu:sidebar:collapsed", String(next))
-      return next
-    })
-  }
+  // Filter sections and items based on role
+  const visibleSections = NAV_SECTIONS.map(section => ({
+    ...section,
+    items: section.items.filter(item => item.showFor.includes(template as string))
+  })).filter(section => section.items.length > 0)
 
   const initials =
     user?.fullName
@@ -63,167 +241,155 @@ export function Sidebar({ user, workspace, onSignOut }: SidebarProps) {
       .toUpperCase()
       .slice(0, 2) || "AU"
 
-  // Prevent hydration mismatch layout shifts
-  const sidebarWidth = !isMounted ? "w-[240px]" : isCollapsed ? "w-[72px]" : "w-[240px]"
-  const transitionClass = isCollapsed ? "duration-180 ease-in-out" : "duration-[240ms] ease-out"
+  function isActive(item: NavItemConfig): boolean {
+    if (activeSubNavId) {
+      return activeSubNavId === item.id
+    }
+    return pathname === item.href || pathname.startsWith(`${item.href}/`)
+  }
+
+  function handleNavClick(item: NavItemConfig, e: React.MouseEvent) {
+    if (item.subItems && onSubNavOpen) {
+      e.preventDefault()
+      onSubNavOpen(item)
+      router.push(item.href)
+    } else if (onSubNavOpen) {
+      onSubNavOpen(null)
+    }
+  }
 
   return (
-    <aside 
-      className={cn(
-        "flex flex-col h-screen shrink-0 pb-0 border-r border-white/[0.08] bg-adu-background transition-[width] overflow-visible group relative z-50",
-        sidebarWidth,
-        transitionClass
-      )}
-    >
-      {/* Top Section: Logo & Toggle */}
-      <div className="flex justify-center mt-6 mb-12 relative w-full">
-        <Link href={user?.role?.toLowerCase() === "owner" ? "/owner/today" : "/today"} className="block group">
-          <Image 
-            src="/logo-aU.png" 
-            alt="AdoreU Logo" 
-            width={isMounted && isCollapsed ? 32 : 54} 
-            height={isMounted && isCollapsed ? 32 : 54} 
-            className="opacity-90 group-hover:opacity-100 transition-all mix-blend-screen rounded-none"
-            priority
-          />
-        </Link>
-      </div>
+    <TooltipProvider>
+      <aside
+        className="flex flex-col h-full w-[72px] shrink-0 border-r border-white/10 bg-black z-50 relative"
+        role="navigation"
+        aria-label="Main navigation"
+      >
+        {/* Logo moved to TopBar */}
+        <div className="h-4 shrink-0" /> {/* Spacer */}
 
-      {isMounted && (
-        <button 
-          onClick={toggleCollapse} 
-          className="absolute -right-3 top-10 w-6 h-6 flex items-center justify-center bg-adu-background border border-white/[0.08] text-white/40 hover:text-white transition-colors rounded-full z-50 hover:bg-white/[0.04] shadow-md"
-          title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-        >
-          {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-        </button>
-      )}
+        {/* Navigation Icons */}
+        <nav className="flex-1 flex flex-col items-center gap-0.5 pt-2 pb-6 overflow-y-auto hide-scrollbar w-full">
+          {visibleSections.map((section, sIdx) => (
+            <div key={section.title} className="w-full flex flex-col items-center mb-2 last:mb-0">
+              <div className="flex flex-col items-center gap-2 w-full">
+                {section.items.map((item, index) => {
+                  const active = isActive(item)
+                  const Icon = item.icon
 
-      {/* Navigation — strict blocks */}
-      <nav className="flex-1 px-3 flex flex-col gap-1.5">
-        <TooltipProvider>
-          {NAV_ITEMS.map((item) => {
-            const targetHref =
-              item.id === "today" && user?.role?.toLowerCase() === "owner"
-                ? "/owner/today"
-                : item.href
+                  const innerContent = (
+                    <Icon
+                      className={cn(
+                        "w-[24px] h-[24px] transition-colors relative z-10",
+                        active ? "text-white" : "text-white/50 group-hover/icon:text-white"
+                      )}
+                      strokeWidth={active ? 2.5 : 1.75}
+                    />
+                  )
 
-            const isActive =
-              pathname === targetHref ||
-              pathname === item.href ||
-              pathname.startsWith(`${targetHref}/`)
+                  const linkClass = cn(
+                    "relative flex items-center justify-center w-12 h-12 rounded-[16px] transition-all duration-200 group/icon outline-none bg-transparent",
+                    active ? "bg-white/[0.08]" : "hover:bg-white/[0.08]"
+                  )
 
-            const Icon = item.icon
-
-            const navItem = (
-              <Link
-                key={item.id}
-                href={targetHref}
-                className={cn(
-                  "flex items-center rounded-none transition-all duration-200 relative group/nav",
-                  (isMounted && isCollapsed) ? "justify-center h-12 w-12 mx-auto" : "px-6 py-4 w-full",
-                  isActive
-                    ? "text-white"
-                    : "text-adu-text-secondary hover:text-white"
-                )}
-              >
-                {/* Active Pill Background */}
-                {isActive && (
-                  <div className="absolute inset-0 bg-white/[0.04] border border-white/[0.08] shadow-[0_0_15px_rgba(255,255,255,0.03)] pointer-events-none rounded-none" />
-                )}
-                
-                {isMounted && isCollapsed && (
-                  <Icon className={cn("shrink-0 relative z-10 transition-colors w-5 h-5", isActive ? "text-white" : "text-adu-text-secondary group-hover/nav:text-white")} strokeWidth={isActive ? 2 : 1.5} />
-                )}
-                
-                {(!isMounted || !isCollapsed) && (
-                  <span className={cn(
-                    "text-[11px] uppercase tracking-widest font-bold relative z-10 whitespace-nowrap overflow-hidden transition-all",
-                    transitionClass
-                  )}>
-                    {item.label}
-                  </span>
-                )}
-              </Link>
-            )
-
-            if (isMounted && isCollapsed) {
-              return (
-                <Tooltip key={item.id}>
-                  <TooltipTrigger>
-                    {navItem}
-                  </TooltipTrigger>
-                  <TooltipContent side="right" sideOffset={16} className="bg-white text-black font-bold uppercase tracking-widest text-[10px] py-2 px-3 border-none shadow-xl rounded-none">
-                    {item.label}
-                  </TooltipContent>
-                </Tooltip>
-              )
-            }
-
-            return navItem
-          })}
-        </TooltipProvider>
-      </nav>
-
-      {/* Bottom: workspace + user */}
-      <div className="mt-auto">
-        {isMounted && isCollapsed ? (
-           <TooltipProvider>
-             <Tooltip>
-               <TooltipTrigger>
-                  <button onClick={onSignOut} className="w-full h-[60px] flex items-center justify-center rounded-none hover:bg-white/[0.03] transition-colors relative border-t border-white/[0.08]">
-                    <Avatar className="w-8 h-8 shrink-0">
-                      <AvatarImage src={user?.avatarUrl} alt={user?.fullName} />
-                      <AvatarFallback className="bg-adu-surface text-[11px] font-medium text-adu-text-secondary">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="absolute bottom-[14px] right-[14px] w-2 h-2 bg-adu-positive rounded-full border-[2px] border-adu-background" />
-                  </button>
-               </TooltipTrigger>
-               <TooltipContent side="right" sideOffset={16} className="p-4 bg-white text-black rounded-none shadow-2xl border-none w-48">
-                 <p className="text-[13px] font-bold truncate">{user?.fullName || "User"}</p>
-                 <p className="text-[10px] text-black/60 uppercase tracking-widest mb-3 truncate">{user?.role || "Owner"}</p>
-                 <div className="pt-3 border-t border-black/10 text-[11px] font-bold uppercase tracking-wider text-black/80 hover:text-black cursor-pointer transition-colors">
-                   Sign Out →
-                 </div>
-               </TooltipContent>
-             </Tooltip>
-           </TooltipProvider>
-        ) : (
-          <div className="flex flex-col">
-            {workspace && (
-              <div className="mb-4 px-6">
-                <p className="text-[10px] text-adu-text-secondary tracking-widest uppercase font-bold truncate">
-                  {workspace.branch || workspace.name}
-                </p>
+                  return (
+                    <Tooltip key={item.id}>
+                      <TooltipTrigger
+                        render={
+                          item.subItems ? (
+                            <motion.button
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: (sIdx * 0.1) + (index * 0.05), type: "spring", stiffness: 300, damping: 30 }}
+                              onClick={(e: React.MouseEvent) => handleNavClick(item, e)}
+                              className={linkClass}
+                            >
+                              {innerContent}
+                            </motion.button>
+                          ) : (
+                            <motion.a
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: (sIdx * 0.1) + (index * 0.05), type: "spring", stiffness: 300, damping: 30 }}
+                              href={item.href}
+                              onClick={(e: React.MouseEvent) => {
+                                e.preventDefault()
+                                router.push(item.href)
+                                handleNavClick(item, e)
+                              }}
+                              onMouseEnter={() => router.prefetch(item.href)}
+                              className={linkClass}
+                            >
+                              {innerContent}
+                            </motion.a>
+                          )
+                        }
+                      />
+                      <TooltipContent
+                        side="right"
+                        sideOffset={12}
+                        className="bg-black text-white text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]"
+                      >
+                        {item.label}
+                      </TooltipContent>
+                    </Tooltip>
+                  )
+                })}
               </div>
-            )}
-            <button
-              onClick={onSignOut}
-              className="flex items-center gap-3 px-6 h-[60px] w-full rounded-none hover:bg-white/[0.03] transition-colors border-t border-white/[0.08]"
+            </div>
+          ))}
+        </nav>
+
+        {/* Bottom Section: Help + User Avatar */}
+        <div className="flex items-center justify-center h-[60px] shrink-0 border-t border-white/15">
+          {/* Help icon removed */}
+          {/* User Avatar with Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-white/[0.08] transition-all ! ! !" />
+              }
             >
-              <div className="relative">
-                <Avatar className="w-8 h-8 shrink-0">
-                  <AvatarImage src={user?.avatarUrl} alt={user?.fullName} />
-                  <AvatarFallback className="bg-adu-surface text-[11px] font-medium text-adu-text-secondary">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-adu-positive rounded-full border-[2px] border-adu-background" />
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={user?.avatarUrl} alt={user?.fullName} />
+                <AvatarFallback className="bg-adu-surface text-caption1 text-adu-text-secondary">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              side="right"
+              align="end"
+              sideOffset={8}
+              className="w-56 bg-black border border-white/15 text-white rounded-[24px] shadow-2xl p-0"
+            >
+              <div className="px-4 py-3 border-b border-white/15">
+                <p className="text-subtitle2 text-white truncate">{user?.fullName}</p>
+                <p className="text-caption2 text-white/40 truncate mt-0.5">{workspace?.name}</p>
               </div>
-              <div className="flex-1 min-w-0 text-left">
-                <p className="text-[13px] font-medium truncate text-white transition-all">
-                  {user?.fullName || "User"}
-                </p>
-                <p className="text-[10px] text-adu-text-muted uppercase tracking-widest truncate transition-all">
-                  {user?.role || "Owner"}
-                </p>
+              <div className="py-1">
+                <DropdownMenuItem
+                  onClick={() => router.push("/settings")}
+                  className="px-4 py-2.5 text-body2 text-white/55 hover:text-white focus:text-white focus:bg-white/[0.06] cursor-pointer rounded-[14px]"
+                >
+                  <Settings className="w-4 h-4 mr-3 opacity-60" />
+                  Settings
+                </DropdownMenuItem>
               </div>
-            </button>
-          </div>
-        )}
-      </div>
-    </aside>
+              <DropdownMenuSeparator className="bg-white/[0.06] m-0" />
+              <div className="py-1">
+                <DropdownMenuItem
+                  onClick={onSignOut}
+                  className="px-4 py-2.5 text-body2 text-white/55 hover:text-white focus:text-white focus:bg-white/[0.06] cursor-pointer rounded-[14px]"
+                >
+                  <LogOut className="w-4 h-4 mr-3 opacity-60" />
+                  Sign out
+                </DropdownMenuItem>
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </aside>
+    </TooltipProvider>
   )
 }

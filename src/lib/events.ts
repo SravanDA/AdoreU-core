@@ -2,39 +2,26 @@
 // Source: Engineering Constitution — Event Constitution
 // Rule: Events are first-class citizens. Every meaningful business action emits an event.
 
+import { db } from "./db"
+
+import { eventQueue } from "./queue/event-queue"
+
 export type EventHandler<T = unknown> = (payload: T) => void | Promise<void>
 
 interface EventBus {
   emit: <T>(eventType: string, payload: T) => Promise<void>
   on: <T>(eventType: string, handler: EventHandler<T>) => void
   off: (eventType: string, handler: EventHandler) => void
+  getHandlers: (eventType: string) => Set<EventHandler> | undefined
 }
 
-// Simple synchronous event dispatcher for v1
-// Future: Replace with a message queue (e.g., BullMQ) for async processing
+// Persistent event dispatcher backed by BullMQ/Redis
 const handlers = new Map<string, Set<EventHandler>>()
 
 export const eventBus: EventBus = {
   async emit<T>(eventType: string, payload: T) {
-    const eventHandlers = handlers.get(eventType)
-    if (!eventHandlers) return
-
-    const promises: Promise<void>[] = []
-    for (const handler of eventHandlers) {
-      try {
-        const result = handler(payload)
-        if (result instanceof Promise) {
-          promises.push(result)
-        }
-      } catch (error) {
-        console.error(`[EventBus] Error in handler for ${eventType}:`, error)
-      }
-    }
-
-    // Await all async handlers
-    if (promises.length > 0) {
-      await Promise.allSettled(promises)
-    }
+    // Enqueue job to Redis for background processing
+    await eventQueue.add(eventType, payload)
   },
 
   on<T>(eventType: string, handler: EventHandler<T>) {
@@ -53,13 +40,17 @@ export const eventBus: EventBus = {
       }
     }
   },
+
+  getHandlers(eventType: string) {
+    return handlers.get(eventType)
+  },
 }
 
 // ============================================================
 // Domain Event Types — will grow as domains are built
 // ============================================================
 
-export interface DomainEvent {
+export interface BaseDomainEvent {
   type: string
   workspaceId: string
   entityType: string
@@ -67,6 +58,27 @@ export interface DomainEvent {
   timestamp: Date
   performedBy?: string
   payload: Record<string, unknown>
+}
+
+import { EventSchemaMap } from "./events/schemas"
+
+export async function publishEvent(event: Omit<BaseDomainEvent, "timestamp">) {
+  const timestamp = new Date()
+  const fullEvent: BaseDomainEvent = { ...event, timestamp }
+  
+  // Validate payload against schema if one exists, otherwise warn
+  const schema = EventSchemaMap[fullEvent.type as keyof typeof EventSchemaMap]
+  if (schema) {
+    const result = schema.safeParse(fullEvent.payload)
+    if (!result.success) {
+      console.warn(`[EventBus] Payload validation failed for ${fullEvent.type}:`, result.error.format())
+    }
+  } else {
+    console.warn(`[EventBus] No schema defined for event type: ${fullEvent.type}`)
+  }
+  
+  // Emit to persistent queue (worker handles DB persistence)
+  await eventBus.emit(fullEvent.type, fullEvent)
 }
 
 // All domain events — every meaningful business action emits one
@@ -82,14 +94,24 @@ export const EventTypes = {
   // Customer
   CUSTOMER_CREATED: "customer.created",
   CUSTOMER_UPDATED: "customer.updated",
+  CUSTOMER_PROFILE_UPDATED: "customer.profile_updated",
+  CUSTOMER_PREFERENCES_CHANGED: "customer.preferences_changed",
   CUSTOMER_ARCHIVED: "customer.archived",
   CUSTOMER_HEALTH_CHANGED: "customer.health_changed",
   CUSTOMER_VIP_STATUS_CHANGED: "customer.vip_status_changed",
+  CUSTOMER_CHECKED_IN: "customer.checked_in",
 
   // Relationship
   MEMORY_CREATED: "memory.created",
   FEEDBACK_RECEIVED: "feedback.received",
   FEEDBACK_RESOLVED: "feedback.resolved",
+  FEEDBACK_SUBMITTED: "feedback.submitted",
+
+  // Journey
+  JOURNEY_STARTED: "journey.started",
+  JOURNEY_PAUSED: "journey.paused",
+  JOURNEY_RESUMED: "journey.resumed",
+  JOURNEY_COMPLETED: "journey.completed",
 
   // Service
   SERVICE_CREATED: "service.created",
@@ -100,6 +122,27 @@ export const EventTypes = {
   TEAM_MEMBER_CREATED: "team_member.created",
   TEAM_MEMBER_UPDATED: "team_member.updated",
   TEAM_MEMBER_STATUS_CHANGED: "team_member.status_changed",
+  STAFF_INVITED: "team_member.invited",
+  INVITATION_ACCEPTED: "team_member.invitation_accepted",
+  INVITATION_REVOKED: "team_member.invitation_revoked",
+  TEAM_MEMBER_DEACTIVATED: "team_member.deactivated",
+  TEAM_MEMBER_REACTIVATED: "team_member.reactivated",
+  TEAM_MEMBER_ROLE_CHANGED: "team_member.role_changed",
+
+  // Role & Access
+  ROLE_CREATED: "role.created",
+  ROLE_UPDATED: "role.updated",
+
+  // Security & Auth
+  PIN_SETUP_COMPLETED: "auth.pin_setup_completed",
+  PIN_RESET_REQUESTED: "auth.pin_reset_requested",
+  SECURITY_LOCKOUT_TRIGGERED: "auth.security_lockout_triggered",
+  SESSION_REVOKED: "auth.session_revoked",
+
+  // Approvals
+  APPROVAL_REQUESTED: "approval.requested",
+  APPROVAL_GRANTED: "approval.granted",
+  APPROVAL_USED: "approval.used",
 
   // Appointment
   APPOINTMENT_BOOKED: "appointment.booked",
@@ -111,16 +154,29 @@ export const EventTypes = {
   APPOINTMENT_CANCELLED: "appointment.cancelled",
   APPOINTMENT_NO_SHOW: "appointment.no_show",
   APPOINTMENT_RESCHEDULED: "appointment.rescheduled",
+  APPOINTMENT_TIME_CHANGED: "appointment.time_changed",
+  APPOINTMENT_STAFF_CHANGED: "appointment.staff_changed",
+  APPOINTMENT_SERVICES_CHANGED: "appointment.services_changed",
 
   // Visit
   VISIT_CREATED: "visit.created",
 
+  // Inbox
+  INBOX_ITEM_CREATED: "inbox_item.created",
+  INBOX_ITEM_RESOLVED: "inbox_item.resolved",
+
   // Payment
   INVOICE_CREATED: "invoice.created",
   INVOICE_FINALIZED: "invoice.finalized",
+  INVOICE_LOCKED: "invoice.locked",
+  INVOICE_UNLOCKED: "invoice.unlocked",
   INVOICE_REFUNDED: "invoice.refunded",
   PAYMENT_RECEIVED: "payment.received",
   SETTLEMENT_COMPLETED: "settlement.completed",
+  REFUND_ISSUED: "refund.issued",
+
+  // Ledger
+  FINANCIAL_LEDGER_POSTED: "ledger.posted",
 
   // Membership
   MEMBERSHIP_PURCHASED: "membership.purchased",
@@ -134,6 +190,52 @@ export const EventTypes = {
   PACKAGE_REDEEMED: "package.redeemed",
   PACKAGE_EXPIRED: "package.expired",
   PACKAGE_EXHAUSTED: "package.exhausted",
+
+  // Missing P0 Events
+  GUEST_RETURNED: "guest.returned",
+  GUEST_CHURNED: "guest.churned",
+  GUEST_RISK_LEVEL_CHANGED: "guest.risk_level_changed",
+  APPOINTMENT_RUNNING_LATE: "appointment.running_late",
+  APPOINTMENT_STAFF_REASSIGNED: "appointment.staff_reassigned",
+  SERVICE_EXECUTION_STARTED: "service_execution.started",
+  SERVICE_EXECUTION_COMPLETED: "service_execution.completed",
+  CONSULTATION_COMPLETED: "consultation.completed",
+  JOURNEY_STEP_COMPLETED: "journey.step_completed",
+  JOURNEY_STALLED: "journey.stalled",
+  JOURNEY_ABANDONED: "journey.abandoned",
+  CARE_PLAN_ITEM_COMPLETED: "care_plan.item_completed",
+  OUTCOME_IMPROVED: "outcome.improved",
+  OUTCOME_DECLINED: "outcome.declined",
+  RECOVERY_INITIATED: "recovery.initiated",
+  RECOVERY_SUCCEEDED: "recovery.succeeded",
+  RECOVERY_FAILED: "recovery.failed",
+  COMMUNICATION_SENT: "communication.sent",
+  COMMUNICATION_DELIVERED: "communication.delivered",
+  COMMUNICATION_FAILED: "communication.failed",
+  WAITLIST_MATCHED: "waitlist.matched",
+  RESOURCE_CONFLICT_DETECTED: "resource.conflict_detected",
+  SCHEDULE_CONFLICT_DETECTED: "schedule.conflict_detected",
+  FORMULA_RECORDED: "formula.recorded",
+  YIELD_OPPORTUNITY_IDENTIFIED: "yield.opportunity_identified",
+  
+  // Missing P1 Events
+  GUEST_PREFERENCE_CHANGED: "guest.preference_changed",
+  GUEST_NETWORK_EXPANDED: "guest.network_expanded",
+  MEMBERSHIP_USAGE_ANOMALY: "membership.usage_anomaly",
+  MEMBERSHIP_APPROACHING_RENEWAL: "membership.approaching_renewal",
+  PACKAGE_SESSIONS_LOW: "package.sessions_low",
+  STAFF_UTILIZATION_THRESHOLD: "staff.utilization_threshold",
+  STAFF_CERTIFICATION_EXPIRING: "staff.certification_expiring",
+  INVENTORY_REORDER_POINT: "inventory.reorder_point",
+  BUSINESS_HEALTH_CHANGED: "business.health_changed",
+  DAILY_SETTLEMENT_DISCREPANCY: "daily_settlement.discrepancy",
+
+  // Missing P2 Events
+  GUEST_MILESTONE_REACHED: "guest.milestone_reached",
+  GUEST_REFERRAL_CONVERTED: "guest.referral_converted",
+  SERVICE_POPULARITY_CHANGED: "service.popularity_changed",
+  STAFF_PERFORMANCE_MILESTONE: "staff.performance_milestone",
+  WORKSPACE_CAPACITY_FORECAST_CHANGED: "workspace.capacity_forecast_changed",
 
   // Inventory
   STOCK_ADJUSTED: "stock.adjusted",

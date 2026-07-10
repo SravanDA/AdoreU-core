@@ -1,9 +1,9 @@
-import { eventBus, EventTypes, type DomainEvent } from "@/lib/events"
+import { eventBus, EventTypes, type BaseDomainEvent } from "@/lib/events"
 import { db } from "@/lib/db"
 
 export function setupIntelligenceEvents() {
   // 1. APPOINTMENT_COMPLETED
-  eventBus.on(EventTypes.APPOINTMENT_COMPLETED, async (event: DomainEvent) => {
+  eventBus.on(EventTypes.APPOINTMENT_COMPLETED, async (event: BaseDomainEvent) => {
     const { workspaceId, entityId: appointmentId } = event
     
     // Check for VIP At Risk to clear it, since they just visited
@@ -51,7 +51,7 @@ export function setupIntelligenceEvents() {
   })
 
   // 2. APPOINTMENT_CANCELLED
-  eventBus.on(EventTypes.APPOINTMENT_CANCELLED, async (event: DomainEvent) => {
+  eventBus.on(EventTypes.APPOINTMENT_CANCELLED, async (event: BaseDomainEvent) => {
     const { workspaceId, entityId: appointmentId } = event
     const appt = await db.appointment.findUnique({
       where: { id: appointmentId },
@@ -77,7 +77,7 @@ export function setupIntelligenceEvents() {
   })
 
   // 3. INVOICE_FINALIZED / STOCK_LOW_ALERT
-  eventBus.on(EventTypes.STOCK_LOW_ALERT, async (event: DomainEvent) => {
+  eventBus.on(EventTypes.STOCK_LOW_ALERT, async (event: BaseDomainEvent) => {
     const { workspaceId, entityId: productId, payload } = event
     
     // Create Low Stock Signal

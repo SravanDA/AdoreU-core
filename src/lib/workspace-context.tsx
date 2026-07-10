@@ -18,6 +18,9 @@ export interface WorkspaceMembership {
   id: string
   roleId: string
   roleName: string
+  isPrimaryOwner: boolean
+  capabilities: string[]
+  experienceTemplate: string
 }
 
 export interface Workspace {

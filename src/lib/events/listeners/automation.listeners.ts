@@ -1,0 +1,29 @@
+import { eventBus, EventTypes } from "@/lib/events"
+import { automationOrchestrator } from "@/domains/automation/services/automation-orchestrator.service"
+
+export function registerAutomationListeners() {
+  // Appointment Automations
+  eventBus.on(EventTypes.APPOINTMENT_BOOKED, async (payload: any) => {
+    await automationOrchestrator.handleAppointmentBooked(payload)
+  })
+
+  eventBus.on(EventTypes.APPOINTMENT_COMPLETED, async (payload: any) => {
+    await automationOrchestrator.handleAppointmentCompleted(payload)
+  })
+
+  // Inventory Automations
+  eventBus.on(EventTypes.STOCK_ADJUSTED, async (payload: any) => {
+    await automationOrchestrator.handleStockAdjusted(payload)
+  })
+
+  eventBus.on(EventTypes.STOCK_LOW_ALERT, async (payload: any) => {
+    await automationOrchestrator.handleLowStockAlert(payload)
+  })
+  
+  // Guest Automations
+  eventBus.on(EventTypes.CUSTOMER_HEALTH_CHANGED, async (payload: any) => {
+    if (payload.newHealth === "at_risk" && payload.previousHealth !== "at_risk") {
+      await automationOrchestrator.handleGuestAtRisk(payload)
+    }
+  })
+}

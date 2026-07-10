@@ -71,7 +71,11 @@ export function formatError(error: unknown): {
     return { message: error.message }
   }
   if (error instanceof Error) {
-    return { message: error.message }
+    if (process.env.NODE_ENV === "development") {
+      return { message: error.message }
+    }
+    
+    return { message: `An unexpected error occurred. Our team has been notified.` }
   }
   return { message: "An unexpected error occurred" }
 }

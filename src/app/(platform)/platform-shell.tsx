@@ -1,22 +1,26 @@
-// AdoreU — Platform Shell
-// Design: Sidebar + content. Massive breathing room.
-// Wires global quick-actions (Appointment + Block Time) from TopBar.
+// AdoreU — Platform Shell (Fresha 2.0 Redesign)
+// Design: Icon sidebar + optional sub-nav panel + content area.
+// Wires global quick-actions, notification panel, performance insights.
 
 "use client"
 
-import { useState } from "react"
-import { Sidebar } from "@/components/layout/sidebar"
+import { useState, useEffect, Suspense, useRef } from "react"
+import { useRouter, usePathname } from "next/navigation"
+import { Sidebar, type NavItemConfig } from "@/components/layout/sidebar"
+import { SubNavigationPanel } from "@/components/layout/sub-navigation-panel"
 import { TopBar } from "@/components/layout/top-bar"
-import { CommandPalette } from "@/components/search/command-palette"
-import { BookAppointmentSheet } from "@/domains/appointments/components/book-appointment-sheet"
-import { BlockTimeDialog } from "@/domains/appointments/components/block-time-dialog"
-import { TransactionWorkspaceSheet } from "@/domains/checkout/components/transaction-workspace-sheet"
+import { BookAppointmentSheet } from "@/domains/scheduling/components/book-appointment-sheet"
+import { BlockTimeDialog } from "@/domains/scheduling/components/block-time-dialog"
+import { TransactionWorkspaceSheet } from "@/domains/revenue/components/transaction-workspace-sheet"
+import { PerformanceInsightsPanel } from "@/components/layout/performance-insights-panel"
+import { NotificationPanel } from "@/components/layout/notification-center"
 import { ActiveServicesFooter } from "@/components/layout/active-services-footer"
 import {
   WorkspaceProvider,
   type WorkspaceContextValue,
 } from "@/lib/workspace-context"
-import { signOut } from "@/domains/workspace/actions/auth-actions"
+import { signOut } from "@/platform/workspace/actions/auth-actions"
+import { AnimatePresence } from "framer-motion"
 
 interface PlatformShellProps {
   session: WorkspaceContextValue
@@ -24,39 +28,132 @@ interface PlatformShellProps {
 }
 
 export function PlatformShell({ session, children }: PlatformShellProps) {
+  const router = useRouter()
+  const pathname = usePathname()
   const [bookingOpen, setBookingOpen] = useState(false)
   const [blockTimeOpen, setBlockTimeOpen] = useState(false)
   const [quickSaleOpen, setQuickSaleOpen] = useState(false)
+  const [insightsOpen, setInsightsOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+
+  // Sub-navigation state
+  const [subNavItem, setSubNavItem] = useState<NavItemConfig | null>(null)
+  const [subNavOpen, setSubNavOpen] = useState(false)
+
+  const prevPathnameRef = useRef(pathname)
+
+  // Sync sub-navigation with current route
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname
+      
+      if (subNavOpen && subNavItem) {
+        const isStillActive = 
+          pathname === subNavItem.href || 
+          pathname.startsWith(`${subNavItem.href}/`) ||
+          (subNavItem.subItems?.some(sub => pathname === sub.href || pathname.startsWith(`${sub.href}/`)))
+          
+        if (!isStillActive) {
+          // Add a small delay for smoother transitions
+          const timer = setTimeout(() => {
+            setSubNavOpen(false)
+            setSubNavItem(null)
+          }, 150)
+          return () => clearTimeout(timer)
+        }
+      }
+    }
+  }, [pathname, subNavOpen, subNavItem])
+
+  function handleSubNavOpen(item: NavItemConfig | null) {
+    if (!item) {
+      setSubNavOpen(false)
+      setSubNavItem(null)
+      return
+    }
+    if (subNavOpen && subNavItem?.id === item.id) {
+      // Toggle off if clicking same item
+      setSubNavOpen(false)
+      setSubNavItem(null)
+    } else {
+      setSubNavItem(item)
+      setSubNavOpen(true)
+    }
+  }
+
+  function handleSubNavClose() {
+    setSubNavOpen(false)
+    setSubNavItem(null)
+  }
+
+  useEffect(() => {
+    const handleOpenQuickSale = () => setQuickSaleOpen(true)
+    const handleOpenBooking = () => setBookingOpen(true)
+    
+    window.addEventListener("open-quick-sale", handleOpenQuickSale)
+    window.addEventListener("open-booking", handleOpenBooking)
+    
+    return () => {
+      window.removeEventListener("open-quick-sale", handleOpenQuickSale)
+      window.removeEventListener("open-booking", handleOpenBooking)
+    }
+  }, [])
 
   return (
     <WorkspaceProvider value={session}>
-      <div className="flex h-screen overflow-hidden bg-adu-background">
-        <Sidebar
-          user={{
-            fullName: session.user.fullName,
-            role: session.membership.roleName,
-            avatarUrl: session.user.avatarUrl ?? undefined,
-          }}
-          workspace={{
-            name: session.workspace.name,
-          }}
-          onSignOut={() => signOut()}
+      <div className="flex flex-col h-[100dvh] overflow-hidden bg-adu-background">
+        {/* Global Top Bar (Spans full width) */}
+        <TopBar
+          onNewAppointment={() => setBookingOpen(true)}
+          onBlockTime={() => setBlockTimeOpen(true)}
+          onQuickSale={() => setQuickSaleOpen(true)}
+          onInsightsOpen={() => setInsightsOpen(true)}
+          onNotificationsOpen={() => setNotificationsOpen(true)}
         />
 
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-          <TopBar
-            onSearchOpen={() => document.dispatchEvent(new CustomEvent("open-command-palette"))}
-            onNewAppointment={() => setBookingOpen(true)}
-            onBlockTime={() => setBlockTimeOpen(true)}
-            onQuickSale={() => setQuickSaleOpen(true)}
+        <div className="flex flex-1 overflow-hidden">
+          {/* Icon-only Sidebar - Hidden on mobile */}
+          <div className="hidden md:flex h-full shrink-0">
+            <Sidebar
+            user={{
+              fullName: session.user.fullName,
+              role: session.membership.roleName,
+              avatarUrl: session.user.avatarUrl ?? undefined,
+            }}
+            workspace={{
+              name: session.workspace.name,
+            }}
+            onSignOut={() => signOut()}
+            onSubNavOpen={handleSubNavOpen}
+            activeSubNavId={subNavOpen ? subNavItem?.id : null}
           />
-          <main className="flex-1 overflow-y-auto px-0 pb-0 bg-adu-background">
-            {children}
-          </main>
-          <ActiveServicesFooter />
-        </div>
+          </div>
 
-        <CommandPalette />
+          {/* Sub-Navigation Panel (slides out when clicking sidebar icons with children) */}
+          <Suspense fallback={null}>
+            <SubNavigationPanel
+              item={subNavItem}
+              open={subNavOpen}
+              onClose={handleSubNavClose}
+            />
+          </Suspense>
+
+          {/* Main Content Area */}
+          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <main
+            id="main-content"
+            role="main"
+            aria-label="Application content"
+            data-lenis-prevent="true"
+            className="flex-1 flex flex-col min-h-0 overflow-y-auto px-0 pb-0 bg-adu-background custom-scrollbar relative"
+          >
+            <AnimatePresence mode="wait">
+              {children}
+            </AnimatePresence>
+          </main>
+            <ActiveServicesFooter />
+          </div>
+        </div>
 
         {/* Global Appointment Booking */}
         <BookAppointmentSheet
@@ -64,7 +161,7 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onOpenChange={setBookingOpen}
           onBooked={() => {
             setBookingOpen(false)
-            // Page-level components will refresh on their own
+            router.refresh()
           }}
         />
 
@@ -80,8 +177,19 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onOpenChange={setQuickSaleOpen}
           onComplete={() => {
             setQuickSaleOpen(false)
-            // Global refresh logic if needed
           }}
+        />
+
+        {/* Performance Insights Panel */}
+        <PerformanceInsightsPanel
+          open={insightsOpen}
+          onOpenChange={setInsightsOpen}
+        />
+
+        {/* Notification Panel */}
+        <NotificationPanel
+          open={notificationsOpen}
+          onOpenChange={setNotificationsOpen}
         />
       </div>
     </WorkspaceProvider>

@@ -75,9 +75,9 @@ async function seedDemo() {
 
   // ─── 6th Staff Member ─────────────────────────────────────
   await db.teamMember.upsert({
-    where: { workspaceId_fullName: { workspaceId: wId, fullName: STAFF_EXTRA.fullName } },
+    where: { id: `staff-lily-${wId}` },
     update: {},
-    create: { workspaceId: wId, fullName: STAFF_EXTRA.fullName, role: STAFF_EXTRA.role, status: "active" },
+    create: { id: `staff-lily-${wId}`, workspaceId: wId, fullName: STAFF_EXTRA.fullName, role: STAFF_EXTRA.role, status: "active" },
   })
   console.log("  ✓ Added 6th staff: Lily")
 
@@ -161,8 +161,8 @@ async function seedDemo() {
   const statuses = [
     "booked", "booked", "confirmed", "confirmed", "confirmed",
     "checked_in", "checked_in", "in_service", "in_service",
-    "completed", "completed", "completed", "completed", "completed",
-    "completed", "completed", "completed", "completed", "completed",
+    "checked_out", "checked_out", "checked_out", "checked_out", "checked_out",
+    "checked_out", "checked_out", "checked_out", "checked_out", "checked_out",
     "cancelled", "no_show",
     "booked", "confirmed", "booked", "confirmed",
     "booked", "booked", "confirmed", "booked", "confirmed",
@@ -202,9 +202,9 @@ async function seedDemo() {
         endsAt,
         estimatedDurationMinutes: svc.duration,
         type: i < 25 ? "scheduled" : ("walk_in" as never),
-        checkedInAt: ["checked_in", "in_service", "completed"].includes(status) ? new Date(startsAt.getTime() - 5 * 60000) : null,
-        serviceStartedAt: ["in_service", "completed"].includes(status) ? startsAt : null,
-        completedAt: status === "completed" ? endsAt : null,
+        checkedInAt: ["checked_in", "in_service", "checked_out"].includes(status) ? new Date(startsAt.getTime() - 5 * 60000) : null,
+        serviceStartedAt: ["in_service", "checked_out"].includes(status) ? startsAt : null,
+        completedAt: status === "checked_out" ? endsAt : null,
         cancelledAt: status === "cancelled" ? new Date() : null,
         cancellationReason: status === "cancelled" ? "Customer rescheduled" : null,
         createdBy: createdById,
@@ -233,14 +233,14 @@ async function seedDemo() {
   console.log(`  ✓ Appointments: 30 (today)`)
 
   // ─── Visits for completed appointments ────────────────────
-  const completedAppts = await db.appointment.findMany({
-    where: { workspaceId: wId, status: "completed", id: { in: appointmentIds } },
+  const completedAppts = (await db.appointment.findMany({
+    where: { workspaceId: wId, status: "checked_out", id: { in: appointmentIds } },
     include: { appointmentServices: true },
-  })
+  })) as any[]
 
   let visitCount = 0
   for (const appt of completedAppts) {
-    const totalAmount = appt.appointmentServices.reduce((sum, s) => sum + Number(s.price), 0)
+    const totalAmount = appt.appointmentServices.reduce((sum: number, s: any) => sum + Number(s.price), 0)
     const visitId = `visit-${appt.id}`
     await db.visit.deleteMany({ where: { id: visitId } })
     await db.visit.create({
@@ -261,7 +261,7 @@ async function seedDemo() {
   let invoiceCount = 0
   let paymentCount = 0
   for (const appt of completedAppts) {
-    const totalAmount = appt.appointmentServices.reduce((sum, s) => sum + Number(s.price), 0)
+    const totalAmount = appt.appointmentServices.reduce((sum: number, s: any) => sum + Number(s.price), 0)
     const invoiceNumber = `INV-${String(invoiceCount + 1).padStart(5, "0")}`
     const invId = `inv-${appt.id}`
     const payId = `pay-${appt.id}`
@@ -345,136 +345,21 @@ async function seedDemo() {
         workspace: { connect: { id: wId } },
         customer: { connect: { id: `cust-${m.cust}` } },
         category: m.cat as never,
+        title: "Seed Memory",
         content: m.content,
-        isCritical: m.critical,
+        importance: m.critical ? "critical" : "contextual",
         source: "manual",
       },
     })
   }
   console.log(`  ✓ Memories: ${memories.length} (for VIP customers)`)
 
-  // ─── Membership Plans ──────────────────────────────────────
-  const plans = [
-    {
-      id: "plan-gold",
-      name: "Gold Membership",
-      description: "Premium monthly membership with exclusive discounts and priority booking.",
-      billingCycle: "monthly" as const,
-      price: 2999,
-      validityDays: 30,
-      benefits: [
-        { type: "discount_percentage" as const, value: 15, description: "15% off on all Hair services", categoryId: categoryMap["Hair"] },
-        { type: "discount_percentage" as const, value: 10, description: "10% off on all Skin services", categoryId: categoryMap["Skin"] },
-        { type: "priority_booking" as const, value: 1, description: "Priority booking for weekends" },
-      ],
-    },
-    {
-      id: "plan-platinum",
-      name: "Platinum Membership",
-      description: "All-inclusive quarterly membership for our most valued customers.",
-      billingCycle: "quarterly" as const,
-      price: 7999,
-      validityDays: 90,
-      benefits: [
-        { type: "discount_percentage" as const, value: 25, description: "25% off on all services" },
-        { type: "free_sessions" as const, value: 2, description: "2 free Cleanup sessions per quarter", serviceId: "svc-7" },
-        { type: "priority_booking" as const, value: 1, description: "Priority booking + complimentary beverages" },
-      ],
-    },
-  ]
-
-  for (const plan of plans) {
-    // Clean up existing benefits and plan
-    await db.membershipBenefit.deleteMany({ where: { planId: plan.id } })
-    await db.membershipPlan.deleteMany({ where: { id: plan.id } })
-
-    await db.membershipPlan.create({
-      data: {
-        id: plan.id,
-        workspaceId: wId,
-        name: plan.name,
-        description: plan.description,
-        billingCycle: plan.billingCycle,
-        price: plan.price,
-        validityDays: plan.validityDays,
-        isActive: true,
-      },
-    })
-
-    for (let i = 0; i < plan.benefits.length; i++) {
-      const b = plan.benefits[i]
-      await db.membershipBenefit.create({
-        data: {
-          workspaceId: wId,
-          planId: plan.id,
-          benefitType: b.type,
-          value: b.value,
-          description: b.description,
-          categoryId: 'categoryId' in b ? b.categoryId || null : null,
-          serviceId: 'serviceId' in b ? b.serviceId || null : null,
-        },
-      })
-    }
-  }
-  console.log(`  ✓ Membership Plans: ${plans.length} (Gold, Platinum)`)
-
-  // ─── Package Definitions ───────────────────────────────────
-  const pkgDefs = [
-    {
-      id: "pkg-haircare",
-      name: "Hair Care Bundle",
-      description: "5 sessions of Hair Wash & Blow Dry at a discounted price.",
-      price: 2000,
-      validityDays: 90,
-      services: [{ serviceId: "svc-1", sessionCount: 5 }], // Hair Wash & Blow Dry
-    },
-    {
-      id: "pkg-glow",
-      name: "Glow Up Package",
-      description: "3 Classic Facials + 3 Cleanups — the complete skin care routine.",
-      price: 5500,
-      validityDays: 120,
-      services: [
-        { serviceId: "svc-5", sessionCount: 3 },  // Classic Facial
-        { serviceId: "svc-7", sessionCount: 3 },  // Cleanup
-      ],
-    },
-  ]
-
-  for (const pkg of pkgDefs) {
-    // Clean up existing
-    await db.packageService.deleteMany({ where: { packageId: pkg.id } })
-    await db.packageDefinition.deleteMany({ where: { id: pkg.id } })
-
-    await db.packageDefinition.create({
-      data: {
-        id: pkg.id,
-        workspaceId: wId,
-        name: pkg.name,
-        description: pkg.description,
-        price: pkg.price,
-        validityDays: pkg.validityDays,
-        isActive: true,
-      },
-    })
-
-    for (const svc of pkg.services) {
-      await db.packageService.create({
-        data: {
-          workspaceId: wId,
-          packageId: pkg.id,
-          serviceId: svc.serviceId,
-          sessionCount: svc.sessionCount,
-        },
-      })
-    }
-  }
-  console.log(`  ✓ Package Definitions: ${pkgDefs.length} (Hair Care Bundle, Glow Up)`)
-
   console.log("\n✅ Demo data seeded successfully.")
-  console.log(`   ${professionals.length} staff · 50 customers · 20 services · 30 appointments · ${plans.length} plans · ${pkgDefs.length} packages`)
+  console.log(`   ${professionals.length} staff · 50 customers · 20 services · 30 appointments`)
 }
 
 seedDemo()
   .catch((e) => { console.error("❌ Seed failed:", e); process.exit(1) })
   .finally(async () => { await db.$disconnect() })
+
+

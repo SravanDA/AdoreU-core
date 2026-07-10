@@ -1,0 +1,152 @@
+"use client"
+
+import { useState, useEffect, useCallback } from "react"
+import { Search, Calendar, SlidersHorizontal, ArrowDownUp, ChevronDown, CheckCircle2 } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { listAppointmentsAction } from "@/domains/scheduling/actions/appointment.actions"
+import { format } from "date-fns"
+import { Button } from "@/components/ui/button"
+
+export function SalesAppointmentsView() {
+  const [data, setData] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const loadAppointments = useCallback(async () => {
+    setLoading(true)
+    const today = new Date()
+    const res = await listAppointmentsAction({ date: today.toISOString() } as any)
+    
+    if (res.success) {
+      // The backend returns an array of items (or an object with appointments if it's the legacy route)
+      // We will normalize it here.
+      const appointments = Array.isArray(res.data) ? res.data : ((res.data as any).appointments || [])
+      
+      const formatted = appointments.map((app: any) => {
+        // Extract services
+        const serviceNames = app.appointmentServices?.map((s: any) => s.service?.name).join(", ") || "Unknown Service"
+        const price = app.appointmentServices?.reduce((sum: number, s: any) => sum + Number(s.price || 0), 0) || 0
+        const duration = app.estimatedDurationMinutes ? `${Math.floor(app.estimatedDurationMinutes / 60)}h ${app.estimatedDurationMinutes % 60}min`.replace("0h ", "").replace(" 0min", "") : "1h"
+
+        return {
+          id: app.id,
+          ref: `#${app.id.slice(-6).toUpperCase()}`,
+          service: serviceNames,
+          createdBy: app.createdBy || "System", // Ideally we'd join user, but we'll fallback
+          createdDate: format(new Date(app.createdAt), "d MMM yyyy, h:mma").toLowerCase(),
+          scheduledDate: format(new Date(app.startsAt), "d MMM yyyy, h:mma").toLowerCase(),
+          duration: duration,
+          teamMember: app.primaryStaff?.fullName || "Unknown Staff",
+          price: `₹${price.toFixed(2)}`,
+          status: app.status === "arrived" ? "Arrived" : app.status === "completed" ? "Completed" : "Booked"
+        }
+      })
+      setData(formatted)
+    }
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    loadAppointments()
+  }, [loadAppointments])
+
+  return (
+    <div className="flex flex-col w-full min-h-full">
+      <div className="px-10 py-10 max-w-[1400px] w-full mx-auto flex flex-col gap-6">
+        
+        {/* Header */}
+        <div className="flex items-start justify-between">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="text-h4 font-bold text-white tracking-tight">Appointments</h1>
+            <p className="text-white/60 text-subheading">Search today's appointments and complete checkout.</p>
+          </div>
+          <Button className="flex items-center gap-2 h-9 px-4 rounded-full border border-white/20 font-button2 hover:bg-white/[0.05] transition-colors"> Export <ChevronDown className="w-4 h-4 text-white/60" />
+          </Button>
+        </div>
+
+        {/* Toolbar */}
+        <div className="flex items-center justify-between gap-3 mt-4">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-white/40" />
+              <input 
+                type="text" 
+                placeholder="Search by Reference or Client" 
+                className="h-10 pl-10 pr-4 w-[280px] rounded-full bg-transparent border border-white/20 text-white text-body2 placeholder:text-white/40 focus:outline-none focus:border-white/40 transition-colors"
+              />
+            </div>
+            
+            <Button className="flex items-center gap-2 h-10 px-4 rounded-full border border-white/20 font-button2 hover:bg-white/[0.05] transition-colors"> Today <Calendar className="w-4 h-4 text-white/60" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Table Content */}
+        <div className="mt-4">
+          <div className="overflow-hidden border border-white/10 rounded-[20px] bg-transparent">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-white/10 bg-white/[0.02]">
+                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Ref #</th>
+                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Service</th>
+                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Created by</th>
+                <th className="px-5 py-4 text-subtitle2 text-white flex items-center gap-1 border-r border-white/10 last:border-r-0">Created Date <ArrowDownUp className="w-3.5 h-3.5 text-white/40" /></th>
+                <th className="px-5 py-4 text-subtitle2 text-white flex items-center gap-1 border-r border-white/10 last:border-r-0">Scheduled Date <ChevronDown className="w-3.5 h-3.5 text-white/40" /></th>
+                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Duration</th>
+                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Team member</th>
+                <th className="px-5 py-4 text-subtitle2 text-white text-right border-r border-white/10 last:border-r-0">Price</th>
+                <th className="px-5 py-4 text-subtitle2 text-white pl-8 border-r border-white/10 last:border-r-0">Status</th>
+                <th className="px-5 py-4 text-subtitle2 text-white text-right border-r border-white/10 last:border-r-0">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={10} className="py-8 text-center text-white/40">Loading today's appointments...</td>
+                </tr>
+              ) : data.length === 0 ? (
+                <tr>
+                  <td colSpan={10} className="py-8 text-center text-white/40">No appointments found for today.</td>
+                </tr>
+              ) : (
+                data.map((row, i) => (
+                  <tr key={i} className="border-b border-white/10 last:border-b-0 hover:bg-white/[0.02] transition-colors group">
+                    <td className="px-5 py-4 text-body2 text-adu-zoom hover:underline cursor-pointer border-r border-white/10 last:border-r-0">{row.ref}</td>
+                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.service}</td>
+                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.createdBy}</td>
+                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.createdDate}</td>
+                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.scheduledDate}</td>
+                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.duration}</td>
+                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.teamMember}</td>
+                    <td className="px-5 py-4 text-body2 text-white/80 text-right border-r border-white/10 last:border-r-0">{row.price}</td>
+                    <td className="px-5 py-4 pl-8 border-r border-white/10 last:border-r-0">
+                      <span className={cn(
+                        "inline-flex items-center px-2.5 py-1 rounded-full text-caption1",
+                        row.status === "Booked" || row.status === "Arrived"
+                          ? "bg-[#1E3B5C]/60 text-[#7BC5F0] border border-[#2A4D73]" 
+                          : "bg-white/[0.08] text-white/70 border border-white/10"
+                      )}>
+                        {row.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-right border-r border-white/10 last:border-r-0">
+                      {row.status !== "Completed" && (
+                        <Button className="h-8 px-3 rounded-full bg-adu-zoom hover:bg-adu-zoom/80 font-button2 transition-colors flex items-center gap-1.5 ml-auto"> <CheckCircle2 className="w-3.5 h-3.5" />
+                          Checkout
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+          </div>
+          <div className="mt-8 text-center text-body2 text-white/50">
+            Showing {data.length} results for today
+          </div>
+        </div>
+
+      </div>
+    </div>
+  )
+}

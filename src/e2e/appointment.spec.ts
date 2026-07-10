@@ -3,14 +3,14 @@ import { test, expect } from "@playwright/test"
 test.describe("Appointment Booking", () => {
   test("allows creating an appointment from the topbar", async ({ page }) => {
     // Go to schedule view
-    await page.goto("/schedule")
+    await page.goto("/calendar")
 
-    // The top bar should have the "New Appointment" button (a button with + icon or text)
-    // Actually in the TopBar, it's a Plus icon button inside a Tooltip
-    // Let's find the button by its child icon or tooltip
-    const newAppointmentBtn = page.locator('button', { has: page.locator('svg.lucide-plus') }).first()
-    await expect(newAppointmentBtn).toBeVisible()
+    // The top bar should have the "New Actions" button
+    const newActionsBtn = page.getByRole('button', { name: 'New Actions' })
+    await expect(newActionsBtn).toBeVisible()
+    await newActionsBtn.click()
     
+    const newAppointmentBtn = page.getByRole('menuitem', { name: /New Appointment/i })
     await newAppointmentBtn.click()
 
     // The booking sheet should open
@@ -18,12 +18,15 @@ test.describe("Appointment Booking", () => {
     await expect(sheet).toBeVisible()
     
     // Check if the title is visible
-    await expect(page.getByText("New Appointment")).toBeVisible()
+    await expect(page.getByText("Select a client", { exact: false }).first()).toBeVisible()
 
-    // Try to search for a customer
-    const searchInput = page.locator('input[placeholder="Search by name or phone..."]')
+    // Select the Walk-in option to proceed
+    await page.getByRole("button", { name: "Walk-In", exact: true }).first().click()
+
+    // Try to search for a service
+    const searchInput = page.getByRole('textbox', { name: /Search by service name/i })
     await expect(searchInput).toBeVisible()
-    await searchInput.fill("Walk-in")
+    await searchInput.fill("Cut")
 
     // For E2E without real DB data seeded for customers, we might just verify the UI reacts
     // In a full environment, we would select a customer, service, and complete booking.

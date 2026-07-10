@@ -7,15 +7,21 @@ dotenv.config({ path: path.resolve(__dirname, ".env") })
 
 export default defineConfig({
   testDir: "./src/e2e",
-  fullyParallel: false,
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: 1, // Prevent local Next.js dev server from hanging under concurrent load
   reporter: "html",
+  timeout: 120000,
+  expect: {
+    timeout: 30000,
+  },
   use: {
-    baseURL: "http://localhost:8008",
-    trace: "on-first-retry",
+    baseURL: "http://localhost:3000",
+    trace: "on",
     video: "on-first-retry",
+    actionTimeout: 30000,
+    navigationTimeout: 120000,
   },
   projects: [
     {
@@ -49,4 +55,10 @@ export default defineConfig({
     },
     */
   ],
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:3000',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120 * 1000,
+  },
 })

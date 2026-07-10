@@ -5,7 +5,7 @@
 // Emotion: Calm, focused, actionable. Typography does the work.
 // Rule: Zero cards. Prose on dark canvas. Massive whitespace.
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { getTodayOverviewAction, dismissSignalAction, actionOpportunityAction } from "../actions/today.actions"
 import type { IntelligenceOverview, Opportunity, Signal } from "@/domains/intelligence/types/intelligence.types"
 import { Loader2, ArrowRight } from "lucide-react"
@@ -70,10 +70,10 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
   }
 
   // Determine contextual CTA for the priority
-  const priorityCta = getPriorityCta(data.priority, data.priorityType)
+  const priorityCta = useMemo(() => getPriorityCta(data.priority, data.priorityType), [data.priority, data.priorityType])
 
   // Merge opportunities and signals into a single "on your radar" list (max 5)
-  const radarItems = buildRadarItems(data.opportunities, data.signals)
+  const radarItems = useMemo(() => buildRadarItems(data.opportunities, data.signals), [data.opportunities, data.signals])
 
   return (
     <div className="w-full flex flex-col min-h-full animate-in fade-in duration-700">
@@ -304,31 +304,34 @@ function SparklineCard({
   const width = 100
   const height = 40
   
-  let path = ""
-  let areaPath = ""
-  if (data.length > 0) {
-    const min = Math.min(...data)
-    const max = Math.max(...data)
-    const range = max - min || 1
-    
-    const points = data.map((d, i) => {
-      const x = (i / (data.length - 1)) * width
-      const y = height - ((d - min) / range) * height
-      return { x, y }
-    })
-    
-    path = `M ${points[0].x},${points[0].y}`
-    for (let i = 0; i < points.length - 1; i++) {
-      const curr = points[i]
-      const next = points[i + 1]
-      const cx = (curr.x + next.x) / 2
-      path += ` C ${cx},${curr.y} ${cx},${next.y} ${next.x},${next.y}`
+  const { path, areaPath } = useMemo(() => {
+    let pathStr = ""
+    let areaPathStr = ""
+    if (data.length > 0) {
+      const min = Math.min(...data)
+      const max = Math.max(...data)
+      const range = max - min || 1
+      
+      const points = data.map((d, i) => {
+        const x = (i / (data.length - 1)) * width
+        const y = height - ((d - min) / range) * height
+        return { x, y }
+      })
+      
+      pathStr = `M ${points[0].x},${points[0].y}`
+      for (let i = 0; i < points.length - 1; i++) {
+        const curr = points[i]
+        const next = points[i + 1]
+        const cx = (curr.x + next.x) / 2
+        pathStr += ` C ${cx},${curr.y} ${cx},${next.y} ${next.x},${next.y}`
+      }
+      
+      areaPathStr = `${pathStr} L ${width},${height} L 0,${height} Z`
     }
-    
-    areaPath = `${path} L ${width},${height} L 0,${height} Z`
-  }
+    return { path: pathStr, areaPath: areaPathStr }
+  }, [data, width, height])
 
-  const id = title.replace(/\s+/g, '-').toLowerCase()
+  const id = useMemo(() => title.replace(/\s+/g, '-').toLowerCase(), [title])
 
   return (
     <div className="p-6 md:p-8 border-r border-b lg:border-b-0 border-white/[0.08] flex flex-col relative overflow-hidden group">

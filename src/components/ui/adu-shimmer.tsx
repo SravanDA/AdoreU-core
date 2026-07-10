@@ -12,11 +12,11 @@ interface ShimmerProps {
 }
 
 const roundedMap = {
-  sm: "rounded-none",
-  md: "rounded-none",
-  lg: "rounded-none",
-  xl: "rounded-none",
-  "2xl": "rounded-none",
+  sm: "rounded-[20px]",
+  md: "rounded-[20px]",
+  lg: "rounded-[20px]",
+  xl: "rounded-[20px]",
+  "2xl": "rounded-[20px]",
   full: "rounded-full",
 }
 

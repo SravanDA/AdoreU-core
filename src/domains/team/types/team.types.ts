@@ -7,6 +7,11 @@ import type {
   StaffSchedule,
   StaffCommissionRule,
   CommissionType,
+  SkillLevel,
+  StaffCertification,
+  StaffMemory,
+  StaffMemoryCategory,
+  StaffMemoryImportance
 } from "@prisma/client"
 
 export type { TeamMember, TeamMemberRole, TeamMemberStatus, StaffSchedule, StaffCommissionRule, CommissionType }
@@ -38,6 +43,14 @@ export interface CreateTeamMemberInput {
   specialization?: string
   avatarUrl?: string | null
   sortOrder?: number
+  bookingColor?: string
+  employmentStartDate?: Date
+  employmentEndDate?: Date
+  employmentType?: any
+  country?: string
+  externalId?: string
+  additionalPhone?: string
+  isBookable?: boolean
 }
 
 export interface UpdateTeamMemberInput {
@@ -50,6 +63,20 @@ export interface UpdateTeamMemberInput {
   avatarUrl?: string | null
   status?: TeamMemberStatus
   sortOrder?: number
+  bookingColor?: string | null
+  bio?: string | null
+  dateOfBirth?: Date | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  communicationPreference?: string | null
+  internalNotes?: string | null
+  employmentStartDate?: Date | null
+  employmentEndDate?: Date | null
+  employmentType?: any
+  country?: string | null
+  externalId?: string | null
+  additionalPhone?: string | null
+  isBookable?: boolean
 }
 
 export interface CreateScheduleInput {
@@ -72,4 +99,21 @@ export interface TeamListFilters {
   search?: string
   role?: TeamMemberRole
   status?: TeamMemberStatus
+}
+
+export interface CreateStaffCertificationInput {
+  name: string
+  issuedBy?: string | null
+  issuedAt?: Date | null
+  expiresAt?: Date | null
+}
+
+export interface UpdateStaffServiceInput {
+  serviceId: string
+  durationOverride?: number | null
+  priceOverride?: number | null
+  skillLevel?: SkillLevel
+  priority?: number
+  confidenceScore?: number | null
+  isSpecialty?: boolean
 }

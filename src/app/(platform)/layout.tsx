@@ -2,6 +2,8 @@
 // Loads session, hydrates WorkspaceProvider, renders shell
 
 import { loadSession } from "@/lib/session"
+import { db } from "@/lib/db"
+import { redirect } from "next/navigation"
 import { PlatformShell } from "./platform-shell"
 
 export default async function PlatformLayout({
@@ -10,10 +12,21 @@ export default async function PlatformLayout({
   children: React.ReactNode
 }) {
   const session = await loadSession()
+  const workspace = await db.workspace.findUnique({ where: { id: session.workspace.id } })
+
+  if (workspace?.onboardingStage === "setup") {
+    // If setup or missing, route them to the start of the wizard
+    redirect("/onboarding/discovery")
+  }
 
   return (
-    <PlatformShell session={session}>
-      {children}
-    </PlatformShell>
+    <>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:text-sm focus:font-bold">
+        Skip to main content
+      </a>
+      <PlatformShell session={session}>
+        {children}
+      </PlatformShell>
+    </>
   )
 }

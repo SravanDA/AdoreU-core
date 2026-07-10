@@ -1,15 +1,33 @@
-
-
-import { TodayView } from "@/domains/today/components/today-view"
-import { getTodayOverviewAction } from "@/domains/today/actions/today.actions"
+export const dynamic = "force-dynamic";
 import { Suspense } from "react"
+import { loadSession } from "@/lib/session"
+import { OwnerTodayShell } from "@/domains/today/components/owner-today-shell"
+import { OwnerTodaySkeleton } from "@/domains/today/components/owner-today-skeleton"
+import { StaffTodayView } from "@/domains/team/components/staff-today-view"
 
-export const metadata = { title: "Today" }
+export const metadata = {
+  title: "Today | AdoreU",
+}
 
 export default async function TodayPage() {
-  const res = await getTodayOverviewAction()
-  if (!res.success) {
-    throw new Error(res.error || "Failed to load Today page data")
+  const session = await loadSession()
+  const roleName = session.membership?.roleName?.toLowerCase() || ""
+
+  const isOwnerOrManager = roleName === "owner" || roleName === "manager" || roleName === "admin"
+
+  if (isOwnerOrManager) {
+    return (
+      <Suspense fallback={<OwnerTodaySkeleton />}>
+        <OwnerTodayShell />
+      </Suspense>
+    )
   }
-  return <TodayView initialData={res.data!} />
+
+  // Fallback to Stylist/Staff My Day view
+  return (
+    <div className="w-full min-h-screen bg-[#030303]">
+      <StaffTodayView staffId={session.user.id} />
+    </div>
+  )
 }
+

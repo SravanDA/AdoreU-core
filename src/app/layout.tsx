@@ -3,19 +3,17 @@
 // Dark-first. Inter font. All providers wrapped.
 
 import type { Metadata } from "next"
-import { Inter, Caveat } from "next/font/google"
+import { Caveat } from "next/font/google"
 import { Toaster } from "sonner"
 
 import { QueryProvider } from "@/components/providers/query-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider"
+import { SuccessProvider } from "@/components/providers/success-provider"
+import { CommandPalette } from "@/components/CommandPalette"
 
 import "./globals.css"
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-sans",
-})
 
 const caveat = Caveat({
   subsets: ["latin"],
@@ -45,23 +43,39 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} ${caveat.variable} antialiased`}>
-        <QueryProvider>
-          <TooltipProvider>
-            {children}
-          </TooltipProvider>
-        </QueryProvider>
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body className={`${caveat.variable} antialiased`} suppressHydrationWarning>
+        <SmoothScrollProvider>
+          <QueryProvider>
+            <TooltipProvider>
+              <SuccessProvider>
+                {children}
+              </SuccessProvider>
+            </TooltipProvider>
+          </QueryProvider>
+        </SmoothScrollProvider>
         <Toaster
-          position="bottom-right"
+          position="bottom-center"
+          duration={2500}
+          icons={{
+            success: <span className="hidden" />,
+            error: <span className="hidden" />,
+            warning: <span className="hidden" />,
+            info: <span className="hidden" />,
+          }}
           toastOptions={{
+            className: "border border-white/15 bg-black text-white flex justify-center items-center rounded-none shadow-none text-sm font-light",
             style: {
-              background: "var(--color-adu-surface)",
-              border: "1px solid var(--color-adu-border)",
-              color: "var(--color-adu-text)",
+              background: "#0A0A0A",
+              border: "1px solid rgba(255, 255, 255, 0.08)",
+              color: "white",
+              boxShadow: "none",
             },
           }}
         />
+        <CommandPalette />
+        {/* Global ARIA Live Region for non-visual announcements */}
+        <div id="aria-live-region" aria-live="polite" aria-atomic="true" className="sr-only"></div>
       </body>
     </html>
   )

@@ -60,34 +60,9 @@ export function ActionButton({
     <Button
       onClick={handleClick}
       disabled={disabled || state === "processing"}
-      className={cn(
-        "relative overflow-hidden transition-all duration-300",
-        state === "success" && "bg-adu-positive text-adu-background hover:bg-adu-positive/90",
-        className
-      )}
-      {...props}
-    >
-      {/* Idle State */}
-      <span
-        className={cn(
-          "transition-all duration-300 flex items-center justify-center gap-2",
-          state === "idle" ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 absolute"
-        )}
-      >
-        {children}
-      </span>
-
-      {/* Processing State */}
-      <span
-        className={cn(
-          "transition-all duration-300 flex items-center justify-center gap-2 absolute inset-0",
-          state === "processing" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        )}
-      >
-        <span className="flex gap-1">
-          <span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-          <span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-          <span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+      className={cn("relative overflow-hidden transition-all duration-300", state === "success" && "bg-adu-positive text-adu-background hover:bg-adu-positive/90", className )} {...props} > {/* Idle State */} <span className={cn( "transition-all duration-300 flex items-center justify-center gap-2", state === "idle" ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 absolute" )} > {children} </span> {/* Processing State */} <span className={cn( "transition-all duration-300 flex items-center justify-center gap-2 absolute inset-0", state === "processing" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4" )} > <span className="flex gap-1"> <span className="w-1.5 h-1.5 bg-current rounded-full animate-pulse" style={{ animationDelay: "0ms" }} />
+          <span className="w-1.5 h-1.5 bg-current rounded-full animate-pulse" style={{ animationDelay: "150ms" }} />
+          <span className="w-1.5 h-1.5 bg-current rounded-full animate-pulse" style={{ animationDelay: "300ms" }} />
         </span>
         {processingText && <span className="ml-1">{processingText}</span>}
       </span>

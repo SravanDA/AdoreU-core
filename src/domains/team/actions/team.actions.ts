@@ -1,67 +1,108 @@
 "use server"
 
+import { ActionResult, ok, fail } from "@/lib/action-result"
+import { revalidatePath } from "next/cache"
+
 import { loadSession } from "@/lib/session"
+import { serializeClient } from "@/lib/serialize"
 import { teamService } from "../services/team.service"
 import { staffIntelligenceService } from "../services/staff-intelligence.service"
-import { formatError } from "@/lib/errors"
+import { requireCapability } from "@/lib/capability"
 import {
   createTeamMemberSchema,
   updateTeamMemberSchema,
   teamListFiltersSchema,
   createScheduleSchema,
   createCommissionRuleSchema,
+  createStaffCertificationSchema,
+  updateStaffServicesSchema
 } from "../validators/team.validators"
 import type { TeamListFilters } from "../types/team.types"
 
-type ActionResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: string; fields?: Record<string, string[]> }
 
-function ok<T>(data: T): ActionResult<T> { return { success: true, data } }
-function fail(error: unknown): ActionResult<never> {
-  const f = formatError(error)
-  return { success: false, error: f.message, fields: f.fields }
+
+import { db } from "@/lib/db"
+
+export async function listRolesAction() {
+  try {
+    const session = await loadSession()
+    const roles = await db.role.findMany({
+      where: { workspaceId: session.workspace.id },
+      orderBy: { displayName: "asc" }
+    })
+    return ok(serializeClient(roles))
+  } catch (e) {
+    return fail(e)
+  }
 }
 
 export async function listTeamMembersAction(filters: TeamListFilters = {}) {
   try {
     const session = await loadSession()
     const parsed = teamListFiltersSchema.parse(filters)
-    return ok(await teamService.listMembers(session.workspace.id, parsed))
+    const result = await teamService.listMembers(session.workspace.id, parsed)
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
 export async function getTeamMemberAction(id: string) {
   try {
     const session = await loadSession()
-    return ok(await teamService.getMember(session.workspace.id, id))
+    return ok(serializeClient(await teamService.getMember(session.workspace.id, id)))
   } catch (e) { return fail(e) }
 }
 
 export async function createTeamMemberAction(input: unknown) {
   try {
+    console.log("createTeamMemberAction STARTED", JSON.stringify(input));
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:members.create" })
     const parsed = createTeamMemberSchema.parse(input)
-    return ok(await teamService.createMember(session.workspace.id, {
+    const result = await teamService.createMember(session.workspace.id, {
       ...parsed,
       email: parsed.email || undefined,
-    }, session.user.id))
-  } catch (e) { return fail(e) }
+    }, session.user.id);
+    console.log("createTeamMemberAction SUCCESS");
+    revalidatePath("/workspace", "layout");
+    revalidatePath("/operations", "layout");
+    return ok(serializeClient(result));
+  } catch (e) {
+    console.error("createTeamMemberAction ERROR:", e);
+    return fail(e)
+  }
+}
+
+export async function listStaffMemoriesAction(staffId: string) {
+  try {
+    const session = await loadSession()
+    const memories = await db.staffMemory.findMany({
+      where: { workspaceId: session.workspace.id, staffId },
+      orderBy: { createdAt: "desc" }
+    })
+    return ok(serializeClient(memories))
+  } catch (e) {
+    return fail(e)
+  }
 }
 
 export async function updateTeamMemberAction(id: string, input: unknown) {
   try {
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:members.edit" })
     const parsed = updateTeamMemberSchema.parse(input)
-    return ok(await teamService.updateMember(session.workspace.id, id, parsed, session.user.id))
+    const result = await teamService.updateMember(session.workspace.id, id, parsed, session.user.id);
+    revalidatePath("/workspace", "layout");
+    return ok(serializeClient(result));
   } catch (e) { return fail(e) }
 }
 
 export async function removeTeamMemberAction(id: string) {
   try {
     const session = await loadSession()
-    await teamService.removeMember(session.workspace.id, id)
-    return ok({ id })
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "staff:deactivate" })
+    await teamService.removeMember(session.workspace.id, id);
+    revalidatePath("/workspace", "layout");
+    return ok({ id });
   } catch (e) { return fail(e) }
 }
 
@@ -69,7 +110,17 @@ export async function getStaffIntelligenceAction(teamMemberId: string) {
   try {
     const session = await loadSession()
     const intel = await staffIntelligenceService.getStaffIntelligence(session.workspace.id, teamMemberId)
-    return ok(intel)
+    return ok(serializeClient(intel))
+  } catch (e) {
+    return fail(e)
+  }
+}
+
+export async function getWorkspaceStaffIntelligenceMapAction() {
+  try {
+    const session = await loadSession()
+    const intelMap = await staffIntelligenceService.getWorkspaceStaffIntelligenceMap(session.workspace.id)
+    return ok(serializeClient(intelMap))
   } catch (e) {
     return fail(e)
   }
@@ -78,7 +129,7 @@ export async function getStaffIntelligenceAction(teamMemberId: string) {
 export async function getStaffSchedulesAction(staffId: string, fromDate: Date, toDate: Date) {
   try {
     const session = await loadSession()
-    return ok(await teamService.getSchedules(session.workspace.id, staffId, fromDate, toDate))
+    return ok(serializeClient(await teamService.getSchedules(session.workspace.id, staffId, fromDate, toDate)))
   } catch (e) { return fail(e) }
 }
 
@@ -86,14 +137,17 @@ export async function setStaffScheduleAction(staffId: string, input: unknown) {
   try {
     const session = await loadSession()
     const parsed = createScheduleSchema.parse(input)
-    return ok(await teamService.setSchedule(session.workspace.id, staffId, parsed))
+    const result = await teamService.setSchedule(session.workspace.id, staffId, parsed)
+    revalidatePath("/calendar")
+    revalidatePath("/team")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
 export async function getCommissionRulesAction(staffId: string) {
   try {
     const session = await loadSession()
-    return ok(await teamService.getCommissionRules(session.workspace.id, staffId))
+    return ok(serializeClient(await teamService.getCommissionRules(session.workspace.id, staffId)))
   } catch (e) { return fail(e) }
 }
 
@@ -101,7 +155,7 @@ export async function addCommissionRuleAction(staffId: string, input: unknown) {
   try {
     const session = await loadSession()
     const parsed = createCommissionRuleSchema.parse(input)
-    return ok(await teamService.addCommissionRule(session.workspace.id, staffId, parsed))
+    return ok(serializeClient(await teamService.addCommissionRule(session.workspace.id, staffId, parsed)))
   } catch (e) { return fail(e) }
 }
 
@@ -116,20 +170,47 @@ export async function removeCommissionRuleAction(id: string) {
 export async function getStaffCommissionLedgerAction(staffId: string) {
   try {
     const session = await loadSession()
-    return ok(await teamService.getCommissionLedger(session.workspace.id, staffId))
+    return ok(serializeClient(await teamService.getCommissionLedger(session.workspace.id, staffId)))
   } catch (e) { return fail(e) }
 }
 
 export async function getStaffServicesAction(staffId: string) {
   try {
     const session = await loadSession()
-    return ok(await teamService.getStaffServices(session.workspace.id, staffId))
+    return ok(serializeClient(await teamService.getStaffServices(session.workspace.id, staffId)))
   } catch (e) { return fail(e) }
 }
 
-export async function updateStaffServicesAction(staffId: string, services: { serviceId: string, durationOverride?: number | null, priceOverride?: number | null }[]) {
+export async function updateStaffServicesAction(staffId: string, input: unknown) {
   try {
     const session = await loadSession()
-    return ok(await teamService.updateStaffServices(session.workspace.id, staffId, services))
+    const parsed = updateStaffServicesSchema.parse(input)
+    const result = await teamService.updateStaffServices(session.workspace.id, staffId, parsed)
+    revalidatePath("/calendar")
+    revalidatePath("/team")
+    return ok(serializeClient(result))
+  } catch (e) { return fail(e) }
+}
+
+export async function getStaffCertificationsAction(staffId: string) {
+  try {
+    const session = await loadSession()
+    return ok(serializeClient(await teamService.getCertifications(session.workspace.id, staffId)))
+  } catch (e) { return fail(e) }
+}
+
+export async function addStaffCertificationAction(staffId: string, input: unknown) {
+  try {
+    const session = await loadSession()
+    const parsed = createStaffCertificationSchema.parse(input)
+    return ok(serializeClient(await teamService.addCertification(session.workspace.id, staffId, parsed)))
+  } catch (e) { return fail(e) }
+}
+
+export async function removeStaffCertificationAction(id: string) {
+  try {
+    const session = await loadSession()
+    await teamService.removeCertification(session.workspace.id, id)
+    return ok({ id })
   } catch (e) { return fail(e) }
 }

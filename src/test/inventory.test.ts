@@ -2,9 +2,9 @@
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest"
 import { db } from "@/lib/db"
-import { inventoryService } from "@/domains/inventory/services/inventory.service"
-import { purchaseOrderService } from "@/domains/inventory/services/purchase-order.service"
-import { inventoryAuditService } from "@/domains/inventory/services/inventory-audit.service"
+import { inventoryService } from "@/domains/catalog/inventory/services/inventory.service"
+import { purchaseOrderService } from "@/domains/catalog/inventory/services/purchase-order.service"
+import { inventoryAuditService } from "@/domains/catalog/inventory/services/inventory-audit.service"
 
 describe("Inventory Integrity Service Workflows", () => {
   let testWorkspaceId: string
@@ -34,6 +34,8 @@ describe("Inventory Integrity Service Workflows", () => {
       price: 1200,
       costPrice: 600,
       initialStock: 10,
+      trackInventory: true,
+      commissionEnabled: true,
     }, "system-test")
 
     testProductId = product.id
@@ -172,6 +174,55 @@ describe("Inventory Integrity Service Workflows", () => {
       expect(Number(adjustmentMovements[0].quantity)).toBe(-2)
       expect(adjustmentMovements[0].sourceType).toBe("InventoryAudit")
       expect(adjustmentMovements[0].sourceId).toBe(audit!.id)
+    })
+  })
+
+  describe("Checkout Integration", () => {
+    it("should deduct inventory when an invoice is finalized with retail products", async () => {
+      const { checkoutService } = await import("@/domains/revenue/services/checkout.service")
+      const { checkoutRepository } = await import("@/domains/revenue/repositories/checkout.repository")
+      
+      // We know from previous tests that current stock is 28. Let's verify.
+      const initialInv = await db.inventoryItem.findUnique({ where: { productId: testProductId } })
+      expect(Number(initialInv?.currentStock)).toBe(28)
+
+      // 1. Create a raw invoice via repository for test
+      const invoice = await checkoutService.createInvoiceFromAppointment(testWorkspaceId, undefined, {
+        customerId: "walk-in",
+        subtotal: 1200,
+        totalAmount: 1200,
+        taxAmount: 0,
+        discountAmount: 0,
+        status: "draft",
+        items: [
+          {
+            itemId: testProductId,
+            itemType: "product",
+            itemName: "Luxury Shampoo 250ml",
+            quantity: 3, // Selling 3 units
+            unitPrice: 1200,
+            totalPrice: 3600,
+          }
+        ]
+      }, "test-admin")
+
+      // 2. Finalize the invoice (This should trigger inventory deduction)
+      const finalizedInvoice = await checkoutService.finalizeInvoice(testWorkspaceId, invoice.id, "test-admin")
+
+      expect(finalizedInvoice.status).toBe("finalized")
+
+      // 3. Verify stock is reduced to 25
+      const updatedInv = await db.inventoryItem.findUnique({ where: { productId: testProductId } })
+      expect(Number(updatedInv?.currentStock)).toBe(25)
+
+      // 4. Verify stock movement was recorded
+      const saleMovements = await db.stockMovement.findMany({
+        where: { productId: testProductId, type: "sale", sourceId: invoice.id }
+      })
+      
+      expect(saleMovements).toHaveLength(1)
+      expect(Number(saleMovements[0].quantity)).toBe(-3)
+      expect(saleMovements[0].sourceType).toBe("Invoice")
     })
   })
 })

@@ -1,0 +1,109 @@
+// AdoreU — Today Domain: Pulse Service
+// Owner: today domain
+// Rule: Operational health is computed here from live appointments.
+//       Do NOT read from HealthSnapshot (which is BI trend data).
+
+import type { TodayAppointmentRow } from "../repositories/today-appointment.repository"
+import type { TodayInvoiceSummary } from "../repositories/today-invoice.repository"
+import type { TodayWorkspaceConfig } from "../repositories/today-workspace.repository"
+import type { PulseData, OperationalStatus } from "../types/owner-today.types"
+import { formatInTimeZone } from "date-fns-tz"
+import { differenceInMinutes } from "date-fns"
+
+export const todayPulseService = {
+  /**
+   * Computes the Pulse zone data (Zone 1).
+   * Fault-isolated: thrown errors are caught by orchestrator's Promise.allSettled.
+   */
+  async compute(
+    appointments: TodayAppointmentRow[],
+    invoices: TodayInvoiceSummary,
+    config: TodayWorkspaceConfig
+  ): Promise<PulseData> {
+    const { status, statusReason } = computeOperationalHealth(appointments)
+
+    const scheduleTotal = appointments.length
+    const scheduleServed = appointments.filter(
+      (a) => a.status === "completed" || a.status === "checked_out"
+    ).length
+
+    // Capacity math (pure math, not a BI forecast)
+    const openSlots = Math.max(0, scheduleTotal - scheduleServed)
+    const capacityRemaining = openSlots * config.averageTicketValue
+
+    const nextGap = findNextGap(appointments, config.timezone)
+
+    return {
+      status,
+      statusReason,
+      revenueEarned: invoices.earnedRevenue,
+      capacityRemaining,
+      scheduleServed,
+      scheduleTotal,
+      nextGap,
+    }
+  },
+}
+
+// ─── Internal Computation ─────────────────────────────────────────────────────
+
+function computeOperationalHealth(
+  appointments: TodayAppointmentRow[]
+): { status: OperationalStatus; statusReason?: string } {
+  // AT RISK: Operational blocker (In v1, we mock staff absence. In v2, read from TeamRepo)
+  // Check for severe late running (cascade failure risk)
+  const severeLate = appointments.find(
+    (a) => a.status === "in_service" && a.actualDurationMinutes && a.actualDurationMinutes > a.estimatedDurationMinutes + 30
+  )
+  if (severeLate) {
+    return {
+      status: "at_risk",
+      statusReason: `${severeLate.primaryStaff.fullName} is running >30m late`,
+    }
+  }
+
+  // ATTENTION: Friction detected
+  const moderateLate = appointments.find(
+    (a) => a.status === "in_service" && a.actualDurationMinutes && a.actualDurationMinutes > a.estimatedDurationMinutes + 15
+  )
+  if (moderateLate) {
+    return {
+      status: "attention",
+      statusReason: `${moderateLate.primaryStaff.fullName} is running 15m behind schedule`,
+    }
+  }
+
+  const longWait = appointments.find((a) => {
+    if (a.status !== "checked_in" || !a.checkedInAt) return false
+    const waitingMins = differenceInMinutes(new Date(), a.checkedInAt)
+    return waitingMins > 15
+  })
+  if (longWait) {
+    return {
+      status: "attention",
+      statusReason: `${longWait.customer?.fullName ?? "A customer"} has been waiting >15m`,
+    }
+  }
+
+  return { status: "healthy" }
+}
+
+function findNextGap(
+  appointments: TodayAppointmentRow[],
+  timezone: string
+): { time: string; durationMinutes: number } | undefined {
+  const now = new Date()
+  
+  // Find the next appointment that starts after now
+  const upcoming = appointments.find((a) => a.startsAt > now && a.status !== "cancelled")
+  if (!upcoming) return undefined // No more appointments today
+
+  // Is there a gap before it?
+  // In v1, we just return the next appointment start time as a proxy for "next opportunity"
+  // A true schedule gap finder requires iterating the full calendar tree.
+  
+  return {
+    time: formatInTimeZone(upcoming.startsAt, timezone, "h:mm a"),
+    durationMinutes: upcoming.estimatedDurationMinutes, // Approximate the gap size
+  }
+}

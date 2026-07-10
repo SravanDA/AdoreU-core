@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { ActionButton } from "@/components/ui/action-button"
 import { Input } from "@/components/ui/input"
 import { updateStaffServicesAction } from "../actions/team.actions"
-import { listServicesAction } from "@/domains/services/actions/service.actions"
+import { listServicesAction } from "@/domains/catalog/actions/service.actions"
+import { CurrencyDisplay } from "@/components/ui/currency-display"
 
 interface Props {
   open: boolean
@@ -18,7 +19,7 @@ interface Props {
 
 export function StaffServicesSheet({ open, onOpenChange, staffId, currentServices, onSaved }: Props) {
   const [allServices, setAllServices] = useState<any[]>([])
-  const [selections, setSelections] = useState<Record<string, { selected: boolean, durationOverride?: string, priceOverride?: string }>>({})
+  const [selections, setSelections] = useState<Record<string, { selected: boolean, durationOverride?: string, priceOverride?: string, isSpecialty?: boolean, skillLevel?: string }>>({})
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -35,10 +36,12 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
               initial[s.id] = {
                 selected: true,
                 durationOverride: existing.durationOverride ? String(existing.durationOverride) : "",
-                priceOverride: existing.priceOverride ? String(existing.priceOverride) : ""
+                priceOverride: existing.priceOverride ? String(existing.priceOverride) : "",
+                isSpecialty: existing.isSpecialty || false,
+                skillLevel: existing.skillLevel || "intermediate"
               }
             } else {
-              initial[s.id] = { selected: false, durationOverride: "", priceOverride: "" }
+              initial[s.id] = { selected: false, durationOverride: "", priceOverride: "", isSpecialty: false, skillLevel: "intermediate" }
             }
           })
           setSelections(initial)
@@ -54,7 +57,9 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
       .map(([id, v]) => ({
         serviceId: id,
         durationOverride: v.durationOverride ? parseInt(v.durationOverride) : null,
-        priceOverride: v.priceOverride ? parseFloat(v.priceOverride) : null
+        priceOverride: v.priceOverride ? parseFloat(v.priceOverride) : null,
+        isSpecialty: v.isSpecialty,
+        skillLevel: v.skillLevel
       }))
     
     await updateStaffServicesAction(staffId, toSave)
@@ -65,10 +70,10 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[500px] sm:max-w-[500px] bg-adu-background border-l border-white/[0.06] p-0 flex flex-col">
-        <SheetHeader className="px-8 pt-8 pb-4 border-b border-white/[0.04]">
+      <SheetContent side="right" className="w-[500px] sm:max-w-[500px] bg-adu-background border-l border-white/15 p-0 flex flex-col">
+        <SheetHeader className="px-8 pt-8 pb-4 border-b border-white/15">
           <SheetTitle className="text-[1.2rem] font-semibold text-white">Eligible Services</SheetTitle>
-          <p className="text-[13px] text-adu-text-muted mt-1">Assign services and set professional-specific overrides.</p>
+          <p className="text-caption text-adu-text-muted mt-1">Assign services and set professional-specific overrides.</p>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-8 py-6 space-y-4">
@@ -76,41 +81,68 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
             const sel = selections[s.id]
             if (!sel) return null
             return (
-              <div key={s.id} className={`p-4 rounded-none border transition-colors ${sel.selected ? "bg-adu-surface border-adu-periwinkle/30" : "bg-white/[0.01] border-white/[0.04] hover:bg-white/[0.03]"}`}>
+              <div key={s.id} className={`p-4 rounded-[20px] border transition-colors ${sel.selected ? "bg-adu-surface border-adu-periwinkle/30" : "bg-white/[0.01] border-white/15 hover:bg-white/[0.03]"}`}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <input 
                       type="checkbox" 
                       checked={sel.selected} 
                       onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], selected: e.target.checked } }))}
-                      className="w-4 h-4 rounded-none border-white/20 bg-white/5 accent-adu-periwinkle"
+                      className="w-4 h-4 rounded-[20px] border-white/20 bg-white/5 accent-adu-periwinkle"
                     />
                     <div>
-                      <p className="text-[14px] font-medium text-white">{s.name}</p>
-                      <p className="text-[12px] text-adu-text-muted">{s.durationMinutes} min · ₹{Number(s.price)}</p>
+                      <p className="text-body font-medium text-white">{s.name}</p>
+                      <p className="text-caption2 text-adu-text-muted">{s.durationMinutes} min · <CurrencyDisplay amount={Number(s.price)} /></p>
                     </div>
                   </div>
                 </div>
 
                 {sel.selected && (
-                  <div className="ml-7 mt-4 grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-[10px] text-adu-text-muted uppercase tracking-wider mb-1 block">Duration Override</label>
-                      <Input 
-                        placeholder={String(s.durationMinutes)} 
-                        value={sel.durationOverride}
-                        onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], durationOverride: e.target.value } }))}
-                        className="h-8 bg-adu-background border-white/10 text-[12px] text-white" 
-                      />
+                  <div className="ml-7 mt-4 space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-micro text-adu-text-muted uppercase tracking-wider mb-1 block">Duration Override</label>
+                        <Input 
+                          placeholder={String(s.durationMinutes)} 
+                          value={sel.durationOverride}
+                          onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], durationOverride: e.target.value } }))}
+                          className="h-8 bg-adu-background border-white/15 text-caption2 text-white" 
+                        />
+                      </div>
+                      <div>
+                        <label className="text-micro text-adu-text-muted uppercase tracking-wider mb-1 block">Price Override</label>
+                        <Input 
+                          placeholder={String(Number(s.price))} 
+                          value={sel.priceOverride}
+                          onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], priceOverride: e.target.value } }))}
+                          className="h-8 bg-adu-background border-white/15 text-caption2 text-white" 
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="text-[10px] text-adu-text-muted uppercase tracking-wider mb-1 block">Price Override</label>
-                      <Input 
-                        placeholder={String(Number(s.price))} 
-                        value={sel.priceOverride}
-                        onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], priceOverride: e.target.value } }))}
-                        className="h-8 bg-adu-background border-white/10 text-[12px] text-white" 
-                      />
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-micro text-adu-text-muted uppercase tracking-wider mb-1 block">Skill Level</label>
+                        <select 
+                          value={sel.skillLevel}
+                          onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], skillLevel: e.target.value } }))}
+                          className="w-full h-8 px-3 bg-adu-background border border-white/15 text-caption2 text-white rounded-[20px] focus:outline-none focus:border-white/30"
+                        >
+                          <option value="beginner">Beginner</option>
+                          <option value="intermediate">Intermediate</option>
+                          <option value="advanced">Advanced</option>
+                          <option value="expert">Expert</option>
+                        </select>
+                      </div>
+                      <div className="flex items-center gap-2 mt-4">
+                        <input 
+                          type="checkbox"
+                          checked={sel.isSpecialty}
+                          onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], isSpecialty: e.target.checked } }))}
+                          className="w-4 h-4 rounded-[20px] border-white/20 bg-white/5 accent-adu-periwinkle"
+                        />
+                        <label className="text-caption2 font-medium text-white">Mark as Specialty</label>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -119,9 +151,9 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
           })}
         </div>
 
-        <div className="px-8 py-4 border-t border-white/[0.04] flex gap-3">
-          <Button onClick={() => onOpenChange(false)} variant="outline" className="flex-1 rounded-none h-10 border-white/[0.08] text-[13px]">Cancel</Button>
-          <ActionButton onClick={handleSave} disabled={saving} className="flex-1 bg-adu-periwinkle text-adu-text-inverse rounded-none h-10 text-[13px] font-semibold">Save Assignments</ActionButton>
+        <div className="px-8 py-4 border-t border-white/15 flex gap-3">
+          <Button onClick={() => onOpenChange(false)} variant="outline" className="flex-1 rounded-[20px] h-10 border-white/15 text-caption">Cancel</Button>
+          <ActionButton onClick={handleSave} disabled={saving} className="flex-1 bg-adu-periwinkle text-adu-text-inverse rounded-[20px] h-10 text-caption font-semibold">Save Assignments</ActionButton>
         </div>
       </SheetContent>
     </Sheet>

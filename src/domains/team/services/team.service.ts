@@ -8,6 +8,8 @@ import type {
   TeamListFilters,
   CreateScheduleInput,
   CreateCommissionRuleInput,
+  CreateStaffCertificationInput,
+  UpdateStaffServiceInput
 } from "../types/team.types"
 
 export const teamService = {
@@ -105,7 +107,21 @@ export const teamService = {
     return teamRepository.getStaffServices(workspaceId, staffId)
   },
 
-  async updateStaffServices(workspaceId: string, staffId: string, services: { serviceId: string, durationOverride?: number | null, priceOverride?: number | null }[]) {
+  async updateStaffServices(workspaceId: string, staffId: string, services: UpdateStaffServiceInput[]) {
     return teamRepository.updateStaffServices(workspaceId, staffId, services)
+  },
+
+  // ─── Certifications ───────────────────────────────────────
+
+  async getCertifications(workspaceId: string, staffId: string) {
+    return teamRepository.getCertifications(workspaceId, staffId)
+  },
+
+  async addCertification(workspaceId: string, staffId: string, input: CreateStaffCertificationInput) {
+    return teamRepository.addCertification(workspaceId, staffId, input)
+  },
+
+  async removeCertification(workspaceId: string, id: string) {
+    return teamRepository.deleteCertification(workspaceId, id)
   },
 }

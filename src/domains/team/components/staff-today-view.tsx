@@ -1,0 +1,228 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { format, startOfDay, endOfDay } from "date-fns"
+import { CheckCircle2, Circle, Zap, RefreshCw, AlertCircle } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+import { getTeamMemberAction, getStaffIntelligenceAction } from "@/domains/team/actions/team.actions"
+import { listAppointmentsAction } from "@/domains/scheduling/actions/appointment.actions"
+import type { StaffIntelligence } from "@/domains/team/services/staff-intelligence.service"
+
+interface StaffTodayProps {
+  staffId: string
+}
+
+export function StaffTodayView({ staffId }: StaffTodayProps) {
+  const [loading, setLoading] = useState(true)
+  const [staff, setStaff] = useState<any>(null)
+  const [appointments, setAppointments] = useState<any[]>([])
+  const [intelligence, setIntelligence] = useState<StaffIntelligence | null>(null)
+  const [currentTime] = useState(new Date())
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        setLoading(true)
+        const [staffRes, appointmentsRes, intelRes] = await Promise.all([
+          getTeamMemberAction(staffId),
+          listAppointmentsAction({ 
+            staffId, 
+            date: currentTime,
+          }),
+          getStaffIntelligenceAction(staffId)
+        ])
+
+        if (staffRes.success) setStaff(staffRes.data)
+        if (appointmentsRes.success) setAppointments(appointmentsRes.data)
+        if (intelRes.success) setIntelligence(intelRes.data)
+      } catch (error) {
+        console.error("Failed to load staff today data", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [staffId, currentTime])
+
+  if (loading) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-12 flex items-center justify-center min-h-[500px]">
+        <RefreshCw className="w-6 h-6 text-white/20 animate-spin" />
+      </div>
+    )
+  }
+
+  if (!staff) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-12 flex flex-col items-center justify-center min-h-[500px]">
+        <AlertCircle className="w-8 h-8 text-white/40 mb-4" />
+        <p className="text-white/60">Staff member not found.</p>
+      </div>
+    )
+  }
+
+  // Sort appointments by time
+  const sortedAppointments = [...appointments].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+  
+  // Find the "Next Up" appointment (first one that hasn't ended or is currently active)
+  const nextUp = sortedAppointments.find(a => 
+    a.status === "confirmed" || a.status === "booked" || a.status === "checked_in"
+  )
+
+  const rebookingRate = intelligence?.metrics.rebookingInfluence || 0;
+  
+  return (
+    <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-12">
+      <div className="mb-10 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+            My Day
+            <span className="text-caption font-medium text-white/40 uppercase tracking-widest ml-4 px-3 py-1 rounded-[20px] bg-white/[0.03] border border-white/[0.05]">
+              {format(currentTime, "EEEE, MMMM d")}
+            </span>
+          </h1>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+        
+        {/* Left Column: Next Up & Schedule */}
+        <div className="md:col-span-8 space-y-8">
+          
+          {/* NEXT UP ENGINE */}
+          {nextUp ? (
+            <div className="bg-[#121212] border border-indigo-500/20 rounded-[24px] overflow-hidden relative shadow-[0_0_40px_rgba(99,102,241,0.05)]">
+              <div className="absolute top-0 left-0 w-full h-1 bg-indigo-500" />
+              
+              <div className="p-8">
+                <div className="flex items-center gap-2 mb-6">
+                  <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+                  <h2 className="text-micro font-bold text-slate-100 uppercase tracking-widest">Next Up • {format(new Date(nextUp.startsAt), "h:mm a")}</h2>
+                </div>
+
+                <div className="flex items-start gap-5 mb-8">
+                  <Avatar className="w-16 h-16 rounded-[20px] border border-white/10">
+                    <AvatarImage src={nextUp.customer?.avatarUrl} />
+                    <AvatarFallback className="bg-[#2D2A4A] text-indigo-300 text-xl font-bold">
+                      {nextUp.customer?.fullName ? nextUp.customer.fullName.substring(0, 2).toUpperCase() : "WI"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <h3 className="text-2xl font-semibold text-white tracking-tight mb-1">{nextUp.customer?.fullName || "Walk-in"}</h3>
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      {nextUp.customer?.isVip && (
+                        <span className="inline-flex items-center gap-1 text-micro font-bold text-amber-300 uppercase tracking-wider px-2 py-0.5 rounded-[20px] bg-amber-400/10 border border-amber-400/20">
+                          <Zap className="w-3 h-3" fill="currentColor" /> VIP
+                        </span>
+                      )}
+                      {nextUp.customer && (
+                        <span className="text-caption2 text-white/50 font-medium">
+                          {nextUp.customer.totalVisits || 0} visits
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-subheading font-medium text-white/90">
+                      {nextUp.appointmentServices?.map((as: any) => as.service.name).join(", ") || "Service"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Context Blocks */}
+                {nextUp.customer && (
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="bg-white/[0.02] border border-white/[0.05] rounded-[16px] p-5">
+                      <p className="text-micro font-bold text-white/40 uppercase tracking-widest mb-2">History</p>
+                      <p className="text-caption text-white">Last visit: {nextUp.customer.lastVisitDate ? format(new Date(nextUp.customer.lastVisitDate), "MMMM d") : 'First visit'}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+              
+              <div className="bg-white/[0.02] border-t border-white/[0.05] px-8 py-4 flex justify-between items-center">
+                <span className="text-caption text-white/50 font-medium">
+                  Service time: {format(new Date(nextUp.startsAt), "h:mm a")} - {format(new Date(new Date(nextUp.startsAt).getTime() + (nextUp.estimatedDurationMinutes * 60000)), "h:mm a")}
+                </span>
+                <Button className="h-9 px-6 rounded-full bg-white hover:bg-gray-200 text-caption font-semibold"> Start Service </Button> </div> </div> ) : ( <div className="bg-[#121212] border border-white/10 rounded-[24px] p-8 text-center"> <p className="/50 font-medium">No upcoming appointments today.</p> </div> )} {/* SCHEDULE */} <div> <h2 className="text-micro font-bold /30 uppercase tracking-widest mb-6 px-1">Today's Schedule</h2> {sortedAppointments.length > 0 ? ( <div className="space-y-1 relative"> <div className="absolute left-[27px] top-4 bottom-4 w-px bg-white/10" />
+                
+                {sortedAppointments.map((appt) => {
+                  let status: "completed" | "next" | "confirmed" = "confirmed"
+                  if (appt.status === "checked_out" || appt.status === "closed") status = "completed"
+                  if (nextUp && nextUp.id === appt.id) status = "next"
+
+                  return (
+                    <ScheduleItem 
+                      key={appt.id}
+                      time={format(new Date(appt.startsAt), "h:mm a")} 
+                      guest={appt.customer?.fullName || "Walk-in"} 
+                      service={appt.appointmentServices?.map((as: any) => as.service.name).join(", ") || "Service"} 
+                      status={status} 
+                    />
+                  )
+                })}
+              </div>
+            ) : (
+              <p className="text-white/40 text-caption px-1">Your schedule is clear today.</p>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Goal & Metrics */}
+        <div className="md:col-span-4 space-y-6">
+          
+          {/* TODAY'S GOAL */}
+          <div className="bg-white/[0.02] border border-white/[0.05] rounded-[24px] p-6">
+            <h2 className="text-micro font-bold text-white/40 uppercase tracking-widest mb-5">Today's Goal</h2>
+            
+            <p className="text-subheading font-medium text-white leading-snug mb-2">
+              Deliver excellent service.
+            </p>
+          </div>
+
+          <div className="bg-white/[0.02] border border-white/[0.05] rounded-[24px] p-6">
+            <h2 className="text-micro font-bold text-white/40 uppercase tracking-widest mb-5">My Performance (30 Days)</h2>
+            <div className="space-y-4">
+              <div>
+                <div className="flex justify-between text-caption mb-1">
+                  <span className="text-white/60 font-medium">Rebooking Rate</span>
+                  <span className={rebookingRate > 70 ? "text-green-400 font-bold" : "text-amber-400 font-bold"}>
+                    {rebookingRate}%
+                  </span>
+                </div>
+              </div>
+              <div className="h-px w-full bg-white/[0.05]" />
+              <div>
+                <div className="flex justify-between text-caption mb-1">
+                  <span className="text-white/60 font-medium">Appointments Completed</span>
+                  <span className="text-white font-bold">{intelligence?.metrics.appointmentsCompleted || 0}</span>
+                </div>
+              </div>
+            </div>
+            <Button className="w-full mt-6 py-2 rounded-full border border-white/10 text-caption2 font-semibold /70 hover:bg-white/[0.04] transition-colors"> View Full Dashboard </Button> </div> </div> </div> </div> ) } function ScheduleItem({ time, guest, service, status }: { time: string, guest: string, service: string, status: "completed" | "next" | "confirmed" }) { return ( <div className={cn( "flex items-center gap-4 py-3 px-3 rounded-[16px] transition-colors group relative z-10", status === "next" ? "bg-white/[0.04] border border-white/[0.05]" : "hover:bg-white/[0.02]" )}> <div className={cn( "w-16 text-caption font-medium text-right shrink-0", status === "completed" ? "/30" : status === "next" ? "text-indigo-400 font-bold" : "/70" )}> {time} </div> <div className="relative shrink-0 flex items-center justify-center z-10 bg-[#121212]"> {status ==="completed" ? (
+          <CheckCircle2 className="w-4 h-4 text-green-500 bg-[#121212]" />
+        ) : status === "next" ? (
+          <div className="w-4 h-4 rounded-full border-[4px] border-indigo-500 bg-[#121212]" />
+        ) : (
+          <Circle className="w-4 h-4 text-white/20 fill-[#121212]" />
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <p className={cn(
+          "text-body font-medium truncate",
+          status === "completed" ? "text-white/40 line-through decoration-white/20" : "text-white"
+        )}>
+          {guest}
+        </p>
+        <p className={cn(
+          "text-caption2 truncate",
+          status === "completed" ? "text-white/30" : "text-white/50"
+        )}>
+          {service}
+        </p>
+      </div>
+    </div>
+  )
+}

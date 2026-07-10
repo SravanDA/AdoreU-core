@@ -20,6 +20,7 @@ interface ImageCropUploadProps {
   size?: "sm" | "md" | "lg" | "xl"
   editable?: boolean
   className?: string
+  onRemove?: () => void
 }
 
 const SIZE_MAP = {
@@ -78,6 +79,7 @@ export function ImageCropUpload({
   size = "md",
   editable = true,
   className,
+  onRemove,
 }: ImageCropUploadProps) {
   const [uploading, setUploading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -161,19 +163,8 @@ export function ImageCropUpload({
       <div className={cn("relative group", className)}>
         <button
           type="button"
-          onClick={() => editable && inputRef.current?.click()}
           disabled={!editable || uploading}
-          className={cn(
-            "rounded-full flex items-center justify-center overflow-hidden transition-all",
-            "border border-white/[0.08]",
-            SIZE_MAP[size],
-            editable && "cursor-pointer hover:border-white/[0.2]",
-            !displayUrl && "bg-adu-background",
-            className
-          )}
-        >
-          {uploading ? (
-            <Loader2 className="w-4 h-4 text-white/40 animate-spin" />
+          className={cn("rounded-full flex items-center justify-center overflow-hidden transition-all", "border border-white/15", SIZE_MAP[size], editable && "cursor-pointer hover:border-white/[0.2]", !displayUrl && "bg-adu-background", className )} > {uploading ? ( <Loader2 className="w-4 h-4 text-white/40 animate-spin" />
           ) : displayUrl ? (
             <img
               src={displayUrl}
@@ -191,18 +182,34 @@ export function ImageCropUpload({
           </div>
         )}
 
+        {editable && displayUrl && onRemove && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              onRemove()
+            }}
+            className="absolute top-0 right-0 bg-red-500/80 hover:bg-red-500 text-white rounded-full p-1 shadow-md z-10 transition-colors"
+            title="Remove Photo"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        )}
+
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
           onChange={handleFileChange}
-          className="hidden"
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          disabled={!editable || uploading}
+          title="Upload Photo"
         />
       </div>
 
       <Dialog open={!!imageSrc} onOpenChange={(open) => !open && setImageSrc(null)}>
-        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden bg-adu-background border-white/[0.08] rounded-none">
-          <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
+        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden bg-adu-background border-white/15 rounded-[20px]">
+          <div className="p-4 border-b border-white/15 flex items-center justify-between">
             <h3 className="text-[12px] uppercase tracking-widest font-bold text-white">Crop Image</h3>
             <button onClick={() => setImageSrc(null)} className="text-white/40 hover:text-white">
               <X className="w-4 h-4" />
@@ -234,11 +241,11 @@ export function ImageCropUpload({
               step={0.1}
               aria-labelledby="Zoom"
               onChange={(e) => setZoom(Number(e.target.value))}
-              className="w-full h-1 bg-white/[0.08] rounded-lg appearance-none cursor-pointer"
+              className="w-full h-1 bg-white/[0.08] rounded-[16px] appearance-none cursor-pointer"
             />
             <button
               onClick={handleSaveCrop}
-              className="h-8 px-4 flex items-center justify-center bg-white text-black text-[11px] font-bold uppercase tracking-wider rounded-none shrink-0"
+              className="h-8 px-4 flex items-center justify-center bg-white text-[11px] font-bold uppercase tracking-wider rounded-[20px] shrink-0 !"
             >
               Save
             </button>

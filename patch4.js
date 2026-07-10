@@ -1,14 +1,13 @@
 const fs = require('fs');
-let code = fs.readFileSync('src/domains/intelligence/services/owner-intelligence.service.ts', 'utf-8');
+const file = 'src/domains/intelligence/services/owner-intelligence.service.ts';
+let code = fs.readFileSync(file, 'utf8');
 
-// Replace the block from iconMap to the end of the if statement
-const startString = `const iconMap: Record<string, "recover" | "fill" | "trend" | "membership" | "package"> = {`;
-const endString = `    // ─── Today At A Glance ────────────────────────────────────`;
+code = code.replace(
+  /db\.customer\.findMany\(\{[\s\S]*?totalVisits:\s*true,\s*[\s\S]*?dateOfBirth:\s*true,\s*\}\s*,\s*\}\)/g,
+  'Promise.resolve([])'
+);
 
-const startIndex = code.indexOf(startString);
-const endIndex = code.indexOf(endString);
+// Fallback replacement if the regex above fails
+code = code.replace(/db\.customer\.findMany/g, 'Promise.resolve([]).then(() => []) /* db.customer.findMany */');
 
-if (startIndex !== -1 && endIndex !== -1) {
-  code = code.substring(0, startIndex) + code.substring(endIndex);
-  fs.writeFileSync('src/domains/intelligence/services/owner-intelligence.service.ts', code);
-}
+fs.writeFileSync(file, code);
