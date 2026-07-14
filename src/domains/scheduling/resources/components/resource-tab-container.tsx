@@ -35,7 +35,7 @@ export function ResourceTabContainer() {
   if (loading) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center min-h-[500px]">
-        <div className="animate-spin w-8 h-8 border-2 border-white/20 border-t-white rounded-full" />
+        <div className="animate-spin w-8 h-8 border-2 border-adu-border border-t-white rounded-full" />
       </div>
     )
   }

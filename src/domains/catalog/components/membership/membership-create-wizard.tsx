@@ -67,21 +67,21 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
       content: (
         <div className="space-y-6">
           <div className="space-y-2">
-            <Label className="text-white/80">Membership Name *</Label>
+            <Label className="text-adu-text">Membership Name *</Label>
             <Input 
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="e.g. VIP Wellness Club"
-              className="bg-white/[0.03] border-white/10 text-white"
+              className="bg-adu-surface border-adu-border text-adu-text"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-white/80">Description</Label>
+            <Label className="text-adu-text">Description</Label>
             <Textarea 
               value={formData.description || ""}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the perks..."
-              className="bg-white/[0.03] border-white/10 text-white min-h-[100px]"
+              className="bg-adu-surface border-adu-border text-adu-text min-h-[100px]"
             />
           </div>
         </div>
@@ -96,15 +96,15 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-white/80">Billing Cycle</Label>
+              <Label className="text-adu-text">Billing Cycle</Label>
               <Select 
                 value={formData.billingCycle} 
                 onValueChange={(val) => setFormData({ ...formData, billingCycle: val as string })}
               >
-                <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-[#1A1A1A] border-white/10">
+                <SelectContent className="bg-adu-surface border-adu-border">
                   <SelectItem value="monthly">Monthly</SelectItem>
                   <SelectItem value="quarterly">Quarterly</SelectItem>
                   <SelectItem value="yearly">Yearly</SelectItem>
@@ -112,12 +112,12 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-white/80">Price</Label>
+              <Label className="text-adu-text">Price</Label>
               <Input 
                 type="number"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
                 min={0}
                 step={0.01}
               />
@@ -134,18 +134,18 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
       content: (
         <div className="space-y-6">
           {formData.benefits.map((benefit, index) => (
-            <div key={index} className="bg-white/[0.02] border border-white/5 p-4 rounded-xl space-y-4">
+            <div key={index} className="bg-adu-surface border border-adu-border p-4 rounded-xl space-y-4">
               <div className="flex gap-4 items-end">
                 <div className="flex-1 space-y-2">
-                  <Label className="text-white/80">Benefit Type</Label>
+                  <Label className="text-adu-text">Benefit Type</Label>
                   <Select 
                     value={benefit.benefitType} 
                     onValueChange={(val) => updateBenefit(index, "benefitType", val)}
                   >
-                    <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                    <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#1A1A1A] border-white/10">
+                    <SelectContent className="bg-adu-surface border-adu-border">
                       <SelectItem value="discount">Discount %</SelectItem>
                       <SelectItem value="service_allowance">Service Allowance (Count)</SelectItem>
                       <SelectItem value="wallet_credit">Wallet Credit ($)</SelectItem>
@@ -153,24 +153,24 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
                   </Select>
                 </div>
                 <div className="w-32 space-y-2">
-                  <Label className="text-white/80">Value</Label>
+                  <Label className="text-adu-text">Value</Label>
                   <Input 
                     type="number"
                     value={benefit.value}
                     onChange={(e) => updateBenefit(index, "value", Number(e.target.value))}
-                    className="bg-white/[0.03] border-white/10 text-white"
+                    className="bg-adu-surface border-adu-border text-adu-text"
                     min={1}
                   />
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => removeBenefit(index)} className="text-white/40 hover:text-red-400 mb-[2px]">
+                <Button variant="ghost" size="icon" onClick={() => removeBenefit(index)} className="text-adu-text-muted hover:text-red-400 mb-[2px]">
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
 
               {benefit.benefitType !== "wallet_credit" && (
-                <div className="flex gap-4 items-end pt-4 border-t border-white/5">
+                <div className="flex gap-4 items-end pt-4 border-t border-adu-border">
                   <div className="w-1/3 space-y-2">
-                    <Label className="text-white/80">Applies To</Label>
+                    <Label className="text-adu-text">Applies To</Label>
                     <Select 
                       value={benefit.targetScope || "all"} 
                       onValueChange={(val) => {
@@ -179,10 +179,10 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
                         setFormData({ ...formData, benefits: newBenefits })
                       }}
                     >
-                      <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                      <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-[#1A1A1A] border-white/10">
+                      <SelectContent className="bg-adu-surface border-adu-border">
                         <SelectItem value="all">All Services</SelectItem>
                         <SelectItem value="category">Specific Category</SelectItem>
                         <SelectItem value="service">Specific Service</SelectItem>
@@ -192,15 +192,15 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
 
                   {benefit.targetScope === "category" && (
                     <div className="flex-1 space-y-2">
-                       <Label className="text-white/80">Select Category</Label>
+                       <Label className="text-adu-text">Select Category</Label>
                        <Select 
                          value={benefit.categoryId || ""}
                          onValueChange={(val) => updateBenefit(index, "categoryId", val)}
                        >
-                         <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                         <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                            <SelectValue placeholder="Choose a category" />
                          </SelectTrigger>
-                         <SelectContent className="bg-[#1A1A1A] border-white/10">
+                         <SelectContent className="bg-adu-surface border-adu-border">
                            <SelectItem value="cat_hair">Hair Styling</SelectItem>
                            <SelectItem value="cat_massage">Massage Therapy</SelectItem>
                          </SelectContent>
@@ -210,15 +210,15 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
 
                   {benefit.targetScope === "service" && (
                     <div className="flex-1 space-y-2">
-                       <Label className="text-white/80">Select Service</Label>
+                       <Label className="text-adu-text">Select Service</Label>
                        <Select 
                          value={benefit.serviceId || ""}
                          onValueChange={(val) => updateBenefit(index, "serviceId", val)}
                        >
-                         <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                         <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                            <SelectValue placeholder="Choose a service" />
                          </SelectTrigger>
-                         <SelectContent className="bg-[#1A1A1A] border-white/10">
+                         <SelectContent className="bg-adu-surface border-adu-border">
                            <SelectItem value="svc_cut">Women's Haircut</SelectItem>
                            <SelectItem value="svc_color">Full Color</SelectItem>
                          </SelectContent>
@@ -230,7 +230,7 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
             </div>
           ))}
 
-          <Button variant="outline" onClick={addBenefit} className="w-full border-dashed border-white/20 hover:bg-white/5"> <Plus className="w-4 h-4 mr-2" />
+          <Button variant="outline" onClick={addBenefit} className="w-full border-dashed border-adu-border hover:bg-adu-surface-hover"> <Plus className="w-4 h-4 mr-2" />
             Add Benefit
           </Button>
         </div>
@@ -242,22 +242,22 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
       description: "Review your membership before saving.",
       isValid: true,
       content: (
-        <div className="space-y-6 bg-white/[0.02] border border-white/5 rounded-xl p-6">
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Name</span>
-            <span className="text-white font-medium">{formData.name}</span>
+        <div className="space-y-6 bg-adu-surface border border-adu-border rounded-xl p-6">
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Name</span>
+            <span className="text-adu-text font-medium">{formData.name}</span>
           </div>
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Billing</span>
-            <span className="text-white font-medium capitalize">{formData.billingCycle}</span>
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Billing</span>
+            <span className="text-adu-text font-medium capitalize">{formData.billingCycle}</span>
           </div>
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Price</span>
-            <span className="text-white font-medium">${formData.price.toFixed(2)}</span>
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Price</span>
+            <span className="text-adu-text font-medium">${formData.price.toFixed(2)}</span>
           </div>
           <div className="flex justify-between pb-2">
-            <span className="text-white/60">Benefits</span>
-            <span className="text-white font-medium">{formData.benefits.length} included</span>
+            <span className="text-adu-text-secondary">Benefits</span>
+            <span className="text-adu-text font-medium">{formData.benefits.length} included</span>
           </div>
         </div>
       )

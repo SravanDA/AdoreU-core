@@ -39,8 +39,8 @@ export const CustomerDNARadar: React.FC<{ lifecycle: CustomerDossier['lifecycle'
   }).join(' ');
 
   return (
-    <div className="bg-white rounded-[24px] p-6 border border-slate-100 shadow-sm flex flex-col items-center">
-      <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest self-start mb-4">Guest</h3>
+    <div className="bg-white rounded-[24px] p-6 border border-adu-border shadow-sm flex flex-col items-center">
+      <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest self-start mb-4">Guest</h3>
       
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size}>
@@ -94,7 +94,7 @@ export const CustomerDNARadar: React.FC<{ lifecycle: CustomerDossier['lifecycle'
           return (
             <div 
               key={i}
-              className="absolute text-micro font-bold text-slate-500 uppercase tracking-wider transform -translate-x-1/2 -translate-y-1/2"
+              className="absolute text-micro font-semibold text-slate-500 uppercase tracking-wider transform -translate-x-1/2 -translate-y-1/2"
               style={{ left: x, top: y }}
             >
               {label}

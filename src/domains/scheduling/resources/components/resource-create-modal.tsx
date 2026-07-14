@@ -88,31 +88,31 @@ export function ResourceCreateModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] bg-adu-background border border-white/15 text-white rounded-[20px] p-8">
+      <DialogContent className="sm:max-w-[425px] bg-adu-background border border-adu-border text-adu-text rounded-[20px] p-8">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold text-white tracking-tight mb-2">Create Resource</DialogTitle>
+          <DialogTitle className="text-lg font-semibold text-adu-text tracking-tight mb-2">Create Resource</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleCreate} className="space-y-6 pt-2">
           
           <div className="space-y-2">
-            <Label htmlFor="name" className="text-micro uppercase tracking-widest text-white/60">Resource Name</Label>
+            <Label htmlFor="name" className="text-micro uppercase tracking-widest text-adu-text-secondary">Resource Name</Label>
             <Input
               id="name"
               placeholder="e.g. VIP Suite A"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="bg-white/[0.02] border border-white/15 text-white rounded-[20px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-12"
+              className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-12"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="type" className="text-micro uppercase tracking-widest text-white/60">Resource Type</Label>
+            <Label htmlFor="type" className="text-micro uppercase tracking-widest text-adu-text-secondary">Resource Type</Label>
             <Select value={type} onValueChange={(val) => setType(val || "")} required>
-              <SelectTrigger className="bg-white/[0.02] border border-white/15 text-white rounded-[20px] h-12">
+              <SelectTrigger className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] h-12">
                 <SelectValue placeholder="Select type..." />
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border-white/15 rounded-[20px] shadow-2xl">
+              <SelectContent className="bg-adu-background border-adu-border rounded-[20px] shadow-2xl">
                 {types.map((t) => (
                   <SelectItem key={t.value} value={t.value}>
                     {t.label}
@@ -124,24 +124,24 @@ export function ResourceCreateModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="capacity" className="text-micro uppercase tracking-widest text-white/60">Capacity</Label>
+              <Label htmlFor="capacity" className="text-micro uppercase tracking-widest text-adu-text-secondary">Capacity</Label>
               <Input
                 id="capacity"
                 type="number"
                 min="1"
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
-                className="bg-white/[0.02] border border-white/15 text-white rounded-[20px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-12"
+                className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-12"
               />
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="revenueTier" className="text-micro uppercase tracking-widest text-white/60">Revenue Tier</Label>
+              <Label htmlFor="revenueTier" className="text-micro uppercase tracking-widest text-adu-text-secondary">Revenue Tier</Label>
               <Select value={revenueTier} onValueChange={(val) => setRevenueTier(val || "")}>
-                <SelectTrigger className="bg-white/[0.02] border border-white/15 text-white rounded-[20px] h-12">
+                <SelectTrigger className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] h-12">
                   <SelectValue placeholder="Select..." />
                 </SelectTrigger>
-                <SelectContent className="bg-adu-background border-white/15 rounded-[20px] shadow-2xl">
+                <SelectContent className="bg-adu-background border-adu-border rounded-[20px] shadow-2xl">
                   <SelectItem value="Standard">Standard</SelectItem>
                   <SelectItem value="Premium">Premium</SelectItem>
                   <SelectItem value="Luxury">Luxury</SelectItem>
@@ -151,17 +151,17 @@ export function ResourceCreateModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="location" className="text-micro uppercase tracking-widest text-white/60">Location / Zone (Optional)</Label>
+            <Label htmlFor="location" className="text-micro uppercase tracking-widest text-adu-text-secondary">Location / Zone (Optional)</Label>
             <Input
               id="location"
               placeholder="e.g. 2nd Floor, East Wing"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="bg-white/[0.02] border border-white/15 text-white rounded-[20px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-12"
+              className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-12"
             />
           </div>
 
-          <Button type="submit" className="w-full bg-white hover:bg-gray-200 rounded-[20px] h-12 px-6 text-caption2 uppercase tracking-wider font-bold transition-colors shadow-none mt-4" disabled={loading}> {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          <Button type="submit" className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors shadow-none mt-4" disabled={loading}> {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             Create Resource
           </Button>
         </form>

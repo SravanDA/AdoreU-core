@@ -89,15 +89,12 @@ describe("Business Intelligence & Reporting Audit", () => {
       undefined,
       {
         customerId,
-        totalAmount: 100,
         items: [{
           itemId: serviceId,
           itemType: "service",
-          name: "Reporting Service",
           itemName: "Reporting Service",
           quantity: 1,
           unitPrice: 100,
-          totalPrice: 100,
           taxRate: 0,
           taxAmount: 0,
           soldByStaffId: staffId

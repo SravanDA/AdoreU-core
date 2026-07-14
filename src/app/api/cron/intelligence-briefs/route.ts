@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { intelligencePipeline } from "@/domains/intelligence/core/intelligence-pipeline.service"
+import { intelligencePipelineService } from "@/domains/intelligence/core/intelligence-pipeline.service"
 import { intelligenceBriefService } from "@/domains/intelligence/core/intelligence-brief.service"
 import { startOfDay } from "date-fns"
 
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   try {
     // 1. Fetch all active workspaces
     const workspaces = await db.workspace.findMany({
-      where: { status: "ACTIVE" },
+      where: { status: "active" },
       select: { id: true }
     })
 
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     for (const workspace of workspaces) {
       // 2. Run the intelligence pipeline to generate today's decisions
       // (This automatically recalculates goal urgency and gap states)
-      const pipelineResult = await intelligencePipeline.assemble(workspace.id)
+      const pipelineResult = await intelligencePipelineService.runPipeline(workspace.id)
 
       // 3. Generate Today's Mission
       const mission = await intelligenceBriefService.generateTodayMission(

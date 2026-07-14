@@ -54,7 +54,7 @@ export function ExceptionCard({ exception, onActionClick, reducedMotion = false 
     ? "bg-red-50 border-red-200" 
     : isWarning 
       ? "bg-amber-50 border-amber-200" 
-      : "bg-white border-slate-200"
+      : "bg-white border-adu-border"
 
   const textClass = isCritical ? "text-red-900" : isWarning ? "text-amber-900" : "text-slate-900"
   
@@ -68,7 +68,7 @@ export function ExceptionCard({ exception, onActionClick, reducedMotion = false 
       {/* Top Row: Icon, Title, and SLA */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-[20px] ${isCritical ? "bg-red-900 text-red-100" : isWarning ? "bg-amber-900 text-amber-100" : "bg-slate-800 text-white/90"}`}>
+          <div className={`p-2 rounded-[20px] ${isCritical ? "bg-red-900 text-red-100" : isWarning ? "bg-amber-900 text-amber-100" : "bg-slate-800 text-adu-text"}`}>
             <AlertCircle size={20} />
           </div>
           <div>
@@ -80,7 +80,7 @@ export function ExceptionCard({ exception, onActionClick, reducedMotion = false 
         </div>
 
         {/* SLA Timer */}
-        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border ${isCritical ? "bg-red-900 border-red-700 text-red-100" : "bg-slate-800 border-slate-700 text-white/90"}`}>
+        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border ${isCritical ? "bg-red-900 border-red-700 text-red-100" : "bg-slate-800 border-adu-border text-adu-text"}`}>
           <Clock size={14} />
           {minutesRemaining > 0 ? `${minutesRemaining}m left` : "Breached"}
         </div>

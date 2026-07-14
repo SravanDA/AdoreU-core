@@ -5,7 +5,6 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 
 import { cn } from "@/lib/utils"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
-import { motion } from "framer-motion"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
@@ -18,6 +17,41 @@ function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
+
+import { useRef, useEffect } from "react"
+import { gsap } from "gsap"
+import { luxuryEase, luxuryDuration } from "@/lib/motion"
+
+const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
+  const innerRef = useRef<HTMLDivElement>(null)
+  const combinedRef = React.useCallback((node: HTMLDivElement) => {
+    innerRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) (ref as React.MutableRefObject<HTMLDivElement>).current = node
+  }, [ref])
+
+  useEffect(() => {
+    const el = innerRef.current
+    if (!el) return
+
+    const animate = (open: boolean) => {
+      if (open) {
+        gsap.fromTo(el, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
+      } else {
+        gsap.to(el, { opacity: 0, scale: 0.95, duration: luxuryDuration.exit, ease: "power2.in", overwrite: true })
+      }
+    }
+
+    animate(el.hasAttribute("data-open"))
+
+    const observer = new MutationObserver(() => animate(el.hasAttribute("data-open")))
+    observer.observe(el, { attributes: true, attributeFilter: ["data-open"] })
+    return () => observer.disconnect()
+  }, [])
+
+  return <div {...props} ref={combinedRef} />
+})
+MotionPopup.displayName = "MotionPopup"
 
 function DropdownMenuContent({
   align = "start",
@@ -42,12 +76,11 @@ function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
-          render={<motion.div initial={{ opacity: 0, scale: 0.98, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
           className={cn(
-            // 24px radius dropdown panel — reference style
-            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[24px] bg-black p-1.5 text-white shadow-2xl ring-1 ring-white/[0.05] duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
+            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[24px] bg-adu-background p-1.5 text-adu-text shadow-2xl ring-1 ring-white/[0.05] outline-none duration-300 transition-opacity",
             className
           )}
+          render={<MotionPopup />}
           {...props}
         />
       </MenuPrimitive.Positioner>
@@ -71,7 +104,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        "px-1.5 py-1 text-[11px] uppercase tracking-widest font-medium text-white/50 data-inset:pl-7",
+        "px-1.5 py-1 text-[11px] uppercase tracking-widest font-medium text-adu-text-secondary data-inset:pl-7",
         className
       )}
       {...props}
@@ -88,15 +121,20 @@ function DropdownMenuItem({
   inset?: boolean
   variant?: "default" | "destructive"
 }) {
+  const ref = useRef<HTMLDivElement>(null)
   return (
     <MenuPrimitive.Item
+      ref={ref}
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-[20px] px-1.5 py-1 text-[13px] font-medium tracking-wide outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+        "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-[20px] px-1.5 py-1 text-[13px] font-medium tracking-wide outline-hidden select-none focus:bg-adu-surface-hover focus:text-adu-text not-data-[variant=destructive]:focus:**:text-adu-text data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
         className
       )}
+      onMouseDown={() => gsap.to(ref.current, { scale: 0.95, duration: 0.1, ease: "power2.out", overwrite: true })}
+      onMouseUp={() => gsap.to(ref.current, { scale: 1, duration: luxuryDuration.snappy, ease: luxuryEase.snappy, overwrite: true })}
+      onMouseLeave={() => gsap.to(ref.current, { scale: 1, duration: luxuryDuration.snappy, ease: luxuryEase.snappy, overwrite: true })}
       {...props}
     />
   )
@@ -209,7 +247,7 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-[12px] py-2 pr-8 pl-8 text-[13px] font-medium tracking-wide outline-hidden select-none hover:bg-white/10 focus:bg-white/10 focus:text-white data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-1.5 rounded-[12px] py-2 pr-8 pl-8 text-[13px] font-medium tracking-wide outline-hidden select-none hover:bg-adu-surface-hover focus:bg-adu-surface-hover focus:text-adu-text data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       closeOnClick={closeOnClick ?? true}
@@ -237,7 +275,7 @@ function DropdownMenuSeparator({
     <div
       role="separator"
       data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-white/10", className)}
+      className={cn("-mx-1 my-1 h-px bg-adu-surface0", className)}
       {...props}
     />
   )

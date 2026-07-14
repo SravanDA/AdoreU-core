@@ -13,6 +13,7 @@ import type {
 } from "../types/owner-today.types"
 import { cn } from "@/lib/utils"
 import { Clock } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 function StatusDot({ color }: { color: string }) {
   return <div className={cn("w-2 h-2 rounded-full shrink-0", color)} />
@@ -26,7 +27,7 @@ function FlagBadge({ flag }: { flag: string }) {
   }
   const labels: Record<string, string> = { vip: "VIP", birthday: "B-Day", first_timer: "New" }
   return (
-    <span className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded", styles[flag] || "bg-white/10 text-white/50")}>
+    <span className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded", styles[flag] || "bg-adu-surface0 text-adu-text-secondary")}>
       {labels[flag] || flag}
     </span>
   )
@@ -35,6 +36,7 @@ function FlagBadge({ flag }: { flag: string }) {
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export function FloorStatus({ data, phase }: { data: FloorData; phase: DayPhase }) {
+  const router = useRouter()
   if (phase === "closing") return null
 
   // Combine all appointments into a single list with status labels
@@ -65,7 +67,7 @@ export function FloorStatus({ data, phase }: { data: FloorData; phase: DayPhase 
       staff: apt.staffName || "",
       time: apt.time,
       status: "Next Up",
-      statusColor: "bg-white/40",
+      statusColor: "bg-adu-surface0",
       detail: apt.serviceName || "",
       flags: apt.flags || [],
     })),
@@ -73,38 +75,39 @@ export function FloorStatus({ data, phase }: { data: FloorData; phase: DayPhase 
 
   return (
     <div
-      className="rounded-2xl border border-white/10 p-6"
+      className="rounded-2xl border border-adu-border p-6"
       aria-label="Today's next appointments"
     >
-      <h2 className="text-heading text-white">Today&apos;s next appointments</h2>
-      <p className="text-caption2 text-white/40 mt-0.5">Live floor status</p>
+      <h2 className="text-heading text-adu-text">Today&apos;s next appointments</h2>
+      <p className="text-caption2 text-adu-text-secondary mt-0.5">Live floor status</p>
 
       <div className="mt-5 space-y-0">
         {allItems.length === 0 ? (
-          <p className="text-body2 text-white/40 py-8 text-center">No live operations</p>
+          <p className="text-body2 text-adu-text-secondary py-8 text-center">No live operations</p>
         ) : (
           allItems.map((item, i) => (
             <div
               key={item.id}
+              onClick={() => router.push('/calendar?date=today')}
               className={cn(
-                "flex items-center gap-3 py-3",
-                i < allItems.length - 1 && "border-b border-white/[0.06]"
+                "flex items-center gap-3 py-3 group cursor-pointer transition-colors duration-200 hover:bg-adu-surface-hover px-2 -mx-2 rounded-lg",
+                i < allItems.length - 1 && "border-b border-adu-border"
               )}
             >
               <StatusDot color={item.statusColor} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-subtitle2 text-white truncate">{item.name}</span>
+                  <span className="text-subtitle2 text-adu-text truncate group-hover:text-adu-text transition-colors">{item.name}</span>
                   {item.flags.map(f => <FlagBadge key={f} flag={f} />)}
                 </div>
-                <p className="text-caption2 text-white/40 mt-0.5">
+                <p className="text-caption2 text-adu-text-secondary mt-0.5 group-hover:text-adu-text-secondary transition-colors">
                   {item.staff}{item.detail ? ` · ${item.detail}` : ""}
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <span className="text-caption2 text-white/50">{item.status}</span>
+                <span className="text-caption2 text-adu-text-secondary group-hover:text-adu-text transition-colors">{item.status}</span>
                 {item.time && (
-                  <p className="text-caption2 text-white/30">{item.time}</p>
+                  <p className="text-caption2 text-adu-text-secondary group-hover:text-adu-text-secondary transition-colors">{item.time}</p>
                 )}
               </div>
             </div>
@@ -114,11 +117,11 @@ export function FloorStatus({ data, phase }: { data: FloorData; phase: DayPhase 
 
       {/* Staff Summary Footer */}
       {data.staff.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-white/[0.06] flex items-center justify-between">
-          <span className="text-caption2 text-white/40">Staff on floor</span>
+        <div className="mt-4 pt-4 border-t border-adu-border flex items-center justify-between">
+          <span className="text-caption2 text-adu-text-secondary">Staff on floor</span>
           <div className="flex items-center gap-3 text-caption2">
             <span className="text-[#4ADE80]">{data.staff.filter(s => s.status === "ready").length} Ready</span>
-            <span className="text-white/50">{data.staff.filter(s => s.status === "in_service").length} Busy</span>
+            <span className="text-adu-text-secondary">{data.staff.filter(s => s.status === "in_service").length} Busy</span>
             {data.staff.filter(s => s.status === "break").length > 0 && (
               <span className="text-[#FBBF24]">{data.staff.filter(s => s.status === "break").length} Break</span>
             )}
@@ -133,7 +136,7 @@ export function FloorStatus({ data, phase }: { data: FloorData; phase: DayPhase 
 
 export function FloorSkeleton() {
   return (
-    <div className="rounded-2xl border border-white/10 p-6" aria-hidden="true">
+    <div className="rounded-2xl border border-adu-border p-6" aria-hidden="true">
       <div className="adu-shimmer h-6 w-52 rounded-md" />
       <div className="adu-shimmer h-4 w-24 rounded-md mt-1" />
       <div className="space-y-3 mt-5">
@@ -155,10 +158,10 @@ export function FloorSkeleton() {
 
 export function FloorEmpty() {
   return (
-    <div className="rounded-2xl border border-white/10 p-6">
-      <h2 className="text-heading text-white">Today&apos;s next appointments</h2>
-      <p className="text-caption2 text-white/40 mt-0.5">Live floor status</p>
-      <p className="text-body2 text-white/40 py-8 text-center mt-4">No live operations currently</p>
+    <div className="rounded-2xl border border-adu-border p-6">
+      <h2 className="text-heading text-adu-text">Today&apos;s next appointments</h2>
+      <p className="text-caption2 text-adu-text-secondary mt-0.5">Live floor status</p>
+      <p className="text-body2 text-adu-text-secondary py-8 text-center mt-4">No live operations currently</p>
     </div>
   )
 }

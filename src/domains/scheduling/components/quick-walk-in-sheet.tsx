@@ -116,9 +116,9 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[480px] sm:max-w-[480px] bg-adu-background border-l border-white/15 p-0 flex flex-col">
+      <SheetContent side="right" className="w-[480px] sm:max-w-[480px] bg-adu-background p-0 flex flex-col">
         <SheetHeader className="px-8 pt-8 pb-4">
-          <SheetTitle className="text-[1.3rem] font-semibold text-white tracking-tight">Quick Walk-In</SheetTitle>
+          <SheetTitle className="text-[1.3rem] font-semibold text-adu-text tracking-tight">Quick Walk-In</SheetTitle>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-8 pb-8 space-y-6">
@@ -130,16 +130,16 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
                   placeholder="Search customers..."
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
-                  className="bg-adu-surface border-0 h-10 text-white rounded-[20px] placeholder:text-adu-text-muted"
+                  className="bg-adu-surface border-0 h-10 text-adu-text rounded-[20px] placeholder:text-adu-text-muted"
                   autoFocus
                 />
                 {customerSearch && filteredCustomers.length > 0 && (
-                  <div className="bg-adu-surface rounded-[20px] p-1 border border-white/15">
+                  <div className="bg-adu-surface rounded-[20px] p-1 border border-adu-border">
                     {filteredCustomers.map(c => (
                       <Button
                         key={c.id}
                         onClick={() => { setSelectedCustomerId(c.id); setCustomerSearch(c.fullName) }}
-                        className="w-full text-left px-3 py-2 text-caption text-white hover:bg-white/[0.04] rounded-[20px] transition-colors"
+                        className="w-full text-left px-3 py-2 text-caption text-adu-text hover:bg-adu-surface-hover rounded-[20px] transition-colors"
                       >
                         {c.fullName} <span className="text-adu-text-muted text-micro ml-2">{c.phone}</span>
                       </Button>
@@ -152,20 +152,20 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
                       placeholder="New Name"
                       value={newCustomerName}
                       onChange={(e) => setNewCustomerName(e.target.value)}
-                      className="bg-adu-surface border-0 h-10 text-white rounded-[20px] flex-1"
+                      className="bg-adu-surface border-0 h-10 text-adu-text rounded-[20px] flex-1"
                     />
                     <Input
                       placeholder="Phone"
                       value={newCustomerPhone}
                       onChange={(e) => setNewCustomerPhone(e.target.value)}
-                      className="bg-adu-surface border-0 h-10 text-white rounded-[20px] flex-1"
+                      className="bg-adu-surface border-0 h-10 text-adu-text rounded-[20px] flex-1"
                     />
                   </div>
                 )}
               </div>
             ) : (
               <div className="flex items-center justify-between bg-adu-surface px-4 py-3 rounded-[20px] border border-adu-periwinkle/20">
-                <p className="text-body text-white font-medium">{customerSearch}</p>
+                <p className="text-body text-adu-text font-medium">{customerSearch}</p>
                 <Button onClick={() => { setSelectedCustomerId(null); setCustomerSearch("") }} className="text-micro text-adu-periwinkle hover:underline">Change</Button>
               </div>
             )}
@@ -175,7 +175,7 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
           <div className="space-y-3">
             <Label className="text-caption2 text-adu-text-secondary">Service</Label>
             <Select value={selectedServiceId} onValueChange={(v) => v && setSelectedServiceId(v)}>
-              <SelectTrigger className="bg-adu-surface border-0 h-11 text-white rounded-[20px] text-caption">
+              <SelectTrigger className="bg-adu-surface border-0 h-11 text-adu-text rounded-[20px] text-caption">
                 <SelectValue placeholder="Select a service" />
               </SelectTrigger>
               <SelectContent className="bg-adu-surface border-adu-border rounded-[20px]">
@@ -193,7 +193,7 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
             <div className="space-y-3">
               <Label className="text-caption2 text-adu-text-secondary">Available staffs</Label>
               <Select value={selectedStaffId} onValueChange={(v) => v && setSelectedStaffId(v)}>
-                <SelectTrigger className="bg-adu-surface border-0 h-11 text-white rounded-[20px] text-caption">
+                <SelectTrigger className="bg-adu-surface border-0 h-11 text-adu-text rounded-[20px] text-caption">
                   <SelectValue placeholder="Select a team member" />
                 </SelectTrigger>
                 <SelectContent className="bg-adu-surface border-adu-border rounded-[20px]">
@@ -213,17 +213,17 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
                 type="time"
                 value={timeStr}
                 onChange={(e) => setTimeStr(e.target.value)}
-                className="bg-adu-surface border-0 h-11 text-white rounded-[20px] text-caption"
+                className="bg-adu-surface border-0 h-11 text-adu-text rounded-[20px] text-caption"
               />
             </div>
           </div>
         </div>
 
-        <div className="px-8 py-5 border-t border-white/15 bg-adu-background">
+        <div className="px-8 py-5 border-t border-adu-border bg-adu-background">
           <Button
             onClick={handleSubmit}
             disabled={submitting || (!selectedCustomerId && !newCustomerName) || !selectedServiceId || !selectedStaffId}
-            className="w-full bg-adu-periwinkle text-adu-text-inverse rounded-[20px] h-11 text-caption font-semibold"
+            className="w-full bg-adu-periwinkle text-adu-text-inverse text-caption font-semibold"
           >
             {submitting ? "Adding..." : "Confirm Walk-In"}
           </Button>

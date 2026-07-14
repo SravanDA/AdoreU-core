@@ -82,42 +82,42 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
       content: (
         <div className="space-y-6">
           <div className="space-y-2">
-            <Label className="text-white/80">Package Name *</Label>
+            <Label className="text-adu-text">Package Name *</Label>
             <Input 
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="e.g. 5x Signature Facial Bundle"
-              className="bg-white/[0.03] border-white/10 text-white"
+              className="bg-adu-surface border-adu-border text-adu-text"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-white/80">Description</Label>
+            <Label className="text-adu-text">Description</Label>
             <Textarea 
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the package..."
-              className="bg-white/[0.03] border-white/10 text-white min-h-[100px]"
+              className="bg-adu-surface border-adu-border text-adu-text min-h-[100px]"
             />
           </div>
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-white/80">Price</Label>
+              <Label className="text-adu-text">Price</Label>
               <Input 
                 type="number"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
                 min={0}
                 step={0.01}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-white/80">Validity (Days)</Label>
+              <Label className="text-adu-text">Validity (Days)</Label>
               <Input 
                 type="number"
                 value={formData.validityDays}
                 onChange={(e) => setFormData({ ...formData, validityDays: Number(e.target.value) })}
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
                 min={1}
               />
             </div>
@@ -133,10 +133,10 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
       content: (
         <div className="space-y-6">
           {formData.benefits.map((benefit, index) => (
-            <div key={index} className="flex flex-col gap-4 bg-white/[0.02] border border-white/5 p-4 rounded-xl">
+            <div key={index} className="flex flex-col gap-4 bg-adu-surface border border-adu-border p-4 rounded-xl">
               <div className="flex gap-4 items-end">
                 <div className="flex-1 space-y-2">
-                  <Label className="text-white/80">Applies To</Label>
+                  <Label className="text-adu-text">Applies To</Label>
                   <Select 
                     value={benefit.targetScope || "all"} 
                     onValueChange={(val) => {
@@ -145,10 +145,10 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
                       setFormData({ ...formData, benefits: newBenefits })
                     }}
                   >
-                    <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                    <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#1A1A1A] border-white/10">
+                    <SelectContent className="bg-adu-surface border-adu-border">
                       <SelectItem value="all">All Services</SelectItem>
                       <SelectItem value="category">Specific Category</SelectItem>
                       <SelectItem value="service">Specific Service</SelectItem>
@@ -166,10 +166,10 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
                          setFormData({ ...formData, benefits: newBenefits })
                        }}
                      >
-                       <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                       <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                          <SelectValue placeholder="Choose a category" />
                        </SelectTrigger>
-                       <SelectContent className="bg-[#1A1A1A] border-white/10">
+                       <SelectContent className="bg-adu-surface border-adu-border">
                          <SelectItem value="cat_hair">Hair Styling</SelectItem>
                          <SelectItem value="cat_massage">Massage Therapy</SelectItem>
                        </SelectContent>
@@ -187,10 +187,10 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
                          setFormData({ ...formData, benefits: newBenefits })
                        }}
                      >
-                       <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                       <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                          <SelectValue placeholder="Choose a service" />
                        </SelectTrigger>
-                       <SelectContent className="bg-[#1A1A1A] border-white/10">
+                       <SelectContent className="bg-adu-surface border-adu-border">
                          <SelectItem value="svc_cut">Women's Haircut</SelectItem>
                          <SelectItem value="svc_color">Full Color</SelectItem>
                        </SelectContent>
@@ -199,23 +199,23 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
                 )}
 
                 <div className="w-32 space-y-2">
-                  <Label className="text-white/80">Quantity</Label>
+                  <Label className="text-adu-text">Quantity</Label>
                   <Input 
                     type="number"
                     value={benefit.value}
                     onChange={(e) => updateSession(index, Number(e.target.value))}
-                    className="bg-white/[0.03] border-white/10 text-white"
+                    className="bg-adu-surface border-adu-border text-adu-text"
                     min={1}
                   />
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => removeSession(index)} className="text-white/40 hover:text-red-400 mb-[2px]">
+                <Button variant="ghost" size="icon" onClick={() => removeSession(index)} className="text-adu-text-muted hover:text-red-400 mb-[2px]">
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
             </div>
           ))}
 
-          <Button variant="outline" onClick={addSession} className="w-full border-dashed border-white/20 hover:bg-white/5"> <Plus className="w-4 h-4 mr-2" />
+          <Button variant="outline" onClick={addSession} className="w-full border-dashed border-adu-border hover:bg-adu-surface-hover"> <Plus className="w-4 h-4 mr-2" />
             Add Session Type
           </Button>
         </div>
@@ -227,20 +227,20 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
       description: "Review your package before saving.",
       isValid: true,
       content: (
-        <div className="space-y-6 bg-white/[0.02] border border-white/5 rounded-xl p-6">
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Name</span>
-            <span className="text-white font-medium">{formData.name}</span>
+        <div className="space-y-6 bg-adu-surface border border-adu-border rounded-xl p-6">
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Name</span>
+            <span className="text-adu-text font-medium">{formData.name}</span>
           </div>
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Total Sessions</span>
-            <span className="text-white font-medium">
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Total Sessions</span>
+            <span className="text-adu-text font-medium">
               {formData.benefits.reduce((sum, b) => sum + b.value, 0)}
             </span>
           </div>
           <div className="flex justify-between pb-2">
-            <span className="text-white/60">Price</span>
-            <span className="text-white font-medium">${formData.price.toFixed(2)}</span>
+            <span className="text-adu-text-secondary">Price</span>
+            <span className="text-adu-text font-medium">${formData.price.toFixed(2)}</span>
           </div>
         </div>
       )

@@ -18,8 +18,8 @@ export function MembershipPackagePanel({ customer }: Props) {
   }
 
   return (
-    <div className="bg-adu-surface border border-white/15 p-5">
-      <h3 className="text-body font-semibold text-white mb-4">Memberships & Packages</h3>
+    <div className="bg-adu-surface border border-adu-border p-5">
+      <h3 className="text-body font-semibold text-adu-text mb-4">Memberships & Packages</h3>
       
       <div className="space-y-4">
         {memberships.map((m: any) => (
@@ -30,20 +30,20 @@ export function MembershipPackagePanel({ customer }: Props) {
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-1">
                 <Crown className="w-4 h-4 text-adu-rose" />
-                <p className="text-body font-bold text-adu-rose">{m.Membership?.name}</p>
+                <p className="text-body font-semibold text-adu-rose">{m.Membership?.name}</p>
               </div>
               <p className="text-caption2 text-adu-rose/70 mb-3">Active Member</p>
               
               {/* Optional: Show usages if available, for now just a generic apply button */}
-              <Button className="text-micro font-medium text-adu-rose bg-adu-rose/10 hover:bg-adu-rose/20 px-3 py-1.5 transition-colors border border-adu-rose/20"> View Benefits </Button> </div> </div> ))} {packages.map((p: any) => { const totalRedeemed = p.redemptions?.length || 0; const totalSessions = p.package?.packageServices?.reduce((sum: number, ps: any) => sum + ps.sessionCount, 0) || 0; const remaining = Math.max(0, totalSessions - totalRedeemed); return ( <div key={p.id} className="bg-white/[0.02] border border-white/15 p-4"> <div className="flex items-start justify-between"> <div> <div className="flex items-center gap-2 mb-1"> <Gift className="w-4 h-4 text-white/70" />
-                    <p className="text-body font-medium text-white">{p.package?.name}</p>
+              <Button className="text-micro font-medium text-adu-rose bg-adu-rose/10 hover:bg-adu-rose/20 transition-colors border border-adu-rose/20"> View Benefits </Button> </div> </div> ))} {packages.map((p: any) => { const totalRedeemed = p.redemptions?.length || 0; const totalSessions = p.package?.packageServices?.reduce((sum: number, ps: any) => sum + ps.sessionCount, 0) || 0; const remaining = Math.max(0, totalSessions - totalRedeemed); return ( <div key={p.id} className="bg-adu-surface border border-adu-border p-4"> <div className="flex items-start justify-between"> <div> <div className="flex items-center gap-2 mb-1"> <Gift className="w-4 h-4 text-adu-text-secondary" />
+                    <p className="text-body font-medium text-adu-text">{p.package?.name}</p>
                   </div>
                   <p className="text-caption2 text-adu-text-muted">
                     {remaining} of {totalSessions} sessions remaining
                   </p>
                 </div>
                 {remaining > 0 ? (
-                  <Button className="text-micro text-adu-background bg-white hover:bg-white/90 px-3 py-1.5 font-medium transition-colors"> Redeem Session </Button> ) : ( <span className="flex items-center gap-1 text-micro text-adu-positive bg-adu-positive/10 px-2 py-1"> <CheckCircle2 className="w-3 h-3" /> Fully Redeemed
+                  <Button className="text-micro text-adu-background hover:bg-adu-surface-hover font-medium transition-colors"> Redeem Session </Button> ) : ( <span className="flex items-center gap-1 text-micro text-adu-positive bg-adu-positive/10 px-2 py-1"> <CheckCircle2 className="w-3 h-3" /> Fully Redeemed
                   </span>
                 )}
               </div>

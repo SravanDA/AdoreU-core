@@ -30,11 +30,11 @@ export function EmptyState({
       )}
     >
       <div className="max-w-md text-center space-y-4">
-        <h2 className="text-h4 text-white">
+        <h2 className="text-h4 text-adu-text">
           {heading}
         </h2>
         {body && (
-          <p className="text-body1 text-white/60">
+          <p className="text-body1 text-adu-text-secondary">
             {body}
           </p>
         )}
@@ -42,7 +42,7 @@ export function EmptyState({
           <div className="pt-6">
             <Button 
               onClick={action.onClick}
-              className="bg-adu-periwinkle text-adu-text-inverse hover:opacity-90 rounded-[20px] px-6 h-11 font-button2"
+              className="bg-adu-periwinkle text-adu-text-inverse hover:opacity-90 font-button2"
             >
               {action.label}
             </Button>

@@ -16,7 +16,7 @@ export function PredictedRebookCard({ predictions, customerName, onBookNow }: Pr
   if (!predictions || predictions.length === 0) return null
 
   return (
-    <Card className="border-border/40 shadow-sm bg-white/5">
+    <Card className="border-border/40 shadow-sm bg-adu-surface">
       <CardHeader className="pb-3 border-b border-indigo-100/50">
         <div className="flex items-center justify-between">
           <CardTitle className="text-subheading leading-relaxed font-medium flex items-center gap-2 text-indigo-900">
@@ -30,18 +30,18 @@ export function PredictedRebookCard({ predictions, customerName, onBookNow }: Pr
       </CardHeader>
       <CardContent className="p-4 space-y-4">
         {predictions.map((prediction, i) => (
-          <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/60 p-3 rounded-[20px] border border-indigo-100">
+          <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-adu-surface-hover0 p-3 rounded-[20px] border border-indigo-100">
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-medium text-indigo-950">{prediction.serviceName}</span>
-                <Badge variant="secondary" className={`text-micro uppercase tracking-wider ${ prediction.confidence === "high" ? "bg-green-900 text-green-100" : prediction.confidence === "medium" ? "bg-amber-900 text-amber-100" : "bg-slate-800 text-white/90" }`}>
+                <Badge variant="secondary" className={`text-micro uppercase tracking-wider ${ prediction.confidence === "high" ? "bg-green-900 text-green-100" : prediction.confidence === "medium" ? "bg-amber-900 text-amber-100" : "bg-slate-800 text-adu-text" }`}>
                   {prediction.confidence} confidence
                 </Badge>
               </div>
               <p className="text-caption font-medium tracking-wide font-semibold text-indigo-700 mt-1">
                 Target Date: {prediction.predictedDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
               </p>
-                <span className="text-micro uppercase tracking-wider font-bold text-green-950 bg-green-100 px-2 py-0.5 rounded-[12px]">
+                <span className="text-micro uppercase tracking-wider font-semibold text-green-950 bg-green-100 px-2 py-0.5 rounded-[12px]">
                 {prediction.reasoning}
               </span>
             </div>

@@ -108,26 +108,26 @@ export function ShiftsView() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-white">Shifts</h1>
+            <h1 className="text-xl font-semibold text-adu-text">Shifts</h1>
             <p className="text-sm text-adu-text-muted mt-1">
               {format(weekStart, "d MMM")} – {format(weekEnd, "d MMM yyyy")}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-white/[0.04] rounded-[20px] p-0.5">
-              <Button onClick={() => setWeekStart(addDays(weekStart, -7))} className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.06] transition-colors">
+            <div className="flex items-center bg-adu-surface rounded-[20px] p-0.5">
+              <Button onClick={() => setWeekStart(addDays(weekStart, -7))} className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors">
                 <ChevronLeft className="w-4 h-4" />
               </Button>
-              <Button onClick={() => setWeekStart(startOfWeek(new Date(), { weekStartsOn: 1 }))} className="h-7 px-3 text-xs font-medium rounded-[20px] text-adu-text-muted hover:text-white transition-all">
+              <Button onClick={() => setWeekStart(startOfWeek(new Date(), { weekStartsOn: 1 }))} className="h-7 px-3 text-xs font-medium rounded-[20px] text-adu-text-muted hover:text-adu-text transition-all">
                 This week
               </Button>
-              <Button onClick={() => setWeekStart(addDays(weekStart, 7))} className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.06] transition-colors">
+              <Button onClick={() => setWeekStart(addDays(weekStart, 7))} className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors">
                 <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
             <Button
               onClick={() => { setAddOpen(true); setFormDate(format(new Date(), "yyyy-MM-dd")); }}
-              className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-black bg-white hover:bg-gray-200 transition-colors"
+              className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-adu-text-inverse bg-white hover:bg-gray-200 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add shift
@@ -136,19 +136,19 @@ export function ShiftsView() {
         </div>
 
         {/* Grid */}
-        <div className="border border-white/15 rounded-[16px] overflow-hidden">
+        <div className="border border-adu-border rounded-[16px] overflow-hidden">
           <div className="grid" style={{ gridTemplateColumns: `180px repeat(7, 1fr)` }}>
             {/* Header row */}
-            <div className="px-4 py-3 border-b border-r border-white/15 bg-white/[0.02] text-xs font-medium text-adu-text-muted">
+            <div className="px-4 py-3 border-b border-r border-adu-border bg-adu-surface text-xs font-medium text-adu-text-muted">
               staff
             </div>
             {days.map(day => (
               <div key={day.toISOString()} className={cn(
-                "px-3 py-3 border-b border-r border-white/15 text-center",
-                isSameDay(day, new Date()) ? "bg-blue-500/5" : "bg-white/[0.02]"
+                "px-3 py-3 border-b border-r border-adu-border text-center",
+                isSameDay(day, new Date()) ? "bg-blue-500/5" : "bg-adu-surface"
               )}>
                 <p className="text-micro font-medium text-adu-text-muted uppercase">{format(day, "EEE")}</p>
-                <p className={cn("text-sm font-semibold", isSameDay(day, new Date()) ? "text-blue-400" : "text-white")}>
+                <p className={cn("text-sm font-semibold", isSameDay(day, new Date()) ? "text-blue-400" : "text-adu-text")}>
                   {format(day, "d")}
                 </p>
               </div>
@@ -158,11 +158,11 @@ export function ShiftsView() {
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="contents">
-                  <div className="px-4 py-4 border-b border-r border-white/15">
+                  <div className="px-4 py-4 border-b border-r border-adu-border">
                     <div className="h-4 w-24 adu-shimmer rounded" />
                   </div>
                   {Array.from({ length: 7 }).map((_, j) => (
-                    <div key={j} className="px-2 py-4 border-b border-r border-white/15">
+                    <div key={j} className="px-2 py-4 border-b border-r border-adu-border">
                       <div className="h-8 adu-shimmer rounded" />
                     </div>
                   ))}
@@ -170,12 +170,12 @@ export function ShiftsView() {
               ))
             ) : staff.map(member => (
               <div key={member.id} className="contents group">
-                <div className="px-4 py-3 border-b border-r border-white/15 flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-white/[0.08] flex items-center justify-center text-micro font-bold text-white shrink-0">
+                <div className="px-4 py-3 border-b border-r border-adu-border flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-adu-surface-hover flex items-center justify-center text-micro font-semibold text-adu-text shrink-0">
                     {member.fullName.charAt(0)}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-white truncate">{member.fullName}</p>
+                    <p className="text-xs font-medium text-adu-text truncate">{member.fullName}</p>
                     <p className="text-micro text-adu-text-muted">{member.role}</p>
                   </div>
                 </div>
@@ -183,7 +183,7 @@ export function ShiftsView() {
                   const cellShifts = getShiftsForCell(member.id, day)
                   return (
                     <div key={day.toISOString()} className={cn(
-                      "px-1 py-1 border-b border-r border-white/15 min-h-[52px]",
+                      "px-1 py-1 border-b border-r border-adu-border min-h-[52px]",
                       isSameDay(day, new Date()) ? "bg-blue-500/[0.03]" : ""
                     )}>
                       {cellShifts.map(s => (
@@ -213,39 +213,39 @@ export function ShiftsView() {
 
       {/* Add Shift Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="bg-adu-background border border-white/15 text-white max-w-md">
+        <DialogContent className="bg-adu-background border border-adu-border text-adu-text max-w-md">
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold">Add shift</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div>
               <Label className="text-xs text-adu-text-muted uppercase tracking-wider">staff member *</Label>
-              <select value={formStaff} onChange={e => setFormStaff(e.target.value)} className="mt-1 w-full h-9 px-3 rounded-[20px] bg-white/[0.04] border border-white/15 text-sm text-white outline-none">
+              <select value={formStaff} onChange={e => setFormStaff(e.target.value)} className="mt-1 w-full h-9 px-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text outline-none">
                 <option value="">Select staff</option>
                 {staff.map(s => <option key={s.id} value={s.id}>{s.fullName}</option>)}
               </select>
             </div>
             <div>
               <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Date *</Label>
-              <Input type="date" value={formDate} onChange={e => setFormDate(e.target.value)} className="mt-1 bg-white/[0.04] border-white/15" />
+              <Input type="date" value={formDate} onChange={e => setFormDate(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Start</Label>
-                <Input type="time" value={formStart} onChange={e => setFormStart(e.target.value)} className="mt-1 bg-white/[0.04] border-white/15" />
+                <Input type="time" value={formStart} onChange={e => setFormStart(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
               </div>
               <div>
                 <Label className="text-xs text-adu-text-muted uppercase tracking-wider">End</Label>
-                <Input type="time" value={formEnd} onChange={e => setFormEnd(e.target.value)} className="mt-1 bg-white/[0.04] border-white/15" />
+                <Input type="time" value={formEnd} onChange={e => setFormEnd(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
               </div>
             </div>
             <div>
               <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Break (min)</Label>
-              <Input type="number" value={formBreak} onChange={e => setFormBreak(e.target.value)} className="mt-1 bg-white/[0.04] border-white/15" />
+              <Input type="number" value={formBreak} onChange={e => setFormBreak(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <Button onClick={() => setAddOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-white/15 rounded-[20px] hover:bg-white/[0.04] transition-colors">Cancel</Button>
-              <Button onClick={handleCreate} disabled={creating || !formStaff || !formDate} className="px-4 py-2 text-sm font-semibold bg-white rounded-[20px] hover:bg-gray-200 transition-colors disabled:opacity-50"> {creating ? "Adding..." : "Add shift"} </Button> </div> </div> </DialogContent> </Dialog> <DestructiveActionDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}
+              <Button onClick={() => setAddOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-adu-border rounded-[20px] hover:bg-adu-surface-hover transition-colors">Cancel</Button>
+              <Button onClick={handleCreate} disabled={creating || !formStaff || !formDate} className="font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50"> {creating ? "Adding..." : "Add shift"} </Button> </div> </div> </DialogContent> </Dialog> <DestructiveActionDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}
         onConfirm={handleDelete}
         title="Delete shift"
         impact="This shift will be permanently removed."

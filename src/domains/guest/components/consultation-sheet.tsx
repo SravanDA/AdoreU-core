@@ -93,9 +93,10 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl bg-adu-background border-l border-white/15 p-0 flex flex-col rounded-[20px]">
-        <SheetHeader className="px-8 py-6 border-b border-white/15 bg-white/[0.01]">
-          <SheetTitle className="text-xl font-light text-white tracking-tight">
+      <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
+        <div className="w-full sm:max-w-xl rounded-[20px] h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
+        <SheetHeader className="px-8 py-6 border-b border-adu-border bg-adu-surface">
+          <SheetTitle className="text-xl font-light text-adu-text tracking-tight">
             Consultation for {customerName}
           </SheetTitle>
         </SheetHeader>
@@ -104,18 +105,18 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
           {step === "discovery" && (
             <div className="space-y-8 animate-in fade-in duration-300">
               <div className="space-y-2">
-                <h3 className="text-caption2 uppercase tracking-widest font-bold text-adu-text-muted">Discovery</h3>
-                <p className="text-body text-white/50">Capture the guest's desires, constraints, and current reality.</p>
+                <h3 className="text-caption2 uppercase tracking-widest font-semibold text-adu-text-muted">Discovery</h3>
+                <p className="text-body text-adu-text-secondary">Capture the guest's desires, constraints, and current reality.</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Domain</Label>
+                  <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Domain</Label>
                   <Select value={domain} onValueChange={v => setDomain(v || "")}>
-                    <SelectTrigger className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]">
+                    <SelectTrigger className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-adu-background border-white/15 rounded-[20px]">
+                    <SelectContent className="bg-adu-background border-adu-border rounded-[20px]">
                       <SelectItem value="hair" className="rounded-[20px]">Hair</SelectItem>
                       <SelectItem value="skin" className="rounded-[20px]">Skin</SelectItem>
                       <SelectItem value="body" className="rounded-[20px]">Body</SelectItem>
@@ -125,12 +126,12 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Outcome Type</Label>
+                  <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Outcome Type</Label>
                   <Select value={outcomeType} onValueChange={v => setOutcomeType(v || "")}>
-                    <SelectTrigger className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]">
+                    <SelectTrigger className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-adu-background border-white/15 rounded-[20px]">
+                    <SelectContent className="bg-adu-background border-adu-border rounded-[20px]">
                       <SelectItem value="transformation" className="rounded-[20px]">Transformation</SelectItem>
                       <SelectItem value="maintenance" className="rounded-[20px]">Maintenance</SelectItem>
                       <SelectItem value="correction" className="rounded-[20px]">Correction</SelectItem>
@@ -143,41 +144,41 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
               </div>
 
               <div className="space-y-2">
-                <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Desired Outcome</Label>
+                <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Desired Outcome</Label>
                 <Textarea 
                   value={description}
                   onChange={e => setDescription(e.target.value)}
-                  className="bg-transparent border border-white/15 text-white rounded-[20px] min-h-[100px] text-body"
+                  className="bg-transparent border border-adu-border text-adu-text rounded-[20px] min-h-[100px] text-body"
                   placeholder="e.g. Wants to go blonde but concerned about damage..."
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-4 border-t border-white/15 pt-8">
+              <div className="grid grid-cols-3 gap-4 border-t border-adu-border pt-8">
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Min Budget</Label>
+                  <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Min Budget</Label>
                   <Input 
                     type="number"
                     value={budgetMin}
                     onChange={e => setBudgetMin(e.target.value)}
-                    className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]"
+                    className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Max Budget</Label>
+                  <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Max Budget</Label>
                   <Input 
                     type="number"
                     value={budgetMax}
                     onChange={e => setBudgetMax(e.target.value)}
-                    className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]"
+                    className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Time (Mins)</Label>
+                  <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Time (Mins)</Label>
                   <Input 
                     type="number"
                     value={timeAvailable}
                     onChange={e => setTimeAvailable(e.target.value)}
-                    className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]"
+                    className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]"
                   />
                 </div>
               </div>
@@ -187,15 +188,15 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
           {step === "recommendation" && (
             <div className="space-y-8 animate-in slide-in-from-right-4 duration-300">
               <div className="space-y-2">
-                <h3 className="text-caption2 uppercase tracking-widest font-bold text-adu-text-muted">Service Path</h3>
-                <p className="text-body text-white/50">Recommend services to achieve the desired outcome.</p>
+                <h3 className="text-caption2 uppercase tracking-widest font-semibold text-adu-text-muted">Service Path</h3>
+                <p className="text-body text-adu-text-secondary">Recommend services to achieve the desired outcome.</p>
               </div>
 
               <div className="space-y-4">
-                <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Select Services</Label>
+                <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Select Services</Label>
                 <div className="grid grid-cols-1 gap-2 max-h-[300px] overflow-y-auto pr-2">
                   {services.map(s => (
-                    <label key={s.id} className={`flex items-center gap-4 p-4 border border-white/15 cursor-pointer transition-colors ${selectedServices.includes(s.id) ? 'bg-white/[0.05] border-white/20' : 'hover:bg-white/[0.02]'}`}>
+                    <label key={s.id} className={`flex items-center gap-4 p-4 border border-adu-border cursor-pointer transition-colors ${selectedServices.includes(s.id) ? 'bg-adu-surface-hover border-adu-border' : 'hover:bg-adu-surface-hover'}`}>
                       <input 
                         type="checkbox" 
                         checked={selectedServices.includes(s.id)}
@@ -203,35 +204,35 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
                           if (e.target.checked) setSelectedServices([...selectedServices, s.id])
                           else setSelectedServices(selectedServices.filter(id => id !== s.id))
                         }}
-                        className="w-4 h-4 rounded-[16px] border-white/[0.2] bg-transparent text-white focus:ring-offset-0"
+                        className="w-4 h-4 rounded-[16px] border-adu-border bg-transparent text-adu-text focus:ring-offset-0"
                       />
                       <div className="flex-1">
-                        <p className="text-body font-medium text-white">{s.name}</p>
-                        <p className="text-caption2 text-white/40">{s.durationMinutes} mins</p>
+                        <p className="text-body font-medium text-adu-text">{s.name}</p>
+                        <p className="text-caption2 text-adu-text-muted">{s.durationMinutes} mins</p>
                       </div>
                     </label>
                   ))}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-8">
+              <div className="grid grid-cols-2 gap-4 border-t border-adu-border pt-8">
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Expected Cost</Label>
+                  <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Expected Cost</Label>
                   <Input 
                     type="number"
                     value={expectedCost}
                     onChange={e => setExpectedCost(e.target.value)}
-                    className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]"
+                    className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]"
                     placeholder="e.g. 5000"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Expected Duration (Mins)</Label>
+                  <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Expected Duration (Mins)</Label>
                   <Input 
                     type="number"
                     value={expectedDuration}
                     onChange={e => setExpectedDuration(e.target.value)}
-                    className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]"
+                    className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]"
                   />
                 </div>
               </div>
@@ -239,12 +240,12 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
           )}
         </div>
 
-        <div className="p-6 border-t border-white/15 bg-white/[0.01]">
+        <div className="p-6 border-t border-adu-border bg-adu-surface">
           {step === "discovery" ? (
             <ActionButton 
               onClick={handleCreateDraft}
               disabled={saving}
-              className="w-full bg-white hover:bg-gray-200 rounded-[20px] h-12 text-caption2 uppercase tracking-wider font-bold transition-colors !"
+              className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors !"
             >
               Continue to Recommendations
             </ActionButton>
@@ -252,11 +253,12 @@ export function ConsultationSheet({ open, onOpenChange, customerId, customerName
             <ActionButton 
               onClick={handleComplete}
               disabled={saving}
-              className="w-full bg-white hover:bg-gray-200 rounded-[20px] h-12 text-caption2 uppercase tracking-wider font-bold transition-colors !"
+              className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors !"
             >
               Complete Consultation
             </ActionButton>
           )}
+        </div>
         </div>
       </SheetContent>
     </Sheet>

@@ -14,6 +14,8 @@ import { ReceiptsPrintingSettings } from "./receipts-printing-settings"
 import { EmptyState } from "@/components/ui/empty-state"
 import { TaxSettings } from "@/platform/workspace/components/tax-settings"
 import { DiscountSettings } from "@/platform/workspace/components/discount-settings"
+import { SchedulingSettings } from "@/platform/workspace/components/scheduling-settings"
+import { TeamSettings } from "@/platform/workspace/components/team-settings"
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 
 function StubView({ title, description, onBack }: { title: string, description: string, onBack: () => void }) {
@@ -50,17 +52,21 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
     const onBack = () => setActiveItem(null)
 
     switch (activeItem) {
-      case "profile": return <div><button onClick={onBack} className="text-sm /60 hover: mb-6">← Back to Settings</button><div className="max-w-3xl"><BusinessProfile /></div></div>; case "guest_experience": return <div><button onClick={onBack} className="text-sm /60 hover: mb-6">← Back to Settings</button><div className="max-w-3xl"><GuestExperience /></div></div>; case "payments": return <div><button onClick={onBack} className="text-sm /60 hover: mb-6">← Back to Settings</button><div className="max-w-3xl"><RevenueManagement /></div></div>; case "taxes": return <div><button onClick={onBack} className="text-sm /60 hover: mb-6">← Back to Settings</button><TaxSettings /></div>; case "resources": return <StubView title="Scheduling Configuration" description="Define resource types and availability." onBack={onBack} />
-      case "team": return <StubView title="Team Settings" description="Manage permissions and time-off." onBack={onBack} />
-      case "forms": return <StubView title="Form Templates" description="Configure forms." onBack={onBack} />
-      case "terminals": return <StubView title="Payment Terminals" description="Manage physical POS hardware." onBack={onBack} />
+      case "profile": return <div><button onClick={onBack} className="text-sm text-adu-text-secondary hover:text-adu-text mb-6">← Back to Settings</button><div className="max-w-3xl"><BusinessProfile /></div></div>;
+      case "guest_experience": return <div><button onClick={onBack} className="text-sm text-adu-text-secondary hover:text-adu-text mb-6">← Back to Settings</button><div className="max-w-3xl"><GuestExperience /></div></div>;
+      case "payments": return <div><button onClick={onBack} className="text-sm text-adu-text-secondary hover:text-adu-text mb-6">← Back to Settings</button><div className="max-w-3xl"><RevenueManagement /></div></div>;
+      case "taxes": return <div><button onClick={onBack} className="text-sm text-adu-text-secondary hover:text-adu-text mb-6">← Back to Settings</button><TaxSettings /></div>;
+      case "resources": return <div><button onClick={onBack} className="text-sm text-adu-text-secondary hover:text-adu-text mb-6">← Back to Settings</button><SchedulingSettings /></div>;
+      case "team": return <div><button onClick={onBack} className="text-sm text-adu-text-secondary hover:text-adu-text mb-6">← Back to Settings</button><TeamSettings /></div>;
+      case "forms": return <StubView title="Form Templates" description="Forms configuration is coming soon." onBack={onBack} />
+      case "terminals": return <StubView title="Payment Terminals" description="Hardware terminal integrations are coming soon." onBack={onBack} />
       default: return null
     }
   }
 
   if (activeItem) {
     return (
-      <div className="w-full min-h-screen bg-black text-white p-8 md:p-12 animate-in fade-in">
+      <div className="w-full min-h-screen bg-adu-background text-adu-text p-8 md:p-12 animate-in fade-in">
         <div className="max-w-6xl mx-auto">
           {renderContent()}
         </div>
@@ -69,20 +75,20 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
   }
 
   return (
-    <div className="w-full min-h-screen bg-black text-white p-8 md:p-12 animate-in fade-in">
+    <div className="w-full min-h-screen bg-adu-background text-adu-text p-8 md:p-12 animate-in fade-in">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-semibold mb-2">Workspace settings</h1>
-          <p className="text-white/60 text-[15px]">Manage settings for AdoreU.</p>
+          <p className="text-adu-text-secondary text-[15px]">Manage settings for AdoreU.</p>
         </div>
 
-        <div className="flex bg-white/5 p-1 rounded-full w-fit mb-10">
+        <div className="flex bg-adu-surface p-1 rounded-full w-fit mb-10">
           {["Settings", "Online presence", "Marketing", "Other"].map(tab => (
             <button 
               key={tab}
               onClick={() => setActiveTab(tab.toLowerCase())}
               className={`px-6 py-2 text-sm font-medium rounded-full transition-colors ${
-                activeTab === tab.toLowerCase() ? "bg-white text-black shadow-sm" : "text-white/60 hover:text-white"
+                activeTab === tab.toLowerCase() ? "bg-white text-adu-text-inverse shadow-sm" : "text-adu-text-secondary hover:text-adu-text"
               }`}
             >
               {tab}
@@ -95,15 +101,15 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
             {SETTINGS_CARDS.map(card => (
               <Card 
                 key={card.id} 
-                className="cursor-pointer hover:bg-white/[0.08] transition-colors bg-black border-white/10 rounded-[24px] flex flex-col h-full"
+                className="cursor-pointer hover:bg-adu-surface-hover transition-colors bg-adu-background border-adu-border rounded-[24px] flex flex-col h-full"
                 onClick={() => setActiveItem(card.id)}
               >
                 <CardHeader className="flex-1">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center bg-white/5 mb-4 text-[#006AFE]">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center bg-adu-surface mb-4 text-[#006AFE]">
                     <card.icon className="w-5 h-5" />
                   </div>
                   <CardTitle className="text-lg font-semibold mb-2">{card.title}</CardTitle>
-                  <CardDescription className="text-white/60 text-sm leading-relaxed">{card.desc}</CardDescription>
+                  <CardDescription className="text-adu-text-secondary text-sm leading-relaxed">{card.desc}</CardDescription>
                 </CardHeader>
               </Card>
             ))}
@@ -111,10 +117,10 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
         )}
 
         {/* Sign Out Action at Bottom of Settings */}
-        <div className="mt-20 pt-8 border-t border-white/10 max-w-[200px]">
+        <div className="mt-20 pt-8 border-t border-adu-border max-w-[200px]">
           <button 
             onClick={onSignOut}
-            className="w-full py-2.5 px-4 rounded-full border border-white/10 hover:bg-white transition-colors text-sm font-semibold text-white hover:text-black"
+            className="w-full py-2.5 px-4 rounded-full border border-adu-border hover:bg-white transition-colors text-sm font-semibold text-adu-text hover:text-adu-text-inverse"
           >
             Sign Out
           </button>

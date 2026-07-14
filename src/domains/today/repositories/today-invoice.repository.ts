@@ -24,6 +24,11 @@ export type TodayInvoiceSummary = {
   }[]
 }
 
+export type MissionTrends = {
+  topServices: { name: string; thisMonth: number; lastMonth: number }[]
+  topTeam: { name: string; thisMonth: string; lastMonth: string }[]
+}
+
 export const todayInvoiceRepository = {
   /**
    * Returns today's earned revenue and pending checkouts.
@@ -79,4 +84,75 @@ export const todayInvoiceRepository = {
       })),
     }
   },
+
+  async getMissionTrends(workspaceId: string, timezone: string): Promise<MissionTrends> {
+    const now = new Date()
+    const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+    const firstOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+
+    const invoices = await db.invoice.findMany({
+      where: {
+        workspaceId,
+        status: "paid",
+        finalizedAt: { gte: firstOfLastMonth },
+      },
+      select: {
+        finalizedAt: true,
+        items: {
+          select: { itemType: true, itemName: true, soldByStaffId: true, totalPrice: true }
+        }
+      }
+    })
+
+    const services = new Map<string, { thisMonth: number; lastMonth: number }>()
+    const team = new Map<string, { thisMonth: number; lastMonth: number }>()
+    const staffIds = new Set<string>()
+
+    invoices.forEach(inv => {
+      if (!inv.finalizedAt) return
+      const isThisMonth = inv.finalizedAt >= firstOfThisMonth
+      
+      inv.items.forEach(item => {
+        if (item.itemType === "service") {
+          const s = services.get(item.itemName) || { thisMonth: 0, lastMonth: 0 }
+          if (isThisMonth) s.thisMonth++
+          else s.lastMonth++
+          services.set(item.itemName, s)
+        }
+        
+        if (item.soldByStaffId) {
+          staffIds.add(item.soldByStaffId)
+          const t = team.get(item.soldByStaffId) || { thisMonth: 0, lastMonth: 0 }
+          if (isThisMonth) t.thisMonth += Number(item.totalPrice)
+          else t.lastMonth += Number(item.totalPrice)
+          team.set(item.soldByStaffId, t)
+        }
+      })
+    })
+
+    let staffMap = new Map<string, string>()
+    if (staffIds.size > 0) {
+      const staffMembers = await db.teamMember.findMany({
+        where: { id: { in: Array.from(staffIds) } },
+        select: { id: true, fullName: true }
+      })
+      staffMap = new Map(staffMembers.map(s => [s.id, s.fullName]))
+    }
+
+    const topServices = Array.from(services.entries())
+      .sort((a, b) => b[1].thisMonth - a[1].thisMonth)
+      .slice(0, 5)
+      .map(([name, counts]) => ({ name, ...counts }))
+
+    const topTeam = Array.from(team.entries())
+      .sort((a, b) => b[1].thisMonth - a[1].thisMonth)
+      .slice(0, 3)
+      .map(([id, amounts]) => ({
+        name: staffMap.get(id) || "Unknown",
+        thisMonth: `₹${amounts.thisMonth.toLocaleString("en-IN")}`,
+        lastMonth: `₹${amounts.lastMonth.toLocaleString("en-IN")}`,
+      }))
+
+    return { topServices, topTeam }
+  }
 }

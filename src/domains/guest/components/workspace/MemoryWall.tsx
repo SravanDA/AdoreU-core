@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 
 export const MemoryWall: React.FC<{ memories: CustomerDossier['memories'] }> = ({ memories }) => {
   return (
-    <div className="bg-white rounded-[24px] p-6 border border-slate-100 shadow-sm">
-      <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">Memory Wall</h3>
+    <div className="bg-white rounded-[24px] p-6 border border-adu-border shadow-sm">
+      <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-6">Memory Wall</h3>
       
       <div className="flex flex-wrap gap-2">
         {memories.critical.map(memory => (
@@ -18,7 +18,7 @@ export const MemoryWall: React.FC<{ memories: CustomerDossier['memories'] }> = (
         ))}
         
         {memories.contextual.map(memory => (
-          <div key={memory.id} className="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600">
+          <div key={memory.id} className="bg-slate-50 border border-adu-border px-3 py-1.5 rounded-full text-xs font-medium text-slate-600">
             {memory.category === 'hospitality' && '☕ '}
             {memory.category === 'life_event' && '💍 '}
             {memory.category === 'relationship' && '👋 '}
@@ -27,7 +27,7 @@ export const MemoryWall: React.FC<{ memories: CustomerDossier['memories'] }> = (
         ))}
       </div>
       
-      <Button className="mt-6 text-xs font-bold uppercase tracking-wider hover:underline w-full text-center">
+      <Button className="mt-6 font-semibold uppercase tracking-wider hover:underline w-full text-center">
         + Add Memory
       </Button>
     </div>

@@ -57,8 +57,8 @@ export function PosLeftPanel({
       <div className="h-16 px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center">
           {viewState === "home" ? (
-            <div className="flex items-center text-white/40 text-caption font-medium tracking-wide">
-              <span className="text-white">Cart</span>
+            <div className="flex items-center text-adu-text-muted text-caption font-medium tracking-wide">
+              <span className="text-adu-text">Cart</span>
               <span className="mx-2">›</span>
               <span>Tip</span>
               <span className="mx-2">›</span>
@@ -67,7 +67,7 @@ export function PosLeftPanel({
           ) : (
             <Button 
               onClick={() => setViewState("home")}
-              className="flex items-center gap-2 text-subheading font-semibold text-white hover:text-white/80 transition-colors bg-white/5 px-4 py-2 rounded-full"
+              className="flex items-center gap-2 text-subheading font-semibold text-adu-text hover:text-adu-text transition-colors bg-adu-surface px-4 py-2 rounded-full"
             >
               <ChevronLeft className="w-5 h-5" />
               <span className="capitalize">{viewState}</span>
@@ -81,16 +81,16 @@ export function PosLeftPanel({
       </div>
 
       <div className="flex-1 overflow-y-auto hide-scrollbar px-6 pb-6 pt-2">
-        {viewState === "home" && <h1 className="text-[36px] font-light text-white tracking-tight mb-8">Add to cart</h1>}
+        {viewState === "home" && <h1 className="text-[36px] font-light text-adu-text tracking-tight mb-8">Add to cart</h1>}
 
         {/* Search */}
         <div className="relative mb-8">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-adu-text-muted" />
           <Input 
             placeholder="Search products or services" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-[60px] pl-[52px] bg-transparent border border-white/15 text-body1 text-white rounded-full focus-visible:border-white/30 placeholder:text-white/30 outline-none transition-colors"
+            className="h-[60px] pl-[52px] bg-transparent border border-adu-border text-body1 text-adu-text rounded-full focus-visible:border-adu-border placeholder:text-adu-text/30 outline-none transition-colors"
           />
         </div>
 
@@ -108,8 +108,8 @@ export function PosLeftPanel({
             {/* Quick Sale */}
             <div>
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-caption font-medium text-white/50 tracking-wide uppercase">Quick sale</h3>
-                <Button className="text-caption font-medium /50 transition-colors bg-white/5 px-3 py-1 rounded-full">Edit</Button> </div> <div className="space-y-6"> {services.length > 0 && ( <div> <h4 className="text-caption2 font-medium /40 mb-3 uppercase tracking-wider">Services</h4> <div className="grid grid-cols-2 gap-4"> {services.slice(0, 4).map((item) => ( <QuickSaleCard key={`service-${item.id}`} name={item.name} price={Number(item.price)} onClick={() => onAddItem(item,"service")} 
+                <h3 className="text-caption font-medium text-adu-text-secondary tracking-wide uppercase">Quick sale</h3>
+                <Button className="text-caption font-medium /50 transition-colors">Edit</Button> </div> <div className="space-y-6"> {services.length > 0 && ( <div> <h4 className="text-caption2 font-medium /40 mb-3 uppercase tracking-wider">Services</h4> <div className="grid grid-cols-2 gap-4"> {services.slice(0, 4).map((item) => ( <QuickSaleCard key={`service-${item.id}`} name={item.name} price={Number(item.price)} onClick={() => onAddItem(item,"service")} 
                         />
                       ))}
                     </div>
@@ -118,7 +118,7 @@ export function PosLeftPanel({
 
                 {products.length > 0 && (
                   <div>
-                    <h4 className="text-caption2 font-medium text-white/40 mb-3 uppercase tracking-wider">Products</h4>
+                    <h4 className="text-caption2 font-medium text-adu-text-muted mb-3 uppercase tracking-wider">Products</h4>
                     <div className="grid grid-cols-2 gap-4">
                       {products.slice(0, 4).map((item) => (
                         <QuickSaleCard 
@@ -134,7 +134,7 @@ export function PosLeftPanel({
 
                 {membershipsList.length > 0 && (
                   <div>
-                    <h4 className="text-caption2 font-medium text-white/40 mb-3 uppercase tracking-wider">Memberships</h4>
+                    <h4 className="text-caption2 font-medium text-adu-text-muted mb-3 uppercase tracking-wider">Memberships</h4>
                     <div className="grid grid-cols-2 gap-4">
                       {membershipsList.slice(0, 4).map((item) => (
                         <QuickSaleCard 
@@ -150,7 +150,7 @@ export function PosLeftPanel({
 
                 {packagesList.length > 0 && (
                   <div>
-                    <h4 className="text-caption2 font-medium text-white/40 mb-3 uppercase tracking-wider">Packages</h4>
+                    <h4 className="text-caption2 font-medium text-adu-text-muted mb-3 uppercase tracking-wider">Packages</h4>
                     <div className="grid grid-cols-2 gap-4">
                       {packagesList.slice(0, 4).map((item) => (
                         <QuickSaleCard 
@@ -166,7 +166,7 @@ export function PosLeftPanel({
                 
                 {giftCardPresets.length > 0 && (
                   <div>
-                    <h4 className="text-caption2 font-medium text-white/40 mb-3 uppercase tracking-wider">Gift Vouchers</h4>
+                    <h4 className="text-caption2 font-medium text-adu-text-muted mb-3 uppercase tracking-wider">Gift Vouchers</h4>
                     <div className="grid grid-cols-2 gap-4">
                       {giftCardPresets.slice(0, 2).map((item) => (
                         <QuickSaleCard 
@@ -211,9 +211,9 @@ function CategoryCard({ icon, label, onClick }: { icon: React.ReactNode, label: 
   return (
     <Button 
       onClick={onClick}
-      className="flex items-center gap-2 px-5 py-3.5 bg-transparent border border-white/10 rounded-full hover:border-white/20 hover:bg-white/[0.02] text-white transition-all group" 
+      className="flex items-center gap-2 bg-transparent border border-adu-border hover:border-adu-border hover:bg-adu-surface-hover text-adu-text transition-all group" 
     > 
-      <div className="text-white/60 group-hover:text-white transition-colors"> 
+      <div className="text-adu-text-secondary group-hover:text-adu-text transition-colors"> 
         {icon} 
       </div> 
       <span className="text-subheading font-medium tracking-wide">{label}</span> 
@@ -225,35 +225,35 @@ function QuickSaleCard({ name, price, onClick }: { name: string, price: number, 
   return ( 
     <Button 
       onClick={onClick} 
-      className="flex flex-col justify-between p-5 h-[130px] rounded-[24px] transition-transform active:scale-[0.98] text-left bg-white/[0.02] border border-white/10 hover:border-white/20 hover:bg-white/[0.04] group" 
+      className="flex flex-col justify-between transition-transform active:scale-[0.98] text-left border border-adu-border hover:border-adu-border hover:bg-adu-surface-hover group" 
     > 
-      <div className="w-10 h-10 rounded-full flex items-center justify-center bg-white/5 border border-white/5 text-white/60 group-hover:text-white group-hover:bg-white/10 transition-colors"> 
+      <div className="w-10 h-10 rounded-full flex items-center justify-center bg-adu-surface border border-adu-border text-adu-text-secondary group-hover:text-adu-text group-hover:bg-adu-surface-hover transition-colors"> 
         <span className="font-semibold text-subheading">{name.charAt(0)}</span> 
       </div> 
       <div> 
-        <span className="block text-subheading font-medium text-white leading-tight mb-1">{name}</span> 
-        <span className="text-body font-medium text-white/60 group-hover:text-white/80 transition-colors"><CurrencyDisplay amount={price} /></span>
+        <span className="block text-subheading font-medium text-adu-text leading-tight mb-1">{name}</span> 
+        <span className="text-body font-medium text-adu-text-secondary group-hover:text-adu-text transition-colors"><CurrencyDisplay amount={price} /></span>
       </div>
     </Button>
   )
 }
 
 function ListCard({ name, price, duration, index, onClick }: { name: string, price: number, duration: string, index: number, onClick: () => void }) {
-  const color = "bg-white/20";
+  const color = "bg-adu-surface0";
 
   return (
     <Button 
       onClick={onClick}
-      className="w-full flex items-center justify-between p-5 bg-white/[0.02] border border-white/10 rounded-[20px] hover:border-white/20 hover:bg-white/[0.04] transition-colors text-left group" 
+      className="w-full flex items-center justify-between border border-adu-border hover:border-adu-border hover:bg-adu-surface-hover transition-colors text-left group" 
     > 
       <div className="flex items-center gap-4"> 
         <div className={cn("w-3 h-3 rounded-full", color)} />
         <div className="flex flex-col">
-          <span className="text-body1 font-medium text-white mb-0.5">{name}</span>
-          <span className="text-caption text-white/50">{duration}</span>
+          <span className="text-body1 font-medium text-adu-text mb-0.5">{name}</span>
+          <span className="text-caption text-adu-text-secondary">{duration}</span>
         </div>
       </div>
-      <span className="text-body1 font-medium text-white/80 group-hover:text-white transition-colors"><CurrencyDisplay amount={price} /></span>
+      <span className="text-body1 font-medium text-adu-text group-hover:text-adu-text transition-colors"><CurrencyDisplay amount={price} /></span>
     </Button>
   )
 }

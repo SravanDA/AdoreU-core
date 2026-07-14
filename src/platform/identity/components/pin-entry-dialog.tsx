@@ -46,11 +46,11 @@ export function PinEntryDialog({ open, onOpenChange, title = "Manager Approval",
       onOpenChange(val)
       if (!val) setPin("")
     }}>
-      <DialogContent className="bg-adu-background border border-white/15 rounded-[20px] w-[320px] p-8 text-center flex flex-col items-center">
-        <div className="w-12 h-12 rounded-full bg-adu-surface flex items-center justify-center mb-4 border border-white/15">
-          <Lock className="w-5 h-5 text-white/60" />
+      <DialogContent className="bg-adu-background border border-adu-border rounded-[20px] w-[320px] p-8 text-center flex flex-col items-center">
+        <div className="w-12 h-12 rounded-full bg-adu-surface flex items-center justify-center mb-4 border border-adu-border">
+          <Lock className="w-5 h-5 text-adu-text-secondary" />
         </div>
-        <DialogTitle className="text-[1.2rem] font-semibold text-white mb-1">{title}</DialogTitle>
+        <DialogTitle className="text-[1.2rem] font-semibold text-adu-text mb-1">{title}</DialogTitle>
         <p className="text-[12px] text-adu-text-secondary mb-6">{description}</p>
 
         {requireReason && (
@@ -60,7 +60,7 @@ export function PinEntryDialog({ open, onOpenChange, title = "Manager Approval",
               placeholder="Reason for authorization..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full bg-adu-surface border border-white/15 text-white rounded-[20px] h-11 px-3 text-[13px] outline-none focus:border-white/30 transition-colors placeholder:text-white/30"
+              className="w-full bg-adu-surface border border-adu-border text-adu-text rounded-[20px] h-11 px-3 text-[13px] outline-none focus:border-adu-border transition-colors placeholder:text-adu-text/30"
             />
           </div>
         )}
@@ -70,7 +70,7 @@ export function PinEntryDialog({ open, onOpenChange, title = "Manager Approval",
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="w-4 h-4 flex items-center justify-center">
               <div 
-                className={`w-3 h-3 rounded-full transition-all duration-200 ${pin.length > i ? "bg-white scale-110" : "bg-white/20"}`}
+                className={`w-3 h-3 rounded-full transition-all duration-200 ${pin.length > i ? "bg-white scale-110" : "bg-adu-surface0"}`}
               />
             </div>
           ))}
@@ -83,7 +83,7 @@ export function PinEntryDialog({ open, onOpenChange, title = "Manager Approval",
               key={num}
               onClick={() => handleDigit(num.toString())}
               disabled={requireReason && !reason.trim()}
-              className="w-full aspect-square flex items-center justify-center text-[20px] font-medium text-white bg-white/[0.02] border border-white/15 hover:bg-white/[0.08] transition-colors rounded-[20px] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-full aspect-square flex items-center justify-center text-[20px] font-medium text-adu-text bg-adu-surface border border-adu-border hover:bg-adu-surface-hover transition-colors rounded-[20px] disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {num}
             </button>
@@ -92,13 +92,13 @@ export function PinEntryDialog({ open, onOpenChange, title = "Manager Approval",
           <button
             onClick={() => handleDigit("0")}
             disabled={requireReason && !reason.trim()}
-            className="w-full aspect-square flex items-center justify-center text-[20px] font-medium text-white bg-white/[0.02] border border-white/15 hover:bg-white/[0.08] transition-colors rounded-[20px] disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-full aspect-square flex items-center justify-center text-[20px] font-medium text-adu-text bg-adu-surface border border-adu-border hover:bg-adu-surface-hover transition-colors rounded-[20px] disabled:opacity-30 disabled:cursor-not-allowed"
           >
             0
           </button>
           <button
             onClick={handleBackspace}
-            className="w-full aspect-square flex items-center justify-center text-[12px] font-medium /50 bg-white/[0.02] border border-white/15 hover:bg-white/[0.08] transition-colors rounded-[20px] uppercase tracking-widest !"
+            className="w-full aspect-square flex items-center justify-center text-[12px] font-medium /50 bg-adu-surface border border-adu-border hover:bg-adu-surface-hover transition-colors rounded-[20px] uppercase tracking-widest !"
           >
             DEL
           </button>

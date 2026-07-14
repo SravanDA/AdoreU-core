@@ -85,7 +85,7 @@ export function GlobalSearchBar() {
   return (
     <div ref={containerRef} className="relative w-full max-w-xl hidden md:flex items-center">
       <div className="relative w-full group">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-adu-text-muted group-focus-within:text-white transition-colors" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-adu-text-muted group-focus-within:text-adu-text transition-colors" />
         <input
           ref={inputRef}
           type="text"
@@ -96,7 +96,7 @@ export function GlobalSearchBar() {
             if (query.length >= 2) setOpen(true)
           }}
           placeholder="Search AdoreU... (⌘K)"
-          className="w-full h-10 pl-11 pr-10 rounded-full bg-transparent border border-white/15 outline-none text-sm text-white placeholder:text-adu-text-muted focus:border-white/30 transition-all"
+          className="w-full h-10 pl-11 pr-10 rounded-full bg-transparent border border-adu-border outline-none text-sm text-adu-text placeholder:text-adu-text-muted focus:border-adu-border transition-all"
         />
         {isPending && (
           <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted animate-spin" />
@@ -104,7 +104,7 @@ export function GlobalSearchBar() {
       </div>
 
       {open && (
-        <div className="absolute top-[calc(100%+8px)] left-0 w-full bg-black border border-white/15 rounded-[24px] shadow-2xl overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-[calc(100%+8px)] left-0 w-full bg-adu-background border border-adu-border rounded-[24px] shadow-2xl overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
           {results.length > 0 ? (
             <div className="max-h-[400px] overflow-y-auto p-2 space-y-1 custom-scrollbar">
               {results.map((r, i) => {
@@ -116,12 +116,12 @@ export function GlobalSearchBar() {
                     onMouseEnter={() => setSelectedIndex(i)}
                     className={cn(
                       "w-full flex items-center gap-3 px-3 py-2.5 rounded-[16px] transition-colors text-left group",
-                      isSelected ? "bg-white/[0.06]" : "hover:bg-white/[0.04]"
+                      isSelected ? "bg-adu-surface-hover" : "hover:bg-adu-surface-hover"
                     )}
                   >
                     {/* Avatar / Icon */}
                     <Avatar className="w-8 h-8 shrink-0">
-                      <AvatarFallback className="bg-black text-xs font-medium text-white">
+                      <AvatarFallback className="bg-adu-background text-xs font-medium text-adu-text">
                         {r.title?.charAt(0)?.toUpperCase() || "?"}
                       </AvatarFallback>
                     </Avatar>
@@ -129,16 +129,16 @@ export function GlobalSearchBar() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-white truncate">
+                        <span className="text-sm font-medium text-adu-text truncate">
                           {r.title}
                         </span>
                         {r.type === "customer" && r.isVip && (
-                          <span className="flex items-center gap-0.5 text-[9px] font-bold text-adu-rose uppercase tracking-widest px-1 py-0.5 border border-adu-rose/20 bg-adu-rose/5 rounded">
+                          <span className="flex items-center gap-0.5 text-[9px] font-semibold text-adu-rose uppercase tracking-widest px-1 py-0.5 border border-adu-rose/20 bg-adu-rose/5 rounded">
                             <Star className="w-2.5 h-2.5 fill-current" /> VIP
                           </span>
                         )}
                         {r.type === "customer" && r.hasplan && (
-                          <span className="flex items-center gap-0.5 text-[9px] font-bold text-adu-periwinkle uppercase tracking-widest px-1 py-0.5 border border-adu-periwinkle/20 bg-adu-periwinkle/5 rounded">
+                          <span className="flex items-center gap-0.5 text-[9px] font-semibold text-adu-periwinkle uppercase tracking-widest px-1 py-0.5 border border-adu-periwinkle/20 bg-adu-periwinkle/5 rounded">
                             <ShieldCheck className="w-2.5 h-2.5" /> Member
                           </span>
                         )}

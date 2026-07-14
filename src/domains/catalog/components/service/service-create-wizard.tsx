@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { CatalogCreateWizard, type WizardStep } from "../shared/catalog-create-wizard"
-import { createServiceAction } from "../../actions/service.actions"
+import { createServiceAction, listCategoriesAction } from "../../actions/service.actions"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -15,6 +15,7 @@ interface ServiceCreateWizardProps {
 
 export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizardProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
   const [formData, setFormData] = useState({
     name: "",
     categoryId: "",
@@ -23,6 +24,16 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
     price: 0,
     priceType: "fixed"
   })
+
+  useEffect(() => {
+    async function loadCategories() {
+      const result = await listCategoriesAction()
+      if (result.success && result.data) {
+        setCategories(result.data)
+      }
+    }
+    loadCategories()
+  }, [])
 
   const handleComplete = async () => {
     setIsSubmitting(true)
@@ -40,21 +51,39 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
       content: (
         <div className="space-y-6">
           <div className="space-y-2">
-            <Label className="text-white/80">Service Name *</Label>
+            <Label className="text-adu-text">Service Name *</Label>
             <Input 
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="e.g. Signature Facial"
-              className="bg-white/[0.03] border-white/10 text-white"
+              className="bg-adu-surface border-adu-border text-adu-text"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-white/80">Description</Label>
+            <Label className="text-adu-text">Category</Label>
+            <Select 
+              value={formData.categoryId} 
+              onValueChange={(val) => setFormData({ ...formData, categoryId: val || "" })}
+            >
+              <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent className="bg-adu-surface border-adu-border">
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-adu-text">Description</Label>
             <Textarea 
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the service..."
-              className="bg-white/[0.03] border-white/10 text-white min-h-[100px]"
+              className="bg-adu-surface border-adu-border text-adu-text min-h-[100px]"
             />
           </div>
         </div>
@@ -69,12 +98,12 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-white/80">Duration (Minutes)</Label>
+              <Label className="text-adu-text">Duration (Minutes)</Label>
               <Input 
                 type="number"
                 value={formData.durationMinutes}
                 onChange={(e) => setFormData({ ...formData, durationMinutes: Number(e.target.value) })}
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
                 min={5}
                 step={5}
               />
@@ -83,15 +112,15 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
           
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-white/80">Price Type</Label>
+              <Label className="text-adu-text">Price Type</Label>
               <Select 
                 value={formData.priceType} 
                 onValueChange={(val) => setFormData({ ...formData, priceType: val as string })}
               >
-                <SelectTrigger className="bg-white/[0.03] border-white/10 text-white">
+                <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-[#1A1A1A] border-white/10">
+                <SelectContent className="bg-adu-surface border-adu-border">
                   <SelectItem value="fixed">Fixed</SelectItem>
                   <SelectItem value="starting_from">Starting From</SelectItem>
                   <SelectItem value="variable">Variable</SelectItem>
@@ -99,12 +128,12 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-white/80">Price</Label>
+              <Label className="text-adu-text">Price</Label>
               <Input 
                 type="number"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
                 min={0}
                 step={0.01}
               />
@@ -119,18 +148,24 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
       description: "Review your service before saving.",
       isValid: true,
       content: (
-        <div className="space-y-6 bg-white/[0.02] border border-white/5 rounded-xl p-6">
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Service Name</span>
-            <span className="text-white font-medium">{formData.name}</span>
+        <div className="space-y-6 bg-adu-surface border border-adu-border rounded-xl p-6">
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Service Name</span>
+            <span className="text-adu-text font-medium">{formData.name}</span>
           </div>
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Duration</span>
-            <span className="text-white font-medium">{formData.durationMinutes} min</span>
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Category</span>
+            <span className="text-adu-text font-medium">
+              {categories.find(c => c.id === formData.categoryId)?.name || "Uncategorized"}
+            </span>
+          </div>
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Duration</span>
+            <span className="text-adu-text font-medium">{formData.durationMinutes} min</span>
           </div>
           <div className="flex justify-between pb-2">
-            <span className="text-white/60">Price</span>
-            <span className="text-white font-medium">${formData.price.toFixed(2)}</span>
+            <span className="text-adu-text-secondary">Price</span>
+            <span className="text-adu-text font-medium">${formData.price.toFixed(2)}</span>
           </div>
         </div>
       )

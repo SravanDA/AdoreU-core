@@ -149,32 +149,32 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[450px] sm:max-w-md p-0 border-l border-white/15 bg-adu-background flex flex-col shadow-2xl">
+      <SheetContent side="right" className="w-[450px] sm:max-w-md p-0 bg-adu-background flex flex-col">
         <div className="flex flex-col h-full overflow-hidden relative">
           
           {/* Header */}
-          <div className="h-16 px-6 flex items-center justify-between border-b border-white/15 shrink-0 bg-adu-surface/10">
-            <h2 className="text-subheading font-semibold text-white tracking-tight flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-white/50" />
+          <div className="h-16 px-6 flex items-center justify-between border-b border-adu-border shrink-0 bg-adu-surface/10">
+            <h2 className="text-subheading font-semibold text-adu-text tracking-tight flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-adu-text-secondary" />
               Draft Invoice
             </h2>
             {appointment?.customer?.type && (
-              <span className="text-caption2 font-medium text-white/50 bg-white/5 px-2 py-1 rounded-[20px]">{appointment.customer.type}</span>
+              <span className="text-caption2 font-medium text-adu-text-secondary bg-adu-surface px-2 py-1 rounded-[20px]">{appointment.customer.type}</span>
             )}
           </div>
 
           {/* Cart Breakdown */}
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
-            <h3 className="text-micro font-medium text-white/40 uppercase tracking-wider mb-2">Services & Items</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-wider mb-2">Services & Items</h3>
             <div className="space-y-3">
               {cart.map((item: any, i: number) => {
                 const isRedeemed = intelligence?.packageRedemptions?.some((r: any) => r.serviceId === item.id)
                 return (
-                  <div key={i} className="flex justify-between items-start bg-adu-surface border border-white/15 p-4 rounded-[20px]">
+                  <div key={i} className="flex justify-between items-start bg-adu-surface border border-adu-border p-4 rounded-[20px]">
                     <div>
-                      <h4 className="text-body text-white font-semibold">{item.name}</h4>
+                      <h4 className="text-body text-adu-text font-semibold">{item.name}</h4>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-micro text-white/40 uppercase">{item.staffName}</span>
+                        <span className="text-micro text-adu-text-muted uppercase">{item.staffName}</span>
                         {isRedeemed && (
                           <span className="text-micro text-adu-positive bg-adu-positive/10 px-1.5 py-0.5 rounded-[20px] uppercase font-semibold">
                             Package Use
@@ -185,11 +185,11 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
                     <div className="text-right">
                       {isRedeemed ? (
                         <>
-                          <p className="text-caption text-white/40 line-through"><CurrencyDisplay amount={(item.price).toLocaleString()} /></p>
-                          <p className="text-subheading text-white font-semibold"><CurrencyDisplay amount={0} /></p>
+                          <p className="text-caption text-adu-text-muted line-through"><CurrencyDisplay amount={(item.price).toLocaleString()} /></p>
+                          <p className="text-subheading text-adu-text font-semibold"><CurrencyDisplay amount={0} /></p>
                         </>
                       ) : (
-                        <p className="text-subheading text-white font-semibold"><CurrencyDisplay amount={(item.price).toLocaleString()} /></p>
+                        <p className="text-subheading text-adu-text font-semibold"><CurrencyDisplay amount={(item.price).toLocaleString()} /></p>
                       )}
                     </div>
                   </div>
@@ -198,10 +198,10 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
             </div>
 
             {/* Calculations Area */}
-            <div className="mt-8 space-y-3 pt-6 border-t border-white/15">
-              <div className="flex justify-between text-caption text-white/60">
+            <div className="mt-8 space-y-3 pt-6 border-t border-adu-border">
+              <div className="flex justify-between text-caption text-adu-text-secondary">
                 <span>Subtotal</span>
-                <span className="font-medium text-white/80"><CurrencyDisplay amount={subtotal.toLocaleString()} /></span>
+                <span className="font-medium text-adu-text"><CurrencyDisplay amount={subtotal.toLocaleString()} /></span>
               </div>
               
               {packageSavings > 0 && (
@@ -218,8 +218,8 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
                 </div>
               )}
 
-              <div className="flex justify-between text-caption text-white/60 group">
-                <span className="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors" onClick={() => {
+              <div className="flex justify-between text-caption text-adu-text-secondary group">
+                <span className="flex items-center gap-1.5 cursor-pointer hover:text-adu-text transition-colors" onClick={() => {
                   if (discountType !== "none") {
                     setDiscountType("none")
                     setDiscountValue(0)
@@ -233,28 +233,28 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
                       type="number" 
                       value={discountValue || ""} 
                       onChange={e => setDiscountValue(Number(e.target.value))} 
-                      className="w-16 h-6 text-caption2 bg-adu-surface border border-white/15 text-right px-1"
+                      className="w-16 h-6 text-caption2 bg-adu-surface border border-adu-border text-right px-1"
                     />
                     <span className="text-caption font-medium text-adu-rose w-14 text-right">- <CurrencyDisplay amount={discountAmount.toLocaleString()} /></span>
                   </div>
                 ) : (
-                  <span className="text-caption2 text-white/30 group-hover:text-white transition-colors cursor-pointer" onClick={() => {
+                  <span className="text-caption2 text-adu-text/30 group-hover:text-adu-text transition-colors cursor-pointer" onClick={() => {
                     setPendingDiscountValue({ type: "fixed", value: 0 })
                     setPinOpen(true)
                   }}>Add</span>
                 )}
               </div>
 
-              <div className="flex justify-between text-caption text-white/60 pt-2 border-t border-white/15 mb-1">
+              <div className="flex justify-between text-caption text-adu-text-secondary pt-2 border-t border-adu-border mb-1">
                 <span className="flex items-center gap-1.5">Taxes</span>
-                <span className="font-medium text-white/80"><CurrencyDisplay amount={taxAmount.toLocaleString(undefined, {maximumFractionDigits: 0})} /></span>
+                <span className="font-medium text-adu-text"><CurrencyDisplay amount={taxAmount.toLocaleString(undefined, {maximumFractionDigits: 0})} /></span>
               </div>
             </div>
 
-            <div className="flex justify-between items-end pt-5 border-t border-white/15">
+            <div className="flex justify-between items-end pt-5 border-t border-adu-border">
               <div>
-                <p className="text-caption2 text-white/40 font-medium uppercase tracking-wider mb-1">Total Due</p>
-                <span className="text-xl font-semibold text-white tracking-tight leading-none">
+                <p className="text-caption2 text-adu-text-muted font-medium uppercase tracking-wider mb-1">Total Due</p>
+                <span className="text-xl font-semibold text-adu-text tracking-tight leading-none">
                   <CurrencyDisplay amount={grandTotal.toLocaleString(undefined, {maximumFractionDigits: 0})} />
                 </span>
               </div>
@@ -262,7 +262,7 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
           </div>
 
           {/* Settle Action */}
-          <div className="p-6 bg-adu-surface/20 shrink-0 border-t border-white/15">
+          <div className="p-6 bg-adu-surface/20 shrink-0 border-t border-adu-border">
             <ActionButton
               onClick={() => setSettlementView(true)}
               className="w-full h-14 rounded-[20px] bg-adu-periwinkle text-adu-background font-semibold text-subheading hover:opacity-90 transition-all shadow-lg shadow-adu-periwinkle/10"
@@ -272,16 +272,16 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
           </div>
 
           {/* Slide-over Settlement View */}
-          <div className={`absolute inset-0 bg-adu-background border-l border-white/15 z-10 flex flex-col transition-transform duration-300 ${settlementView ? 'translate-x-0' : 'translate-x-full'}`}>
-             <div className="p-6 border-b border-white/15 bg-adu-surface/10 shrink-0">
-                <Button onClick={() => setSettlementView(false)} className="text-caption2 text-white/50 hover:text-white mb-6 text-left flex items-center gap-2 transition-colors">
+          <div className={`absolute inset-0 bg-adu-background border-l border-adu-border z-10 flex flex-col transition-transform duration-300 ${settlementView ? 'translate-x-0' : 'translate-x-full'}`}>
+             <div className="p-6 border-b border-adu-border bg-adu-surface/10 shrink-0">
+                <Button onClick={() => setSettlementView(false)} className="text-caption2 text-adu-text-secondary hover:text-adu-text mb-6 text-left flex items-center gap-2 transition-colors">
                   <ArrowRight className="w-3 h-3 rotate-180" /> Back to Draft
                 </Button>
-                <p className="text-caption text-white/50 uppercase tracking-wider font-medium mb-1">Record Settlement</p>
-                <h3 className="text-xl font-semibold text-white tracking-tight leading-none mb-1">
+                <p className="text-caption text-adu-text-secondary uppercase tracking-wider font-medium mb-1">Record Settlement</p>
+                <h3 className="text-xl font-semibold text-adu-text tracking-tight leading-none mb-1">
                   <CurrencyDisplay amount={balanceDue.toLocaleString(undefined, {maximumFractionDigits: 0})} />
                 </h3>
-                <p className="text-caption text-white/40">Remaining Balance</p>
+                <p className="text-caption text-adu-text-muted">Remaining Balance</p>
              </div>
 
              <div className="flex-1 overflow-y-auto p-6 space-y-3">
@@ -289,14 +289,14 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
                {payments.length > 0 && (
                  <div className="mb-6 space-y-2">
                    {payments.map(p => (
-                     <div key={p.method} className="flex justify-between items-center bg-adu-surface border border-white/15 p-3 rounded-[20px]">
-                       <span className="text-caption font-medium text-white capitalize flex items-center gap-2">
+                     <div key={p.method} className="flex justify-between items-center bg-adu-surface border border-adu-border p-3 rounded-[20px]">
+                       <span className="text-caption font-medium text-adu-text capitalize flex items-center gap-2">
                          <Check className="w-3 h-3 text-adu-positive" />
                          {p.method}
                        </span>
                        <div className="flex items-center gap-3">
-                         <span className="text-body font-semibold text-white"><CurrencyDisplay amount={p.amount.toLocaleString()} /></span>
-                         <Button onClick={() => removePayment(p.method)} className="text-micro text-white/30 hover:text-adu-critical underline">Remove</Button>
+                         <span className="text-body font-semibold text-adu-text"><CurrencyDisplay amount={p.amount.toLocaleString()} /></span>
+                         <Button onClick={() => removePayment(p.method)} className="text-micro text-adu-text/30 hover:text-adu-critical underline">Remove</Button>
                        </div>
                      </div>
                    ))}
@@ -308,22 +308,22 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
                  <Button
                    key={m.key}
                    onClick={() => addPayment(m.key, balanceDue)}
-                   className="w-full flex justify-between items-center bg-white/[0.02] border border-white/15 p-4 rounded-[20px] hover:bg-white/[0.06] transition-colors group"
+                   className="w-full flex justify-between items-center bg-adu-surface border border-adu-border p-4 rounded-[20px] hover:bg-adu-surface-hover transition-colors group"
                  >
                     <div className="flex items-center gap-3">
                       <span className="text-subtitle1">{m.icon}</span>
-                      <span className="text-body font-medium text-white">{m.label}</span>
+                      <span className="text-body font-medium text-adu-text">{m.label}</span>
                     </div>
-                    <span className="text-caption2 text-white/40 group-hover:text-white transition-colors">Pay <CurrencyDisplay amount={balanceDue.toLocaleString()} /></span>
+                    <span className="text-caption2 text-adu-text-muted group-hover:text-adu-text transition-colors">Pay <CurrencyDisplay amount={balanceDue.toLocaleString()} /></span>
                  </Button>
                ))}
              </div>
 
-             <div className="p-6 bg-adu-surface/20 shrink-0 border-t border-white/15">
+             <div className="p-6 bg-adu-surface/20 shrink-0 border-t border-adu-border">
                <ActionButton
                   onClick={executeSettlement}
                   disabled={balanceDue > 0 || loading}
-                  className={`w-full h-14 rounded-[20px] font-semibold text-subheading transition-all ${balanceDue === 0 ? 'bg-white text-adu-background hover:opacity-90' : 'bg-white/10 text-white/40 cursor-not-allowed'}`}
+                  className={`w-full h-14 rounded-[20px] font-semibold text-subheading transition-all ${balanceDue === 0 ? 'bg-white text-adu-background hover:opacity-90' : 'bg-adu-surface0 text-adu-text-muted cursor-not-allowed'}`}
                 >
                   {loading ? "Processing..." : balanceDue === 0 ? "Complete Transaction" : "Settle Balance to Continue"}
                 </ActionButton>

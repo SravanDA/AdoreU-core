@@ -69,9 +69,9 @@ export default function DiscoveryWizard() {
     <Button
       type="button"
       onClick={onClick}
-      className={`p-6 text-left border transition-colors ${ selected ? "bg-white border-white" : "bg-white/[0.02] border-white/15 hover:border-white/30 hover:bg-white/[0.04]" }`} 
+      className={`p-6 text-left border transition-colors ${ selected ? "bg-white border-white" : "bg-adu-surface border-adu-border hover:border-adu-border hover:bg-adu-surface-hover" }`} 
     > 
-      <span className={`text-caption2 uppercase tracking-widest font-bold ${selected ? "" : "/60"}`}> 
+      <span className={`text-caption2 uppercase tracking-widest font-semibold ${selected ? "" : "/60"}`}> 
         {label} 
       </span> 
     </Button> 
@@ -83,12 +83,12 @@ const isStep3Valid = data.primaryGoals.length > 0;
 const isStep4Valid = data.bookingChannels.length > 0;
 
 return ( 
-  <div className="min-h-screen bg-adu-background flex justify-center selection:bg-white/20"> 
-    <div className="w-full max-w-[800px] border-l border-r border-white/15 min-h-screen flex flex-col px-12 lg:px-24 py-16 relative"> 
+  <div className="min-h-screen bg-adu-background flex justify-center selection:bg-adu-surface0"> 
+    <div className="w-full max-w-[800px] border-l border-r border-adu-border min-h-screen flex flex-col px-12 lg:px-24 py-16 relative"> 
       {/* Header & Progress */} 
       <div className="flex justify-between items-end mb-24 mt-8"> 
         <div> 
-          <h1 className="text-micro uppercase tracking-widest font-bold /30 mb-2"> Workspace Configuration </h1> 
+          <h1 className="text-micro uppercase tracking-widest font-semibold /30 mb-2"> Workspace Configuration </h1> 
           <h2 className="text-2xl font-light tracking-wide"> 
             {step === 1 && "Locale & Region"} 
             {step === 2 && "Business Profile"} 
@@ -106,11 +106,11 @@ return (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500"> 
             <div className="grid grid-cols-1 gap-6"> 
               <div className="group"> 
-                <label className="block text-micro uppercase tracking-widest font-bold /30 mb-3"> Country </label> 
+                <label className="block text-micro uppercase tracking-widest font-semibold /30 mb-3"> Country </label> 
                 <select 
                   value={data.country} 
                   onChange={(e) => setData({...data, country: e.target.value})} 
-                  className="w-full bg-white/[0.02] border border-white/15 p-4 text-caption font-light focus:outline-none focus:border-white/30 transition-colors appearance-none" 
+                  className="w-full bg-adu-surface border border-adu-border p-4 text-caption font-light focus:outline-none focus:border-adu-border transition-colors appearance-none" 
                 > 
                   <option value="IN" className="bg-adu-background">India</option> 
                   <option value="US" className="bg-adu-background">United States</option> 
@@ -120,11 +120,11 @@ return (
                 </select> 
               </div> 
               <div className="group"> 
-                <label className="block text-micro uppercase tracking-widest font-bold /30 mb-3"> Currency </label> 
+                <label className="block text-micro uppercase tracking-widest font-semibold /30 mb-3"> Currency </label> 
                 <select 
                   value={data.currency} 
                   onChange={(e) => setData({...data, currency: e.target.value})} 
-                  className="w-full bg-white/[0.02] border border-white/15 p-4 text-caption font-light focus:outline-none focus:border-white/30 transition-colors appearance-none" 
+                  className="w-full bg-adu-surface border border-adu-border p-4 text-caption font-light focus:outline-none focus:border-adu-border transition-colors appearance-none" 
                 > 
                   <option value="INR" className="bg-adu-background">INR (₹)</option> 
                   <option value="USD" className="bg-adu-background">USD ($)</option> 
@@ -134,11 +134,11 @@ return (
                 </select> 
               </div> 
               <div className="group"> 
-                <label className="block text-micro uppercase tracking-widest font-bold /30 mb-3"> Timezone </label> 
+                <label className="block text-micro uppercase tracking-widest font-semibold /30 mb-3"> Timezone </label> 
                 <select 
                   value={data.timezone} 
                   onChange={(e) => setData({...data, timezone: e.target.value})} 
-                  className="w-full bg-white/[0.02] border border-white/15 p-4 text-caption font-light focus:outline-none focus:border-white/30 transition-colors appearance-none" 
+                  className="w-full bg-adu-surface border border-adu-border p-4 text-caption font-light focus:outline-none focus:border-adu-border transition-colors appearance-none" 
                 > 
                   <option value="Asia/Kolkata" className="bg-adu-background">IST (+5:30)</option> 
                   <option value="America/New_York" className="bg-adu-background">EST (-5:00)</option> 
@@ -154,8 +154,8 @@ return (
         {step === 2 && ( 
           <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500"> 
             <div> 
-              <label className="block text-micro uppercase tracking-widest font-bold /30 mb-4"> Business Type </label> 
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.04] border border-white/15"> 
+              <label className="block text-micro uppercase tracking-widest font-semibold /30 mb-4"> Business Type </label> 
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-px bg-adu-surface border border-adu-border"> 
                 {["Salon", "Spa", "Beauty Clinic", "Wellness Studio", "Med Spa", "Barbershop"].map((type) => ( 
                   <SelectCard 
                     key={type} 
@@ -169,10 +169,10 @@ return (
               </div>
 
               <div>
-                <label className="block text-micro uppercase tracking-widest font-bold text-white/30 mb-4">
+                <label className="block text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-4">
                   Team Size
                 </label>
-                <div className="grid grid-cols-4 gap-px bg-white/[0.04] border border-white/15">
+                <div className="grid grid-cols-4 gap-px bg-adu-surface border border-adu-border">
                   {["Solo", "2-5", "6-15", "16+"].map((size) => (
                     <SelectCard 
                       key={size} 
@@ -186,10 +186,10 @@ return (
 
               <div className="grid grid-cols-2 gap-8">
                 <div>
-                  <label className="block text-micro uppercase tracking-widest font-bold text-white/30 mb-4">
+                  <label className="block text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-4">
                     Locations
                   </label>
-                  <div className="grid grid-cols-1 gap-px bg-white/[0.04] border border-white/15">
+                  <div className="grid grid-cols-1 gap-px bg-adu-surface border border-adu-border">
                     {["Single", "Multi-Location"].map((loc) => (
                       <SelectCard 
                         key={loc} 
@@ -202,10 +202,10 @@ return (
                 </div>
 
                 <div>
-                  <label className="block text-micro uppercase tracking-widest font-bold text-white/30 mb-4">
+                  <label className="block text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-4">
                     Maturity
                   </label>
-                  <div className="grid grid-cols-1 gap-px bg-white/[0.04] border border-white/15">
+                  <div className="grid grid-cols-1 gap-px bg-adu-surface border border-adu-border">
                     {["Starting Out", "Established"].map((mat) => (
                       <SelectCard 
                         key={mat} 
@@ -224,10 +224,10 @@ return (
           {/* STEP 3: OBJECTIVES */}
           {step === 3 && (
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <label className="block text-micro uppercase tracking-widest font-bold text-white/30 mb-4">
+              <label className="block text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-4">
                 Primary Goals (Select Multiple)
               </label>
-              <div className="grid grid-cols-2 gap-px bg-white/[0.04] border border-white/15">
+              <div className="grid grid-cols-2 gap-px bg-adu-surface border border-adu-border">
                 {["More Bookings", "Better Retention", "More Revenue", "Better Team Performance", "Better Operations", "Expansion"].map((goal) => (
                   <SelectCard 
                     key={goal} 
@@ -243,10 +243,10 @@ return (
           {/* STEP 4: CHANNELS */}
           {step === 4 && (
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <label className="block text-micro uppercase tracking-widest font-bold text-white/30 mb-4">
+              <label className="block text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-4">
                 Booking Channels (Select Multiple)
               </label>
-              <div className="grid grid-cols-2 gap-px bg-white/[0.04] border border-white/15">
+              <div className="grid grid-cols-2 gap-px bg-adu-surface border border-adu-border">
                 {["WhatsApp", "Phone", "Instagram", "Walk-In", "Website", "Marketplace"].map((channel) => (
                   <SelectCard 
                     key={channel} 
@@ -262,11 +262,11 @@ return (
         </div>
 
         {/* Footer Navigation */}
-        <div className="mt-16 flex gap-4 pt-8 border-t border-white/15">
+        <div className="mt-16 flex gap-4 pt-8 border-t border-adu-border">
           {step > 1 && (
             <Button
               onClick={handlePrev}
-              className="px-8 py-4 text-micro uppercase tracking-widest font-bold /50 hover: border border-white/15 bg-white/[0.02] hover:bg-white/[0.04] transition-colors !"
+              className="text-micro uppercase tracking-widest font-semibold /50 hover: border border-adu-border hover:bg-adu-surface-hover transition-colors !"
             >
               Back
             </Button>
@@ -280,7 +280,7 @@ return (
                 (step === 2 && !isStep2Valid) ||
                 (step === 3 && !isStep3Valid)
               }
-              className="flex-1 py-4 text-micro uppercase tracking-widest font-bold text-adu-background bg-white hover:bg-white/90 disabled:opacity-30 transition-colors !"
+              className="flex-1 text-micro uppercase tracking-widest font-semibold text-adu-background hover:bg-adu-surface-hover disabled:opacity-30 transition-colors !"
             >
               Next Step
             </Button>
@@ -288,7 +288,7 @@ return (
             <Button
               onClick={handleSubmit}
               disabled={!isStep4Valid || loading}
-              className="flex-1 py-4 text-micro uppercase tracking-widest font-bold text-adu-background bg-white hover:bg-white/90 disabled:opacity-30 transition-colors !"
+              className="flex-1 text-micro uppercase tracking-widest font-semibold text-adu-background hover:bg-adu-surface-hover disabled:opacity-30 transition-colors !"
             >
               {loading ? "Personalizing..." : "Initialize Workspace"}
             </Button>

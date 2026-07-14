@@ -25,16 +25,16 @@ export function ScheduleConflictLayer({ conflicts, onResolve }: ScheduleConflict
           <AlertTriangle className="w-5 h-5 text-red-400" strokeWidth={2.5} />
         </div>
         <div>
-          <p className="text-body font-bold text-red-400 uppercase tracking-wider leading-none mb-1.5">
+          <p className="text-body font-semibold text-red-400 uppercase tracking-wider leading-none mb-1.5">
             Immediate Action Required
           </p>
-          <p className="text-caption text-white/70 font-medium">
+          <p className="text-caption text-adu-text-secondary font-medium">
             {conflicts[0].impact}
           </p>
         </div>
       </div>
       <div className="flex gap-2">
-        <Button onClick={() => onResolve(conflicts[0].ref)} className="h-10 text-caption2 font-bold uppercase tracking-wider bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 rounded-[20px] px-6 shadow-none">
+        <Button onClick={() => onResolve(conflicts[0].ref)} className="h-10 text-caption2 font-semibold uppercase tracking-wider bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 rounded-[20px] px-6 shadow-none">
           {conflicts[0].suggestedAction}
         </Button>
       </div>

@@ -107,15 +107,12 @@ describe("Payroll & Commission Engine Audit", () => {
       undefined,
       {
         customerId,
-        totalAmount: 100,
         items: [{
           itemId: serviceId,
           itemType: "service",
-          name: "Gold Facial",
           itemName: "Gold Facial",
           quantity: 1,
           unitPrice: 100,
-          totalPrice: 100,
           soldByStaffId: staffId
         }]
       }

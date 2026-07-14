@@ -18,7 +18,7 @@ import {
   MoreVertical,
   Bell,
 } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+
 import {
   Sheet,
   SheetContent,
@@ -97,11 +97,11 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        className="w-full sm:w-[520px] p-0 bg-adu-background border-l border-white/15 text-white flex"
+        className="w-full sm:w-[520px] p-0 bg-adu-background text-adu-text flex"
         side="right"
       >
         {/* Left: Vertical Tab Bar */}
-        <div className="w-[140px] shrink-0 border-r border-white/15 pt-6">
+        <div className="w-[140px] shrink-0 border-r border-adu-border pt-6">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id
             const Icon = tab.icon
@@ -113,12 +113,12 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                 className={cn(
                   "relative w-full flex flex-col items-center justify-center gap-1.5 py-4 transition-all",
                   isActive
-                    ? "text-white"
+                    ? "text-adu-text"
                     : "text-adu-text-muted hover:text-adu-text-secondary"
                 )}
               >
                 {isActive && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-blue-500 rounded-r-full" />
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-white rounded-r-full" />
                 )}
                 <Icon className="w-5 h-5" />
                 <span className="text-[10px] font-medium tracking-wide">
@@ -132,34 +132,34 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
         {/* Right: Content */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <div className="flex items-center justify-between px-5 h-14 shrink-0 border-b border-white/15">
-            <h2 className="text-lg font-semibold text-white">
+          <div className="flex items-center justify-between px-5 h-14 shrink-0 border-b border-adu-border">
+            <h2 className="text-lg font-semibold text-adu-text">
               {TABS.find((t) => t.id === activeTab)?.label}
             </h2>
             <div className="flex items-center gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <button className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover: hover:bg-white/[0.04] transition-all ! ! !" />
+                    <button className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover: hover:bg-adu-surface-hover transition-all ! ! !" />
                   }
                 >
                   <MoreVertical className="w-4 h-4" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="bg-adu-background border border-white/15 text-white rounded-[16px] shadow-2xl p-1"
+                  className="bg-adu-background border border-adu-border text-adu-text rounded-[16px] shadow-2xl p-1"
                 >
-                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-white/[0.04]">
+                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-adu-surface-hover">
                     Mark all as read
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-white/[0.04]">
+                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-adu-surface-hover">
                     Notification settings
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <button
                 onClick={() => onOpenChange(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.04] transition-all"
+                className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -190,11 +190,11 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                         width: "100%",
                         transform: `translateY(${virtualItem.start}px)`,
                       }}
-                      className="px-5 py-4 border-b border-white/15 hover:bg-white/[0.02] transition-colors group"
+                      className="px-5 py-4 border-b border-adu-border hover:bg-adu-surface-hover transition-colors group"
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-white truncate">
+                          <p className="text-sm font-medium text-adu-text truncate">
                             {item.title}
                           </p>
                           {item.contextPayload?.message && (
@@ -208,7 +208,7 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                         </div>
                         <button
                           onClick={() => dismissItem(item.id)}
-                          className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.06] transition-all opacity-0 group-hover:opacity-100 shrink-0 ml-3"
+                          className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all opacity-0 group-hover:opacity-100 shrink-0 ml-3"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -219,10 +219,10 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center h-full py-20">
-                <div className="w-16 h-16 rounded-[24px] bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center mb-5">
-                  <Bell className="w-7 h-7 text-blue-400/60" />
+                <div className="w-16 h-16 rounded-[24px] bg-adu-surface border border-adu-border flex items-center justify-center mb-5">
+                  <Bell className="w-7 h-7 text-adu-text-muted" />
                 </div>
-                <p className="text-base font-semibold text-white mb-1">
+                <p className="text-base font-semibold text-adu-text mb-1">
                   No notifications yet
                 </p>
                 <p className="text-sm text-adu-text-muted text-center max-w-[200px]">

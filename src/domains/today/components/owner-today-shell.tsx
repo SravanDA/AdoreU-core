@@ -4,26 +4,22 @@ import type { WidgetDefinition, WidgetId } from "../types/widget-registry.types"
 import type { TodayMeta } from "../types/owner-today.types"
 import { isZoneError } from "../types/widget-registry.types"
 
-import {
-  getMetaAction,
-  getPulseAction,
-  getMissionAction,
-  getMomentsAction,
-  getFloorAction,
-} from "../actions/owner-today.actions"
+import { todayOrchestratorService } from "../services/today-orchestrator.service"
+import { loadSession } from "@/lib/session"
 
 interface OwnerTodayShellProps {
   branchId?: string
 }
 
 export async function OwnerTodayShell({ branchId }: OwnerTodayShellProps) {
-  const metaRes = await getMetaAction(branchId)
+  const session = await loadSession()
+  let meta: TodayMeta
   
-  if (!metaRes.success || !metaRes.data) {
+  try {
+    meta = await todayOrchestratorService.getMeta(session.workspace.id, branchId)
+  } catch (e) {
     throw new Error("Failed to load Today configuration. Please refresh.")
   }
-
-  const meta = metaRes.data
   const allWidgets = getRegisteredWidgets()
   
   const enabledWidgets = allWidgets.filter((widget) => {
@@ -41,7 +37,7 @@ export async function OwnerTodayShell({ branchId }: OwnerTodayShellProps) {
 
   return (
     <main 
-      className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-black text-white font-sans antialiased"
+      className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-adu-background text-adu-text font-sans antialiased"
       aria-label="Today — Business Dashboard"
     >
       <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 py-8 md:px-10 md:py-10 lg:px-12 space-y-6">
@@ -105,22 +101,21 @@ async function ServerWidgetResolver({
   branchId?: string 
 }) {
   let zoneData: any
+  
+  const session = await loadSession()
+  const workspaceId = session.workspace.id
 
-  // Map registry ID to specific Server Action
+  // Map registry ID to specific Server Service
   try {
     if (widget.id === "pulse" || widget.id === "snapshot") {
       // Both pulse and snapshot consume the same data payload
-      const res = await getPulseAction(branchId)
-      zoneData = res.success ? res.data : { _error: "pulse_unavailable" }
+      zoneData = await todayOrchestratorService.getPulse(workspaceId, branchId)
     } else if (widget.id === "mission") {
-      const res = await getMissionAction(branchId)
-      zoneData = res.success ? res.data : { _error: "mission_unavailable" }
+      zoneData = await todayOrchestratorService.getMission(workspaceId, session.user.id, session.user.fullName, branchId)
     } else if (widget.id === "moments") {
-      const res = await getMomentsAction(branchId)
-      zoneData = res.success ? res.data : { _error: "moments_unavailable" }
+      zoneData = await todayOrchestratorService.getMoments(workspaceId, branchId)
     } else if (widget.id === "floor") {
-      const res = await getFloorAction(branchId)
-      zoneData = res.success ? res.data : { _error: "floor_unavailable" }
+      zoneData = await todayOrchestratorService.getFloor(workspaceId, branchId)
     }
   } catch (e) {
     zoneData = { _error: "fetch_failed" }

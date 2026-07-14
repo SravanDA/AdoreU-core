@@ -1,7 +1,7 @@
 "use client"
 
 import { ShoppingCart, UserPlus, X, ChevronRight } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+
 import { PosCartItem } from "./pos-cart-item"
 import { PosQuickActionMenu } from "./pos-quick-action-menu"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
@@ -62,43 +62,43 @@ export function PosRightPanel({
   return (
     <div className="flex-1 flex flex-col h-full bg-transparent relative">
       {/* Top: Selected Client Block */}
-      <div className="p-6 pb-4 shrink-0 z-10 border-b border-white/5">
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col flex-1 text-left">
-            {selectedCustomer ? (
-              <div className="flex items-center gap-3">
-                {selectedCustomer.avatarUrl ? (
-                  <Avatar className="w-10 h-10 border border-white/10 shrink-0">
-                    <AvatarImage src={selectedCustomer.avatarUrl} />
-                    <AvatarFallback className="bg-white/10 text-xs text-white">
-                      {selectedCustomer.fullName?.substring(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-                    <span className="text-white text-xs font-medium">
-                      {selectedCustomer.fullName?.substring(0, 2).toUpperCase()}
-                    </span>
-                  </div>
-                )}
-                <div className="flex flex-col flex-1 text-left min-w-0">
-                  <span className="text-body1 font-medium text-white mb-0.5 truncate">{selectedCustomer.fullName}</span>
-                  <span className="text-caption text-white/50 truncate">{selectedCustomer.phone || selectedCustomer.email || "Walk-in"}</span>
+      <div className="p-6 pb-4 shrink-0 z-10 flex items-start justify-between">
+        <div className="flex flex-col flex-1 text-left">
+          {selectedCustomer ? (
+            <div className="flex items-center gap-4">
+              {selectedCustomer.avatarUrl ? (
+                <Avatar className="w-10 h-10 shrink-0">
+                  <AvatarImage src={selectedCustomer.avatarUrl} />
+                  <AvatarFallback className="bg-[#1a1a1a] text-xs text-white">
+                    {selectedCustomer.fullName?.substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[#1a1a1a] flex items-center justify-center shrink-0">
+                  <span className="text-white text-xs font-medium tracking-wider">
+                    {selectedCustomer.fullName?.substring(0, 2).toUpperCase()}
+                  </span>
                 </div>
+              )}
+              <div className="flex flex-col flex-1 text-left min-w-0 pt-1">
+                <span className="text-body1 font-medium text-white mb-0.5 truncate">{selectedCustomer.fullName}</span>
+                <span className="text-[13px] text-gray-400 truncate">{selectedCustomer.phone || selectedCustomer.email || "Walk-in"}</span>
               </div>
-            ) : (
-              <>
-                <span className="text-body1 font-medium text-white mb-0.5">Walk-in</span>
-                <span className="text-caption text-white/50">No client selected</span>
-              </>
-            )}
-          </div>
-          
-          <Button 
-            onClick={onRemoveCustomer}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/[0.04] hover:bg-white/[0.1] /70 transition-colors shrink-0 ml-4" > <X className="w-5 h-5" />
-          </Button>
+            </div>
+          ) : (
+            <div className="pt-1">
+              <span className="text-body1 font-medium text-white mb-0.5">Walk-in</span>
+              <span className="text-[13px] text-gray-400 block">No client selected</span>
+            </div>
+          )}
         </div>
+        
+        <button 
+          onClick={onRemoveCustomer}
+          className="w-10 h-10 rounded-full bg-white flex items-center justify-center hover:bg-gray-200 transition-colors shrink-0 ml-4 shadow-sm"
+        >
+          <X className="w-5 h-5 text-black" />
+        </button>
       </div>
 
       {/* Middle: Cart Area */}
@@ -106,25 +106,25 @@ export function PosRightPanel({
         {cart.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center">
             <div className="relative w-16 h-16 mb-6">
-              <ShoppingCart className="w-full h-full text-white/40 opacity-80" />
+              <ShoppingCart className="w-full h-full text-adu-text-muted opacity-80" />
               <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent blur-xl" />
             </div>
-            <h3 className="text-[17px] font-medium text-white mb-2">Your cart is empty</h3>
-            <p className="text-body text-white/40 max-w-[280px]">
+            <h3 className="text-[17px] font-medium text-adu-text mb-2">Your cart is empty</h3>
+            <p className="text-body text-adu-text-muted max-w-[280px]">
               Tap an item to add to cart or add an existing client for smart recommendations.
             </p>
           </div>
         ) : (
-          <motion.div layout className="space-y-3">
-            <AnimatePresence>
+          <div className="space-y-3">
+            <>
             {cart.map((item, idx) => (
-              <motion.div
+              <div
                 key={`${item.id}-${idx}`}
-                layout
-                initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: -10 }}
-                transition={{ type: "spring", stiffness: 400, damping: 30 }}
+               
+               
+               
+               
+               
               >
                 <PosCartItem 
                   id={item.id}
@@ -138,37 +138,35 @@ export function PosRightPanel({
                   onRemove={() => onRemoveItem(item.id)}
                   onEdit={() => onEditItemRequest(item.id)}
                 />
-              </motion.div>
+              </div>
             ))}
-            </AnimatePresence>
-          </motion.div>
+            </>
+          </div>
         )}
       </div>
 
       {/* Bottom: Totals & Checkout (Pinned) */}
-      <div className="absolute bottom-0 left-0 right-0 p-6 pt-0 bg-gradient-to-t from-black via-black/95 to-transparent pointer-events-none z-20">
-        <div className="pointer-events-auto bg-[#0a0a0a]/90 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_40px_rgba(0,0,0,0.8)] relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-tr from-white/[0.02] to-transparent pointer-events-none" />
-          
+      <div className="absolute bottom-6 left-6 right-6 z-20">
+        <div className="bg-[#0a0a0a] border border-white/10 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
           <div className="space-y-4 mb-6 relative z-10">
-            <div className="flex justify-between items-center text-caption text-white/50">
-              <span className="font-light tracking-wide">Subtotal</span>
-              <span className="font-medium text-white/80"><CurrencyDisplay amount={subtotal} /></span>
+            <div className="flex justify-between items-center text-[14px] text-gray-400">
+              <span className="font-light">Subtotal</span>
+              <span className="font-medium text-white"><CurrencyDisplay amount={subtotal} /></span>
             </div>
             {discountAmount > 0 && (
-              <div className="flex justify-between items-center text-caption">
-                <span className="font-light tracking-wide text-white/50">Discount</span>
+              <div className="flex justify-between items-center text-[14px]">
+                <span className="font-light text-gray-400">Discount</span>
                 <span className="font-medium text-white">-<CurrencyDisplay amount={discountAmount} /></span>
               </div>
             )}
-            <div className="flex justify-between items-center text-caption text-white/50">
-              <span className="font-light tracking-wide">Tax</span>
-              <span className="font-medium text-white/80"><CurrencyDisplay amount={taxAmount} /></span>
+            <div className="flex justify-between items-center text-[14px] text-gray-400">
+              <span className="font-light">Tax</span>
+              <span className="font-medium text-white"><CurrencyDisplay amount={taxAmount} /></span>
             </div>
             
             <div className="flex justify-between items-end pt-5 mt-5 border-t border-white/10 text-white">
-              <span className="text-caption2 font-medium uppercase tracking-widest text-white/60 mb-1">Amount Due</span>
-              <span className="text-h4 font-light tracking-tighter tabular-nums leading-none"><CurrencyDisplay amount={grandTotal} /></span>
+              <span className="text-[12px] font-medium uppercase tracking-[0.1em] text-gray-400 mb-1.5">Amount Due</span>
+              <span className="text-[32px] font-bold tracking-tight tabular-nums leading-none"><CurrencyDisplay amount={grandTotal} /></span>
             </div>
           </div>
 
@@ -182,7 +180,7 @@ export function PosRightPanel({
               onCancelSale={() => onQuickAction("cancel")}
             />
             
-            <Button 
+            <button 
               onClick={() => {
                 if (isPaymentView) {
                   onQuickAction("draft") 
@@ -191,10 +189,10 @@ export function PosRightPanel({
                 }
               }}
               disabled={cart.length === 0 || (!selectedCustomer && !isWalkIn)}
-              className="flex-1 h-14 bg-white hover:bg-gray-200 text-black font-bold tracking-widest text-caption2 uppercase rounded-[20px] transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed border-none shadow-sm"
+              className="flex-1 h-14 bg-white hover:bg-gray-200 text-black font-semibold tracking-wide text-[14px] rounded-2xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed border-none shadow-sm flex items-center justify-center"
             >
-              {isPaymentView ? "Save unpaid" : "Collect Payment"}
-            </Button>
+              {isPaymentView ? "SAVE UNPAID" : "COLLECT PAYMENT"}
+            </button>
           </div>
         </div>
       </div>

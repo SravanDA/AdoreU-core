@@ -19,15 +19,15 @@ import type { AppointmentDetail } from "../types/appointment.types"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { CustomerHoverCardContent } from "@/domains/guest/components/customer-hover-card"
-import { motion } from "framer-motion"
+
 export const STATUS_ACCENT: Record<string, string> = {
-  booked: "border-l-adu-zoom text-white",
-  confirmed: "border-l-adu-fluff text-white",
-  checked_in: "border-l-adu-meeting text-white",
-  in_service: "border-l-adu-poison text-white",
-  completed: "border-l-adu-busy text-white",
-  cancelled: "border-l-adu-giraffe text-white",
-  no_show: "border-l-white/50 text-white",
+  booked: "border-l-adu-zoom text-adu-text",
+  confirmed: "border-l-adu-fluff text-adu-text",
+  checked_in: "border-l-adu-meeting text-adu-text",
+  in_service: "border-l-adu-poison text-adu-text",
+  completed: "border-l-adu-busy text-adu-text",
+  cancelled: "border-l-adu-giraffe text-adu-text",
+  no_show: "border-l-white/50 text-adu-text",
 }
 
 export const STATUS_BG: Record<string, string> = {
@@ -37,7 +37,7 @@ export const STATUS_BG: Record<string, string> = {
   in_service: "bg-adu-poison/15 group-hover:bg-adu-poison/25",
   completed: "bg-adu-busy/15 group-hover:bg-adu-busy/25",
   cancelled: "bg-adu-giraffe/15 group-hover:bg-adu-giraffe/25",
-  no_show: "bg-white/10 group-hover:bg-white/20",
+  no_show: "bg-adu-surface0 group-hover:bg-adu-surface-hover",
 }
 
 export const STATUS_DOT: Record<string, string> = {
@@ -47,7 +47,7 @@ export const STATUS_DOT: Record<string, string> = {
   in_service: "bg-adu-poison",
   completed: "bg-adu-busy",
   cancelled: "bg-adu-giraffe",
-  no_show: "bg-white/50",
+  no_show: "bg-adu-surface0",
 }
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -144,7 +144,7 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
     <TooltipProvider delay={400}>
       <Tooltip>
         <TooltipTrigger 
-          render={<motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: "spring", stiffness: 400, damping: 25 }} />}
+          render={<div />}
           role="button"
           tabIndex={0}
           onClick={handleClick}
@@ -154,7 +154,7 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
             w-full h-full rounded-[12px] bg-[#1a1a1a]
             ${appointment.type !== "blocked" ? `border-l-[4px] ${accent}` : ""}
             transition-colors cursor-pointer text-left overflow-hidden
-            relative group outline-none shadow-md border border-white/5
+            relative group outline-none shadow-md border border-adu-border
           `}
         >
       {appointment.type !== "blocked" && (
@@ -165,7 +165,7 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
         <div className="w-full h-full px-3 py-2 flex flex-col justify-start items-start relative z-10" style={{ backgroundColor: "rgba(255, 255, 255, 0.03)" }}>
           <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "repeating-linear-gradient(-45deg, rgba(255,255,255,0.08), rgba(255,255,255,0.08) 2px, transparent 2px, transparent 10px)" }} />
           <div className="relative z-10 flex flex-col items-start text-left w-full gap-0.5">
-            <span className="text-caption font-medium text-white mb-0.5 leading-tight">Block</span>
+            <span className="text-caption font-medium text-adu-text mb-0.5 leading-tight">Block</span>
             {!isShort && (
               <>
                 <span className="text-micro text-adu-text-muted leading-tight truncate w-full">{appointment.notes?.replace("BLOCKED: ", "") || "Break"}</span>
@@ -178,16 +178,23 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
         <div className="px-3 py-2 h-full flex flex-col justify-start min-w-0 overflow-hidden relative z-10">
           {isShort ? (
             <div className="flex items-center gap-2 h-full min-w-0 w-full">
-              <div className="flex items-center gap-1.5 flex-1 min-w-0" onClick={(e) => { if (onCustomerClick && appointment.customer) { e.stopPropagation(); onCustomerClick(appointment.customer.id); } }}>
-                {appointment.customer?.avatarUrl && (
-                  <Avatar className="w-4 h-4 border border-white/10 shrink-0">
-                    <AvatarImage src={appointment.customer.avatarUrl} />
-                    <AvatarFallback className="bg-white/10 text-[8px] text-white">
-                      {appointment.customer.fullName.substring(0, 1)}
-                    </AvatarFallback>
-                  </Avatar>
-                )}
-                <span className="text-caption2 font-medium text-white hover:text-adu-periwinkle truncate flex-1 min-w-0">{appointment.customer?.fullName}</span>
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <div 
+                  className="flex items-center gap-1.5 cursor-pointer max-w-full"
+                  onClick={(e) => { if (onCustomerClick && appointment.customer) { e.preventDefault(); e.stopPropagation(); onCustomerClick(appointment.customer.id); } }}
+                >
+                  {appointment.customer?.avatarUrl && (
+                    <Avatar className="w-4 h-4 border border-adu-border shrink-0">
+                      <AvatarImage src={appointment.customer.avatarUrl} />
+                      <AvatarFallback className="bg-adu-surface0 text-[8px] text-adu-text">
+                        {appointment.customer.fullName.substring(0, 1)}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                  <span className="text-caption2 font-medium text-adu-text hover:text-adu-periwinkle truncate">
+                    {appointment.customer?.fullName}
+                  </span>
+                </div>
               </div>
               <div className="flex items-center gap-1 opacity-60 shrink-0">
                 {isVip && <Star className="w-2.5 h-2.5 text-adu-rose fill-current" />}
@@ -200,22 +207,27 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
             <>
               {/* Who & Badges */}
               <div className="flex items-center gap-1.5 mb-0.5 min-w-0 w-full">
-                <div className="flex items-center gap-1.5 flex-1 min-w-0" onClick={(e) => { if (onCustomerClick && appointment.customer) { e.stopPropagation(); onCustomerClick(appointment.customer.id); } }}>
-                  {appointment.customer?.avatarUrl && (
-                    <Avatar className="w-5 h-5 border border-white/10 shrink-0">
-                      <AvatarImage src={appointment.customer.avatarUrl} />
-                      <AvatarFallback className="bg-white/10 text-[8px] text-white">
-                        {appointment.customer.fullName.substring(0, 1)}
-                      </AvatarFallback>
-                    </Avatar>
-                  )}
-                  <span className="text-body font-semibold text-white hover:text-adu-periwinkle truncate leading-tight flex-1 min-w-0">
-                    {appointment.customer?.fullName}
-                  </span>
+                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                  <div 
+                    className="flex items-center gap-1.5 cursor-pointer max-w-full"
+                    onClick={(e) => { if (onCustomerClick && appointment.customer) { e.preventDefault(); e.stopPropagation(); onCustomerClick(appointment.customer.id); } }}
+                  >
+                    {appointment.customer?.avatarUrl && (
+                      <Avatar className="w-5 h-5 border border-adu-border shrink-0">
+                        <AvatarImage src={appointment.customer.avatarUrl} />
+                        <AvatarFallback className="bg-adu-surface0 text-[8px] text-adu-text">
+                          {appointment.customer.fullName.substring(0, 1)}
+                        </AvatarFallback>
+                      </Avatar>
+                    )}
+                    <span className="text-body font-semibold text-adu-text hover:text-adu-periwinkle truncate leading-tight">
+                      {appointment.customer?.fullName}
+                    </span>
+                  </div>
                 </div>
                 
                 <div className="flex items-center gap-1 shrink-0">
-                  {isVip && <span title="VIP" className="text-[8px] font-bold text-adu-rose bg-adu-rose/10 px-1.5 py-px rounded-[12px] tracking-wider">VIP</span>}
+                  {isVip && <span title="VIP" className="text-[8px] font-semibold text-adu-rose bg-adu-rose/10 px-1.5 py-px rounded-[12px] tracking-wider">VIP</span>}
                   {hasMembership && <span title="Member"><Crown className="w-3 h-3 text-adu-periwinkle opacity-80" /></span>}
                   {isFirstVisit && <span title="First Visit"><Sparkles className="w-3 h-3 text-adu-sky opacity-80" /></span>}
                   {isCriticalHealth && <span title="At Risk"><AlertTriangle className="w-3 h-3 text-adu-warning opacity-80" /></span>}
@@ -226,8 +238,8 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
 
               {/* What & Who is responsible */}
               {services && (
-                <p className="text-caption2 text-white/90 truncate leading-tight font-medium min-w-0 w-full">
-                  {services} {isTall && appointment.primaryStaff && <span className="text-white/50 font-normal">· {appointment.primaryStaff.fullName.split(" ")[0]}</span>}
+                <p className="text-caption2 text-adu-text truncate leading-tight font-medium min-w-0 w-full">
+                  {services} {isTall && appointment.primaryStaff && <span className="text-adu-text-secondary font-normal">· {appointment.primaryStaff.fullName.split(" ")[0]}</span>}
                 </p>
               )}
               
@@ -240,18 +252,18 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
               
               <div className="flex gap-1 mt-1.5 flex-wrap">
                 {isVip && (
-                  <span className="bg-adu-periwinkle/10 text-adu-periwinkle text-micro font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
+                  <span className="bg-adu-periwinkle/10 text-adu-periwinkle text-micro font-semibold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
                     VIP
                   </span>
                 )}
                 {hasMembership && (
-                  <span className="bg-adu-sky/10 text-adu-sky text-micro font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider flex items-center gap-1">
+                  <span className="bg-adu-sky/10 text-adu-sky text-micro font-semibold px-1.5 py-0.5 rounded-sm uppercase tracking-wider flex items-center gap-1">
                     <Crown className="w-2.5 h-2.5" />
                     Member
                   </span>
                 )}
                 {isCriticalHealth && (
-                  <span className="bg-adu-critical/10 text-adu-critical text-micro font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
+                  <span className="bg-adu-critical/10 text-adu-critical text-micro font-semibold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
                     At Risk
                   </span>
                 )}
@@ -259,7 +271,7 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
 
               {/* Bottom Row: Time & Status */}
               <div className="flex items-center gap-1.5 mt-auto pt-1 opacity-60 group-hover:opacity-100 transition-opacity min-w-0 w-full">
-                <span className="text-micro text-adu-text-muted shrink-0 font-medium transition-colors group-hover:text-white/60">{timeRange}</span>
+                <span className="text-micro text-adu-text-muted shrink-0 font-medium transition-colors group-hover:text-adu-text-secondary">{timeRange}</span>
                 <span className="flex-1 min-w-0" />
                 
                 <div className="flex items-center" title={label}>
@@ -271,7 +283,7 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
 
           {acting && (
             <div className="absolute inset-0 bg-adu-background/40 flex items-center justify-center">
-              <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-adu-border border-t-white rounded-full animate-spin" />
             </div>
           )}
 

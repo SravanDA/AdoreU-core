@@ -29,37 +29,37 @@ export function PosQuickActionMenu({
 }: PosQuickActionMenuProps) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="w-12 h-12 flex items-center justify-center rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-white transition-colors border border-white/15">
+      <DropdownMenuTrigger className="w-12 h-12 flex items-center justify-center rounded-full bg-adu-surface hover:bg-adu-surface-hover text-adu-text transition-colors border border-adu-border">
         <MoreVertical className="w-5 h-5" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64 bg-black border-white/15 text-white p-2">
+      <DropdownMenuContent align="start" className="w-64 bg-adu-background border-adu-border text-adu-text p-2">
         <div className="text-xs font-semibold text-adu-text-muted px-2 py-1.5 uppercase tracking-wider cursor-default select-none">
           Quick actions
         </div>
         
-        <DropdownMenuItem onClick={onAddTip} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-white/[0.06] rounded-[20px] focus:bg-white/[0.06] focus:text-white">
+        <DropdownMenuItem onClick={onAddTip} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-adu-surface-hover rounded-[20px] focus:bg-adu-surface-hover focus:text-adu-text">
           <Coins className="w-4 h-4 text-adu-text-secondary" />
           <span>Add tip</span>
         </DropdownMenuItem>
         
-        <DropdownMenuItem onClick={onAddCartDiscount} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-white/[0.06] rounded-[20px] focus:bg-white/[0.06] focus:text-white">
+        <DropdownMenuItem onClick={onAddCartDiscount} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-adu-surface-hover rounded-[20px] focus:bg-adu-surface-hover focus:text-adu-text">
           <Tag className="w-4 h-4 text-adu-text-secondary" />
           <span>Add cart discount</span>
         </DropdownMenuItem>
         
-        <DropdownMenuItem onClick={onAddSaleNote} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-white/[0.06] rounded-[20px] focus:bg-white/[0.06] focus:text-white">
+        <DropdownMenuItem onClick={onAddSaleNote} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-adu-surface-hover rounded-[20px] focus:bg-adu-surface-hover focus:text-adu-text">
           <FileText className="w-4 h-4 text-adu-text-secondary" />
           <span>Add sale note</span>
         </DropdownMenuItem>
         
-        <DropdownMenuItem onClick={onAddServiceCharge} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-white/[0.06] rounded-[20px] focus:bg-white/[0.06] focus:text-white">
+        <DropdownMenuItem onClick={onAddServiceCharge} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-adu-surface-hover rounded-[20px] focus:bg-adu-surface-hover focus:text-adu-text">
           <Percent className="w-4 h-4 text-adu-text-secondary" />
           <span>Add service charge</span>
         </DropdownMenuItem>
 
-        <div className="h-[1px] bg-white/[0.06] my-1.5" />
+        <div className="h-[1px] bg-adu-surface-hover my-1.5" />
         
-        <DropdownMenuItem onClick={onSaveAsDraft} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-white/[0.06] rounded-[20px] focus:bg-white/[0.06] focus:text-white">
+        <DropdownMenuItem onClick={onSaveAsDraft} className="flex items-center gap-3 px-2 py-2.5 text-body cursor-pointer hover:bg-adu-surface-hover rounded-[20px] focus:bg-adu-surface-hover focus:text-adu-text">
           <span>Save as draft</span>
         </DropdownMenuItem>
         

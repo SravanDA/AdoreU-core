@@ -13,8 +13,9 @@
  *   3. Instant <300ms  → render immediately, no state
  */
 
-import { useState, useEffect } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { useState, useEffect, useRef } from "react"
+import { gsap } from "gsap"
+import { luxuryDuration, luxuryEase } from "@/lib/motion"
 
 // ─────────────────────────────────────────────
 // MESSAGE REGISTRY
@@ -131,9 +132,20 @@ interface HospitalityOverlayProps {
 
 export function HospitalityLoadingOverlay({ page = "default", greeting = true }: HospitalityOverlayProps) {
   const { message, visible } = usePreparationMessages(page)
-  const [insightIndex] = useState(() => Math.floor(Math.random() * HOSPITALITY_INSIGHTS.length))
+  // Use deterministic initial state for SSR hydration
+  const [insightIndex, setInsightIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [showInsight, setShowInsight] = useState(false)
+
+  const greetingRef = useRef<HTMLParagraphElement>(null)
+  const messageRef = useRef<HTMLParagraphElement>(null)
+  const dotsRef = useRef<HTMLDivElement>(null)
+  const insightRef = useRef<HTMLParagraphElement>(null)
+  const reassureRef = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    setInsightIndex(Math.floor(Math.random() * HOSPITALITY_INSIGHTS.length))
+  }, [])
 
   useEffect(() => {
     const timer = setInterval(() => setElapsed(e => e + 1), 1000)
@@ -144,92 +156,112 @@ export function HospitalityLoadingOverlay({ page = "default", greeting = true }:
     if (elapsed >= 2) setShowInsight(true)
   }, [elapsed])
 
+  useEffect(() => {
+    if (greeting && greetingRef.current) {
+      gsap.fromTo(greetingRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" })
+    }
+  }, [greeting])
+
+  useEffect(() => {
+    if (messageRef.current) {
+      if (visible) {
+        gsap.fromTo(messageRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" })
+      } else {
+        gsap.to(messageRef.current, { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" })
+      }
+    }
+  }, [message, visible])
+
+  useEffect(() => {
+    if (dotsRef.current) {
+      const dots = dotsRef.current.children
+      for (let i = 0; i < dots.length; i++) {
+        gsap.to(dots[i], {
+          opacity: 0.7,
+          duration: 1.1,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: i * 0.45
+        })
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (showInsight && insightRef.current) {
+      gsap.fromTo(insightRef.current, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out" })
+    }
+  }, [showInsight])
+
+  useEffect(() => {
+    if (elapsed >= 4 && reassureRef.current) {
+      gsap.fromTo(reassureRef.current, { opacity: 0 }, { opacity: 1, duration: 0.8 })
+    }
+  }, [elapsed])
+
   return (
     <div
-      className="absolute inset-0 z-50 bg-black flex items-center justify-center"
+      className="absolute inset-0 z-50 bg-adu-background flex items-center justify-center"
       role="status"
       aria-live="polite"
       aria-label="Preparing your workspace"
     >
-      {/* Removed radial vignette to maintain pure flat aesthetic */}
-
       <div className="relative flex flex-col items-center gap-7 max-w-xs text-center px-8">
         {/* Greeting */}
         {greeting && (
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
-            className="text-white text-[22px] font-semibold tracking-tight"
+          <p
+            ref={greetingRef}
+            style={{ opacity: 0 }}
+            className="text-adu-text text-[22px] font-semibold tracking-tight"
           >
             {getGreeting()}
-          </motion.p>
+          </p>
         )}
 
         {/* Rotating preparation message */}
-        <div className="h-6 flex items-center justify-center overflow-hidden w-full">
-          <AnimatePresence mode="wait">
-            {visible && (
-              <motion.p
-                key={message}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-                className="text-white/40 text-[14px] font-normal tracking-wide"
-              >
-                {message}
-              </motion.p>
-            )}
-          </AnimatePresence>
+        <div className="h-6 flex items-center justify-center overflow-hidden w-full relative">
+          <p
+            ref={messageRef}
+            style={{ opacity: 0, position: "absolute" }}
+            className="text-adu-text-muted text-[14px] font-normal tracking-wide"
+          >
+            {message}
+          </p>
         </div>
 
-        {/* Three calm breathing dots — no bounce, pure opacity pulse */}
-        <div className="flex items-center gap-2" aria-hidden="true">
+        {/* Three calm breathing dots */}
+        <div ref={dotsRef} className="flex items-center gap-2" aria-hidden="true">
           {[0, 1, 2].map(i => (
-            <motion.div
+            <div
               key={i}
               className="w-1 h-1 rounded-full bg-[#FFFB56]/25"
-              animate={{ opacity: [0.15, 0.7, 0.15] }}
-              transition={{
-                duration: 2.2,
-                delay: i * 0.45,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
+              style={{ opacity: 0.15 }}
             />
           ))}
         </div>
 
-        {/* Hospitality insight — appears after 2s */}
-        <AnimatePresence>
-          {showInsight && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
-              className="text-white/18 text-[12px] font-normal leading-relaxed tracking-wide"
-            >
-              {HOSPITALITY_INSIGHTS[insightIndex]}
-            </motion.p>
-          )}
-        </AnimatePresence>
+        {/* Hospitality insight */}
+        {showInsight && (
+          <p
+            ref={insightRef}
+            style={{ opacity: 0 }}
+            className="text-adu-text/18 text-[12px] font-normal leading-relaxed tracking-wide"
+          >
+            {HOSPITALITY_INSIGHTS[insightIndex]}
+          </p>
+        )}
 
         {/* Reassurance after 4s */}
-        <AnimatePresence>
-          {elapsed >= 4 && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.8 }}
-              className="text-white/20 text-[11px] tracking-[0.15em] uppercase font-light"
-            >
-              Almost ready.
-            </motion.p>
-          )}
-        </AnimatePresence>
+        {elapsed >= 4 && (
+          <p
+            ref={reassureRef}
+            style={{ opacity: 0 }}
+            className="text-adu-text/20 text-[11px] tracking-[0.15em] uppercase font-light"
+          >
+            Almost ready.
+          </p>
+        )}
       </div>
     </div>
   )
@@ -247,19 +279,22 @@ interface PreparedContentProps {
 }
 
 export function PreparedContent({ children, delay = 0, className }: PreparedContentProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  
+  useEffect(() => {
+    if (ref.current) {
+      gsap.fromTo(ref.current, { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, delay, ease: "power2.out", overwrite: true })
+    }
+  }, [delay])
+
   return (
-    <motion.div
+    <div
+      ref={ref}
       className={className}
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{
-        duration: 0.5,
-        delay,
-        ease: [0.25, 0.1, 0.25, 1],
-      }}
+      style={{ opacity: 0 }}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }
 
@@ -276,6 +311,8 @@ interface InlinePreparationProps {
 
 export function InlinePreparation({ message = "Preparing...", className }: InlinePreparationProps) {
   const [visible, setVisible] = useState(true)
+  const dotsRef = useRef<HTMLDivElement>(null)
+  const msgRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -284,37 +321,51 @@ export function InlinePreparation({ message = "Preparing...", className }: Inlin
     return () => clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    if (dotsRef.current) {
+      const dots = dotsRef.current.children
+      for (let i = 0; i < dots.length; i++) {
+        gsap.to(dots[i], {
+          opacity: 0.7,
+          duration: 0.9,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: i * 0.3
+        })
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (msgRef.current) {
+      if (visible) {
+        gsap.fromTo(msgRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3 })
+      } else {
+        gsap.to(msgRef.current, { opacity: 0, duration: 0.3 })
+      }
+    }
+  }, [visible])
+
   return (
     <div className={`flex items-center gap-3 ${className || ""}`} role="status" aria-label={message}>
-      <div className="flex items-center gap-1" aria-hidden="true">
+      <div ref={dotsRef} className="flex items-center gap-1" aria-hidden="true">
         {[0, 1, 2].map(i => (
-          <motion.div
+          <div
             key={i}
-            className="w-0.5 h-0.5 rounded-full bg-white/30"
-            animate={{ opacity: [0.2, 0.7, 0.2] }}
-            transition={{
-              duration: 1.8,
-              delay: i * 0.3,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
+            className="w-0.5 h-0.5 rounded-full bg-adu-surface0"
+            style={{ opacity: 0.2 }}
           />
         ))}
       </div>
-      <AnimatePresence mode="wait">
-        {visible && (
-          <motion.span
-            key="msg"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="text-[12px] text-white/30 tracking-wide"
-          >
-            {message}
-          </motion.span>
-        )}
-      </AnimatePresence>
+      
+      <span
+        ref={msgRef}
+        style={{ opacity: 0 }}
+        className="text-[12px] text-adu-text/30 tracking-wide transition-opacity duration-300"
+      >
+        {message}
+      </span>
     </div>
   )
 }

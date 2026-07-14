@@ -67,48 +67,60 @@ export async function getCommandCenterData(): Promise<CommandCenterData> {
 
 async function fetchSalesChart(workspaceId: string) {
   const today = new Date()
-  const days: SalesDay[] = []
 
+  // Generate date ranges
+  const dateRanges = []
   for (let i = 6; i >= 0; i--) {
     const date = subDays(today, i)
-    const dayStart = startOfDay(date)
-    const dayEnd = endOfDay(date)
-
-    const [invoices, appointmentCount] = await Promise.all([
-      db.invoice.findMany({
-        where: {
-          workspaceId,
-          createdAt: { gte: dayStart, lte: dayEnd },
-          status: { in: ["paid", "partially_paid", "finalized"] },
-        },
-        include: { payments: true },
-      }),
-      db.appointment.count({
-        where: {
-          workspaceId,
-          startsAt: { gte: dayStart, lte: dayEnd },
-        },
-      }),
-    ])
-
-    let dailySales = 0
-    invoices.forEach((inv) => {
-      inv.payments.forEach((p) => {
-        dailySales += Number(p.amount)
-      })
-    })
-
-    days.push({
-      date: dayStart.toISOString(),
-      label: format(date, "d EEE"),
-      sales: dailySales,
-      appointments: appointmentCount,
+    dateRanges.push({
+      date,
+      dayStart: startOfDay(date),
+      dayEnd: endOfDay(date)
     })
   }
 
+  // Fetch all days in parallel
+  const days = await Promise.all(
+    dateRanges.map(async ({ date, dayStart, dayEnd }) => {
+      const [invoices, appointmentCount] = await Promise.all([
+        db.invoice.findMany({
+          where: {
+            workspaceId,
+            createdAt: { gte: dayStart, lte: dayEnd },
+            status: { in: ["paid", "partially_paid", "finalized"] },
+          },
+          include: { payments: true },
+        }),
+        db.appointment.count({
+          where: {
+            workspaceId,
+            startsAt: { gte: dayStart, lte: dayEnd },
+          },
+        }),
+      ])
+
+      let dailySales = 0
+      invoices.forEach((inv) => {
+        inv.payments.forEach((p) => {
+          dailySales += Number(p.amount)
+        })
+      })
+
+      return {
+        date: format(date, "yyyy-MM-dd"),
+        label: format(date, "EEE"),
+        sales: dailySales,
+        appointments: appointmentCount,
+      }
+    })
+  )
+
+  const totalSales = days.reduce((sum, day) => sum + day.sales, 0)
+  const totalAppointments = days.reduce((sum, day) => sum + day.appointments, 0)
+
   return {
     days,
-    totalSales: days.reduce((s, d) => s + d.sales, 0),
-    totalAppointments: days.reduce((s, d) => s + d.appointments, 0),
+    totalSales,
+    totalAppointments,
   }
 }

@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { Users, DollarSign, Clock, CheckCircle, Search, ChevronDown, X } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+
 import { format, subDays, startOfMonth } from "date-fns"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import {
@@ -80,7 +80,7 @@ export function CommissionView() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-heading text-white">Commissions</h1>
+          <h1 className="text-heading text-adu-text">Commissions</h1>
           <p className="text-caption text-adu-text-secondary mt-1">staff earnings and payroll tracking</p>
         </div>
       </div>
@@ -88,28 +88,28 @@ export function CommissionView() {
       {/* Summary Cards */}
       {totals && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white/[0.02] border border-white/15 p-5">
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">Total Commissions</p>
-            <p className="text-heading text-white"><CurrencyDisplay amount={totals.total} /></p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="bg-white/[0.02] border border-white/15 p-5">
+            <p className="text-heading text-adu-text"><CurrencyDisplay amount={totals.total} /></p>
+          </div>
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">Pending Payout</p>
             <p className="text-heading text-adu-warning"><CurrencyDisplay amount={totals.pending} /></p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white/[0.02] border border-white/15 p-5">
+          </div>
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">Paid Out</p>
             <p className="text-heading text-adu-positive"><CurrencyDisplay amount={totals.paid} /></p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="bg-white/[0.02] border border-white/15 p-5">
+          </div>
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">staffs</p>
-            <p className="text-heading text-white">{totals.staffCount}</p>
-          </motion.div>
+            <p className="text-heading text-adu-text">{totals.staffCount}</p>
+          </div>
         </div>
       )}
 
       {/* Controls */}
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-0 bg-white/[0.03] border border-white/15">
+        <div className="flex items-center gap-0 bg-adu-surface border border-adu-border">
           {([
             { value: "7days", label: "7 days" },
             { value: "30days", label: "30 days" },
@@ -120,8 +120,8 @@ export function CommissionView() {
               key={preset.value}
               onClick={() => setDatePreset(preset.value)}
               className={cn(
-                "px-3 py-2 text-micro font-bold uppercase tracking-widest transition-colors",
-                datePreset === preset.value ? "bg-white/[0.08] text-white" : "text-adu-text-muted hover:text-white"
+                "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+                datePreset === preset.value ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
               )}
             >
               {preset.label}
@@ -129,12 +129,12 @@ export function CommissionView() {
           ))}
         </div>
 
-        <div className="flex items-center gap-0 bg-white/[0.03] border border-white/15">
+        <div className="flex items-center gap-0 bg-adu-surface border border-adu-border">
           <Button
             onClick={() => { setView("staff"); setSelectedStaff(null) }}
             className={cn(
-              "px-3 py-2 text-micro font-bold uppercase tracking-widest transition-colors",
-              view === "staff" ? "bg-white/[0.08] text-white" : "text-adu-text-muted hover:text-white"
+              "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+              view === "staff" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
             )}
           >
             By staff
@@ -142,8 +142,8 @@ export function CommissionView() {
           <Button
             onClick={() => setView("entries")}
             className={cn(
-              "px-3 py-2 text-micro font-bold uppercase tracking-widest transition-colors",
-              view === "entries" ? "bg-white/[0.08] text-white" : "text-adu-text-muted hover:text-white"
+              "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+              view === "entries" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
             )}
           >
             All Entries
@@ -156,7 +156,7 @@ export function CommissionView() {
         {loading ? (
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-20 bg-white/[0.02] animate-pulse" />
+              <div key={i} className="h-20 bg-adu-surface animate-pulse" />
             ))}
           </div>
         ) : view === "staff" ? (
@@ -169,22 +169,22 @@ export function CommissionView() {
           ) : (
             <div className="space-y-3">
               {staffSummaries.map((staff, i) => (
-                <motion.div
+                <div
                   key={staff.staffId}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.03 }}
-                  className="bg-white/[0.02] border border-white/15 p-6 hover:bg-white/[0.03] transition-colors"
+                 
+                 
+                 
+                  className="bg-adu-surface border border-adu-border p-6 hover:bg-adu-surface-hover transition-colors"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h3 className="text-subheading text-white">{staff.staffName}</h3>
+                      <h3 className="text-subheading text-adu-text">{staff.staffName}</h3>
                       <p className="text-micro text-adu-text-muted mt-0.5">
                         {staff.serviceCount} services · {staff.productCount} products
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-heading text-white"><CurrencyDisplay amount={staff.totalEarned} /></p>
+                      <p className="text-heading text-adu-text"><CurrencyDisplay amount={staff.totalEarned} /></p>
                       <p className="text-micro text-adu-text-muted">Total earned</p>
                     </div>
                   </div>
@@ -212,21 +212,21 @@ export function CommissionView() {
                     <div className="ml-auto flex items-center gap-2">
                       <Button
                         onClick={() => { setSelectedStaff(staff.staffId); setView("entries") }}
-                        className="text-micro font-bold uppercase tracking-widest text-adu-text-secondary hover:text-white transition-colors px-3 py-1.5 border border-white/15"
+                        className="text-micro font-semibold uppercase tracking-widest text-adu-text-secondary hover:text-adu-text transition-colors px-3 py-1.5 border border-adu-border"
                       >
                         View Details
                       </Button>
                       {staff.pendingAmount > 0 && (
                         <Button
                           onClick={() => handleMarkPaid(staff.staffId)}
-                          className="text-micro font-bold uppercase tracking-widest text-adu-positive hover:text-white transition-colors px-3 py-1.5 bg-adu-positive-muted"
+                          className="text-micro font-semibold uppercase tracking-widest text-adu-positive hover:text-adu-text transition-colors px-3 py-1.5 bg-adu-positive-muted"
                         >
                           Mark All Paid
                         </Button>
                       )}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           )
@@ -241,64 +241,64 @@ export function CommissionView() {
               {selectedStaff && (
                 <div className="flex items-center gap-2 mb-4">
                   <span className="text-micro text-adu-text-muted">Filtered by:</span>
-                  <span className="text-micro text-white bg-white/[0.06] px-2 py-1">
+                  <span className="text-micro text-adu-text bg-adu-surface-hover px-2 py-1">
                     {entries[0]?.staffName}
                   </span>
                   <Button
                     onClick={() => setSelectedStaff(null)}
-                    className="text-adu-text-muted hover:text-white"
+                    className="text-adu-text-muted hover:text-adu-text"
                   >
                     <X className="w-3.5 h-3.5" />
                   </Button>
                 </div>
               )}
-              <div className="overflow-hidden border border-white/10 rounded-[20px] bg-transparent">
+              <div className="overflow-hidden border border-adu-border rounded-[20px] bg-transparent">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/[0.02]">
-                    <th className="text-left px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">Date</th>
-                    <th className="text-left px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">staff</th>
-                    <th className="text-left px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-white/10 last:border-r-0">Item</th>
-                    <th className="text-left px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-white/10 last:border-r-0">Invoice</th>
-                    <th className="text-center px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">Status</th>
-                    <th className="text-right px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">Amount</th>
+                  <tr className="border-b border-adu-border bg-adu-surface">
+                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Date</th>
+                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">staff</th>
+                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-adu-border last:border-r-0">Item</th>
+                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-adu-border last:border-r-0">Invoice</th>
+                    <th className="text-center px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Status</th>
+                    <th className="text-right px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   {entries.map((entry, i) => (
-                    <motion.tr
+                    <tr
                       key={entry.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: i * 0.015 }}
-                      className="border-b border-white/10 last:border-b-0 hover:bg-white/[0.02] transition-colors"
+                     
+                     
+                     
+                      className="border-b border-adu-border last:border-b-0 hover:bg-adu-surface-hover transition-colors"
                     >
-                      <td className="px-5 py-4 border-r border-white/10 last:border-r-0">
-                        <span className="text-caption text-white">{format(new Date(entry.createdAt), "dd MMM yyyy")}</span>
+                      <td className="px-5 py-4 border-r border-adu-border last:border-r-0">
+                        <span className="text-caption text-adu-text">{format(new Date(entry.createdAt), "dd MMM yyyy")}</span>
                       </td>
-                      <td className="px-5 py-4 border-r border-white/10 last:border-r-0">
-                        <span className="text-caption text-white">{entry.staffName}</span>
+                      <td className="px-5 py-4 border-r border-adu-border last:border-r-0">
+                        <span className="text-caption text-adu-text">{entry.staffName}</span>
                       </td>
-                      <td className="px-5 py-4 hidden md:table-cell border-r border-white/10 last:border-r-0">
+                      <td className="px-5 py-4 hidden md:table-cell border-r border-adu-border last:border-r-0">
                         <span className="text-caption text-adu-text-secondary">{entry.itemName || "-"}</span>
                       </td>
-                      <td className="px-5 py-4 hidden md:table-cell border-r border-white/10 last:border-r-0">
+                      <td className="px-5 py-4 hidden md:table-cell border-r border-adu-border last:border-r-0">
                         <span className="text-caption text-adu-text-secondary font-mono">{entry.invoiceNumber || "-"}</span>
                       </td>
-                      <td className="px-5 py-4 text-center border-r border-white/10 last:border-r-0">
+                      <td className="px-5 py-4 text-center border-r border-adu-border last:border-r-0">
                         <span className={cn(
-                          "inline-flex items-center px-2 py-0.5 text-micro font-bold uppercase tracking-widest",
+                          "inline-flex items-center px-2 py-0.5 text-micro font-semibold uppercase tracking-widest",
                           entry.status === "paid" ? "bg-adu-positive-muted text-adu-positive" :
                           entry.status === "pending" ? "bg-adu-warning-muted text-adu-warning" :
-                          "bg-white/[0.04] text-adu-text-muted"
+                          "bg-adu-surface text-adu-text-muted"
                         )}>
                           {entry.status}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-right border-r border-white/10 last:border-r-0">
-                        <span className="text-caption font-medium text-white"><CurrencyDisplay amount={entry.amount} /></span>
+                      <td className="px-5 py-4 text-right border-r border-adu-border last:border-r-0">
+                        <span className="text-caption font-medium text-adu-text"><CurrencyDisplay amount={entry.amount} /></span>
                       </td>
-                    </motion.tr>
+                    </tr>
                   ))}
                 </tbody>
               </table>

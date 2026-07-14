@@ -64,18 +64,9 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
   }, [open])
 
   const handleSave = async () => {
-    if (!name.trim()) {
-      toast.error("Service name is required")
-      return
-    }
-    if (!price || isNaN(Number(price))) {
-      toast.error("Valid price is required")
-      return
-    }
-    if (!durationMinutes || isNaN(Number(durationMinutes))) {
-      toast.error("Valid duration is required")
-      return
-    }
+    if (!name.trim()) return
+    if (!price || isNaN(Number(price))) return
+    if (!durationMinutes || isNaN(Number(durationMinutes))) return
 
     setSaving(true)
     const res = await createServiceAction({
@@ -104,15 +95,15 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="bg-adu-background border-l border-white/15 text-white sm:max-w-md w-[400px] flex flex-col p-0">
-        <div className="p-6 pb-4 border-b border-white/15">
-          <SheetTitle className="text-lg font-semibold text-white">Add New Service</SheetTitle>
+      <SheetContent side="right" className="bg-adu-background text-adu-text sm:max-w-md w-[400px] flex flex-col p-0">
+        <div className="p-6 pb-4 border-b border-adu-border">
+          <SheetTitle className="text-lg font-semibold text-adu-text">Add New Service</SheetTitle>
         </div>
         
         <div className="flex-1 overflow-y-auto">
           <Tabs defaultValue="basic" className="w-full h-full flex flex-col">
             <div className="px-6 pt-4">
-              <TabsList className="grid w-full grid-cols-3 bg-white/[0.04]">
+              <TabsList className="grid w-full grid-cols-3 bg-adu-surface">
                 <TabsTrigger value="basic">Basic</TabsTrigger>
                 <TabsTrigger value="pricing">Pricing</TabsTrigger>
                 <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -122,12 +113,12 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
             <TabsContent value="basic" className="p-6 space-y-4 outline-none">
               <div className="space-y-1">
                 <Label className="text-xs text-adu-text-muted">Service Name *</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Women's Haircut" className="bg-white/[0.04] border-white/15" />
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Women's Haircut" className="bg-adu-surface border-adu-border" />
               </div>
               <div className="space-y-1">
                 <Label className="text-xs text-adu-text-muted">Category</Label>
                 <Select value={categoryId} onValueChange={(val: any) => setCategoryId(val)}>
-                  <SelectTrigger className="bg-white/[0.04] border-white/15">
+                  <SelectTrigger className="bg-adu-surface border-adu-border">
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -141,7 +132,7 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
               <div className="space-y-1">
                 <Label className="text-xs text-adu-text-muted">Available For</Label>
                 <Select value={availableFor} onValueChange={(val: any) => setAvailableFor(val)}>
-                  <SelectTrigger className="bg-white/[0.04] border-white/15">
+                  <SelectTrigger className="bg-adu-surface border-adu-border">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -153,7 +144,7 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
               </div>
               <div className="space-y-1">
                 <Label className="text-xs text-adu-text-muted">Description</Label>
-                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} className="bg-white/[0.04] border-white/15 resize-none h-24" />
+                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} className="bg-adu-surface border-adu-border resize-none h-24" />
               </div>
             </TabsContent>
 
@@ -161,7 +152,7 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
               <div className="space-y-1">
                 <Label className="text-xs text-adu-text-muted">Pricing Type</Label>
                 <Select value={priceType} onValueChange={(val: any) => setPriceType(val)}>
-                  <SelectTrigger className="bg-white/[0.04] border-white/15">
+                  <SelectTrigger className="bg-adu-surface border-adu-border">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -173,19 +164,19 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
               </div>
               <div className="space-y-1">
                 <Label className="text-xs text-adu-text-muted">Price *</Label>
-                <Input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0.00" className="bg-white/[0.04] border-white/15" />
+                <Input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0.00" className="bg-adu-surface border-adu-border" />
               </div>
               
-              <div className="pt-4 border-t border-white/15 space-y-4">
+              <div className="pt-4 border-t border-adu-border space-y-4">
                 <div className="space-y-1">
                   <Label className="text-xs text-adu-text-muted">Duration (Minutes) *</Label>
-                  <Input type="number" step="5" value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} className="bg-white/[0.04] border-white/15" />
+                  <Input type="number" step="5" value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} className="bg-adu-surface border-adu-border" />
                 </div>
                 
                 <div className="space-y-1">
                   <Label className="text-xs text-adu-text-muted">Extra Time Type</Label>
                   <Select value={extraTimeType} onValueChange={(val: any) => setExtraTimeType(val)}>
-                    <SelectTrigger className="bg-white/[0.04] border-white/15">
+                    <SelectTrigger className="bg-adu-surface border-adu-border">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -199,35 +190,35 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
                 {extraTimeType !== "none" && (
                   <div className="space-y-1">
                     <Label className="text-xs text-adu-text-muted">Extra Time (Minutes)</Label>
-                    <Input type="number" step="5" value={extraTimeMinutes} onChange={(e) => setExtraTimeMinutes(e.target.value)} className="bg-white/[0.04] border-white/15" />
+                    <Input type="number" step="5" value={extraTimeMinutes} onChange={(e) => setExtraTimeMinutes(e.target.value)} className="bg-adu-surface border-adu-border" />
                   </div>
                 )}
               </div>
             </TabsContent>
 
             <TabsContent value="settings" className="p-6 space-y-4 outline-none">
-              <div className="flex items-center justify-between p-3 border border-white/15 rounded-[20px] bg-white/[0.02]">
+              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[20px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Online Appointment</Label>
                   <p className="text-xs text-adu-text-muted">Allow customers to schedule this online</p>                </div>
-                <input type="checkbox" checked={onlineBookingEnabled} onChange={(e) => setOnlineBookingEnabled(e.target.checked)} className="h-4 w-4 rounded border-white/[0.16] bg-black/50 accent-white" />
+                <input type="checkbox" checked={onlineBookingEnabled} onChange={(e) => setOnlineBookingEnabled(e.target.checked)} className="h-4 w-4 rounded border-adu-border bg-adu-background/50 accent-white" />
               </div>
-              <div className="flex items-center justify-between p-3 border border-white/15 rounded-[20px] bg-white/[0.02]">
+              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[20px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Commission Enabled</Label>
                   <p className="text-xs text-adu-text-muted">Team Member earns commission on this service</p>
                 </div>
-                <input type="checkbox" checked={commissionEnabled} onChange={(e) => setCommissionEnabled(e.target.checked)} className="h-4 w-4 rounded border-white/[0.16] bg-black/50 accent-white" />
+                <input type="checkbox" checked={commissionEnabled} onChange={(e) => setCommissionEnabled(e.target.checked)} className="h-4 w-4 rounded border-adu-border bg-adu-background/50 accent-white" />
               </div>
             </TabsContent>
           </Tabs>
         </div>
         
-        <div className="p-6 border-t border-white/15 flex justify-end gap-3 bg-adu-background">
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="border-white/15 text-white hover:bg-white/[0.04]">
+        <div className="p-6 border-t border-adu-border flex justify-end gap-3 bg-adu-background">
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="border-adu-border text-adu-text hover:bg-adu-surface-hover">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving || !name.trim() || !price || isNaN(Number(price)) || !durationMinutes || isNaN(Number(durationMinutes))} className="bg-white hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"> {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          <Button onClick={handleSave} disabled={saving || !name.trim() || !price || isNaN(Number(price)) || !durationMinutes || isNaN(Number(durationMinutes))} className="hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"> {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             {saving ? "Saving..." : "Save Service"}
           </Button>
         </div>

@@ -5,12 +5,12 @@ test.describe("Appointment Booking", () => {
     // Go to schedule view
     await page.goto("/calendar")
 
-    // The top bar should have the "New Actions" button
-    const newActionsBtn = page.getByRole('button', { name: 'New Actions' })
-    await expect(newActionsBtn).toBeVisible()
-    await newActionsBtn.click()
+    // The top bar should have the Quick Actions plus button
+    const quickActionsBtn = page.getByRole('button', { name: 'Quick Actions' })
+    await expect(quickActionsBtn).toBeVisible()
+    await quickActionsBtn.click()
     
-    const newAppointmentBtn = page.getByRole('menuitem', { name: /New Appointment/i })
+    const newAppointmentBtn = page.getByRole('menuitem', { name: /Appointment/i }).first()
     await newAppointmentBtn.click()
 
     // The booking sheet should open

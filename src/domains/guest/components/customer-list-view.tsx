@@ -39,7 +39,6 @@ export function CustomerListView() {
   const [addDialogOpen, setAddDialogOpen] = useState(false)
   const [editId, setEditId] = useState<string | undefined>(undefined)
   const [activeTab, setActiveTab] = useState("clients-list")
-  const [showBanner, setShowBanner] = useState(true)
   const [debouncedSearch, setDebouncedSearch] = useState("")
 
   useEffect(() => {
@@ -61,6 +60,27 @@ export function CustomerListView() {
     loadData()
   }, [loadData])
 
+  const handleExportCsv = () => {
+    const headers = ["Client Name", "Email", "Mobile Number", "Sales", "Created At"]
+    const rows = customers.map(c => [
+      c.fullName,
+      c.email || "",
+      c.phone || "",
+      c.lifetimeValue?.toString() || "0",
+      format(new Date(c.createdAt), "dd MMM yyyy")
+    ])
+    const csvContent = [headers.join(","), ...rows.map(e => e.join(","))].join("\n")
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement("a")
+    const url = URL.createObjectURL(blob)
+    link.setAttribute("href", url)
+    link.setAttribute("download", `clients_export_${format(new Date(), "yyyy-MM-dd")}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
   const columns: DataTableColumn<CustomerSummary>[] = [
     {
       id: "name",
@@ -70,7 +90,7 @@ export function CustomerListView() {
       cell: (row) => (
         <div 
           className="flex items-center gap-4 py-1.5 cursor-pointer group"
-          onClick={() => setEditId(row.id)}
+          onClick={() => router.push('/customers/' + row.id)}
         >
           <Avatar className="w-10 h-10 ring-1 ring-white/10 group-hover:ring-white/20 transition-all">
             <AvatarFallback className="bg-[#5C45FD]/10 text-[#8271FF] text-sm font-semibold">
@@ -78,8 +98,8 @@ export function CustomerListView() {
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-white/90 group-hover:text-white transition-colors">{row.fullName}</span>
-            <span className="text-xs text-white/40 mt-0.5">{row.email || "-"}</span>
+            <span className="text-sm font-medium text-adu-text group-hover:text-adu-text transition-colors">{row.fullName}</span>
+            <span className="text-xs text-adu-text-muted mt-0.5">{row.email || "-"}</span>
           </div>
         </div>
       ),
@@ -89,14 +109,14 @@ export function CustomerListView() {
       header: "Mobile number",
       sortable: true,
       accessorKey: "phone",
-      cell: (row) => <span className="text-sm text-white/60 tabular-nums">{row.phone || "-"}</span>,
+      cell: (row) => <span className="text-sm text-adu-text-secondary tabular-nums">{row.phone || "-"}</span>,
     },
     {
       id: "reviews",
       header: "Reviews",
       sortable: false,
       accessorKey: "id",
-      cell: () => <span className="text-sm text-white/40">-</span>,
+      cell: () => <span className="text-sm text-adu-text-muted">-</span>,
     },
     {
       id: "sales",
@@ -104,7 +124,7 @@ export function CustomerListView() {
       sortable: true,
       accessorKey: "lifetimeValue",
       cell: (row) => (
-        <span className="text-sm text-white/80 tabular-nums tracking-tight font-medium">
+        <span className="text-sm text-adu-text tabular-nums tracking-tight font-medium">
           <CurrencyDisplay amount={row.lifetimeValue} />
         </span>
       ),
@@ -114,15 +134,15 @@ export function CustomerListView() {
       header: "Created at",
       sortable: true,
       accessorKey: "createdAt",
-      cell: (row) => <span className="text-sm text-white/50">{format(new Date(row.createdAt), "dd MMM yyyy")}</span>,
+      cell: (row) => <span className="text-sm text-adu-text-secondary">{format(new Date(row.createdAt), "dd MMM yyyy")}</span>,
     },
   ]
 
   return (
-    <div className="flex h-full bg-black">
+    <div className="flex h-full bg-adu-background">
       {/* Sub Navigation Sidebar */}
-      <div className="w-[240px] shrink-0 border-r border-white/10 bg-black pt-6 px-3 flex flex-col gap-4">
-        <h2 className="text-[20px] font-bold text-white px-3 tracking-tight">Clients</h2>
+      <div className="w-[240px] shrink-0 border-r border-adu-border bg-adu-background pt-6 px-3 flex flex-col gap-4">
+        <h2 className="text-[20px] font-semibold text-adu-text px-3 tracking-tight">Clients</h2>
         <nav className="space-y-0.5">
           {SUB_NAV.map(item => (
             <Button
@@ -131,8 +151,8 @@ export function CustomerListView() {
               onClick={() => setActiveTab(item.id)}
               className={`w-full justify-start px-3 py-2 h-auto rounded-lg text-[15px] font-medium transition-colors border-none ${
                 activeTab === item.id 
-                  ? "text-white bg-white/[0.08] hover:bg-white/[0.08]" 
-                  : "text-white/50 hover:text-white hover:bg-white/[0.04]"
+                  ? "text-adu-text bg-adu-surface-hover hover:bg-adu-surface-hover" 
+                  : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover"
               }`}
             >
               {item.label}
@@ -150,36 +170,42 @@ export function CustomerListView() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <div className="flex items-center gap-4 mb-2">
-                  <h1 className="text-3xl font-light text-white tracking-tight">Clients list</h1>
-                  <div className="bg-white/10 text-white/80 text-xs font-semibold px-2.5 py-1 rounded-full border border-white/5">
+                  <h1 className="text-3xl font-light text-adu-text tracking-tight">Clients list</h1>
+                  <div className="bg-adu-surface0 text-adu-text text-xs font-semibold px-2.5 py-1 rounded-full border border-adu-border">
                     {total}
                   </div>
                 </div>
-                <p className="text-sm text-white/40 font-light">
-                  View, add, edit and delete your client's details. <a href="#" className="text-white hover:underline underline-offset-4 ml-1">Learn more</a>
+                <p className="text-sm text-adu-text-muted font-light">
+                  View, add, edit and delete your client's details. <a href="#" className="text-adu-text hover:underline underline-offset-4 ml-1">Learn more</a>
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={
-                      <Button variant="outline" className="h-11 px-5 rounded-full border-white/10 bg-white/[0.02] hover:bg-white/[0.06] hover:text-white transition-colors text-sm font-medium gap-2" />
+                      <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-adu-text transition-colors font-medium gap-2" />
                     }
                   >
                     Options
                     <ChevronDown className="w-4 h-4 opacity-50" />
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="bg-[#121212] border border-white/10 text-white rounded-[20px] shadow-2xl w-48 p-2">
-                    <DropdownMenuItem className="px-3 py-2.5 text-sm cursor-pointer rounded-xl hover:bg-white/10 transition-colors">
+                  <DropdownMenuContent align="end" className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] shadow-2xl w-48 p-2">
+                    <DropdownMenuItem onClick={handleExportCsv} className="px-3 py-2.5 text-sm cursor-pointer rounded-xl hover:bg-adu-surface-hover transition-colors">
                       Export CSV
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="px-3 py-2.5 text-sm cursor-pointer rounded-xl hover:bg-white/10 transition-colors">
+                    <DropdownMenuItem onClick={() => {
+                      // Excel export just triggers CSV for now since CSV opens in Excel
+                      handleExportCsv()
+                    }} className="px-3 py-2.5 text-sm cursor-pointer rounded-xl hover:bg-adu-surface-hover transition-colors">
                       Export Excel
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-adu-text transition-colors font-medium gap-2">
+                  Import
+                </Button>
                 <Button 
-                  className="h-11 px-7 rounded-full bg-white hover:bg-gray-200 text-black text-sm tracking-wide font-bold shadow-lg active:scale-95 transition-all" 
+                  className="hover:bg-gray-200 text-adu-text-inverse tracking-wide font-semibold shadow-lg active:scale-95 transition-all" 
                   onClick={() => setAddDialogOpen(true)} 
                 > 
                   Add 
@@ -187,43 +213,27 @@ export function CustomerListView() {
               </div> 
             </div> 
             
-            {/* Gradient Banner */} 
-            {showBanner && ( 
-              <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#5C45FD]/10 to-transparent border border-[#5C45FD]/20 p-8 mb-8 flex flex-col justify-center min-h-[140px] shadow-[0_0_40px_rgba(92,69,253,0.05)]"> 
-                <div className="absolute inset-0 bg-[url('/noise.png')] opacity-10 mix-blend-overlay pointer-events-none" />
-                <Button onClick={() => setShowBanner(false)} className="absolute top-5 right-5 text-white/40 hover:text-white hover:bg-white/10 rounded-full w-8 h-8 p-0 flex items-center justify-center z-10 transition-colors"> <X className="w-4 h-4" />
-                </Button>
-                <div className="relative z-10 max-w-xl">
-                  <h3 className="text-xl font-medium text-white mb-2">Import your client list</h3>
-                  <p className="text-sm text-white/50 mb-6 font-light leading-relaxed">Takes a few minutes and prevents new client fees for existing clients who book online.</p>
-                  <div className="flex items-center gap-5">
-                    <Button variant="outline" className="rounded-full bg-[#5C45FD] hover:bg-[#5C45FD]/90 text-white border-none h-11 px-7 font-semibold text-sm shadow-[0_0_20px_rgba(92,69,253,0.3)] transition-all"> Start import </Button> 
-                    <a href="#" className="text-sm text-white/60 font-medium hover:text-white hover:underline underline-offset-4 transition-colors">Learn more</a> 
-                  </div> 
-                </div> 
-              </div> 
-            )} 
             
             {/* Toolbar */} 
             <div className="flex items-center justify-between mb-6"> 
               <div className="flex items-center gap-3"> 
                 <div className="relative w-[320px]"> 
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text/30" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by name, email or phone..."
-                    className="w-full h-11 pl-10 pr-4 rounded-full bg-white/[0.02] border border-white/10 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/30 focus:bg-white/[0.04] transition-all"
+                    className="w-full h-11 pl-10 pr-4 rounded-full bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text/30 outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all"
                   />
                 </div>
-                <Button variant="outline" className="h-11 px-5 rounded-full border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-white/70 hover:text-white font-medium text-sm gap-2 transition-colors"> 
+                <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text font-medium gap-2 transition-colors"> 
                   <Settings2 className="w-4 h-4 opacity-50" />
                   Filters
                 </Button>
               </div>
               
-              <Button variant="outline" className="h-11 px-5 rounded-full border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-white/70 hover:text-white font-medium text-sm gap-2 transition-colors"> 
+              <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text font-medium gap-2 transition-colors"> 
                 Created at (newest first) 
                 <ArrowDownUp className="w-3.5 h-3.5 opacity-50" />
               </Button>
@@ -255,7 +265,7 @@ export function CustomerListView() {
             </div>
             
             <div className="text-center text-caption text-gray-400 mt-6">
-              Viewing <span className="font-medium text-white">1 - {customers.length}</span> of <span className="font-medium text-white">{total}</span> results
+              Viewing <span className="font-medium text-adu-text">1 - {customers.length}</span> of <span className="font-medium text-adu-text">{total}</span> results
             </div>
           </>
         )}
@@ -265,8 +275,8 @@ export function CustomerListView() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-[28px] font-bold text-white tracking-tight">Client segments</h1>
-                  <div className="bg-black text-white text-caption2 font-medium px-2 py-0.5 rounded-full border border-white/15">
+                  <h1 className="text-[28px] font-semibold text-adu-text tracking-tight">Client segments</h1>
+                  <div className="bg-adu-background text-adu-text text-caption2 font-medium px-2 py-0.5 rounded-full border border-adu-border">
                     11
                   </div>
                 </div>
@@ -275,14 +285,14 @@ export function CustomerListView() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <Button variant="outline" className="h-10 px-4 rounded-full border-white/20 bg-transparent hover:bg-white/10 text-body font-medium gap-2"> Options <ChevronDown className="w-4 h-4 opacity-70" />
+                <Button variant="outline" className="border-adu-border bg-transparent hover:bg-adu-surface-hover text-body font-medium gap-2"> Options <ChevronDown className="w-4 h-4 opacity-70" />
                 </Button>
                 <Button 
-                  className="h-10 px-6 rounded-full bg-white hover:bg-gray-200 text-body font-semibold" > Add </Button> </div> </div> <div className="flex items-center justify-between mb-6"> <div className="flex items-center gap-4"> <Button className="text-body font-bold bg-white/10 px-4 py-1.5 rounded-full">Standard</Button> <Button className="text-body font-medium hover:">Custom</Button> </div> <div className="relative w-[240px]"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  className="hover:bg-gray-200 text-body font-semibold" > Add </Button> </div> </div> <div className="flex items-center justify-between mb-6"> <div className="flex items-center gap-4"> <Button className="text-body font-semibold bg-adu-surface0">Standard</Button> <Button className="text-body font-medium hover:">Custom</Button> </div> <div className="relative w-[240px]"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by name"
-                  className="w-full h-10 pl-9 pr-3 rounded-full bg-transparent border border-white/[0.15] text-body text-white placeholder:text-gray-500 outline-none focus:border-white/[0.3]"
+                  className="w-full h-10 pl-9 pr-3 rounded-full bg-transparent border border-adu-border text-body text-adu-text placeholder:text-gray-500 outline-none focus:border-adu-border"
                 />
               </div>
             </div>
@@ -298,17 +308,17 @@ export function CustomerListView() {
                 <div key={i} className="flex items-center justify-between p-4 rounded-[24px] border border-adu-border bg-adu-surface hover:bg-adu-surface-hover transition-colors cursor-pointer">
                   <div className="flex items-center gap-4">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${seg.color}`}>
-                      <div className="w-5 h-5 bg-white/20 rounded-full" />
+                      <div className="w-5 h-5 bg-adu-surface0 rounded-full" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-subheading font-bold text-white">{seg.name}</span>
-                        <span className="text-micro font-bold text-white bg-white/10 px-2 py-0.5 rounded-full">{seg.count}</span>
+                        <span className="text-subheading font-semibold text-adu-text">{seg.name}</span>
+                        <span className="text-micro font-semibold text-adu-text bg-adu-surface0 px-2 py-0.5 rounded-full">{seg.count}</span>
                       </div>
                       <span className="text-caption text-gray-400 mt-0.5 block">{seg.desc}</span>
                     </div>
                   </div>
-                  <Button variant="outline" className="h-9 px-3 rounded-full border-white/20 bg-transparent hover:bg-white/10 text-caption font-medium gap-1"> Actions <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                  <Button variant="outline" className="border-adu-border bg-transparent hover:bg-adu-surface-hover text-caption font-medium gap-1"> Actions <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                   </Button>
                 </div>
               ))}

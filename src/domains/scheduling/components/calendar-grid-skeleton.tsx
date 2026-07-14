@@ -17,26 +17,26 @@ export function ScheduleGridSkeleton({ columnCount = 4, colWidth = "240px" }: Sc
   return (
     <div className="relative w-full h-full overflow-hidden bg-adu-background flex flex-col">
       <div className="absolute inset-0 flex items-center justify-center z-50">
-        <p className="text-body text-white/50 tracking-widest uppercase font-bold animate-pulse">
+        <p className="text-body text-adu-text-secondary tracking-widest uppercase font-semibold animate-pulse">
           Preparing the floor...
         </p>
       </div>
       {/* Column headers matching schedule-view exactly */}
-      <div className="flex items-center sticky top-0 z-30 bg-adu-background py-5 border-b border-white/15" style={{ paddingLeft: `${TIME_COL_WIDTH}px` }}>
+      <div className="flex items-center sticky top-0 z-30 bg-adu-background py-5 border-b border-adu-border" style={{ paddingLeft: `${TIME_COL_WIDTH}px` }}>
         {/* Top-left corner spacer */}
-        <div className="absolute top-0 left-0 bottom-0 bg-adu-background z-40 border-b border-white/15" style={{ width: `${TIME_COL_WIDTH}px` }} />
+        <div className="absolute top-0 left-0 bottom-0 bg-adu-background z-40 border-b border-adu-border" style={{ width: `${TIME_COL_WIDTH}px` }} />
         
         {staffCols.map((s) => (
           <div key={s} style={{ width: colWidth }} className="flex flex-col items-center justify-center gap-2.5">
             {/* Avatar outline */}
-            <div className="w-10 h-10 rounded-full border border-white/15 bg-adu-background adu-shimmer" />
+            <div className="w-10 h-10 rounded-full border border-adu-border bg-adu-background adu-shimmer" />
             
             {/* Name/Status outline */}
             <div className="flex items-center justify-center gap-1.5 h-[14px]">
               {/* Status dot outline */}
-              <div className="w-1.5 h-1.5 rounded-[20px] border border-white/15 bg-adu-background adu-shimmer" />
+              <div className="w-1.5 h-1.5 rounded-[20px] border border-adu-border bg-adu-background adu-shimmer" />
               {/* Name text outline */}
-              <div className="w-16 h-2.5 border border-white/15 bg-adu-background adu-shimmer rounded-[20px]" />
+              <div className="w-16 h-2.5 border border-adu-border bg-adu-background adu-shimmer rounded-[20px]" />
             </div>
           </div>
         ))}
@@ -50,11 +50,11 @@ export function ScheduleGridSkeleton({ columnCount = 4, colWidth = "240px" }: Sc
             <div className="flex h-full w-full">
               {/* Sticky time column matching schedule-view */}
               <div className="flex items-start justify-end pr-3 pt-0.5 sticky left-0 bg-adu-background z-20 pointer-events-auto" style={{ width: `${TIME_COL_WIDTH}px` }}>
-                <span className="text-micro text-white/20 font-medium">
+                <span className="text-micro text-adu-text/20 font-medium">
                   {hour > 12 ? `${hour - 12} PM` : hour === 12 ? "12 PM" : `${hour} AM`}
                 </span>
               </div>
-              <div className="flex-1 border-t border-white/15" />
+              <div className="flex-1 border-t border-adu-border" />
             </div>
           </div>
         ))}
@@ -63,7 +63,7 @@ export function ScheduleGridSkeleton({ columnCount = 4, colWidth = "240px" }: Sc
         {staffCols.map((_, i) => i > 0 && (
           <div
             key={`sep-${i}`}
-            className="absolute top-0 bottom-0 w-px bg-white/[0.03]"
+            className="absolute top-0 bottom-0 w-px bg-adu-surface"
             style={{ left: `calc(${TIME_COL_WIDTH}px + ${colWidth} * ${i})` }}
           />
         ))}
@@ -73,7 +73,7 @@ export function ScheduleGridSkeleton({ columnCount = 4, colWidth = "240px" }: Sc
           <div key={`appt-${colIdx}`}>
             {/* Fake 1-hour appointment block outline */}
             <div 
-              className="absolute border border-white/15 bg-adu-background adu-shimmer rounded-[20px] mx-[2px]"
+              className="absolute border border-adu-border bg-adu-background adu-shimmer rounded-[20px] mx-[2px]"
               style={{
                 top: `${((colIdx % 3) + 1) * HOUR_HEIGHT}px`, // Staggered tops
                 height: `${HOUR_HEIGHT - 4}px`, // 1 hour duration

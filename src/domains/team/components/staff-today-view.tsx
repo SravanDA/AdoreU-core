@@ -50,7 +50,7 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
   if (loading) {
     return (
       <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-12 flex items-center justify-center min-h-[500px]">
-        <RefreshCw className="w-6 h-6 text-white/20 animate-spin" />
+        <RefreshCw className="w-6 h-6 text-adu-text/20 animate-spin" />
       </div>
     )
   }
@@ -58,8 +58,8 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
   if (!staff) {
     return (
       <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-12 flex flex-col items-center justify-center min-h-[500px]">
-        <AlertCircle className="w-8 h-8 text-white/40 mb-4" />
-        <p className="text-white/60">Staff member not found.</p>
+        <AlertCircle className="w-8 h-8 text-adu-text-muted mb-4" />
+        <p className="text-adu-text-secondary">Staff member not found.</p>
       </div>
     )
   }
@@ -78,9 +78,9 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
     <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-12">
       <div className="mb-10 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-adu-text tracking-tight flex items-center gap-2">
             My Day
-            <span className="text-caption font-medium text-white/40 uppercase tracking-widest ml-4 px-3 py-1 rounded-[20px] bg-white/[0.03] border border-white/[0.05]">
+            <span className="text-caption font-medium text-adu-text-muted uppercase tracking-widest ml-4 px-3 py-1 rounded-[20px] bg-adu-surface border border-adu-border">
               {format(currentTime, "EEEE, MMMM d")}
             </span>
           </h1>
@@ -94,37 +94,37 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
           
           {/* NEXT UP ENGINE */}
           {nextUp ? (
-            <div className="bg-[#121212] border border-indigo-500/20 rounded-[24px] overflow-hidden relative shadow-[0_0_40px_rgba(99,102,241,0.05)]">
+            <div className="bg-adu-surface border border-indigo-500/20 rounded-[24px] overflow-hidden relative shadow-[0_0_40px_rgba(99,102,241,0.05)]">
               <div className="absolute top-0 left-0 w-full h-1 bg-indigo-500" />
               
               <div className="p-8">
                 <div className="flex items-center gap-2 mb-6">
                   <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                  <h2 className="text-micro font-bold text-slate-100 uppercase tracking-widest">Next Up • {format(new Date(nextUp.startsAt), "h:mm a")}</h2>
+                  <h2 className="text-micro font-semibold text-slate-100 uppercase tracking-widest">Next Up • {format(new Date(nextUp.startsAt), "h:mm a")}</h2>
                 </div>
 
                 <div className="flex items-start gap-5 mb-8">
-                  <Avatar className="w-16 h-16 rounded-[20px] border border-white/10">
+                  <Avatar className="w-16 h-16 rounded-[20px] border border-adu-border">
                     <AvatarImage src={nextUp.customer?.avatarUrl} />
-                    <AvatarFallback className="bg-[#2D2A4A] text-indigo-300 text-xl font-bold">
+                    <AvatarFallback className="bg-[#2D2A4A] text-indigo-300 text-xl font-semibold">
                       {nextUp.customer?.fullName ? nextUp.customer.fullName.substring(0, 2).toUpperCase() : "WI"}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="text-2xl font-semibold text-white tracking-tight mb-1">{nextUp.customer?.fullName || "Walk-in"}</h3>
+                    <h3 className="text-2xl font-semibold text-adu-text tracking-tight mb-1">{nextUp.customer?.fullName || "Walk-in"}</h3>
                     <div className="flex flex-wrap items-center gap-2 mb-3">
                       {nextUp.customer?.isVip && (
-                        <span className="inline-flex items-center gap-1 text-micro font-bold text-amber-300 uppercase tracking-wider px-2 py-0.5 rounded-[20px] bg-amber-400/10 border border-amber-400/20">
+                        <span className="inline-flex items-center gap-1 text-micro font-semibold text-amber-300 uppercase tracking-wider px-2 py-0.5 rounded-[20px] bg-amber-400/10 border border-amber-400/20">
                           <Zap className="w-3 h-3" fill="currentColor" /> VIP
                         </span>
                       )}
                       {nextUp.customer && (
-                        <span className="text-caption2 text-white/50 font-medium">
+                        <span className="text-caption2 text-adu-text-secondary font-medium">
                           {nextUp.customer.totalVisits || 0} visits
                         </span>
                       )}
                     </div>
-                    <p className="text-subheading font-medium text-white/90">
+                    <p className="text-subheading font-medium text-adu-text">
                       {nextUp.appointmentServices?.map((as: any) => as.service.name).join(", ") || "Service"}
                     </p>
                   </div>
@@ -133,19 +133,19 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
                 {/* Context Blocks */}
                 {nextUp.customer && (
                   <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="bg-white/[0.02] border border-white/[0.05] rounded-[16px] p-5">
-                      <p className="text-micro font-bold text-white/40 uppercase tracking-widest mb-2">History</p>
-                      <p className="text-caption text-white">Last visit: {nextUp.customer.lastVisitDate ? format(new Date(nextUp.customer.lastVisitDate), "MMMM d") : 'First visit'}</p>
+                    <div className="bg-adu-surface border border-adu-border rounded-[16px] p-5">
+                      <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-2">History</p>
+                      <p className="text-caption text-adu-text">Last visit: {nextUp.customer.lastVisitDate ? format(new Date(nextUp.customer.lastVisitDate), "MMMM d") : 'First visit'}</p>
                     </div>
                   </div>
                 )}
               </div>
               
-              <div className="bg-white/[0.02] border-t border-white/[0.05] px-8 py-4 flex justify-between items-center">
-                <span className="text-caption text-white/50 font-medium">
+              <div className="bg-adu-surface border-t border-adu-border px-8 py-4 flex justify-between items-center">
+                <span className="text-caption text-adu-text-secondary font-medium">
                   Service time: {format(new Date(nextUp.startsAt), "h:mm a")} - {format(new Date(new Date(nextUp.startsAt).getTime() + (nextUp.estimatedDurationMinutes * 60000)), "h:mm a")}
                 </span>
-                <Button className="h-9 px-6 rounded-full bg-white hover:bg-gray-200 text-caption font-semibold"> Start Service </Button> </div> </div> ) : ( <div className="bg-[#121212] border border-white/10 rounded-[24px] p-8 text-center"> <p className="/50 font-medium">No upcoming appointments today.</p> </div> )} {/* SCHEDULE */} <div> <h2 className="text-micro font-bold /30 uppercase tracking-widest mb-6 px-1">Today's Schedule</h2> {sortedAppointments.length > 0 ? ( <div className="space-y-1 relative"> <div className="absolute left-[27px] top-4 bottom-4 w-px bg-white/10" />
+                <Button className="hover:bg-gray-200 text-caption font-semibold"> Start Service </Button> </div> </div> ) : ( <div className="bg-adu-surface border border-adu-border rounded-[24px] p-8 text-center"> <p className="/50 font-medium">No upcoming appointments today.</p> </div> )} {/* SCHEDULE */} <div> <h2 className="text-micro font-semibold /30 uppercase tracking-widest mb-6 px-1">Today's Schedule</h2> {sortedAppointments.length > 0 ? ( <div className="space-y-1 relative"> <div className="absolute left-[27px] top-4 bottom-4 w-px bg-adu-surface0" />
                 
                 {sortedAppointments.map((appt) => {
                   let status: "completed" | "next" | "confirmed" = "confirmed"
@@ -164,7 +164,7 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
                 })}
               </div>
             ) : (
-              <p className="text-white/40 text-caption px-1">Your schedule is clear today.</p>
+              <p className="text-adu-text-muted text-caption px-1">Your schedule is clear today.</p>
             )}
           </div>
         </div>
@@ -173,52 +173,52 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
         <div className="md:col-span-4 space-y-6">
           
           {/* TODAY'S GOAL */}
-          <div className="bg-white/[0.02] border border-white/[0.05] rounded-[24px] p-6">
-            <h2 className="text-micro font-bold text-white/40 uppercase tracking-widest mb-5">Today's Goal</h2>
+          <div className="bg-adu-surface border border-adu-border rounded-[24px] p-6">
+            <h2 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-5">Today's Goal</h2>
             
-            <p className="text-subheading font-medium text-white leading-snug mb-2">
+            <p className="text-subheading font-medium text-adu-text leading-snug mb-2">
               Deliver excellent service.
             </p>
           </div>
 
-          <div className="bg-white/[0.02] border border-white/[0.05] rounded-[24px] p-6">
-            <h2 className="text-micro font-bold text-white/40 uppercase tracking-widest mb-5">My Performance (30 Days)</h2>
+          <div className="bg-adu-surface border border-adu-border rounded-[24px] p-6">
+            <h2 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-5">My Performance (30 Days)</h2>
             <div className="space-y-4">
               <div>
                 <div className="flex justify-between text-caption mb-1">
-                  <span className="text-white/60 font-medium">Rebooking Rate</span>
-                  <span className={rebookingRate > 70 ? "text-green-400 font-bold" : "text-amber-400 font-bold"}>
+                  <span className="text-adu-text-secondary font-medium">Rebooking Rate</span>
+                  <span className={rebookingRate > 70 ? "text-green-400 font-semibold" : "text-amber-400 font-semibold"}>
                     {rebookingRate}%
                   </span>
                 </div>
               </div>
-              <div className="h-px w-full bg-white/[0.05]" />
+              <div className="h-px w-full bg-adu-surface-hover" />
               <div>
                 <div className="flex justify-between text-caption mb-1">
-                  <span className="text-white/60 font-medium">Appointments Completed</span>
-                  <span className="text-white font-bold">{intelligence?.metrics.appointmentsCompleted || 0}</span>
+                  <span className="text-adu-text-secondary font-medium">Appointments Completed</span>
+                  <span className="text-adu-text font-semibold">{intelligence?.metrics.appointmentsCompleted || 0}</span>
                 </div>
               </div>
             </div>
-            <Button className="w-full mt-6 py-2 rounded-full border border-white/10 text-caption2 font-semibold /70 hover:bg-white/[0.04] transition-colors"> View Full Dashboard </Button> </div> </div> </div> </div> ) } function ScheduleItem({ time, guest, service, status }: { time: string, guest: string, service: string, status: "completed" | "next" | "confirmed" }) { return ( <div className={cn( "flex items-center gap-4 py-3 px-3 rounded-[16px] transition-colors group relative z-10", status === "next" ? "bg-white/[0.04] border border-white/[0.05]" : "hover:bg-white/[0.02]" )}> <div className={cn( "w-16 text-caption font-medium text-right shrink-0", status === "completed" ? "/30" : status === "next" ? "text-indigo-400 font-bold" : "/70" )}> {time} </div> <div className="relative shrink-0 flex items-center justify-center z-10 bg-[#121212]"> {status ==="completed" ? (
-          <CheckCircle2 className="w-4 h-4 text-green-500 bg-[#121212]" />
+            <Button className="w-full mt-6 border border-adu-border text-caption2 font-semibold /70 hover:bg-adu-surface-hover transition-colors"> View Full Dashboard </Button> </div> </div> </div> </div> ) } function ScheduleItem({ time, guest, service, status }: { time: string, guest: string, service: string, status: "completed" | "next" | "confirmed" }) { return ( <div className={cn( "flex items-center gap-4 py-3 px-3 rounded-[16px] transition-colors group relative z-10", status === "next" ? "bg-adu-surface border border-adu-border" : "hover:bg-adu-surface-hover" )}> <div className={cn( "w-16 text-caption font-medium text-right shrink-0", status === "completed" ? "/30" : status === "next" ? "text-indigo-400 font-semibold" : "/70" )}> {time} </div> <div className="relative shrink-0 flex items-center justify-center z-10 bg-adu-surface"> {status ==="completed" ? (
+          <CheckCircle2 className="w-4 h-4 text-green-500 bg-adu-surface" />
         ) : status === "next" ? (
-          <div className="w-4 h-4 rounded-full border-[4px] border-indigo-500 bg-[#121212]" />
+          <div className="w-4 h-4 rounded-full border-[4px] border-indigo-500 bg-adu-surface" />
         ) : (
-          <Circle className="w-4 h-4 text-white/20 fill-[#121212]" />
+          <Circle className="w-4 h-4 text-adu-text/20 fill-[#121212]" />
         )}
       </div>
 
       <div className="flex-1 min-w-0">
         <p className={cn(
           "text-body font-medium truncate",
-          status === "completed" ? "text-white/40 line-through decoration-white/20" : "text-white"
+          status === "completed" ? "text-adu-text-muted line-through decoration-white/20" : "text-adu-text"
         )}>
           {guest}
         </p>
         <p className={cn(
           "text-caption2 truncate",
-          status === "completed" ? "text-white/30" : "text-white/50"
+          status === "completed" ? "text-adu-text/30" : "text-adu-text-secondary"
         )}>
           {service}
         </p>

@@ -32,7 +32,7 @@ export const intelligenceBriefService = {
     let headline = "All goals on track. Focus on steady growth today."
     if (highestUrgencyGoal && highestUrgencyGoal.urgencyLevel > 0) {
       if (highestUrgencyGoal.metric === "revenue") {
-        headline = `Revenue Alert: Close ₹${Math.round(highestUrgencyGoal.dailyRunRate * 1.5).toLocaleString()} today to get back on pace.`
+        headline = `Revenue Alert: Revenue is falling behind pace. Focus on closing sales today.`
       } else {
         headline = `Focus Required: ${highestUrgencyGoal.metric.replace('_', ' ')} is falling behind pace.`
       }

@@ -27,7 +27,7 @@ export function ViewToggle({ value, onChange }: any) {
     <Button 
       variant="outline" 
       size="sm" 
-      className="h-7 text-xs px-2"
+      className=""
       onClick={() => onChange(value === 'curve' ? 'bar' : 'curve')}
     >
       {value === 'curve' ? 'Show Bar' : 'Show Curve'}

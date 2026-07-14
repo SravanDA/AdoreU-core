@@ -74,8 +74,8 @@ export function GiftCardListView() {
       sortable: true,
       cell: (row) => (
         <div>
-          <p className="font-medium text-white font-mono">{row.code}</p>
-          {row.purchaserId && <p className="text-body2 text-white/50">Purchaser: {row.purchaserId}</p>}
+          <p className="font-medium text-adu-text font-mono">{row.code}</p>
+          {row.purchaserId && <p className="text-body2 text-adu-text-secondary">Purchaser: {row.purchaserId}</p>}
         </div>
       )
     },
@@ -84,14 +84,14 @@ export function GiftCardListView() {
       header: "Value",
       accessorKey: "initialValue",
       sortable: true,
-      cell: (row) => <span className="font-medium text-white">${Number(row.initialValue).toFixed(2)}</span>
+      cell: (row) => <span className="font-medium text-adu-text">${Number(row.initialValue).toFixed(2)}</span>
     },
     {
       id: "issued",
       header: "Issued",
       accessorKey: "createdAt",
       sortable: true,
-      cell: (row) => <span className="text-white/80">{format(new Date(row.createdAt), "MMM d, yyyy")}</span>
+      cell: (row) => <span className="text-adu-text">{format(new Date(row.createdAt), "MMM d, yyyy")}</span>
     },
     {
       id: "status",
@@ -118,15 +118,17 @@ export function GiftCardListView() {
       className: "w-12 text-right",
       cell: (row) => (
         <DropdownMenu>
-          <DropdownMenuTrigger onClick={(e) => e.stopPropagation()}>
-            <Button variant="ghost" size="icon" className="w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity"> <MoreHorizontal className="w-4 h-4 text-white/60" />
-            </Button>
+          <DropdownMenuTrigger 
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex shrink-0 items-center justify-center rounded-md w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-adu-surface-hover"
+          >
+            <MoreHorizontal className="w-4 h-4 text-adu-text-secondary" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 bg-[#1A1A1A] border-white/10">
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setViewingId(row.id) }} className="text-white hover:bg-white/10">
+          <DropdownMenuContent align="end" className="w-48 bg-adu-surface border-adu-border">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setViewingId(row.id) }} className="text-adu-text hover:bg-adu-surface-hover">
               View details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(row.id) }} className="text-white hover:bg-white/10">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(row.id) }} className="text-adu-text hover:bg-adu-surface-hover">
               Duplicate
             </DropdownMenuItem>
             <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setDeleteId(row.id) }} className="text-red-400 hover:bg-red-400/10 hover:text-red-300">
@@ -157,7 +159,7 @@ export function GiftCardListView() {
         onAdd={() => setIsCreating(true)}
         addLabel="Issue Gift Card"
       >
-        <div className="bg-transparent rounded-[24px] border border-white/15 overflow-hidden">
+        <div className="bg-transparent rounded-[24px] border border-adu-border overflow-hidden">
           <DataTable
             columns={columns}
             data={giftCards}

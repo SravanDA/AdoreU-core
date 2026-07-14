@@ -22,12 +22,12 @@ const WorkspaceLayout: React.FC = () => {
       */}
       <main className="flex-grow flex flex-col lg:flex-row w-full h-full">
         {/* Left Side: Adaptive Operational Canvas (75%) */}
-        <section className="w-full lg:w-3/4 h-full border-r border-slate-200 bg-white shadow-sm overflow-y-auto">
+        <section className="w-full lg:w-3/4 h-full border-r border-adu-border bg-white shadow-sm overflow-y-auto">
           <PrimaryWorkspace mode={currentMode} />
         </section>
 
         {/* Right Side: Immutable Context Rail (25%) */}
-        <aside className="w-full lg:w-1/4 h-full bg-slate-50 overflow-y-auto border-l border-slate-200">
+        <aside className="w-full lg:w-1/4 h-full bg-slate-50 overflow-y-auto border-l border-adu-border">
           <ContextRail />
         </aside>
       </main>

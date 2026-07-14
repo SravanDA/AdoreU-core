@@ -20,18 +20,18 @@ export interface PosCartItemProps {
 }
 
 export function PosCartItem({ id, name, price, duration, staffName, quantity = 1, type, index = 0, onRemove, onEdit, onClick }: PosCartItemProps) {
-  const color = "bg-white/20";
+  const color = "bg-adu-surface0";
 
   return (
     <div 
-      className="relative flex items-center justify-between py-4 group cursor-pointer border-b border-white/[0.08] hover:border-white/30 transition-colors text-left"
+      className="relative flex items-center justify-between py-4 group cursor-pointer hover:bg-white/5 px-2 -mx-2 rounded-xl transition-colors text-left"
       onClick={onClick}
     >
       <div className="flex items-start gap-4 flex-1 pr-4">
         <div className="flex flex-col mt-0.5">
-          <span className="text-subheading font-medium text-white tracking-wide">{name} {quantity > 1 ? <span className="text-white/50 text-caption2 ml-1">x{quantity}</span> : ""}</span>
+          <span className="text-[15px] font-medium text-white tracking-wide">{name} {quantity > 1 ? <span className="text-gray-400 text-[13px] ml-1">x{quantity}</span> : ""}</span>
           {(duration || staffName) && (
-            <span className="text-caption2 text-white/40 tracking-wider uppercase mt-1">
+            <span className="text-[11px] text-gray-500 font-medium tracking-wider uppercase mt-1">
               {duration}{duration && staffName ? " • " : ""}{staffName}
             </span>
           )}
@@ -39,7 +39,7 @@ export function PosCartItem({ id, name, price, duration, staffName, quantity = 1
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-subheading font-mono text-white tracking-tight group-hover:opacity-0 transition-opacity">
+        <span className="text-[15px] font-medium text-white group-hover:opacity-0 transition-opacity">
           <CurrencyDisplay amount={price} />
         </span>
         <div className="absolute right-5 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -49,7 +49,7 @@ export function PosCartItem({ id, name, price, duration, staffName, quantity = 1
                 e.stopPropagation()
                 onEdit()
               }}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-colors"
             >
               <Pencil className="w-4 h-4" />
             </Button>
@@ -60,7 +60,7 @@ export function PosCartItem({ id, name, price, duration, staffName, quantity = 1
                 e.stopPropagation()
                 onRemove()
               }}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-400/10 transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-adu-text-secondary hover:text-red-400 hover:bg-red-400/10 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
             </Button>

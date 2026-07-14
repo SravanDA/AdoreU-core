@@ -17,10 +17,10 @@ export const IntelligencePanel: React.FC<{ signals: IntelligenceSignal[] }> = ({
 
   return (
     <div className="space-y-4">
-      <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Active Intelligence</h3>
+      <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-4">Active Intelligence</h3>
       
       {signals.map(signal => {
-        let bgStyle = 'bg-slate-50 border-slate-200';
+        let bgStyle = 'bg-slate-50 border-adu-border';
         let textStyle = 'text-slate-900';
         let badgeStyle = 'bg-slate-200 text-slate-700';
 
@@ -41,18 +41,18 @@ export const IntelligencePanel: React.FC<{ signals: IntelligenceSignal[] }> = ({
         return (
           <div key={signal.id} className={`p-5 rounded-[20px] border shadow-sm ${bgStyle}`}>
             <div className="flex justify-between items-start mb-3">
-              <h4 className={`text-sm font-bold ${textStyle}`}>{signal.title}</h4>
-              <span className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider ${badgeStyle}`}>
+              <h4 className={`text-sm font-semibold ${textStyle}`}>{signal.title}</h4>
+              <span className={`px-2 py-0.5 text-[10px] font-semibold rounded uppercase tracking-wider ${badgeStyle}`}>
                 {signal.type}
               </span>
             </div>
             
             <p className="text-xs text-slate-600 mb-4 leading-relaxed">{signal.description}</p>
             
-            <div className="pt-3 border-t border-slate-200/50 flex justify-between items-center">
-               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{signal.source}</span>
+            <div className="pt-3 border-t border-adu-border/50 flex justify-between items-center">
+               <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">{signal.source}</span>
                {signal.valueString && (
-                 <span className={`text-sm font-bold ${textStyle}`}>{signal.valueString}</span>
+                 <span className={`text-sm font-semibold ${textStyle}`}>{signal.valueString}</span>
                )}
             </div>
           </div>

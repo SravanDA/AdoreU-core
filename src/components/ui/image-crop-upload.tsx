@@ -164,7 +164,7 @@ export function ImageCropUpload({
         <button
           type="button"
           disabled={!editable || uploading}
-          className={cn("rounded-full flex items-center justify-center overflow-hidden transition-all", "border border-white/15", SIZE_MAP[size], editable && "cursor-pointer hover:border-white/[0.2]", !displayUrl && "bg-adu-background", className )} > {uploading ? ( <Loader2 className="w-4 h-4 text-white/40 animate-spin" />
+          className={cn("rounded-full flex items-center justify-center overflow-hidden transition-all", "border border-adu-border", SIZE_MAP[size], editable && "cursor-pointer hover:border-adu-border", !displayUrl && "bg-adu-background", className )} > {uploading ? ( <Loader2 className="w-4 h-4 text-adu-text-muted animate-spin" />
           ) : displayUrl ? (
             <img
               src={displayUrl}
@@ -177,8 +177,8 @@ export function ImageCropUpload({
         </button>
 
         {editable && !uploading && (size === "lg" || size === "xl") && (
-          <div className="absolute inset-0 rounded-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-            <Camera className={cn("text-white/80", CAMERA_SIZE_MAP[size])} />
+          <div className="absolute inset-0 rounded-full flex items-center justify-center bg-adu-background/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            <Camera className={cn("text-adu-text", CAMERA_SIZE_MAP[size])} />
           </div>
         )}
 
@@ -189,7 +189,7 @@ export function ImageCropUpload({
               e.stopPropagation()
               onRemove()
             }}
-            className="absolute top-0 right-0 bg-red-500/80 hover:bg-red-500 text-white rounded-full p-1 shadow-md z-10 transition-colors"
+            className="absolute top-0 right-0 bg-red-500/80 hover:bg-red-500 text-adu-text rounded-full p-1 shadow-md z-10 transition-colors"
             title="Remove Photo"
           >
             <X className="w-3 h-3" />
@@ -208,15 +208,15 @@ export function ImageCropUpload({
       </div>
 
       <Dialog open={!!imageSrc} onOpenChange={(open) => !open && setImageSrc(null)}>
-        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden bg-adu-background border-white/15 rounded-[20px]">
-          <div className="p-4 border-b border-white/15 flex items-center justify-between">
-            <h3 className="text-[12px] uppercase tracking-widest font-bold text-white">Crop Image</h3>
-            <button onClick={() => setImageSrc(null)} className="text-white/40 hover:text-white">
+        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden bg-adu-background border-adu-border rounded-[20px]">
+          <div className="p-4 border-b border-adu-border flex items-center justify-between">
+            <h3 className="text-[12px] uppercase tracking-widest font-semibold text-adu-text">Crop Image</h3>
+            <button onClick={() => setImageSrc(null)} className="text-adu-text-muted hover:text-adu-text">
               <X className="w-4 h-4" />
             </button>
           </div>
           
-          <div className="relative w-full h-[300px] bg-black">
+          <div className="relative w-full h-[300px] bg-adu-background">
             {imageSrc && (
               <Cropper
                 image={imageSrc}
@@ -241,11 +241,11 @@ export function ImageCropUpload({
               step={0.1}
               aria-labelledby="Zoom"
               onChange={(e) => setZoom(Number(e.target.value))}
-              className="w-full h-1 bg-white/[0.08] rounded-[16px] appearance-none cursor-pointer"
+              className="w-full h-1 bg-adu-surface-hover rounded-[16px] appearance-none cursor-pointer"
             />
             <button
               onClick={handleSaveCrop}
-              className="h-8 px-4 flex items-center justify-center bg-white text-[11px] font-bold uppercase tracking-wider rounded-[20px] shrink-0 !"
+              className="h-8 px-4 flex items-center justify-center bg-white text-[11px] font-semibold uppercase tracking-wider rounded-[20px] shrink-0 !"
             >
               Save
             </button>

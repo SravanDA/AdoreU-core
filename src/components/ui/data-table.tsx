@@ -108,18 +108,18 @@ export function DataTable<T>({
   }
 
   return (
-    <div className={cn("w-full border border-white/5 bg-white/[0.01] rounded-[24px] overflow-hidden", className)}>
+    <div className={cn("w-full border border-adu-border bg-adu-surface rounded-[24px] overflow-hidden", className)}>
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-white/5 bg-white/[0.02]">
+            <tr className="border-b border-adu-border bg-adu-surface">
               {selectable && (
                 <th className="w-10 px-6 py-5">
                   <input
                     type="checkbox"
                     checked={paginatedData.length > 0 && paginatedData.every((row) => selectedIds?.has(keyAccessor(row)))}
                     onChange={handleSelectAll}
-                    className="w-4 h-4 rounded border-white/20 bg-transparent accent-white"
+                    className="w-4 h-4 rounded border-adu-border bg-transparent accent-white"
                   />
                 </th>
               )}
@@ -127,8 +127,8 @@ export function DataTable<T>({
                 <th
                   key={col.id}
                   className={cn(
-                    "text-left text-[11px] font-semibold uppercase tracking-wider text-white/40 px-6 py-5",
-                    col.sortable && "cursor-pointer select-none hover:text-white transition-colors",
+                    "text-left text-[11px] font-semibold uppercase tracking-wider text-adu-text-muted px-6 py-5",
+                    col.sortable && "cursor-pointer select-none hover:text-adu-text transition-colors",
                     col.headerClassName
                   )}
                   onClick={() => col.sortable && handleSort(col.id)}
@@ -157,7 +157,7 @@ export function DataTable<T>({
             {loading ? (
               // Skeleton rows
               Array.from({ length: 5 }).map((_, i) => (
-                <tr key={`skel-${i}`} className="border-b border-white/5 last:border-b-0">
+                <tr key={`skel-${i}`} className="border-b border-adu-border last:border-b-0">
                   {selectable && (
                     <td className="px-6 py-5">
                       <div className="w-4 h-4 adu-shimmer rounded" />
@@ -197,9 +197,9 @@ export function DataTable<T>({
                     key={id}
                     onClick={() => onRowClick?.(row)}
                     className={cn(
-                      "border-b border-white/5 transition-all duration-200 last:border-b-0",
-                      onRowClick && "cursor-pointer hover:bg-white/[0.03]",
-                      isSelected && "bg-white/[0.02]"
+                      "border-b border-adu-border transition-all duration-200 last:border-b-0",
+                      onRowClick && "cursor-pointer hover:bg-adu-surface-hover",
+                      isSelected && "bg-adu-surface"
                     )}
                   >
                     {selectable && (
@@ -208,7 +208,7 @@ export function DataTable<T>({
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => handleSelectRow(id)}
-                          className="w-4 h-4 rounded border-white/20 bg-transparent accent-white"
+                          className="w-4 h-4 rounded border-adu-border bg-transparent accent-white"
                         />
                       </td>
                     )}
@@ -216,7 +216,7 @@ export function DataTable<T>({
                       <td
                         key={col.id}
                         className={cn(
-                          "px-6 py-4 text-sm text-white",
+                          "px-6 py-4 text-sm text-adu-text",
                           col.className
                         )}
                       >
@@ -237,7 +237,7 @@ export function DataTable<T>({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-5 py-4 border-t border-white/10 bg-white/[0.02]">
+        <div className="flex items-center justify-between px-5 py-4 border-t border-adu-border bg-adu-surface">
           <p className="text-xs text-adu-text-muted">
             Showing {currentPage * pageSize + 1} - {Math.min((currentPage + 1) * pageSize, sortedData.length)} of {sortedData.length}
           </p>
@@ -245,7 +245,7 @@ export function DataTable<T>({
             <button
               onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
               disabled={currentPage === 0}
-              className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.04] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -255,7 +255,7 @@ export function DataTable<T>({
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={currentPage >= totalPages - 1}
-              className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.04] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

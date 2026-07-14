@@ -1,36 +1,22 @@
-export const dynamic = "force-dynamic";
 import { Suspense } from "react"
-import { CommandCenter } from "@/domains/intelligence/components/command-center"
+import { loadSession } from "@/lib/session"
+import { redirect } from "next/navigation"
 import { getCommandCenterData } from "@/domains/intelligence/actions/intelligence-v3.actions"
+import { CommandCenter } from "@/domains/intelligence/components/command-center"
 
-export const metadata = {
-  title: "Intelligence | AdoreU",
-}
+export const dynamic = "force-dynamic"
 
-async function IntelligenceData() {
+export default async function IntelligencePage() {
+  const session = await loadSession()
+  if (!session) redirect("/login")
+
   const data = await getCommandCenterData()
-  return <CommandCenter data={data} />
-}
 
-export default function IntelligencePage() {
   return (
-    <div className="w-full min-h-screen bg-[#030303]">
-      <Suspense
-        fallback={
-          <div className="w-full min-h-screen bg-[#030303] flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
-              <div className="w-16 h-16 rounded-full border-2 border-white/[0.06] relative">
-                <div className="absolute inset-0 rounded-full border-t-2 border-white/20 animate-spin" />
-              </div>
-              <p className="text-[11px] text-white/20 uppercase tracking-[0.2em]">
-                Loading
-              </p>
-            </div>
-          </div>
-        }
-      >
-        <IntelligenceData />
-      </Suspense>
-    </div>
+    <Suspense fallback={null}>
+      <div className="flex flex-col h-full w-full bg-adu-background overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-300 min-h-0">
+        <CommandCenter data={data} />
+      </div>
+    </Suspense>
   )
 }

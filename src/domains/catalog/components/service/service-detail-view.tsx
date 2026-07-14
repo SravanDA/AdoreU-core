@@ -64,7 +64,7 @@ export function ServiceDetailView({ serviceId, onBack }: ServiceDetailViewProps)
   if (loading || !service) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-white/50" />
+        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
       </div>
     )
   }
@@ -77,37 +77,37 @@ export function ServiceDetailView({ serviceId, onBack }: ServiceDetailViewProps)
         <div className="space-y-8">
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Basic Information</h3>
+              <h3 className="text-lg font-medium text-adu-text">Basic Information</h3>
               <div className="space-y-4">
                 <div>
-                  <Label className="text-white/60 mb-1 block">Service Name</Label>
-                  <p className="text-white text-base">{service.name}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Service Name</Label>
+                  <p className="text-adu-text text-base">{service.name}</p>
                 </div>
                 <div>
-                  <Label className="text-white/60 mb-1 block">Category</Label>
-                  <p className="text-white text-base">{service.category?.name || "Uncategorized"}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Category</Label>
+                  <p className="text-adu-text text-base">{service.category?.name || "Uncategorized"}</p>
                 </div>
                 <div>
-                  <Label className="text-white/60 mb-1 block">Description</Label>
-                  <p className="text-white text-base">{service.description || "No description provided."}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Description</Label>
+                  <p className="text-adu-text text-base">{service.description || "No description provided."}</p>
                 </div>
               </div>
             </div>
             
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Pricing & Duration</h3>
-              <div className="space-y-4 bg-white/[0.02] border border-white/5 rounded-xl p-5">
+              <h3 className="text-lg font-medium text-adu-text">Pricing & Duration</h3>
+              <div className="space-y-4 bg-adu-surface border border-adu-border rounded-xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Duration</span>
-                  <span className="text-white font-medium">{service.durationMinutes} minutes</span>
+                  <span className="text-adu-text-secondary">Duration</span>
+                  <span className="text-adu-text font-medium">{service.durationMinutes} minutes</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Price Type</span>
-                  <span className="text-white font-medium capitalize">{service.priceType.replace("_", " ")}</span>
+                  <span className="text-adu-text-secondary">Price Type</span>
+                  <span className="text-adu-text font-medium capitalize">{service.priceType.replace("_", " ")}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Price</span>
-                  <CurrencyDisplay amount={Number(service.price)} className="text-white font-medium text-lg" />
+                  <span className="text-adu-text-secondary">Price</span>
+                  <CurrencyDisplay amount={Number(service.price)} className="text-adu-text font-medium text-lg" />
                 </div>
               </div>
             </div>
@@ -128,7 +128,7 @@ export function ServiceDetailView({ serviceId, onBack }: ServiceDetailViewProps)
               { id: "4", label: "No-show Rate", value: "2.1%", trend: -1.5 },
             ]}
           />
-          <div className="h-64 border border-white/10 rounded-xl flex items-center justify-center text-white/40 bg-white/[0.02]">
+          <div className="h-64 border border-adu-border rounded-xl flex items-center justify-center text-adu-text-muted bg-adu-surface">
             Sales trend chart will appear here
           </div>
         </div>

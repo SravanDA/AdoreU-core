@@ -56,10 +56,10 @@ export function SalesAppointmentsView() {
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-h4 font-bold text-white tracking-tight">Appointments</h1>
-            <p className="text-white/60 text-subheading">Search today's appointments and complete checkout.</p>
+            <h1 className="text-h4 font-semibold text-adu-text tracking-tight">Appointments</h1>
+            <p className="text-adu-text-secondary text-subheading">Search today's appointments and complete checkout.</p>
           </div>
-          <Button className="flex items-center gap-2 h-9 px-4 rounded-full border border-white/20 font-button2 hover:bg-white/[0.05] transition-colors"> Export <ChevronDown className="w-4 h-4 text-white/60" />
+          <Button className="flex items-center gap-2 border border-adu-border font-button2 hover:bg-adu-surface-hover transition-colors"> Export <ChevronDown className="w-4 h-4 text-adu-text-secondary" />
           </Button>
         </div>
 
@@ -67,70 +67,70 @@ export function SalesAppointmentsView() {
         <div className="flex items-center justify-between gap-3 mt-4">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-white/40" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-adu-text-muted" />
               <input 
                 type="text" 
                 placeholder="Search by Reference or Client" 
-                className="h-10 pl-10 pr-4 w-[280px] rounded-full bg-transparent border border-white/20 text-white text-body2 placeholder:text-white/40 focus:outline-none focus:border-white/40 transition-colors"
+                className="h-10 pl-10 pr-4 w-[280px] rounded-full bg-transparent border border-adu-border text-adu-text text-body2 placeholder:text-adu-text-muted focus:outline-none focus:border-adu-border transition-colors"
               />
             </div>
             
-            <Button className="flex items-center gap-2 h-10 px-4 rounded-full border border-white/20 font-button2 hover:bg-white/[0.05] transition-colors"> Today <Calendar className="w-4 h-4 text-white/60" />
+            <Button className="flex items-center gap-2 border border-adu-border font-button2 hover:bg-adu-surface-hover transition-colors"> Today <Calendar className="w-4 h-4 text-adu-text-secondary" />
             </Button>
           </div>
         </div>
 
         {/* Table Content */}
         <div className="mt-4">
-          <div className="overflow-hidden border border-white/10 rounded-[20px] bg-transparent">
+          <div className="overflow-hidden border border-adu-border rounded-[20px] bg-transparent">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.02]">
-                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Ref #</th>
-                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Service</th>
-                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Created by</th>
-                <th className="px-5 py-4 text-subtitle2 text-white flex items-center gap-1 border-r border-white/10 last:border-r-0">Created Date <ArrowDownUp className="w-3.5 h-3.5 text-white/40" /></th>
-                <th className="px-5 py-4 text-subtitle2 text-white flex items-center gap-1 border-r border-white/10 last:border-r-0">Scheduled Date <ChevronDown className="w-3.5 h-3.5 text-white/40" /></th>
-                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Duration</th>
-                <th className="px-5 py-4 text-subtitle2 text-white border-r border-white/10 last:border-r-0">Team member</th>
-                <th className="px-5 py-4 text-subtitle2 text-white text-right border-r border-white/10 last:border-r-0">Price</th>
-                <th className="px-5 py-4 text-subtitle2 text-white pl-8 border-r border-white/10 last:border-r-0">Status</th>
-                <th className="px-5 py-4 text-subtitle2 text-white text-right border-r border-white/10 last:border-r-0">Action</th>
+              <tr className="border-b border-adu-border bg-adu-surface">
+                <th className="px-5 py-4 text-subtitle2 text-adu-text border-r border-adu-border last:border-r-0">Ref #</th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text border-r border-adu-border last:border-r-0">Service</th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text border-r border-adu-border last:border-r-0">Created by</th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text flex items-center gap-1 border-r border-adu-border last:border-r-0">Created Date <ArrowDownUp className="w-3.5 h-3.5 text-adu-text-muted" /></th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text flex items-center gap-1 border-r border-adu-border last:border-r-0">Scheduled Date <ChevronDown className="w-3.5 h-3.5 text-adu-text-muted" /></th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text border-r border-adu-border last:border-r-0">Duration</th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text border-r border-adu-border last:border-r-0">Team member</th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text text-right border-r border-adu-border last:border-r-0">Price</th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text pl-8 border-r border-adu-border last:border-r-0">Status</th>
+                <th className="px-5 py-4 text-subtitle2 text-adu-text text-right border-r border-adu-border last:border-r-0">Action</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={10} className="py-8 text-center text-white/40">Loading today's appointments...</td>
+                  <td colSpan={10} className="py-8 text-center text-adu-text-muted">Loading today's appointments...</td>
                 </tr>
               ) : data.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-8 text-center text-white/40">No appointments found for today.</td>
+                  <td colSpan={10} className="py-8 text-center text-adu-text-muted">No appointments found for today.</td>
                 </tr>
               ) : (
                 data.map((row, i) => (
-                  <tr key={i} className="border-b border-white/10 last:border-b-0 hover:bg-white/[0.02] transition-colors group">
-                    <td className="px-5 py-4 text-body2 text-adu-zoom hover:underline cursor-pointer border-r border-white/10 last:border-r-0">{row.ref}</td>
-                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.service}</td>
-                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.createdBy}</td>
-                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.createdDate}</td>
-                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.scheduledDate}</td>
-                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.duration}</td>
-                    <td className="px-5 py-4 text-body2 text-white/80 border-r border-white/10 last:border-r-0">{row.teamMember}</td>
-                    <td className="px-5 py-4 text-body2 text-white/80 text-right border-r border-white/10 last:border-r-0">{row.price}</td>
-                    <td className="px-5 py-4 pl-8 border-r border-white/10 last:border-r-0">
+                  <tr key={i} className="border-b border-adu-border last:border-b-0 hover:bg-adu-surface-hover transition-colors group">
+                    <td className="px-5 py-4 text-body2 text-adu-zoom hover:underline cursor-pointer border-r border-adu-border last:border-r-0">{row.ref}</td>
+                    <td className="px-5 py-4 text-body2 text-adu-text border-r border-adu-border last:border-r-0">{row.service}</td>
+                    <td className="px-5 py-4 text-body2 text-adu-text border-r border-adu-border last:border-r-0">{row.createdBy}</td>
+                    <td className="px-5 py-4 text-body2 text-adu-text border-r border-adu-border last:border-r-0">{row.createdDate}</td>
+                    <td className="px-5 py-4 text-body2 text-adu-text border-r border-adu-border last:border-r-0">{row.scheduledDate}</td>
+                    <td className="px-5 py-4 text-body2 text-adu-text border-r border-adu-border last:border-r-0">{row.duration}</td>
+                    <td className="px-5 py-4 text-body2 text-adu-text border-r border-adu-border last:border-r-0">{row.teamMember}</td>
+                    <td className="px-5 py-4 text-body2 text-adu-text text-right border-r border-adu-border last:border-r-0">{row.price}</td>
+                    <td className="px-5 py-4 pl-8 border-r border-adu-border last:border-r-0">
                       <span className={cn(
                         "inline-flex items-center px-2.5 py-1 rounded-full text-caption1",
                         row.status === "Booked" || row.status === "Arrived"
-                          ? "bg-[#1E3B5C]/60 text-[#7BC5F0] border border-[#2A4D73]" 
-                          : "bg-white/[0.08] text-white/70 border border-white/10"
+                          ? "bg-[#1E3B5C]/60 text-[#7BC5F0] border border-adu-border" 
+                          : "bg-adu-surface-hover text-adu-text-secondary border border-adu-border"
                       )}>
                         {row.status}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right border-r border-white/10 last:border-r-0">
+                    <td className="px-5 py-4 text-right border-r border-adu-border last:border-r-0">
                       {row.status !== "Completed" && (
-                        <Button className="h-8 px-3 rounded-full bg-adu-zoom hover:bg-adu-zoom/80 font-button2 transition-colors flex items-center gap-1.5 ml-auto"> <CheckCircle2 className="w-3.5 h-3.5" />
+                        <Button className="bg-adu-zoom hover:bg-adu-zoom/80 font-button2 transition-colors flex items-center gap-1.5 ml-auto"> <CheckCircle2 className="w-3.5 h-3.5" />
                           Checkout
                         </Button>
                       )}
@@ -141,7 +141,7 @@ export function SalesAppointmentsView() {
             </tbody>
           </table>
           </div>
-          <div className="mt-8 text-center text-body2 text-white/50">
+          <div className="mt-8 text-center text-body2 text-adu-text-secondary">
             Showing {data.length} results for today
           </div>
         </div>

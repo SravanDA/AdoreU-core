@@ -1,51 +1,42 @@
-// AdoreU Luxury Motion System (V1)
+// AdoreU Luxury Motion System (V2 — GSAP)
 // Centralized physics tokens for a heavy, deliberate, and flawless UI feel.
+// All animations are driven by GSAP. No framer-motion dependency.
 
-import { Variants } from "framer-motion"
+export const luxuryEase = {
+  // Micro-interactions: Apple-like button tap — instant press, graceful release
+  snappy: "back.out(2)",
 
-export const luxuryPhysics = {
-  // Micro-interactions: Snappy but organic (buttons, checkboxes)
-  snappy: { type: "spring", stiffness: 400, damping: 30 } as const,
-  
   // Macro-interactions: Fluid and weighted (modals, sheets, dropdowns)
-  fluid: { type: "spring", stiffness: 300, damping: 30 } as const,
-  
+  fluid: "power4.out",
+
   // Spatial transitions: Smooth layout shifts (page loads, grid resizes)
-  slow: { type: "spring", stiffness: 200, damping: 40 } as const,
-  
-  // Fades and complex orchestrations
-  ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
-  duration: 0.5,
-}
+  slow: "power3.out",
 
-// Common global variants
-export const pageTransitionVariants: Variants = {
-  initial: { opacity: 0, y: 5 },
-  animate: { 
-    opacity: 1, 
-    y: 0, 
-    transition: { duration: luxuryPhysics.duration, ease: luxuryPhysics.ease } 
-  },
-  exit: { 
-    opacity: 0, 
-    transition: { duration: 0.2, ease: "linear" } 
-  }
-}
+  // Standard ease-out quint for fades / sequenced content
+  ease: "power4.out",
+} as const
 
-export const staggerContainerVariants: Variants = {
-  animate: {
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.1
-    }
-  }
-}
+export const luxuryDuration = {
+  snappy: 0.25,
+  fluid: 0.4,
+  slow: 0.5,
+  exit: 0.2,
+  stagger: 0.05,
+} as const
 
-export const staggerItemVariants: Variants = {
-  initial: { opacity: 0, y: 10 },
-  animate: { 
-    opacity: 1, 
-    y: 0, 
-    transition: luxuryPhysics.fluid 
-  }
-}
+// Legacy alias — keeps old call-sites that reference luxuryPhysics compiling
+export const luxuryPhysics = luxuryEase
+
+// GSAP config for page transitions (used by template.tsx via useGSAP)
+export const pageTransitionConfig = {
+  from: { opacity: 0, y: 8 },
+  to: { opacity: 1, y: 0, duration: luxuryDuration.fluid, ease: luxuryEase.fluid },
+  exit: { opacity: 0, y: -8, duration: luxuryDuration.exit, ease: "power2.in" },
+} as const
+
+// GSAP stagger config
+export const staggerConfig = {
+  from: { opacity: 0, y: 12 },
+  to: { opacity: 1, y: 0, duration: luxuryDuration.fluid, ease: luxuryEase.ease },
+  stagger: luxuryDuration.stagger,
+} as const

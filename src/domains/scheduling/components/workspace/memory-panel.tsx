@@ -47,11 +47,11 @@ export function MemoryPanel({ customerId }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-body font-semibold text-white flex items-center gap-2 tracking-tight">
-          <Brain className="w-4 h-4 text-white/50" />Guest</h3>
+        <h3 className="text-body font-semibold text-adu-text flex items-center gap-2 tracking-tight">
+          <Brain className="w-4 h-4 text-adu-text-secondary" />Guest</h3>
         <Button 
           onClick={() => setShowCapture(!showCapture)}
-          className="text-caption2 text-white/50 hover:text-white flex items-center gap-1.5 transition-colors"
+          className="text-caption2 text-adu-text-secondary hover:text-adu-text flex items-center gap-1.5 transition-colors"
         >
           {showCapture ? "Cancel" : <><Plus className="w-3.5 h-3.5" /> Capture Memory</>}
         </Button>
@@ -72,13 +72,13 @@ export function MemoryPanel({ customerId }: Props) {
 
       {loading ? (
         <div className="h-20 flex items-center justify-center">
-          <div className="w-5 h-5 rounded-full border-2 border-white/20 border-t-white/60 animate-spin" />
+          <div className="w-5 h-5 rounded-full border-2 border-adu-border border-t-white/60 animate-spin" />
         </div>
       ) : memories.length === 0 ? (
-        <div className="border border-dashed border-white/15 p-6 flex flex-col items-center justify-center text-center">
-          <Brain className="w-8 h-8 text-white/10 mb-2" />
-          <p className="text-caption text-white/40">No active memories.</p>
-          <p className="text-micro text-white/30 mt-1">Capture formulas, preferences, and conversations.</p>
+        <div className="border border-dashed border-adu-border p-6 flex flex-col items-center justify-center text-center">
+          <Brain className="w-8 h-8 text-adu-text/10 mb-2" />
+          <p className="text-caption text-adu-text-muted">No active memories.</p>
+          <p className="text-micro text-adu-text/30 mt-1">Capture formulas, preferences, and conversations.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3">
@@ -89,7 +89,7 @@ export function MemoryPanel({ customerId }: Props) {
             return (
               <div 
                 key={memory.id} 
-                className={`p-4 border rounded-[20px] ${IMPORTANCE_COLORS[memory.importance] || "border-white/15 bg-white/[0.02]"}`}
+                className={`p-4 border rounded-[20px] ${IMPORTANCE_COLORS[memory.importance] || "border-adu-border bg-adu-surface"}`}
               >
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export function MemoryPanel({ customerId }: Props) {
                     {memory.category === "formula" && <Sparkles className="w-3.5 h-3.5" />}
                     {memory.category === "conversation" && <MessageSquare className="w-3.5 h-3.5" />}
                     
-                    <h4 className={`text-caption font-bold uppercase tracking-wider ${isCritical ? "" : isImportant ? "text-white/90" : "text-white/70"}`}>
+                    <h4 className={`text-caption font-semibold uppercase tracking-wider ${isCritical ? "" : isImportant ? "text-adu-text" : "text-adu-text-secondary"}`}>
                       {memory.title}
                     </h4>
                   </div>

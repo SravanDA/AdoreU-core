@@ -80,8 +80,8 @@ export function ProductListView() {
       sortable: true,
       cell: (row) => (
         <div>
-          <p className="font-medium text-white">{row.name}</p>
-          {row.category && <p className="text-body2 text-white/50">{row.category.name}</p>}
+          <p className="font-medium text-adu-text">{row.name}</p>
+          {row.category && <p className="text-body2 text-adu-text-secondary">{row.category.name}</p>}
         </div>
       )
     },
@@ -90,14 +90,14 @@ export function ProductListView() {
       header: "SKU",
       accessorKey: "sku",
       sortable: true,
-      cell: (row) => <span className="text-white/80">{row.sku || "—"}</span>
+      cell: (row) => <span className="text-adu-text">{row.sku || "—"}</span>
     },
     {
       id: "price",
       header: "Price",
       accessorKey: "price",
       sortable: true,
-      cell: (row) => <CurrencyDisplay amount={Number(row.price)} className="text-white font-medium" />
+      cell: (row) => <CurrencyDisplay amount={Number(row.price)} className="text-adu-text font-medium" />
     },
     {
       id: "status",
@@ -117,15 +117,17 @@ export function ProductListView() {
       className: "w-12 text-right",
       cell: (row) => (
         <DropdownMenu>
-          <DropdownMenuTrigger onClick={(e) => e.stopPropagation()}>
-            <Button variant="ghost" size="icon" className="w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity"> <MoreHorizontal className="w-4 h-4 text-white/60" />
-            </Button>
+          <DropdownMenuTrigger 
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex shrink-0 items-center justify-center rounded-md w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-adu-surface-hover"
+          >
+            <MoreHorizontal className="w-4 h-4 text-adu-text-secondary" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 bg-[#1A1A1A] border-white/10">
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setViewingId(row.id) }} className="text-white hover:bg-white/10">
+          <DropdownMenuContent align="end" className="w-48 bg-adu-surface border-adu-border">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setViewingId(row.id) }} className="text-adu-text hover:bg-adu-surface-hover">
               View details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(row.id) }} className="text-white hover:bg-white/10">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(row.id) }} className="text-adu-text hover:bg-adu-surface-hover">
               Duplicate
             </DropdownMenuItem>
             <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setDeleteId(row.id) }} className="text-red-400 hover:bg-red-400/10 hover:text-red-300">
@@ -156,7 +158,7 @@ export function ProductListView() {
         onAdd={() => setIsCreating(true)}
         addLabel="New Product"
       >
-        <div className="bg-transparent rounded-[24px] border border-white/15 overflow-hidden">
+        <div className="bg-transparent rounded-[24px] border border-adu-border overflow-hidden">
           <DataTable
             columns={columns}
             data={products}

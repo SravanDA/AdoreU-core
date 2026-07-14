@@ -31,14 +31,14 @@ export function ActiveServicesFooter() {
 
   if (loading && activeAppointments.length === 0) {
     return (
-      <div className="bg-adu-background flex items-stretch h-[60px] overflow-hidden shrink-0 border-t border-white/15">
+      <div className="bg-adu-background flex items-stretch h-[60px] overflow-hidden shrink-0 border-t border-adu-border">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="flex items-center gap-3 px-5 border-r border-white/15 min-w-[230px] shrink-0 relative overflow-hidden">
+          <div key={i} className="flex items-center gap-3 px-5 border-r border-adu-border min-w-[230px] shrink-0 relative overflow-hidden">
             <div className="absolute inset-0 adu-shimmer opacity-30" />
-            <div className="w-9 h-9 rounded-[20px] bg-white/[0.04]" />
+            <div className="w-9 h-9 rounded-[20px] bg-adu-surface" />
             <div className="flex-1">
-              <div className="h-3 w-24 bg-white/[0.06] rounded-[20px] mb-2" />
-              <div className="h-2 w-16 bg-white/[0.04] rounded-[20px]" />
+              <div className="h-3 w-24 bg-adu-surface-hover rounded-[20px] mb-2" />
+              <div className="h-2 w-16 bg-adu-surface rounded-[20px]" />
             </div>
           </div>
         ))}
@@ -48,14 +48,14 @@ export function ActiveServicesFooter() {
 
   if (activeAppointments.length === 0) {
     return (
-      <div className="h-[60px] bg-adu-background flex items-center px-6 border-t border-white/15">
+      <div className="h-[60px] bg-adu-background flex items-center px-6 border-t border-adu-border">
         <p className="text-micro text-adu-text-muted">No services require attention</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-adu-background flex items-stretch h-[60px] overflow-x-auto shrink-0 hide-scrollbar border-t border-white/15">
+    <div className="bg-adu-background flex items-stretch h-[60px] overflow-x-auto shrink-0 hide-scrollbar border-t border-adu-border">
       {activeAppointments.map((appt, index) => {
         const isCheckedIn = appt.status === "checked_in"
         const mainService = appt.appointmentServices[0]?.service?.name || "Service"
@@ -64,32 +64,32 @@ export function ActiveServicesFooter() {
         const isFirst = index === 0
         const squareClass = isFirst 
           ? "bg-adu-periwinkle text-adu-text-inverse shadow-sm" 
-          : "bg-white/[0.06] text-white"
+          : "bg-adu-surface-hover text-adu-text"
 
         return (
           <div
             key={appt.id}
-            className="flex items-center gap-3 px-5 border-r border-white/15 min-w-[230px] shrink-0 adu-interactive cursor-pointer"
+            className="flex items-center gap-3 px-5 border-r border-adu-border min-w-[230px] shrink-0 adu-interactive cursor-pointer"
           >
             <div className={`w-9 h-9 rounded-[20px] flex items-center justify-center font-semibold text-caption ${squareClass}`}>
               S{index + 1}
             </div>
             <div className="flex-1 min-w-0 flex flex-col justify-center">
               <div className="flex items-center justify-between mb-0.5">
-                <p className="text-caption font-medium text-white truncate pr-2 tracking-tight">{appt.customer?.fullName || "Walk-in"}</p>
+                <p className="text-caption font-medium text-adu-text truncate pr-2 tracking-tight">{appt.customer?.fullName || "Walk-in"}</p>
                 {!isCheckedIn ? (
                   <span className="text-[10px] font-medium bg-adu-positive text-adu-text-inverse px-2 py-0.5 rounded-full shadow-sm">
                     In process
                   </span>
                 ) : (
-                  <span className="text-[10px] font-medium bg-white/[0.1] text-white px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-medium bg-white/[0.1] text-adu-text px-2 py-0.5 rounded-full">
                     Checked in
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-1.5 text-caption font-medium text-adu-text-muted truncate mt-0.5">
                 <span>{itemsCount} {itemsCount === 1 ? 'item' : 'items'}</span>
-                <span className="text-white/20 text-[10px]">→</span>
+                <span className="text-adu-text/20 text-[10px]">→</span>
                 <span className="text-adu-text-secondary">{mainService}</span>
               </div>
             </div>

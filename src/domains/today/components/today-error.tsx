@@ -10,7 +10,7 @@ interface TodayErrorProps {
 
 export function TodayWidgetError({ widgetName, retry }: TodayErrorProps) {
   return (
-    <div className="flex flex-col items-center justify-center p-6 border border-[#2a2a2a] rounded-2xl bg-[#111111] text-center space-y-3">
+    <div className="flex flex-col items-center justify-center p-6 border border-adu-border rounded-2xl bg-adu-surface text-center space-y-3">
       <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
         <AlertCircle className="w-5 h-5 text-red-500" />
       </div>
@@ -24,7 +24,7 @@ export function TodayWidgetError({ widgetName, retry }: TodayErrorProps) {
         variant="outline" 
         size="sm" 
         onClick={retry}
-        className="mt-2 h-8 rounded-full bg-transparent border-[#333] hover:bg-[#222]"
+        className="mt-2 bg-transparent border-adu-border hover:bg-[#222]"
       >
         <RefreshCw className="w-3 h-3 mr-2" />
         Try again

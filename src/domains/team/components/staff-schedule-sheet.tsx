@@ -74,9 +74,9 @@ export function StaffScheduleSheet({ open, onOpenChange, staffId, onUpdate }: Pr
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="bg-adu-background border-l border-white/15 w-full sm:max-w-md p-0 flex flex-col rounded-[20px]">
-        <SheetHeader className="px-8 py-6 border-b border-white/15">
-          <SheetTitle className="text-white text-subtitle1 font-medium flex items-center gap-2">
+      <SheetContent className="bg-adu-background w-full sm:max-w-md p-0 flex flex-col rounded-[20px]">
+        <SheetHeader className="px-8 py-6 border-b border-adu-border">
+          <SheetTitle className="text-adu-text text-subtitle1 font-medium flex items-center gap-2">
             <CalendarDays className="w-5 h-5 text-adu-sky" /> Availability Roster
           </SheetTitle>
         </SheetHeader>
@@ -92,19 +92,19 @@ export function StaffScheduleSheet({ open, onOpenChange, staffId, onUpdate }: Pr
             {days.map((d, i) => {
               const isOff = d.schedule?.isOff ?? false
               return (
-                <div key={i} className="flex flex-col gap-3 pb-6 border-b border-white/15">
+                <div key={i} className="flex flex-col gap-3 pb-6 border-b border-adu-border">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-body text-white font-medium">{format(d.date, "EEEE")}</p>
-                      <p className="text-micro text-white/40">{format(d.date, "MMM d, yyyy")}</p>
+                      <p className="text-body text-adu-text font-medium">{format(d.date, "EEEE")}</p>
+                      <p className="text-micro text-adu-text-muted">{format(d.date, "MMM d, yyyy")}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Label className="text-micro uppercase text-white/40 tracking-widest">
+                      <Label className="text-micro uppercase text-adu-text-muted tracking-widest">
                         {isOff ? "Off" : "Working"}
                       </Label>
                       <Button 
                         onClick={() => handleToggleOff(d.date, isOff)}
-                        className={`w-10 h-5 rounded-full relative transition-colors ${!isOff ? "bg-adu-positive" : "bg-white/10"}`}
+                        className={`w-10 h-5 rounded-full relative transition-colors ${!isOff ? "bg-adu-positive" : "bg-adu-surface0"}`}
                       >
                         <span 
                           className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${!isOff ? "translate-x-5" : "translate-x-0"}`} 
@@ -116,21 +116,21 @@ export function StaffScheduleSheet({ open, onOpenChange, staffId, onUpdate }: Pr
                   {!isOff && (
                     <div className="flex items-center gap-4 mt-2">
                       <div className="flex-1 space-y-2">
-                        <Label className="text-micro uppercase text-white/30">Start</Label>
+                        <Label className="text-micro uppercase text-adu-text/30">Start</Label>
                         <Input 
                           type="time" 
                           value={d.schedule?.startsAt || ""}
                           onChange={(e) => handleTimeChange(d.date, "startsAt", e.target.value)}
-                          className="bg-white/[0.02] border-white/15 text-white h-9 rounded-[20px]"
+                          className="bg-adu-surface border-adu-border text-adu-text h-9 rounded-[20px]"
                         />
                       </div>
                       <div className="flex-1 space-y-2">
-                        <Label className="text-micro uppercase text-white/30">End</Label>
+                        <Label className="text-micro uppercase text-adu-text/30">End</Label>
                         <Input 
                           type="time" 
                           value={d.schedule?.endsAt || ""}
                           onChange={(e) => handleTimeChange(d.date, "endsAt", e.target.value)}
-                          className="bg-white/[0.02] border-white/15 text-white h-9 rounded-[20px]"
+                          className="bg-adu-surface border-adu-border text-adu-text h-9 rounded-[20px]"
                         />
                       </div>
                     </div>

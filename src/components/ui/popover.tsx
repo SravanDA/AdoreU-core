@@ -13,8 +13,40 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
-import { motion } from "framer-motion"
-import { luxuryPhysics } from "@/lib/motion"
+import { useRef, useEffect } from "react"
+import { gsap } from "gsap"
+import { luxuryEase, luxuryDuration } from "@/lib/motion"
+
+const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
+  const innerRef = useRef<HTMLDivElement>(null)
+  const combinedRef = React.useCallback((node: HTMLDivElement) => {
+    innerRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) (ref as React.MutableRefObject<HTMLDivElement>).current = node
+  }, [ref])
+
+  useEffect(() => {
+    const el = innerRef.current
+    if (!el) return
+
+    const animate = (open: boolean) => {
+      if (open) {
+        gsap.fromTo(el, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
+      } else {
+        gsap.to(el, { opacity: 0, scale: 0.95, duration: luxuryDuration.exit, ease: "power2.in", overwrite: true })
+      }
+    }
+
+    animate(el.hasAttribute("data-open"))
+
+    const observer = new MutationObserver(() => animate(el.hasAttribute("data-open")))
+    observer.observe(el, { attributes: true, attributeFilter: ["data-open"] })
+    return () => observer.disconnect()
+  }, [])
+
+  return <div {...props} ref={combinedRef} />
+})
+MotionPopup.displayName = "MotionPopup"
 
 function PopoverContent({
   className,
@@ -39,9 +71,9 @@ function PopoverContent({
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
-          render={<motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={luxuryPhysics.fluid} />}
+          render={<MotionPopup />}
           className={cn(
-            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-[20px] bg-adu-surface border border-white/15 p-2.5 text-[13px] font-medium tracking-wide text-white shadow-xl outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-[20px] bg-adu-surface border border-adu-border p-2.5 text-[13px] font-medium tracking-wide text-adu-text shadow-xl outline-hidden duration-300 transition-opacity",
             className
           )}
           {...props}

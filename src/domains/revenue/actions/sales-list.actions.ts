@@ -60,6 +60,13 @@ export async function getSalesListAction(filters: SalesListFilters = {}) {
       }
     }
 
+    if (filters.search) {
+      where.OR = [
+        { ref: { contains: filters.search, mode: "insensitive" } },
+        { customer: { fullName: { contains: filters.search, mode: "insensitive" } } },
+      ]
+    }
+
     const invoices = await db.invoice.findMany({
       where,
       include: {

@@ -87,16 +87,17 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl bg-adu-background border-l border-white/15 p-0 flex flex-col rounded-[20px]">
-        <SheetHeader className="px-8 py-6 border-b border-white/15 bg-white/[0.01]">
+      <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
+        <div className="w-full sm:max-w-xl rounded-[20px] h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
+        <SheetHeader className="px-8 py-6 border-b border-adu-border bg-adu-surface">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-xl font-light text-white tracking-tight">
+            <SheetTitle className="text-xl font-light text-adu-text tracking-tight">
               Treatment Formulas
             </SheetTitle>
             {view === "list" && (
               <ActionButton 
                 onClick={() => { setView("create"); setNotes(""); setComponents([]); }}
-                className="bg-white/10 text-white hover:bg-white/20 rounded-[20px] h-8 px-4 text-micro uppercase tracking-wider font-bold transition-colors"
+                className="bg-adu-surface0 text-adu-text hover:bg-adu-surface-hover rounded-[20px] h-8 px-4 text-micro uppercase tracking-wider font-semibold transition-colors"
               >
                 + New Formula
               </ActionButton>
@@ -104,7 +105,7 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
             {view === "create" && (
               <Button 
                 onClick={() => setView("list")}
-                className="text-micro font-bold text-white/40 uppercase tracking-widest hover:text-white"
+                className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest hover:text-adu-text"
               >
                 Cancel
               </Button>
@@ -119,26 +120,26 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
 
           {view === "list" && !loading && formulas.length === 0 && (
             <div className="text-center py-12">
-              <p className="text-body text-white/40 font-light">No formulas recorded for {customerName}.</p>
+              <p className="text-body text-adu-text-muted font-light">No formulas recorded for {customerName}.</p>
             </div>
           )}
 
           {view === "list" && !loading && formulas.length > 0 && (
             <div className="space-y-6">
               {formulas.map(f => (
-                <div key={f.id} className="border border-white/15 bg-white/[0.01] p-6 rounded-[20px] space-y-4">
-                  <div className="flex justify-between items-start border-b border-white/15 pb-4">
-                    <p className="text-caption2 text-white/60 font-medium">{new Date(f.createdAt).toLocaleDateString()}</p>
+                <div key={f.id} className="border border-adu-border bg-adu-surface p-6 rounded-[20px] space-y-4">
+                  <div className="flex justify-between items-start border-b border-adu-border pb-4">
+                    <p className="text-caption2 text-adu-text-secondary font-medium">{new Date(f.createdAt).toLocaleDateString()}</p>
                   </div>
                   {f.notes && (
-                    <p className="text-body text-white italic">"{f.notes}"</p>
+                    <p className="text-body text-adu-text italic">"{f.notes}"</p>
                   )}
                   <div className="space-y-2">
-                    <p className="text-micro uppercase tracking-widest font-bold text-white/30">Mix Formulation</p>
+                    <p className="text-micro uppercase tracking-widest font-semibold text-adu-text/30">Mix Formulation</p>
                     {f.components.map((c: any) => (
                       <div key={c.id} className="flex justify-between items-center text-body">
-                        <span className="text-white">{c.inventoryItem?.name || "Unknown Product"}</span>
-                        <span className="text-white/60 font-mono">{c.quantity} {c.unit}</span>
+                        <span className="text-adu-text">{c.inventoryItem?.name || "Unknown Product"}</span>
+                        <span className="text-adu-text-secondary font-mono">{c.quantity} {c.unit}</span>
                       </div>
                     ))}
                   </div>
@@ -150,20 +151,20 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
           {view === "create" && (
             <div className="space-y-8 animate-in slide-in-from-right-4 duration-300">
               <div className="space-y-2">
-                <h3 className="text-caption2 uppercase tracking-widest font-bold text-adu-text-muted">Formulation Details</h3>
-                <p className="text-body text-white/50">Record exactly what was mixed or used.</p>
+                <h3 className="text-caption2 uppercase tracking-widest font-semibold text-adu-text-muted">Formulation Details</h3>
+                <p className="text-body text-adu-text-secondary">Record exactly what was mixed or used.</p>
               </div>
 
               <div className="space-y-4">
                 {components.map((comp, idx) => (
-                  <div key={idx} className="flex gap-4 items-end border border-white/15 p-4 bg-white/[0.01]">
+                  <div key={idx} className="flex gap-4 items-end border border-adu-border p-4 bg-adu-surface">
                     <div className="flex-1 space-y-2">
-                      <Label className="text-micro uppercase tracking-widest font-bold text-white/40">Product</Label>
+                      <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Product</Label>
                       <Select value={comp.inventoryItemId} onValueChange={val => updateComponent(idx, "inventoryItemId", val || "")}>
-                        <SelectTrigger className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]">
+                        <SelectTrigger className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]">
                           <SelectValue placeholder="Select product..." />
                         </SelectTrigger>
-                        <SelectContent className="bg-adu-background border-white/15 rounded-[20px]">
+                        <SelectContent className="bg-adu-background border-adu-border rounded-[20px]">
                           {inventoryItems.map(item => (
                             <SelectItem key={item.id} value={item.id} className="rounded-[20px]">
                               {item.product?.name || "Unknown Product"}
@@ -173,21 +174,21 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
                       </Select>
                     </div>
                     <div className="w-24 space-y-2">
-                      <Label className="text-micro uppercase tracking-widest font-bold text-white/40">Amount</Label>
+                      <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Amount</Label>
                       <Input 
                         type="number"
                         value={comp.quantity}
                         onChange={e => updateComponent(idx, "quantity", e.target.value)}
-                        className="bg-transparent border border-white/15 h-11 text-white rounded-[20px]"
+                        className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px]"
                       />
                     </div>
                     <div className="w-20 space-y-2">
-                      <Label className="text-micro uppercase tracking-widest font-bold text-white/40">Unit</Label>
+                      <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Unit</Label>
                       <Select value={comp.unit} onValueChange={val => updateComponent(idx, "unit", val || "")}>
-                        <SelectTrigger className="bg-transparent border border-white/15 h-11 text-white rounded-[20px] px-2">
+                        <SelectTrigger className="bg-transparent border border-adu-border h-11 text-adu-text rounded-[20px] px-2">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-adu-background border-white/15 rounded-[20px]">
+                        <SelectContent className="bg-adu-background border-adu-border rounded-[20px]">
                           <SelectItem value="g" className="rounded-[20px]">g</SelectItem>
                           <SelectItem value="ml" className="rounded-[20px]">ml</SelectItem>
                           <SelectItem value="oz" className="rounded-[20px]">oz</SelectItem>
@@ -206,8 +207,8 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
 
                 <Button 
                   onClick={addComponent}
-                  className="text-micro font-bold text-adu-sky uppercase tracking-widest transition-colors" > + Add Component </Button> </div> <div className="space-y-2"> <Label className="text-micro uppercase tracking-widest font-bold text-adu-text-muted">Clinical Notes / Developer Volume</Label> <Textarea value={notes} onChange={e => setNotes(e.target.value)}
-                  className="bg-transparent border border-white/15 text-white rounded-[20px] min-h-[100px] text-body"
+                  className="text-micro font-semibold text-adu-sky uppercase tracking-widest transition-colors" > + Add Component </Button> </div> <div className="space-y-2"> <Label className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Clinical Notes / Developer Volume</Label> <Textarea value={notes} onChange={e => setNotes(e.target.value)}
+                  className="bg-transparent border border-adu-border text-adu-text rounded-[20px] min-h-[100px] text-body"
                   placeholder="e.g. Used 20 vol on roots for 30 mins..."
                 />
               </div>
@@ -216,16 +217,17 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
         </div>
 
         {view === "create" && (
-          <div className="p-6 border-t border-white/15 bg-white/[0.01]">
+          <div className="p-6 border-t border-adu-border bg-adu-surface">
             <ActionButton 
               onClick={handleCreate}
               disabled={saving || components.length === 0}
-              className="w-full bg-white hover:bg-gray-200 rounded-[20px] h-12 text-caption2 uppercase tracking-wider font-bold transition-colors !"
+              className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors !"
             >
               Save Formula
             </ActionButton>
           </div>
         )}
+        </div>
       </SheetContent>
     </Sheet>
   )

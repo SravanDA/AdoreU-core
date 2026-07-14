@@ -79,11 +79,11 @@ export function PosEditItemModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-black border-white/15 text-white sm:max-w-md p-0 overflow-hidden hide-close-button shadow-2xl">
+      <DialogContent className="bg-adu-background border-adu-border text-adu-text sm:max-w-md p-0 overflow-hidden hide-close-button shadow-2xl">
         <CloseButton onClick={() => onOpenChange(false)} className="absolute top-5 right-5 z-10" />
 
         <DialogHeader className="px-6 pt-6 pb-4">
-          <DialogTitle className="text-xl font-bold text-white tracking-tight">
+          <DialogTitle className="text-xl font-semibold text-adu-text tracking-tight">
             Edit {item.name}
           </DialogTitle>
         </DialogHeader>
@@ -91,30 +91,30 @@ export function PosEditItemModal({
         <div className="px-6 pb-6 space-y-5">
           <div className="flex gap-4">
             <div className="flex-1 space-y-2">
-              <Label className="text-caption text-white/70 font-medium">Price</Label>
+              <Label className="text-caption text-adu-text-secondary font-medium">Price</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">₹</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-adu-text-muted">₹</span>
                 <Input 
                   type="number"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
-                  className="pl-8 bg-black border border-white/15 h-11 text-subheading"
+                  className="pl-8 bg-adu-background border border-adu-border h-11 text-subheading"
                 />
               </div>
             </div>
             <div className="w-[120px] space-y-2">
-              <Label className="text-caption text-white/70 font-medium">Quantity</Label>
-              <div className="flex items-center h-11 bg-black border border-white/15 rounded-[20px] overflow-hidden">
+              <Label className="text-caption text-adu-text-secondary font-medium">Quantity</Label>
+              <div className="flex items-center h-11 bg-adu-background border border-adu-border rounded-[20px] overflow-hidden">
                 <Button 
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="flex-1 h-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.04] transition-colors"
+                  className="flex-1 h-full flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-colors"
                 >
                   <Minus className="w-4 h-4" />
                 </Button>
                 <span className="w-8 text-center text-subheading">{quantity}</span>
                 <Button 
                   onClick={() => setQuantity(quantity + 1)}
-                  className="flex-1 h-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.04] transition-colors"
+                  className="flex-1 h-full flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </Button>
@@ -123,18 +123,18 @@ export function PosEditItemModal({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-caption text-white/70 font-medium">Discount</Label>
+            <Label className="text-caption text-adu-text-secondary font-medium">Discount</Label>
             <div className="flex gap-2 items-center">
-              <div className="flex p-0.5 bg-white/5 border border-white/10 rounded-[20px]">
+              <div className="flex p-0.5 bg-adu-surface border border-adu-border rounded-[20px]">
                 <Button 
                   onClick={() => setDiscountType("percentage")}
-                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "percentage" ? "bg-white text-black" : "text-white/60 hover:text-white"}`}
+                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "percentage" ? "bg-white text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"}`}
                 >
                   %
                 </Button>
                 <Button 
                   onClick={() => setDiscountType("fixed")}
-                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "fixed" ? "bg-white text-black" : "text-white/60 hover:text-white"}`}
+                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "fixed" ? "bg-white text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"}`}
                 >
                   ₹
                 </Button>
@@ -144,32 +144,32 @@ export function PosEditItemModal({
                 placeholder="0"
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
-                className="flex-1 bg-black border border-white/15 h-11 text-subheading"
+                className="flex-1 bg-adu-background border border-adu-border h-11 text-subheading"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-caption text-white/70 font-medium">Team member</Label>
+            <Label className="text-caption text-adu-text-secondary font-medium">Team member</Label>
             <div className="relative">
               <select 
                 value={staffId}
                 onChange={(e) => setStaffId(e.target.value)}
-                className="w-full h-11 bg-black border border-white/15 rounded-[20px] pl-3 pr-10 text-body text-white outline-none appearance-none cursor-pointer"
+                className="w-full h-11 bg-adu-background border border-adu-border rounded-[20px] pl-3 pr-10 text-body text-adu-text outline-none appearance-none cursor-pointer"
               >
                 <option value="">No Team Member selected</option>
                 {staffList.map((s) => (
                   <option key={s.id} value={s.id}>{s.fullName}</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-secondary pointer-events-none" />
             </div>
           </div>
 
-          <div className="pt-6 mt-2 flex items-center justify-between border-t border-white/15">
+          <div className="pt-6 mt-2 flex items-center justify-between border-t border-adu-border">
             <div>
-              <p className="text-caption text-white/70 mb-0.5">Item total</p>
-              <p className="text-subtitle1 font-semibold text-white">
+              <p className="text-caption text-adu-text-secondary mb-0.5">Item total</p>
+              <p className="text-subtitle1 font-semibold text-adu-text">
                 <CurrencyDisplay amount={itemTotal} />
               </p>
             </div>
@@ -186,7 +186,7 @@ export function PosEditItemModal({
               </Button>
               <Button 
                 onClick={handleApply}
-                className="h-12 px-8 bg-white hover:bg-gray-200 font-semibold rounded-full text-subheading !"
+                className="hover:bg-gray-200 font-semibold text-subheading !"
               >
                 Apply
               </Button>

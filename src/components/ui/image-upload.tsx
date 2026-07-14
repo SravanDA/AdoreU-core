@@ -132,7 +132,7 @@ export function ImageUpload({
         )}
       >
         {uploading ? (
-          <Loader2 className="w-4 h-4 text-white/40 animate-spin" />
+          <Loader2 className="w-4 h-4 text-adu-text-muted animate-spin" />
         ) : displayUrl ? (
           <img
             src={displayUrl}
@@ -146,8 +146,8 @@ export function ImageUpload({
 
       {/* Camera indicator on hover — only for editable, larger sizes */}
       {editable && !uploading && (size === "lg" || size === "xl") && (
-        <div className="absolute inset-0 rounded-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          <Camera className={cn("text-white/80", CAMERA_SIZE_MAP[size])} />
+        <div className="absolute inset-0 rounded-full flex items-center justify-center bg-adu-background/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+          <Camera className={cn("text-adu-text", CAMERA_SIZE_MAP[size])} />
         </div>
       )}
 

@@ -78,16 +78,12 @@ export const todayOrchestratorService = {
 
   async getPulse(workspaceId: string, branchId?: string) {
     const config = await getConfig(workspaceId)
-    const results = await Promise.allSettled([
-      getSharedAppointments(workspaceId, config.timezone, branchId),
-      getSharedInvoices(workspaceId, config.timezone)
-    ])
-    
-    if (results[0].status === 'rejected') throw results[0].reason
-    const appointments = results[0].value
-    
-    if (results[1].status === 'rejected') throw results[1].reason
-    const invoices = results[1].value
+    const safeQuery = async <T>(promise: Promise<T>, fallback: T): Promise<T> => {
+      try { return await promise } catch (e) { return fallback }
+    }
+
+    const appointments = await safeQuery(getSharedAppointments(workspaceId, config.timezone, branchId), [])
+    const invoices = await safeQuery(getSharedInvoices(workspaceId, config.timezone), { earnedRevenue: 0, pendingCheckouts: [] })
 
     return todayPulseService.compute(appointments, invoices, config)
   },
@@ -95,57 +91,51 @@ export const todayOrchestratorService = {
   // ... getMission remains unchanged ...
   async getMission(workspaceId: string, userId: string, userName: string, branchId?: string) {
     const config = await getConfig(workspaceId)
-    const results = await Promise.allSettled([
-      getSharedAppointments(workspaceId, config.timezone, branchId),
-      getSharedInvoices(workspaceId, config.timezone),
-      getCustomersAtRisk(workspaceId),
-      getExpiringEntitlements(workspaceId),
-      getSnoozedIds(workspaceId, userId),
-      getDismissedIds(workspaceId, userId)
-    ])
-    
-    // Core dependencies (must succeed)
-    if (results[0].status === 'rejected') throw results[0].reason
-    const appointments = results[0].value
-    
-    if (results[1].status === 'rejected') throw results[1].reason
-    const invoices = results[1].value
+    const safeQuery = async <T>(promise: Promise<T>, fallback: T): Promise<T> => {
+      try { return await promise } catch (e) { return fallback }
+    }
 
-    // Optional dependencies (graceful fallback on connection miss)
-    const customersAtRisk = results[2].status === 'fulfilled' ? results[2].value : []
-    const expiringEntitlements = results[3].status === 'fulfilled' ? results[3].value : []
-    const snoozedIds = results[4].status === 'fulfilled' ? results[4].value : []
-    const dismissedIds = results[5].status === 'fulfilled' ? results[5].value : []
-    
+    // Load sequentially to prevent DB connection pool deadlock
+    const appointments = await safeQuery(getSharedAppointments(workspaceId, config.timezone, branchId), [])
+    const invoices = await safeQuery(getSharedInvoices(workspaceId, config.timezone), { earnedRevenue: 0, pendingCheckouts: [] })
+    const trends = await safeQuery(todayInvoiceRepository.getMissionTrends(workspaceId, config.timezone), { topServices: [], topTeam: [] })
+    const atRisk = await safeQuery(getCustomersAtRisk(workspaceId), [])
+    const expiring = await safeQuery(getExpiringEntitlements(workspaceId), [])
+    const snoozed = await safeQuery(getSnoozedIds(workspaceId, userId), [])
+    const dismissed = await safeQuery(getDismissedIds(workspaceId, userId), [])
+
     return todayMissionService.compute(
-      userName,
-      appointments,
+      userName, 
+      appointments, 
       config,
-      snoozedIds,
-      dismissedIds,
-      customersAtRisk,
-      expiringEntitlements,
-      invoices.pendingCheckouts
+      snoozed,
+      dismissed,
+      atRisk,
+      expiring,
+      invoices.pendingCheckouts,
+      trends
     )
   },
 
   async getMoments(workspaceId: string, branchId?: string) {
     const config = await getConfig(workspaceId)
-    const appointments = await getSharedAppointments(workspaceId, config.timezone, branchId)
+    let appointments: any[] = []
+    try {
+      appointments = await getSharedAppointments(workspaceId, config.timezone, branchId)
+    } catch (e) {
+      console.error("Failed to load appointments for moments", e)
+    }
     return todayMomentsService.compute(appointments, config.timezone)
   },
 
   async getFloor(workspaceId: string, branchId?: string) {
     const config = await getConfig(workspaceId)
-    const results = await Promise.allSettled([
-      getSharedAppointments(workspaceId, config.timezone, branchId),
-      getStaffAvailability(workspaceId)
-    ])
-    
-    if (results[0].status === 'rejected') throw results[0].reason
-    const appointments = results[0].value
-    
-    const staffAvailability = results[1].status === 'fulfilled' ? results[1].value : []
+    const safeQuery = async <T>(promise: Promise<T>, fallback: T): Promise<T> => {
+      try { return await promise } catch (e) { return fallback }
+    }
+
+    const appointments = await safeQuery(getSharedAppointments(workspaceId, config.timezone, branchId), [])
+    const staffAvailability = await safeQuery(getStaffAvailability(workspaceId), [])
 
     return todayFloorService.compute(appointments, staffAvailability, config.timezone)
   }

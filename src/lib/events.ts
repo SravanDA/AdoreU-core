@@ -20,8 +20,23 @@ const handlers = new Map<string, Set<EventHandler>>()
 
 export const eventBus: EventBus = {
   async emit<T>(eventType: string, payload: T) {
-    // Enqueue job to Redis for background processing
-    await eventQueue.add(eventType, payload)
+    // 1. Dispatch to in-memory handlers synchronously
+    const eventHandlers = handlers.get(eventType)
+    if (eventHandlers) {
+      for (const handler of eventHandlers) {
+        try {
+          await handler(payload)
+        } catch (err) {
+          console.error(`[EventBus] Handler error for ${eventType}:`, err)
+        }
+      }
+    }
+    // 2. Enqueue job to Redis for background/worker processing
+    try {
+      await eventQueue.add(eventType, payload)
+    } catch {
+      // Redis may be unavailable in tests or dev — that's fine, in-memory dispatch already happened
+    }
   },
 
   on<T>(eventType: string, handler: EventHandler<T>) {
@@ -77,7 +92,25 @@ export async function publishEvent(event: Omit<BaseDomainEvent, "timestamp">) {
     console.warn(`[EventBus] No schema defined for event type: ${fullEvent.type}`)
   }
   
-  // Emit to persistent queue (worker handles DB persistence)
+  // Persist to database first (source of truth)
+  try {
+    await db.domainEvent.create({
+      data: {
+        type: fullEvent.type,
+        workspaceId: fullEvent.workspaceId,
+        entityType: fullEvent.entityType,
+        entityId: fullEvent.entityId,
+        actorId: fullEvent.performedBy || null,
+        actorType: fullEvent.performedBy ? 'user' : 'system',
+        payload: fullEvent.payload as any,
+        occurredAt: timestamp,
+      }
+    })
+  } catch (err) {
+    console.error(`[EventBus] Failed to persist event ${fullEvent.type}:`, err)
+  }
+
+  // Emit to in-memory handlers + background queue
   await eventBus.emit(fullEvent.type, fullEvent)
 }
 

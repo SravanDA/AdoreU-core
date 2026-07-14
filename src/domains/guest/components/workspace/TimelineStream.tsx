@@ -6,8 +6,8 @@ import { CurrencyDisplay } from "@/components/ui/currency-display"
 
 export const TimelineStream: React.FC<{ timeline: CustomerDossier['timeline'] }> = ({ timeline }) => {
   return (
-    <div className="bg-white rounded-[24px] p-6 border border-slate-100 shadow-sm min-h-[600px]">
-      <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">Chronological History</h3>
+    <div className="bg-white rounded-[24px] p-6 border border-adu-border shadow-sm min-h-[600px]">
+      <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-6">Chronological History</h3>
       
       <div className="relative pl-4 space-y-8">
         {/* The continuous vertical line */}
@@ -53,8 +53,8 @@ export const TimelineStream: React.FC<{ timeline: CustomerDossier['timeline'] }>
               </div>
               <div className="flex-1 pt-1">
                 <div className="flex justify-between items-baseline mb-1">
-                  <h4 className="text-sm font-bold text-slate-900">{event.title}</h4>
-                  <span className="text-micro font-bold text-slate-400 uppercase">
+                  <h4 className="text-sm font-semibold text-slate-900">{event.title}</h4>
+                  <span className="text-micro font-semibold text-slate-400 uppercase">
                     {event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </span>
                 </div>

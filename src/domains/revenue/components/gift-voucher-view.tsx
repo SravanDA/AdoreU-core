@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { Gift, Search, Plus, X, Copy, Check, AlertTriangle } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+
 import { format } from "date-fns"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import {
@@ -26,12 +26,12 @@ function VoucherStatusBadge({ status }: { status: string }) {
   const config: Record<string, { bg: string; text: string; label: string }> = {
     purchased: { bg: "bg-adu-positive-muted", text: "text-adu-positive", label: "Active" },
     partially_redeemed: { bg: "bg-adu-sky/10", text: "text-adu-sky", label: "Partially Used" },
-    exhausted: { bg: "bg-white/[0.04]", text: "text-adu-text-muted", label: "Exhausted" },
+    exhausted: { bg: "bg-adu-surface", text: "text-adu-text-muted", label: "Exhausted" },
     expired: { bg: "bg-adu-critical-muted", text: "text-adu-critical", label: "Expired" },
   }
   const c = config[status] || config.purchased
   return (
-    <span className={cn("inline-flex items-center px-2 py-0.5 text-micro font-bold uppercase tracking-widest", c.bg, c.text)}>
+    <span className={cn("inline-flex items-center px-2 py-0.5 text-micro font-semibold uppercase tracking-widest", c.bg, c.text)}>
       {c.label}
     </span>
   )
@@ -136,7 +136,7 @@ export function GiftVoucherView() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-heading text-white flex items-center gap-3">
+          <h1 className="text-heading text-adu-text flex items-center gap-3">
             <Gift className="w-5 h-5 text-adu-lavender" />
             Gift Vouchers
           </h1>
@@ -145,14 +145,14 @@ export function GiftVoucherView() {
         <div className="flex items-center gap-2">
           <Button
             onClick={() => setLookupOpen(!lookupOpen)}
-            className="flex items-center gap-2 px-4 py-2 text-micro text-adu-text-secondary hover:text-white transition-colors adu-glass"
+            className="flex items-center gap-2 px-4 py-2 text-micro text-adu-text-secondary hover:text-adu-text transition-colors adu-glass"
           >
             <Search className="w-3.5 h-3.5" />
             Lookup
           </Button>
           <Button
             onClick={() => setCreateOpen(!createOpen)}
-            className="flex items-center gap-2 px-4 py-2 text-micro font-bold text-black bg-white hover:bg-white/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-micro font-semibold text-adu-text-inverse bg-white hover:bg-adu-surface-hover transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Issue Voucher
@@ -163,35 +163,35 @@ export function GiftVoucherView() {
       {/* Summary Cards */}
       {summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white/[0.02] border border-white/15 p-5">
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">Total Issued</p>
-            <p className="text-heading text-white">{summary.totalIssued}</p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="bg-white/[0.02] border border-white/15 p-5">
+            <p className="text-heading text-adu-text">{summary.totalIssued}</p>
+          </div>
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">Total Value</p>
-            <p className="text-heading text-white"><CurrencyDisplay amount={summary.totalValue} /></p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white/[0.02] border border-white/15 p-5">
+            <p className="text-heading text-adu-text"><CurrencyDisplay amount={summary.totalValue} /></p>
+          </div>
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">Outstanding</p>
             <p className="text-heading text-adu-warning"><CurrencyDisplay amount={summary.totalOutstanding} /></p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="bg-white/[0.02] border border-white/15 p-5">
+          </div>
+          <div className="bg-adu-surface border border-adu-border p-5">
             <p className="text-micro text-adu-text-muted mb-1">Active</p>
             <p className="text-heading text-adu-positive">{summary.activeCount}</p>
-          </motion.div>
+          </div>
         </div>
       )}
 
       {/* Lookup Panel */}
-      <AnimatePresence>
+      <>
         {lookupOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+          <div
+           
+           
+           
             className="overflow-hidden mb-6"
           >
-            <div className="bg-white/[0.02] border border-white/15 p-6">
+            <div className="bg-adu-surface border border-adu-border p-6">
               <h3 className="text-micro text-adu-text-muted mb-4">Quick Lookup — Check balance or redemption history</h3>
               <div className="flex items-center gap-3">
                 <input
@@ -200,19 +200,19 @@ export function GiftVoucherView() {
                   value={lookupCode}
                   onChange={e => setLookupCode(e.target.value.toUpperCase())}
                   onKeyDown={e => e.key === "Enter" && handleLookup()}
-                  className="flex-1 max-w-sm h-10 px-4 bg-white/[0.03] border border-white/15 text-caption text-white placeholder:text-adu-text-muted focus:border-white/[0.12] focus:outline-none font-mono uppercase tracking-wider"
+                  className="flex-1 max-w-sm h-10 px-4 bg-adu-surface border border-adu-border text-caption text-adu-text placeholder:text-adu-text-muted focus:border-adu-border focus:outline-none font-mono uppercase tracking-wider"
                 />
                 <Button
                   onClick={handleLookup}
                   disabled={lookupLoading}
-                  className="px-4 py-2 text-micro font-bold bg-white hover:bg-white/90 transition-colors" > {lookupLoading ? "Looking up..." : "Check"} </Button> </div> {lookupResult && ( <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 bg-white/[0.02] border border-white/15 p-5" > <div className="flex items-center justify-between mb-3"> <div className="flex items-center gap-3"> <span className="text-caption font-mono tracking-wider">{lookupResult.code}</span> <VoucherStatusBadge status={lookupResult.status} />
+                  className="text-micro font-semibold hover:bg-adu-surface-hover transition-colors" > {lookupLoading ? "Looking up..." : "Check"} </Button> </div> {lookupResult && ( <div className="mt-4 bg-adu-surface border border-adu-border p-5" > <div className="flex items-center justify-between mb-3"> <div className="flex items-center gap-3"> <span className="text-caption font-mono tracking-wider">{lookupResult.code}</span> <VoucherStatusBadge status={lookupResult.status} />
                     </div>
                     <p className="text-caption text-adu-text-muted">{lookupResult.purchaserName || "No purchaser linked"}</p>
                   </div>
                   <div className="grid grid-cols-3 gap-4 mb-3">
                     <div>
                       <p className="text-micro text-adu-text-muted uppercase tracking-widest mb-1">Original</p>
-                      <p className="text-subheading text-white"><CurrencyDisplay amount={lookupResult.initialValue} /></p>
+                      <p className="text-subheading text-adu-text"><CurrencyDisplay amount={lookupResult.initialValue} /></p>
                     </div>
                     <div>
                       <p className="text-micro text-adu-text-muted uppercase tracking-widest mb-1">Remaining</p>
@@ -220,37 +220,37 @@ export function GiftVoucherView() {
                     </div>
                     <div>
                       <p className="text-micro text-adu-text-muted uppercase tracking-widest mb-1">Redemptions</p>
-                      <p className="text-subheading text-white">{lookupResult.redemptions?.length || 0}</p>
+                      <p className="text-subheading text-adu-text">{lookupResult.redemptions?.length || 0}</p>
                     </div>
                   </div>
                   {lookupResult.redemptions?.length > 0 && (
-                    <div className="border-t border-white/15 pt-3 mt-3">
+                    <div className="border-t border-adu-border pt-3 mt-3">
                       <p className="text-micro text-adu-text-muted uppercase tracking-widest mb-2">Recent Redemptions</p>
                       {lookupResult.redemptions.map((r: any, i: number) => (
                         <div key={i} className="flex items-center justify-between py-1.5">
                           <span className="text-caption text-adu-text-secondary">{format(new Date(r.date), "dd MMM yyyy")}</span>
-                          <span className="text-caption text-white"><CurrencyDisplay amount={r.amount} /></span>
+                          <span className="text-caption text-adu-text"><CurrencyDisplay amount={r.amount} /></span>
                         </div>
                       ))}
                     </div>
                   )}
-                </motion.div>
+                </div>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* Create Panel */}
-      <AnimatePresence>
+      <>
         {createOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+          <div
+           
+           
+           
             className="overflow-hidden mb-6"
           >
-            <div className="bg-white/[0.02] border border-white/15 p-6">
+            <div className="bg-adu-surface border border-adu-border p-6">
               <h3 className="text-micro text-adu-text-muted mb-4">Issue New Voucher</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -260,7 +260,7 @@ export function GiftVoucherView() {
                     placeholder="1000"
                     value={newValue}
                     onChange={e => setNewValue(e.target.value)}
-                    className="w-full h-10 px-4 bg-white/[0.03] border border-white/15 text-caption text-white placeholder:text-adu-text-muted focus:border-white/[0.12] focus:outline-none"
+                    className="w-full h-10 px-4 bg-adu-surface border border-adu-border text-caption text-adu-text placeholder:text-adu-text-muted focus:border-adu-border focus:outline-none"
                   />
                 </div>
                 <div>
@@ -270,7 +270,7 @@ export function GiftVoucherView() {
                     placeholder="Auto-generated"
                     value={newCode}
                     onChange={e => setNewCode(e.target.value.toUpperCase())}
-                    className="w-full h-10 px-4 bg-white/[0.03] border border-white/15 text-caption text-white placeholder:text-adu-text-muted focus:border-white/[0.12] focus:outline-none font-mono uppercase tracking-wider"
+                    className="w-full h-10 px-4 bg-adu-surface border border-adu-border text-caption text-adu-text placeholder:text-adu-text-muted focus:border-adu-border focus:outline-none font-mono uppercase tracking-wider"
                   />
                 </div>
                 <div>
@@ -279,7 +279,7 @@ export function GiftVoucherView() {
                     type="date"
                     value={newExpiry}
                     onChange={e => setNewExpiry(e.target.value)}
-                    className="w-full h-10 px-4 bg-white/[0.03] border border-white/15 text-caption text-white focus:border-white/[0.12] focus:outline-none"
+                    className="w-full h-10 px-4 bg-adu-surface border border-adu-border text-caption text-adu-text focus:border-adu-border focus:outline-none"
                   />
                 </div>
               </div>
@@ -287,16 +287,16 @@ export function GiftVoucherView() {
                 <Button
                   onClick={handleCreate}
                   disabled={creating || !newValue || isNaN(Number(newValue))}
-                  className="px-6 py-2 text-micro font-bold bg-white hover:bg-white/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" > {creating ? "Creating..." : "Issue Voucher"} </Button> <Button onClick={() => setCreateOpen(false)} className="px-4 py-2 text-micro text-adu-text-muted transition-colors" > Cancel </Button> </div> </div> </motion.div> )} </AnimatePresence> {/* Filters */} <div className="flex items-center gap-3 mb-4"> <div className="relative flex-1 max-w-sm"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
+                  className="text-micro font-semibold hover:bg-adu-surface-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed" > {creating ? "Creating..." : "Issue Voucher"} </Button> <Button onClick={() => setCreateOpen(false)} className="px-4 py-2 text-micro text-adu-text-muted transition-colors" > Cancel </Button> </div> </div> </div> )} </> {/* Filters */} <div className="flex items-center gap-3 mb-4"> <div className="relative flex-1 max-w-sm"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
           <input
             type="text"
             placeholder="Search by code or purchaser..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 bg-white/[0.03] border border-white/15 text-caption text-white placeholder:text-adu-text-muted focus:border-white/[0.12] focus:outline-none transition-colors"
+            className="w-full h-10 pl-10 pr-4 bg-adu-surface border border-adu-border text-caption text-adu-text placeholder:text-adu-text-muted focus:border-adu-border focus:outline-none transition-colors"
           />
         </div>
-        <div className="flex items-center gap-0 bg-white/[0.03] border border-white/15">
+        <div className="flex items-center gap-0 bg-adu-surface border border-adu-border">
           {[
             { value: "all", label: "All" },
             { value: "purchased", label: "Active" },
@@ -308,8 +308,8 @@ export function GiftVoucherView() {
               key={opt.value}
               onClick={() => setStatusFilter(opt.value)}
               className={cn(
-                "px-3 py-2 text-micro font-bold uppercase tracking-widest transition-colors",
-                statusFilter === opt.value ? "bg-white/[0.08] text-white" : "text-adu-text-muted hover:text-white"
+                "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+                statusFilter === opt.value ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
               )}
             >
               {opt.label}
@@ -323,7 +323,7 @@ export function GiftVoucherView() {
         {loading ? (
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-14 bg-white/[0.02] animate-pulse" />
+              <div key={i} className="h-14 bg-adu-surface animate-pulse" />
             ))}
           </div>
         ) : vouchers.length === 0 ? (
@@ -333,53 +333,53 @@ export function GiftVoucherView() {
             <p className="text-caption text-adu-text-muted mt-1">Issue your first voucher to get started</p>
             <Button
               onClick={() => setCreateOpen(true)}
-              className="mt-4 px-4 py-2 text-micro font-bold text-black bg-white hover:bg-white/90 transition-colors"
+              className="mt-4 px-4 py-2 text-micro font-semibold text-adu-text-inverse bg-white hover:bg-adu-surface-hover transition-colors"
             >
               Issue Voucher
             </Button>
           </div>
         ) : (
-          <div className="overflow-hidden border border-white/10 rounded-[20px] bg-transparent">
+          <div className="overflow-hidden border border-adu-border rounded-[20px] bg-transparent">
             <table className="w-full">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.02]">
-                <th className="text-left px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">Code</th>
-                <th className="text-left px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-white/10 last:border-r-0">Purchaser</th>
-                <th className="text-right px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">Value</th>
-                <th className="text-right px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">Remaining</th>
-                <th className="text-center px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted border-r border-white/10 last:border-r-0">Status</th>
-                <th className="text-right px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted hidden lg:table-cell border-r border-white/10 last:border-r-0">Issued</th>
-                <th className="text-right px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted hidden lg:table-cell border-r border-white/10 last:border-r-0">Expires</th>
-                <th className="text-right px-5 py-4 text-micro font-bold uppercase tracking-widest text-adu-text-muted w-20 border-r border-white/10 last:border-r-0"></th>
+              <tr className="border-b border-adu-border bg-adu-surface">
+                <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Code</th>
+                <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-adu-border last:border-r-0">Purchaser</th>
+                <th className="text-right px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Value</th>
+                <th className="text-right px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Remaining</th>
+                <th className="text-center px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Status</th>
+                <th className="text-right px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted hidden lg:table-cell border-r border-adu-border last:border-r-0">Issued</th>
+                <th className="text-right px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted hidden lg:table-cell border-r border-adu-border last:border-r-0">Expires</th>
+                <th className="text-right px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted w-20 border-r border-adu-border last:border-r-0"></th>
               </tr>
             </thead>
             <tbody>
               {vouchers.map((v, i) => (
-                <motion.tr
+                <tr
                   key={v.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.02 }}
-                  className="border-b border-white/10 last:border-b-0 hover:bg-white/[0.02] transition-colors group"
+                 
+                 
+                 
+                  className="border-b border-adu-border last:border-b-0 hover:bg-adu-surface-hover transition-colors group"
                 >
-                  <td className="px-5 py-4 border-r border-white/10 last:border-r-0">
+                  <td className="px-5 py-4 border-r border-adu-border last:border-r-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-caption font-mono text-white tracking-wider">{v.code}</span>
+                      <span className="text-caption font-mono text-adu-text tracking-wider">{v.code}</span>
                       <Button
                         onClick={() => copyCode(v.code)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-adu-text-muted hover:text-white"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-adu-text-muted hover:text-adu-text"
                       >
                         {copiedCode === v.code ? <Check className="w-3 h-3 text-adu-positive" /> : <Copy className="w-3 h-3" />}
                       </Button>
                     </div>
                   </td>
-                  <td className="px-5 py-4 hidden md:table-cell border-r border-white/10 last:border-r-0">
+                  <td className="px-5 py-4 hidden md:table-cell border-r border-adu-border last:border-r-0">
                     <span className="text-caption text-adu-text-secondary">{v.purchaserName || "-"}</span>
                   </td>
-                  <td className="px-5 py-4 text-right border-r border-white/10 last:border-r-0">
-                    <span className="text-caption text-white"><CurrencyDisplay amount={v.initialValue} /></span>
+                  <td className="px-5 py-4 text-right border-r border-adu-border last:border-r-0">
+                    <span className="text-caption text-adu-text"><CurrencyDisplay amount={v.initialValue} /></span>
                   </td>
-                  <td className="px-5 py-4 text-right border-r border-white/10 last:border-r-0">
+                  <td className="px-5 py-4 text-right border-r border-adu-border last:border-r-0">
                     <span className={cn(
                       "text-caption font-medium",
                       v.remainingValue > 0 ? "text-adu-positive" : "text-adu-text-muted"
@@ -387,28 +387,28 @@ export function GiftVoucherView() {
                       <CurrencyDisplay amount={v.remainingValue} />
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-center border-r border-white/10 last:border-r-0">
+                  <td className="px-5 py-4 text-center border-r border-adu-border last:border-r-0">
                     <VoucherStatusBadge status={v.status} />
                   </td>
-                  <td className="px-5 py-4 text-right hidden lg:table-cell border-r border-white/10 last:border-r-0">
+                  <td className="px-5 py-4 text-right hidden lg:table-cell border-r border-adu-border last:border-r-0">
                     <span className="text-caption text-adu-text-secondary">{format(new Date(v.createdAt), "dd MMM yyyy")}</span>
                   </td>
-                  <td className="px-5 py-4 text-right hidden lg:table-cell border-r border-white/10 last:border-r-0">
+                  <td className="px-5 py-4 text-right hidden lg:table-cell border-r border-adu-border last:border-r-0">
                     <span className="text-caption text-adu-text-secondary">
                       {v.expiresAt ? format(new Date(v.expiresAt), "dd MMM yyyy") : "Never"}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-right border-r border-white/10 last:border-r-0">
+                  <td className="px-5 py-4 text-right border-r border-adu-border last:border-r-0">
                     {(v.status === "purchased" || v.status === "partially_redeemed") && (
                       <Button
                         onClick={() => handleVoid(v.id)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-micro font-bold uppercase tracking-widest text-adu-critical hover:text-white px-2 py-1"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-micro font-semibold uppercase tracking-widest text-adu-critical hover:text-adu-text px-2 py-1"
                       >
                         Void
                       </Button>
                     )}
                   </td>
-                </motion.tr>
+                </tr>
               ))}
             </tbody>
           </table>

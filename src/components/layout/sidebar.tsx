@@ -8,8 +8,8 @@
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
-import { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useState, useEffect, useRef } from "react"
+import { gsap } from "gsap"
 import {
   Home,
   Calendar,
@@ -185,13 +185,14 @@ const NAV_SECTIONS: NavSection[] = [
         icon: LineChart,
         showFor: ["owner_experience", "manager_experience"],
         subItems: [
-          { id: "dashboard", label: "Dashboard", href: "/insights?tab=dashboard", section: "Analytics" },
-          { id: "reports", label: "Reports", href: "/insights?tab=reports", section: "Analytics" },
-          { id: "staff", label: "Staff Performance", href: "/insights?tab=staff", section: "Analytics" },
+          { id: "sales", label: "Sales Report", href: "/insights?tab=sales", section: "Analytics" },
+          { id: "staff", label: "Staff Report", href: "/insights?tab=staff", section: "Analytics" },
+          { id: "customer", label: "Customer Report", href: "/insights?tab=customer", section: "Analytics" },
         ],
       }
     ]
   },
+
   {
     title: "CONFIGURE",
     items: [
@@ -241,10 +242,9 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
       .toUpperCase()
       .slice(0, 2) || "AU"
 
+
   function isActive(item: NavItemConfig): boolean {
-    if (activeSubNavId) {
-      return activeSubNavId === item.id
-    }
+    if (activeSubNavId) return activeSubNavId === item.id
     return pathname === item.href || pathname.startsWith(`${item.href}/`)
   }
 
@@ -258,10 +258,18 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
     }
   }
 
+  // Stagger-in nav items on mount
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!navRef.current) return
+    const items = navRef.current.querySelectorAll("[data-nav-item]")
+    gsap.fromTo(items, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out", stagger: 0.05, overwrite: true })
+  }, [])
+
   return (
     <TooltipProvider>
       <aside
-        className="flex flex-col h-full w-[72px] shrink-0 border-r border-white/10 bg-black z-50 relative"
+        className="flex flex-col h-full w-[72px] shrink-0 border-r border-adu-border bg-adu-background z-50 relative"
         role="navigation"
         aria-label="Main navigation"
       >
@@ -269,7 +277,7 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
         <div className="h-4 shrink-0" /> {/* Spacer */}
 
         {/* Navigation Icons */}
-        <nav className="flex-1 flex flex-col items-center gap-0.5 pt-2 pb-6 overflow-y-auto hide-scrollbar w-full">
+        <nav ref={navRef} className="flex-1 flex flex-col items-center gap-0.5 pt-2 pb-6 overflow-y-auto hide-scrollbar w-full">
           {visibleSections.map((section, sIdx) => (
             <div key={section.title} className="w-full flex flex-col items-center mb-2 last:mb-0">
               <div className="flex flex-col items-center gap-2 w-full">
@@ -281,7 +289,7 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                     <Icon
                       className={cn(
                         "w-[24px] h-[24px] transition-colors relative z-10",
-                        active ? "text-white" : "text-white/50 group-hover/icon:text-white"
+                        active ? "text-adu-text" : "text-adu-text-secondary group-hover/icon:text-adu-text"
                       )}
                       strokeWidth={active ? 2.5 : 1.75}
                     />
@@ -289,7 +297,7 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
 
                   const linkClass = cn(
                     "relative flex items-center justify-center w-12 h-12 rounded-[16px] transition-all duration-200 group/icon outline-none bg-transparent",
-                    active ? "bg-white/[0.10]" : "hover:bg-white/[0.06]"
+                    active ? "bg-white/[0.10]" : "hover:bg-adu-surface-hover"
                   )
 
                   return (
@@ -297,20 +305,16 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                       <TooltipTrigger
                         render={
                           item.subItems ? (
-                            <motion.button
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: (sIdx * 0.1) + (index * 0.05), type: "spring", stiffness: 300, damping: 30 }}
+                            <button
+                              data-nav-item
                               onClick={(e: React.MouseEvent) => handleNavClick(item, e)}
                               className={linkClass}
                             >
                               {innerContent}
-                            </motion.button>
+                            </button>
                           ) : (
-                            <motion.a
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: (sIdx * 0.1) + (index * 0.05), type: "spring", stiffness: 300, damping: 30 }}
+                            <a
+                              data-nav-item
                               href={item.href}
                               onClick={(e: React.MouseEvent) => {
                                 e.preventDefault()
@@ -321,14 +325,14 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                               className={linkClass}
                             >
                               {innerContent}
-                            </motion.a>
+                            </a>
                           )
                         }
                       />
                       <TooltipContent
                         side="right"
                         sideOffset={12}
-                        className="bg-black text-white text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]"
+                        className="bg-adu-background text-adu-text text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]"
                       >
                         {item.label}
                       </TooltipContent>
@@ -341,21 +345,21 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
         </nav>
 
         {/* Bottom Section: Help + User Avatar */}
-        <div className="flex flex-col items-center gap-2 py-3 shrink-0 border-t border-white/10">
+        <div className="flex flex-col items-center gap-2 py-3 shrink-0 border-t border-adu-border">
           {/* Help Icon — Fresha has this at the very bottom */}
           <Tooltip>
             <TooltipTrigger render={
-              <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-white/[0.06] transition-all text-white/50 hover:text-white">
+              <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-adu-surface-hover transition-all text-adu-text-secondary hover:text-adu-text">
                 <HelpCircle className="w-[24px] h-[24px]" strokeWidth={1.75} />
               </button>
             } />
-            <TooltipContent side="right" sideOffset={12} className="bg-black text-white text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]">Help</TooltipContent>
+            <TooltipContent side="right" sideOffset={12} className="bg-adu-background text-adu-text text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]">Help</TooltipContent>
           </Tooltip>
           {/* User Avatar with Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-white/[0.08] transition-all ! ! !" />
+                <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-adu-surface-hover transition-all" />
               }
             >
               <Avatar className="w-8 h-8">
@@ -369,26 +373,26 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
               side="right"
               align="end"
               sideOffset={8}
-              className="w-56 bg-black border border-white/10 text-white rounded-[24px] shadow-2xl p-0"
+              className="w-56 bg-adu-background border border-adu-border text-adu-text rounded-[24px] shadow-2xl p-0"
             >
-              <div className="px-4 py-3 border-b border-white/10">
-                <p className="text-subtitle2 text-white truncate">{user?.fullName}</p>
-                <p className="text-caption2 text-white/40 truncate mt-0.5">{workspace?.name}</p>
+              <div className="px-4 py-3 border-b border-adu-border">
+                <p className="text-subtitle2 text-adu-text truncate">{user?.fullName}</p>
+                <p className="text-caption2 text-adu-text-muted truncate mt-0.5">{workspace?.name}</p>
               </div>
               <div className="py-1">
                 <DropdownMenuItem
                   onClick={() => router.push("/settings")}
-                  className="px-4 py-2.5 text-body2 text-white/55 hover:text-white focus:text-white focus:bg-white/[0.06] cursor-pointer rounded-[14px]"
+                  className="px-4 py-2.5 text-body2 text-adu-text/55 hover:text-adu-text focus:text-adu-text focus:bg-adu-surface-hover cursor-pointer rounded-[14px]"
                 >
                   <Settings className="w-4 h-4 mr-3 opacity-60" />
                   Settings
                 </DropdownMenuItem>
               </div>
-              <DropdownMenuSeparator className="bg-white/[0.06] m-0" />
+              <DropdownMenuSeparator className="bg-adu-surface-hover m-0" />
               <div className="py-1">
                 <DropdownMenuItem
                   onClick={onSignOut}
-                  className="px-4 py-2.5 text-body2 text-white/55 hover:text-white focus:text-white focus:bg-white/[0.06] cursor-pointer rounded-[14px]"
+                  className="px-4 py-2.5 text-body2 text-adu-text/55 hover:text-adu-text focus:text-adu-text focus:bg-adu-surface-hover cursor-pointer rounded-[14px]"
                 >
                   <LogOut className="w-4 h-4 mr-3 opacity-60" />
                   Sign out

@@ -78,22 +78,23 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[500px] sm:max-w-[500px] bg-adu-background border-l border-white/15 p-0 flex flex-col shadow-2xl">
+      <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
+        <div className="w-[500px] sm:max-w-[500px] shadow-2xl h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
         {loading ? (
           <div className="flex items-center justify-center h-full">
             <div className="w-6 h-6 rounded-full border-2 border-adu-periwinkle/30 border-t-adu-periwinkle animate-spin" />
           </div>
         ) : profile ? (
           <>
-            <SheetHeader className="px-8 pt-8 pb-6 border-b border-white/15 bg-adu-surface/30">
+            <SheetHeader className="px-8 pt-8 pb-6 border-b border-adu-border bg-adu-surface/30">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-adu-surface flex items-center justify-center text-h5 font-medium text-adu-text-secondary border border-white/15 shadow-inner">
+                  <div className="w-16 h-16 rounded-full bg-adu-surface flex items-center justify-center text-h5 font-medium text-adu-text-secondary border border-adu-border shadow-inner">
                     {profile.fullName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
                   </div>
                   <div>
                     <div className="flex items-center gap-3">
-                      <SheetTitle className="text-[1.5rem] font-semibold text-white tracking-tight flex items-center gap-2">
+                      <SheetTitle className="text-[1.5rem] font-semibold text-adu-text tracking-tight flex items-center gap-2">
                         {profile.fullName}
                         {profile.isVip && (
                           <Star className="w-4 h-4 text-adu-rose fill-adu-rose" />
@@ -101,12 +102,12 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
                       </SheetTitle>
                       <Button 
                         onClick={() => setEditOpen(true)}
-                        className="text-white/30 hover:text-white transition-colors"
+                        className="text-adu-text/30 hover:text-adu-text transition-colors"
                       >
                         <Edit2 className="w-4 h-4" />
                       </Button>
                     </div>
-                    <p className="text-body text-adu-text-muted mt-1 font-medium hover:text-white transition-colors cursor-pointer">
+                    <p className="text-body text-adu-text-muted mt-1 font-medium hover:text-adu-text transition-colors cursor-pointer">
                       {profile.phone}
                     </p>
                   </div>
@@ -115,7 +116,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
 
               {/* Subtle Context */}
               <div className="mt-4">
-                <span className="text-caption2 font-medium text-white/50 tracking-wide uppercase">
+                <span className="text-caption2 font-medium text-adu-text-secondary tracking-wide uppercase">
                   {getSubtleContext(profile)}
                 </span>
               </div>
@@ -126,7 +127,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
               {/* Asset Value Portfolio */}
               {((profile.memberships && profile.memberships.length > 0) || (profile.packages && profile.packages.length > 0)) && (
                 <div>
-                  <h3 className="text-micro font-bold text-white/40 uppercase tracking-widest mb-4">
+                  <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-4">
                     Programs
                   </h3>
                   <div className="space-y-3">
@@ -136,10 +137,10 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
                       <div key={m.id} className="relative overflow-hidden bg-adu-periwinkle/5 border border-adu-periwinkle/20 rounded-[20px] p-4 group hover:bg-adu-periwinkle/10 transition-colors">
                         <div className="relative z-10 flex justify-between items-start mb-4">
                           <div>
-                            <p className="text-subheading font-semibold text-white tracking-tight mb-0.5">{m.Membership.name} Member</p>
+                            <p className="text-subheading font-semibold text-adu-text tracking-tight mb-0.5">{m.Membership.name} Member</p>
                             <p className="text-caption2 text-adu-periwinkle/80 font-medium">Renews {format(new Date(m.nextBillingDate), "MMM d")}</p>
                           </div>
-                          <span className="bg-adu-periwinkle text-[#0A0A0A] text-micro font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Active</span>
+                          <span className="bg-adu-periwinkle text-[#0A0A0A] text-micro font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">Active</span>
                         </div>
                       </div>
                     ))}
@@ -149,14 +150,14 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
                       const total = p.package.packageServices.reduce((acc: number, ps: any) => acc + ps.sessionCount, 0)
                       const used = total - p.remainingSessions
                       return (
-                        <div key={p.id} className="bg-adu-surface border border-white/15 rounded-[20px] p-4 hover:border-white/15 transition-colors">
+                        <div key={p.id} className="bg-adu-surface border border-adu-border rounded-[20px] p-4 hover:border-adu-border transition-colors">
                           <div className="flex justify-between items-start mb-3">
-                            <p className="text-body font-semibold text-white tracking-tight">{p.package.name}</p>
+                            <p className="text-body font-semibold text-adu-text tracking-tight">{p.package.name}</p>
                           </div>
                           {/* Circular Nodes */}
                           <div className="flex flex-wrap gap-1.5">
                             {Array.from({ length: total }).map((_, i) => (
-                              <div key={i} className={`w-3 h-3 rounded-full border ${i < used ? 'bg-adu-sky/20 border-adu-sky text-adu-sky flex items-center justify-center' : 'bg-transparent border-white/20'}`}>
+                              <div key={i} className={`w-3 h-3 rounded-full border ${i < used ? 'bg-adu-sky/20 border-adu-sky text-adu-sky flex items-center justify-center' : 'bg-transparent border-adu-border'}`}>
                                 {i < used && <div className="w-1.5 h-1.5 rounded-full bg-adu-sky" />}
                               </div>
                             ))}
@@ -172,17 +173,17 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
               {/* Hospitality Drawer (Context) */}
               {profile.memories?.filter((m: any) => ["medical", "allergy", "behavioral", "preference"].includes(m.category)).length > 0 && (
                 <div>
-                  <h3 className="text-micro font-bold text-white/40 uppercase tracking-widest mb-4">
+                  <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-4">
                     Important Notes
                   </h3>
                   <div className="space-y-2">
                     {profile.memories.filter((m: any) => ["medical", "allergy", "behavioral", "preference"].includes(m.category)).map((m: any) => (
-                      <div key={m.id} className={`rounded-[20px] px-4 py-3 border ${ ["medical", "allergy"].includes(m.category) ? "bg-adu-warning/10 border-adu-warning/30 text-adu-warning" : "bg-white/[0.02] border-white/15 text-white/80" }`}>
+                      <div key={m.id} className={`rounded-[20px] px-4 py-3 border ${ ["medical", "allergy"].includes(m.category) ? "bg-adu-warning/10 border-adu-warning/30 text-adu-warning" : "bg-adu-surface border-adu-border text-adu-text" }`}>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-micro uppercase tracking-wider font-bold opacity-80">
+                          <span className="text-micro uppercase tracking-wider font-semibold opacity-80">
                             {m.category === "allergy" ? "ALLERGY" : m.category === "medical" ? "MEDICAL" : "PREFERENCE"}
                           </span>
-                          {m.isCritical && <span className="text-micro font-bold bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded-[20px] tracking-widest">CRITICAL</span>}
+                          {m.isCritical && <span className="text-micro font-semibold bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded-[20px] tracking-widest">CRITICAL</span>}
                         </div>
                         <p className="text-caption leading-relaxed">{m.title}</p>
                       </div>
@@ -194,13 +195,14 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
             </div>
           </>
         ) : null}
+        </div>
       </SheetContent>
 
       {/* Edit Profile Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="bg-adu-background border-adu-border rounded-[20px] max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-[1.2rem] font-semibold text-white">Edit Profile</DialogTitle>
+            <DialogTitle className="text-[1.2rem] font-semibold text-adu-text">Edit Profile</DialogTitle>
           </DialogHeader>
           <div className="space-y-5 pt-4">
             <div>
@@ -208,7 +210,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
               <Input
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="bg-adu-surface border-0 h-11 text-white rounded-[20px]"
+                className="bg-adu-surface border-0 h-11 text-adu-text rounded-[20px]"
               />
             </div>
             <div>
@@ -216,7 +218,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
               <Input
                 value={editPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
-                className="bg-adu-surface border-0 h-11 text-white rounded-[20px]"
+                className="bg-adu-surface border-0 h-11 text-adu-text rounded-[20px]"
               />
             </div>
             <div>
@@ -224,13 +226,13 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId }: Props
               <Input
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
-                className="bg-adu-surface border-0 h-11 text-white rounded-[20px]"
+                className="bg-adu-surface border-0 h-11 text-adu-text rounded-[20px]"
               />
             </div>
             <Button 
               onClick={handleEditSubmit} 
               disabled={savingEdit || !editName || !editPhone}
-              className="w-full h-11 rounded-[20px] bg-white font-medium hover:bg-white/90 !"
+              className="w-full font-medium hover:bg-adu-surface-hover !"
             >
               {savingEdit ? "Saving..." : "Save Changes"}
             </Button>

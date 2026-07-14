@@ -14,7 +14,7 @@ export function OwnerTodaySkeleton() {
 
   return (
     <main 
-      className="w-full min-h-screen bg-[#000000] pb-24 flex flex-col"
+      className="w-full min-h-screen bg-adu-background pb-24 flex flex-col"
       aria-label="Loading Today..."
     >
       {/* Section 1: Business Hero */}
@@ -33,7 +33,7 @@ export function OwnerTodaySkeleton() {
 
       {/* Sections 3 & 4: Business Snapshot + Live Business (Side-by-side on desktop) */}
       {(section3 || section4) && (
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/[0.04] border-t border-b border-white/[0.04]">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/[0.04] border-t border-b border-adu-border">
           {section3 && (
             <section aria-hidden="true" className="w-full pt-8">
               <section3.loadingComponent />

@@ -10,6 +10,7 @@ import { startOfDay } from "date-fns"
 
 import { loadSession } from "@/lib/session"
 import { appointmentService } from "../services/appointment.service"
+import { conflictService } from "../services/conflict.service"
 import { z } from "zod"
 import {
   bookAppointmentSchema,
@@ -49,16 +50,14 @@ export async function getSchedulePageDataAction(filters: AppointmentListFilters 
 
     const { scheduleEngine } = await import("@/domains/scheduling/services/calendar-engine.service")
     const withMetrics = scheduleEngine.computeVisualLayout(finalItems, "day")
-    const finalizedAppointments = withMetrics.map((item: any) => ({ ...item, ...serializeClient(item) }))
-
+    
     const staff = teamResult.filter(s => s.role === "professional" || s.role === "owner")
-    const serializedStaff = serializeClient(staff)
 
-    return ok({
-      appointments: finalizedAppointments,
-      staff: serializedStaff,
-      staffIntelMap: serializeClient(staffIntelMap)
-    })
+    return ok(serializeClient({
+      appointments: withMetrics,
+      staff: staff,
+      staffIntelMap: staffIntelMap
+    }))
   } catch (e) {
     return fail(e)
   }
@@ -99,6 +98,14 @@ export async function listAppointmentsAction(filters: AppointmentListFilters = {
     }
     
     return ok(serializeClient(finalItems))
+  } catch (e) { return fail(e) }
+}
+
+export async function getScheduleConflictsAction(date: Date) {
+  try {
+    const session = await loadSession()
+    const result = await conflictService.getDailyConflicts(session.workspace.id, date)
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 

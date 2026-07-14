@@ -40,30 +40,30 @@ export function SuccessSheet({ open, onOpenChange, config }: Props) {
         <DialogDescription className="sr-only">{config.primaryMessage}</DialogDescription>
         
         {/* Visual Anchor */}
-        <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0 mb-2">
-          <Check className="w-5 h-5 text-white/80" strokeWidth={1.5} />
+        <div className="w-10 h-10 rounded-full border border-adu-border flex items-center justify-center shrink-0 mb-2">
+          <Check className="w-5 h-5 text-adu-text" strokeWidth={1.5} />
         </div>
 
         {/* Text Content */}
         <div className="space-y-4 w-full">
-          <p className="text-[10px] uppercase tracking-[0.25em] font-medium text-white/90">
+          <p className="text-[10px] uppercase tracking-[0.25em] font-medium text-adu-text">
             {config.headline}
           </p>
-          <p className="text-2xl font-light text-white leading-tight">
+          <p className="text-2xl font-light text-adu-text leading-tight">
             {config.primaryMessage}
           </p>
-          <p className="text-sm text-white/60 mx-auto leading-relaxed px-4">
+          <p className="text-sm text-adu-text-secondary mx-auto leading-relaxed px-4">
             {config.supportingContext}
           </p>
         </div>
 
         {/* Financial Summary */}
         {config.financialSummary && (
-          <div className="w-full border-t border-b border-white/15 py-5 mt-4 flex flex-col items-center">
-            <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] mb-2">{config.financialSummary.label}</p>
-            <p className="text-xl font-light text-white">{config.financialSummary.value}</p>
+          <div className="w-full border-t border-b border-adu-border py-5 mt-4 flex flex-col items-center">
+            <p className="text-[10px] text-adu-text-muted uppercase tracking-[0.2em] mb-2">{config.financialSummary.label}</p>
+            <p className="text-xl font-light text-adu-text">{config.financialSummary.value}</p>
             {config.financialSummary.method && (
-              <p className="text-xs text-white/40 mt-1">Paid via {config.financialSummary.method}</p>
+              <p className="text-xs text-adu-text-muted mt-1">Paid via {config.financialSummary.method}</p>
             )}
           </div>
         )}
@@ -75,7 +75,7 @@ export function SuccessSheet({ open, onOpenChange, config }: Props) {
               config.primaryAction.onClick()
               onOpenChange(false)
             }}
-            className="w-full h-12 bg-white text-black text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-white/90 transition-colors"
+            className="w-full h-12 bg-white text-adu-text-inverse text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-adu-surface-hover transition-colors"
           >
             {config.primaryAction.label}
           </button>
@@ -86,7 +86,7 @@ export function SuccessSheet({ open, onOpenChange, config }: Props) {
                 config.secondaryAction?.onClick()
                 onOpenChange(false)
               }}
-              className="w-full h-12 bg-transparent text-white/60 hover:text-white border border-white/15 hover:border-white/20 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors"
+              className="w-full h-12 bg-transparent text-adu-text-secondary hover:text-adu-text border border-adu-border hover:border-adu-border text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors"
             >
               {config.secondaryAction.label}
             </button>

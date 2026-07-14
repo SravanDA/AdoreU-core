@@ -26,37 +26,37 @@ export function CustomerHoverCardContent({ customerId, appointment }: { customer
     )
   }
 
-  if (!profile) return <div className="w-64 p-4 text-white/50 text-caption2">Failed to load profile</div>
+  if (!profile) return <div className="w-64 p-4 text-adu-text-secondary text-caption2">Failed to load profile</div>
 
   const hasMembership = profile.memberships && profile.memberships.length > 0
   const hasNotes = profile.memories && profile.memories.filter((m: any) => ["medical", "allergy"].includes(m.category)).length > 0
 
   return (
-    <div className="w-72 bg-adu-surface border border-white/15 shadow-2xl overflow-hidden rounded-[20px] p-0">
-      <div className="p-4 bg-white/[0.02] border-b border-white/15">
+    <div className="w-72 bg-adu-surface border border-adu-border shadow-2xl overflow-hidden rounded-[20px] p-0">
+      <div className="p-4 bg-adu-surface border-b border-adu-border">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-adu-background flex items-center justify-center text-body font-medium text-white/60 border border-white/15">
+          <div className="w-10 h-10 rounded-full bg-adu-background flex items-center justify-center text-body font-medium text-adu-text-secondary border border-adu-border">
             {profile.fullName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <h4 className="text-body font-semibold text-white flex items-center gap-1.5 leading-tight">
+            <h4 className="text-body font-semibold text-adu-text flex items-center gap-1.5 leading-tight">
               {profile.fullName}
               {profile.isVip && <Star className="w-3 h-3 text-adu-rose fill-adu-rose" />}
             </h4>
-            <p className="text-caption2 text-white/50 font-medium">{profile.phone}</p>
+            <p className="text-caption2 text-adu-text-secondary font-medium">{profile.phone}</p>
           </div>
         </div>
       </div>
       <div className="p-4 space-y-3">
-        <div className="flex items-center gap-3 text-micro font-bold uppercase tracking-wider">
+        <div className="flex items-center gap-3 text-micro font-semibold uppercase tracking-wider">
           {profile.isVip ? (
             <span className="text-adu-rose bg-adu-rose/10 px-2 py-0.5">VIP Guest</span>
           ) : hasMembership ? (
             <span className="text-adu-periwinkle bg-adu-periwinkle/10 px-2 py-0.5">Member</span>
           ) : (
-            <span className="text-white/40 bg-white/5 px-2 py-0.5">Regular</span>
+            <span className="text-adu-text-muted bg-adu-surface px-2 py-0.5">Regular</span>
           )}
-          <span className="text-white/40">{profile.totalVisits} Visits</span>
+          <span className="text-adu-text-muted">{profile.totalVisits} Visits</span>
         </div>
         
         {hasNotes && (
@@ -71,18 +71,18 @@ export function CustomerHoverCardContent({ customerId, appointment }: { customer
         )}
         
         {appointment && appointment.appointmentServices && (
-          <div className="mt-3 pt-3 border-t border-white/15">
-            <p className="text-micro font-bold uppercase tracking-widest text-white/40 mb-2">Services</p>
+          <div className="mt-3 pt-3 border-t border-adu-border">
+            <p className="text-micro font-semibold uppercase tracking-widest text-adu-text-muted mb-2">Services</p>
             <div className="space-y-1">
               {appointment.appointmentServices.map((s: any, idx: number) => (
                 <div key={idx} className="flex justify-between items-center text-caption2">
-                  <span className="text-white/80">{s.service.name}</span>
-                  <span className="text-white/40 font-medium">{s.durationMinutes}m</span>
+                  <span className="text-adu-text">{s.service.name}</span>
+                  <span className="text-adu-text-muted font-medium">{s.durationMinutes}m</span>
                 </div>
               ))}
             </div>
             {appointment.notes && (
-              <div className="mt-2 p-2 bg-white/5 text-micro text-white/70 italic border border-white/15">
+              <div className="mt-2 p-2 bg-adu-surface text-micro text-adu-text-secondary italic border border-adu-border">
                 "{appointment.notes}"
               </div>
             )}

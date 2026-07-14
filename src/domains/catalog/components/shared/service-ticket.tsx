@@ -1,6 +1,7 @@
-import { motion } from "framer-motion"
+
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { cn } from "@/lib/utils"
+import Image from "next/image"
 
 interface ServiceTicketProps {
   id: string
@@ -24,7 +25,7 @@ export function ServiceTicket({
   onClick,
   selected,
   className,
-  layout
+ 
 }: ServiceTicketProps) {
   
   // Format duration nicely
@@ -35,10 +36,10 @@ export function ServiceTicket({
   const bgHex = themeColor || "#2ED9C3"
 
   return (
-    <motion.button
-      layout={layout}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
+    <button
+     
+     
+     
       onClick={onClick}
       className={cn(
         "relative flex flex-col w-full text-left transition-all outline-none rounded-2xl overflow-hidden shadow-lg",
@@ -54,9 +55,9 @@ export function ServiceTicket({
       }}
     >
       {/* Top Section: Image or Gradient */}
-      <div className="h-[120px] w-full relative bg-black">
+      <div className="h-[120px] w-full relative bg-adu-background">
         {imageUrl ? (
-          <img src={imageUrl} alt={name} className="w-full h-full object-cover opacity-90" />
+          <Image src={imageUrl} alt={name} fill className="object-cover opacity-90" />
         ) : (
           <div 
             className="w-full h-full"
@@ -77,22 +78,22 @@ export function ServiceTicket({
         style={{ backgroundColor: bgHex }}
       >
         <div className="flex flex-col">
-          <h4 className="text-caption font-bold text-black leading-snug uppercase tracking-wide">
+          <h4 className="text-caption font-semibold text-adu-text-inverse leading-snug uppercase tracking-wide">
             {name}
           </h4>
         </div>
         
         <div className="flex items-end justify-between mt-3">
           <div className="flex flex-col">
-            <span className="text-micro font-black text-black/60 uppercase tracking-widest mb-0.5">Duration</span>
-            <span className="text-xs font-bold text-black">{durationText}</span>
+            <span className="text-micro font-bold text-adu-text-inverse/60 uppercase tracking-widest mb-0.5">Duration</span>
+            <span className="text-xs font-semibold text-adu-text-inverse">{durationText}</span>
           </div>
           <div className="flex flex-col items-end">
-            <span className="text-micro font-black text-black/60 uppercase tracking-widest mb-0.5">Price</span>
-            <CurrencyDisplay amount={price} className="text-xs font-bold text-black" />
+            <span className="text-micro font-bold text-adu-text-inverse/60 uppercase tracking-widest mb-0.5">Price</span>
+            <CurrencyDisplay amount={price} className="text-xs font-semibold text-adu-text-inverse" />
           </div>
         </div>
       </div>
-    </motion.button>
+    </button>
   )
 }

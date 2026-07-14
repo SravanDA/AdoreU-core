@@ -3,6 +3,8 @@
 import { db } from "@/lib/db"
 import { loadSession } from "@/lib/session"
 
+import { serializeClient } from "@/lib/serialize"
+
 export async function listEntitlementBlueprintsAction() {
   try {
     const session = await loadSession()
@@ -18,7 +20,7 @@ export async function listEntitlementBlueprintsAction() {
         createdAt: 'desc'
       }
     })
-    return { success: true, data: blueprints }
+    return { success: true, data: serializeClient(blueprints) }
   } catch (error: any) {
     console.error("Failed to list entitlement blueprints", error)
     return { success: false, error: error.message }
@@ -43,7 +45,7 @@ export async function getCustomerEntitlementsAction(customerId: string) {
         beneficiaries: true
       }
     })
-    return { success: true, data: entitlements }
+    return { success: true, data: serializeClient(entitlements) }
   } catch (error: any) {
     console.error("Failed to get customer entitlements", error)
     return { success: false, error: error.message }

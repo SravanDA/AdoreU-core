@@ -115,10 +115,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
   }
 
   const handleSave = async () => {
-    if (!firstName.trim() || !phone.trim()) {
-      toast.error("First name and Phone are required")
-      return
-    }
+    if (!firstName.trim() || !phone.trim()) return
 
     setSaving(true)
     const fullName = lastName ? `${firstName} ${lastName}` : firstName
@@ -173,14 +170,14 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" showCloseButton={false} className="max-w-[1200px] sm:max-w-[1200px] w-[80vw] p-0 border-none bg-black flex flex-col m-0 rounded-none overflow-hidden duration-200">
+      <SheetContent side="right" showCloseButton={false} className="max-w-[1200px] sm:max-w-[1200px] w-[80vw] p-0 bg-adu-background flex flex-col m-0 rounded-none overflow-hidden duration-200">
         <SheetTitle className="sr-only">{isEdit ? "Edit client" : "Add a new client"}</SheetTitle>
         
         {/* Header */}
-        <div className="flex items-center justify-between px-8 py-6 sticky top-0 bg-black z-20">
-          <h1 className="text-3xl font-bold text-white tracking-tight">{isEdit ? "Edit client" : "Add a new client"}</h1>
+        <div className="flex items-center justify-between px-8 py-6 sticky top-0 bg-adu-background z-20">
+          <h1 className="text-3xl font-semibold text-adu-text tracking-tight">{isEdit ? "Edit client" : "Add a new client"}</h1>
           <div className="flex items-center gap-3">
-            <Button className="rounded-full px-6 py-2 h-10 bg-white hover:bg-gray-200 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim() || !phone.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Customer"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
+            <Button className="hover:bg-gray-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim() || !phone.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Customer"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
           </div>
         </div>
 
@@ -189,8 +186,8 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
           
           {/* Left Sidebar */}
           <div className="w-[280px] shrink-0">
-            <div className="bg-adu-surface rounded-[24px] p-2 border border-white/15">
-              <div className="px-4 py-3 text-caption font-semibold text-white">Personal</div>
+            <div className="bg-adu-surface rounded-[24px] p-2 border border-adu-border">
+              <div className="px-4 py-3 text-caption font-semibold text-adu-text">Personal</div>
               <nav className="space-y-1">
                 {[
                   { id: "profile", label: "Profile" },
@@ -202,7 +199,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full text-left px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
-                      activeTab === item.id ? "text-adu-zoom font-medium" : "text-gray-400 font-medium hover:text-white hover:bg-white/5"
+                      activeTab === item.id ? "text-adu-zoom font-medium" : "text-gray-400 font-medium hover:text-adu-text hover:bg-adu-surface-hover"
                     }`}
                   >
                     {item.label}
@@ -219,32 +216,32 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                 
                 {/* Profile Section */}
                 <div className="mb-12">
-                  <h2 className="text-xl font-bold text-white mb-1">Profile</h2>
+                  <h2 className="text-xl font-semibold text-adu-text mb-1">Profile</h2>
                   <p className="text-body text-gray-400 mb-8">Manage your client's personal profile</p>
 
                   <div className="mb-8">
                     <div className="relative w-24 h-24 rounded-full bg-[#25253B] flex items-center justify-center">
                       <User className="w-10 h-10 text-gray-400" />
-                      <Button className="absolute bottom-0 right-0 w-7 h-7 bg-black rounded-full border border-black flex items-center justify-center hover:bg-gray-700 transition"> <Pen className="w-3.5 h-3.5 text-white" />
+                      <Button className="absolute bottom-0 right-0 w-7 border border-black flex items-center justify-center hover:bg-gray-700 transition"> <Pen className="w-3.5 h-3.5 text-adu-text" />
                       </Button>
                     </div>
                   </div>
 
                   <StaggerContainer className="grid grid-cols-2 gap-x-6 gap-y-6">
                     <StaggerItem className="space-y-2">
-                      <Label htmlFor="firstName" className="text-caption font-medium text-white">First name</Label>
+                      <Label htmlFor="firstName" className="text-caption font-medium text-adu-text">First name</Label>
                       <Input id="firstName" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="e.g. John" />
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Last name</Label>
+                      <Label className="text-caption font-medium text-adu-text">Last name</Label>
                       <Input value={lastName} onChange={e => setLastName(e.target.value)} placeholder="e.g. Hancock" />
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Email</Label>
+                      <Label className="text-caption font-medium text-adu-text">Email</Label>
                       <Input value={email} onChange={e => setEmail(e.target.value)} placeholder="example@domain.com" />
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
-                      <Label htmlFor="phone" className="text-caption font-medium text-white">Phone</Label>
+                      <Label htmlFor="phone" className="text-caption font-medium text-adu-text">Phone</Label>
                       <div className="flex gap-3">
                         <Select value={phonePrefix} onValueChange={(val) => setPhonePrefix(val || "")}>
                           <SelectTrigger className="w-[90px]">
@@ -260,14 +257,14 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                       </div>
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Birthday</Label>
+                      <Label className="text-caption font-medium text-adu-text">Birthday</Label>
                       <div className="flex gap-3">
                         <Input value={bdayDay} onChange={e => setBdayDay(e.target.value)} placeholder="Day and month" className="flex-1" />
                         <Input value={bdayYear} onChange={e => setBdayYear(e.target.value)} placeholder="Year" className="w-[120px]" />
                       </div>
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Gender</Label>
+                      <Label className="text-caption font-medium text-adu-text">Gender</Label>
                       <Select value={gender} onValueChange={(val) => setGender(val || "")}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a gender" />
@@ -281,7 +278,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                       </Select>
                     </StaggerItem>
                     <StaggerItem className="space-y-2 col-start-2">
-                      <Label className="text-caption font-medium text-white">Pronouns</Label>
+                      <Label className="text-caption font-medium text-adu-text">Pronouns</Label>
                       <Select value={pronouns} onValueChange={(val) => setPronouns(val || "")}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select pronouns" />
@@ -297,16 +294,16 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
 
                 </div>
 
-                <div className="w-full h-px bg-white/[0.04] my-10" />
+                <div className="w-full h-px bg-adu-surface my-10" />
 
                 {/* Additional Info Section */}
                 <div>
-                  <h2 className="text-xl font-bold text-white mb-1">Additional info</h2>
+                  <h2 className="text-xl font-semibold text-adu-text mb-1">Additional info</h2>
                   <p className="text-body text-gray-400 mb-8">Edit additional information about the client</p>
 
                   <StaggerContainer delay={0.2} className="grid grid-cols-2 gap-x-6 gap-y-6">
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Client source</Label>
+                      <Label className="text-caption font-medium text-adu-text">Client source</Label>
                       <Select value={source} onValueChange={(val) => setSource(val || "")}>
                         <SelectTrigger>
                           <SelectValue placeholder="Walk-In" />
@@ -321,16 +318,16 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                       <p className="text-xs text-gray-400 mt-1">Choose how this client found your business. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p>
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Referred by</Label>
+                      <Label className="text-caption font-medium text-adu-text">Referred by</Label>
                       <div className="relative">
                         <Input value={referredBy} onChange={e => setReferredBy(e.target.value)} placeholder="Select a customer" className="pl-10" />
                         <User className="absolute left-3 top-3.5 w-5 h-5 text-[#FFFB56] bg-[#25253B] rounded-full p-0.5" />
-                        <Button className="absolute right-3 top-3 text-[#FFFB56] text-sm font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Choose who referred this client to your business. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <Label className="text-caption font-medium ">Preferred language</Label> <div className="relative"> <Input value={preferredLanguage} onChange={e => setPreferredLanguage(e.target.value)} placeholder="Select a language" />
-                        <Button className="absolute right-3 top-3 text-[#FFFB56] text-sm font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Set the language of automated client notifications. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <div className="flex justify-between items-center"> <Label className="text-caption font-medium ">Occupation</Label> <span className="text-micro ">{occupation.length}/255</span> </div> <Input value={occupation} onChange={e => setOccupation(e.target.value)} placeholder="Enter client job information" maxLength={255} />
+                        <Button className="absolute right-3 top-3 font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Choose who referred this client to your business. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <Label className="text-caption font-medium ">Preferred language</Label> <div className="relative"> <Input value={preferredLanguage} onChange={e => setPreferredLanguage(e.target.value)} placeholder="Select a language" />
+                        <Button className="absolute right-3 top-3 font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Set the language of automated client notifications. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <div className="flex justify-between items-center"> <Label className="text-caption font-medium ">Occupation</Label> <span className="text-micro ">{occupation.length}/255</span> </div> <Input value={occupation} onChange={e => setOccupation(e.target.value)} placeholder="Enter client job information" maxLength={255} />
                     </StaggerItem>
 
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Country</Label>
+                      <Label className="text-caption font-medium text-adu-text">Country</Label>
                       <Select value={country} onValueChange={(val) => setCountry(val || "")}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a country" />
@@ -345,11 +342,11 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                     <StaggerItem className="col-start-2"></StaggerItem>
 
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Additional email</Label>
+                      <Label className="text-caption font-medium text-adu-text">Additional email</Label>
                       <Input value={additionalEmail} onChange={e => setAdditionalEmail(e.target.value)} placeholder="example+1@domain.com" />
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
-                      <Label className="text-caption font-medium text-white">Additional phone</Label>
+                      <Label className="text-caption font-medium text-adu-text">Additional phone</Label>
                       <div className="flex gap-3">
                         <Select defaultValue="+91">
                           <SelectTrigger className="w-[90px]">
@@ -365,7 +362,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                     </StaggerItem>
 
                     <StaggerItem className="col-span-2 space-y-2 mt-2">
-                      <Label className="text-caption font-medium text-white">Tags</Label>
+                      <Label className="text-caption font-medium text-adu-text">Tags</Label>
                       <Select>
                         <SelectTrigger>
                           <SelectValue placeholder="Select or create a tag" />

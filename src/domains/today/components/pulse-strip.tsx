@@ -8,6 +8,7 @@ import { useMemo } from "react"
 import type { PulseData, DayPhase } from "../types/owner-today.types"
 import { cn } from "@/lib/utils"
 import { MoreVertical } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 // ─── Simple Line Chart ───────────────────────────────────────────────────────
 
@@ -26,13 +27,16 @@ function SalesChart({ data }: { data: PulseData }) {
       const d = new Date(now)
       d.setDate(d.getDate() - i)
       const dayLabel = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric" })
-      // Distribute revenue across days with some variance
+      // Use deterministic pseudo-randomness so server and client match
+      const pseudoRandom1 = (i * 13.54) % 1
+      const pseudoRandom2 = (i * 7.12) % 1
+      
       const salesValue = i === 0
         ? data.revenueEarned
-        : Math.round(data.revenueEarned * (0.2 + Math.random() * 0.6))
+        : Math.round(data.revenueEarned * (0.2 + pseudoRandom1 * 0.6))
       const appointmentValue = i === 0
         ? data.scheduleServed
-        : Math.round(data.scheduleTotal * (0.1 + Math.random() * 0.5))
+        : Math.round(data.scheduleTotal * (0.1 + pseudoRandom2 * 0.5))
       result.push({ label: dayLabel, sales: salesValue, appointments: appointmentValue })
     }
     return result
@@ -66,7 +70,7 @@ function SalesChart({ data }: { data: PulseData }) {
           return (
             <g key={i}>
               <line x1={padding.left} y1={y} x2={chartW - padding.right} y2={y} stroke="rgba(255,255,255,0.06)" strokeWidth={0.5} />
-              <text x={padding.left - 8} y={y + 3} textAnchor="end" fill="rgba(255,255,255,0.3)" fontSize="9" fontFamily="inherit">
+              <text x={padding.left - 8} y={y + 3} textAnchor="end" fill="rgba(255,255,255,0.5)" fontSize="9" fontFamily="inherit">
                 ₹{val >= 1000 ? `${(val / 1000).toFixed(val >= 10000 ? 0 : 1)}K` : val.toLocaleString()}
               </text>
             </g>
@@ -77,7 +81,7 @@ function SalesChart({ data }: { data: PulseData }) {
         {days.map((d, i) => (
           <g key={i}>
             <line x1={toX(i)} y1={padding.top} x2={toX(i)} y2={padding.top + innerH} stroke="rgba(255,255,255,0.04)" strokeWidth={0.5} />
-            <text x={toX(i)} y={chartH - 8} textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="9" fontFamily="inherit">
+            <text x={toX(i)} y={chartH - 8} textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="9" fontFamily="inherit">
               {d.label}
             </text>
           </g>
@@ -101,11 +105,11 @@ function SalesChart({ data }: { data: PulseData }) {
       <div className="flex items-center gap-5 mt-2 px-1">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-[#7C6CFA]" />
-          <span className="text-caption2 text-white/50">Sales</span>
+          <span className="text-caption2 text-adu-text-secondary">Sales</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-[#4ADE80]" />
-          <span className="text-caption2 text-white/50">Appointments</span>
+          <span className="text-caption2 text-adu-text-secondary">Appointments</span>
         </div>
       </div>
     </div>
@@ -115,39 +119,41 @@ function SalesChart({ data }: { data: PulseData }) {
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export function PulseStrip({ data, phase }: { data: PulseData; phase: DayPhase }) {
+  const router = useRouter()
   const totalRevenue = data.revenueEarned
   const appointmentValue = data.revenueEarned > 0 ? data.revenueEarned * 0.85 : 0
 
   return (
     <div
-      className="rounded-2xl border border-white/10 p-6 relative"
+      onClick={() => router.push("/sales?tab=recent-transactions")}
+      className="rounded-2xl border border-adu-border p-6 relative cursor-pointer hover:bg-adu-surface-hover transition-colors"
       aria-label="Recent sales"
     >
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-heading text-white">Recent sales</h2>
-          <p className="text-caption2 text-white/40 mt-0.5">Last 7 days</p>
+          <h2 className="text-heading text-adu-text">Recent sales</h2>
+          <p className="text-caption2 text-adu-text-secondary mt-0.5">Last 7 days</p>
         </div>
-        <button className="text-white/40 hover:text-white transition-colors p-1" aria-label="More options">
+        <button className="text-adu-text-muted hover:text-adu-text transition-colors duration-300 p-1" aria-label="More options">
           <MoreVertical className="w-5 h-5" />
         </button>
       </div>
 
       {/* Large Currency */}
       <div className="mt-4">
-        <p className="text-[32px] font-bold text-white tracking-tight tabular-nums leading-none">
+        <p className="text-[32px] font-semibold text-adu-text tracking-[-0.04em] tabular-nums leading-none">
           ₹{totalRevenue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
       </div>
 
       {/* Appointment Stats */}
       <div className="mt-3 space-y-0.5">
-        <p className="text-body2 text-white/60">
-          Appointments <span className="text-white font-medium">{data.scheduleTotal}</span>
+        <p className="text-body2 text-adu-text-secondary">
+          Appointments <span className="text-adu-text font-medium">{data.scheduleTotal}</span>
         </p>
-        <p className="text-body2 text-white/60">
-          Appointments value <span className="text-white font-medium">₹{appointmentValue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+        <p className="text-body2 text-adu-text-secondary">
+          Appointments value <span className="text-adu-text font-medium">₹{appointmentValue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </p>
       </div>
 
@@ -162,7 +168,7 @@ export function PulseStrip({ data, phase }: { data: PulseData; phase: DayPhase }
 export function PulseSkeleton() {
   return (
     <div
-      className="rounded-2xl border border-white/10 p-6"
+      className="rounded-2xl border border-adu-border p-6"
       aria-hidden="true"
     >
       <div className="space-y-4">

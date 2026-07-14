@@ -118,11 +118,12 @@ export function RebookingSheet({
           {!React.isValidElement(trigger) ? trigger : null}
         </SheetTrigger>
       )}
-      <SheetContent className="w-full sm:max-w-md border-l border-white/15 bg-black flex flex-col p-0">
+      <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
+        <div className="w-full sm:max-w-md h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
         <div className="flex-1 overflow-y-auto">
-          <SheetHeader className="p-6 border-b border-white/15 space-y-4">
+          <SheetHeader className="p-6 border-b border-adu-border space-y-4">
             <div className="flex items-center justify-between">
-              <SheetTitle className="text-xl font-light tracking-tight text-white/90">
+              <SheetTitle className="text-xl font-light tracking-tight text-adu-text">
                 Secure Next Visit
               </SheetTitle>
               {rebookStatus === "declined" && (
@@ -133,17 +134,17 @@ export function RebookingSheet({
               )}
             </div>
             
-            <SheetDescription className="text-white/60 font-light">
+            <SheetDescription className="text-adu-text-secondary font-light">
               Most guests return in {recommendedRebookWeeks} weeks for {serviceName}.
             </SheetDescription>
 
-            <div className="flex items-center gap-3 p-3 bg-white/5 rounded-[16px] border border-white/15">
-              <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-                <UserCircle2 className="w-5 h-5 text-white/60" />
+            <div className="flex items-center gap-3 p-3 bg-adu-surface rounded-[16px] border border-adu-border">
+              <div className="w-10 h-10 rounded-full bg-adu-surface0 flex items-center justify-center shrink-0">
+                <UserCircle2 className="w-5 h-5 text-adu-text-secondary" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-white/90 truncate">{customerName}</div>
-                <div className="text-xs text-white/50">with {staffName}</div>
+                <div className="text-sm font-medium text-adu-text truncate">{customerName}</div>
+                <div className="text-xs text-adu-text-secondary">with {staffName}</div>
               </div>
             </div>
           </SheetHeader>
@@ -154,8 +155,8 @@ export function RebookingSheet({
                 <CheckCircle2 className="w-8 h-8 text-emerald-400" />
               </div>
               <div>
-                <h3 className="text-lg font-medium text-white/90 mb-1">Appointment Secured</h3>
-                <p className="text-sm text-white/50">
+                <h3 className="text-lg font-medium text-adu-text mb-1">Appointment Secured</h3>
+                <p className="text-sm text-adu-text-secondary">
                   {customerName} is locked in for their next visit.
                 </p>
               </div>
@@ -164,23 +165,23 @@ export function RebookingSheet({
             <div className="p-6 space-y-6">
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <h4 className="text-sm font-medium text-white/80 flex items-center gap-2">
-                    <CalendarIcon className="w-4 h-4 text-white/40" />
+                  <h4 className="text-sm font-medium text-adu-text flex items-center gap-2">
+                    <CalendarIcon className="w-4 h-4 text-adu-text-muted" />
                     Target Week: {formattedTargetDate}
                   </h4>
                 </div>
 
                 <div className="space-y-2">
                   {fetchingSlots ? (
-              <div className="flex justify-center p-4"><Loader2 className="w-5 h-5 animate-spin text-white/50" /></div>
+              <div className="flex justify-center p-4"><Loader2 className="w-5 h-5 animate-spin text-adu-text-secondary" /></div>
             ) : availableSlots.length > 0 ? availableSlots.map(slot => (
                     <Button
                       key={slot.id}
                       onClick={() => setSelectedSlot(slot)}
                       className={`w-full flex items-center justify-between p-4 rounded-[20px] border transition-all duration-200 ${
                         selectedSlot?.id === slot.id
-                          ? "bg-white/10 border-white/20 text-white shadow-[0_0_20px_rgba(255,255,255,0.05)]"
-                          : "bg-transparent border-white/15 text-white/70 hover:bg-white/5 hover:border-white/15"
+                          ? "bg-adu-surface0 border-adu-border text-adu-text shadow-[0_0_20px_rgba(255,255,255,0.05)]"
+                          : "bg-transparent border-adu-border text-adu-text-secondary hover:bg-adu-surface-hover hover:border-adu-border"
                       }`}
                     >
                       <div className="flex flex-col items-start">
@@ -188,41 +189,42 @@ export function RebookingSheet({
                         <span className="text-xs opacity-60">{slot.dateObj.toLocaleDateString()}</span>
                       </div>
                       <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                        selectedSlot?.id === slot.id ? "border-white/50 bg-white/20" : "border-white/20"
+                        selectedSlot?.id === slot.id ? "border-adu-border0 bg-adu-surface0" : "border-adu-border"
                       }`}>
                         {selectedSlot?.id === slot.id && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
                       </div>
                     </Button>
-                  )) : <p className="text-sm text-white/50 text-center py-4">No available slots found.</p>}
+                  )) : <p className="text-sm text-adu-text-secondary text-center py-4">No available slots found.</p>}
                 </div>
               </div>
 
-              <Button className="w-full flex items-center justify-between p-4 rounded-[20px] bg-white/5 border border-white/15 /70 hover:bg-white/10 transition-colors"> <span className="text-sm">Explore entire calendar</span> <ChevronRight className="w-4 h-4 opacity-50" />
+              <Button className="w-full flex items-center justify-between border border-adu-border /70 hover:bg-adu-surface-hover transition-colors"> <span className="text-sm">Explore entire calendar</span> <ChevronRight className="w-4 h-4 opacity-50" />
               </Button>
             </div>
           )}
         </div>
 
         {rebookStatus !== "confirmed" && (
-          <SheetFooter className="p-6 border-t border-white/15 bg-black">
+          <SheetFooter className="p-6 border-t border-adu-border bg-adu-background">
             <div className="flex gap-3 w-full">
               <Button 
                 variant="outline" 
                 onClick={handleDecline}
-                className="flex-1 bg-transparent border-white/15 /70 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20"
+                className="flex-1 bg-transparent border-adu-border /70 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20"
               >
                 Decline
               </Button>
               <Button 
                 onClick={handleConfirm}
                 disabled={!selectedSlot || loading}
-                className="flex-1 bg-white hover:bg-white/90 disabled:opacity-50 !"
+                className="flex-1 hover:bg-adu-surface-hover disabled:opacity-50 !"
               >
                 {loading ? "Confirming..." : "Confirm Booking"}
               </Button>
             </div>
           </SheetFooter>
         )}
+        </div>
       </SheetContent>
     </Sheet>
   )

@@ -32,10 +32,10 @@ export function CatalogListShell({
   return (
     <div className="flex flex-col h-full bg-adu-background">
       {/* Header */}
-      <div className="flex items-center justify-between px-8 py-6 border-b border-white/10 shrink-0">
+      <div className="flex items-center justify-between px-8 py-6 border-b border-adu-border shrink-0">
         <div>
-          <h1 className="text-xl font-medium text-white">{title}</h1>
-          {description && <p className="text-body2 text-white/60 mt-1">{description}</p>}
+          <h1 className="text-xl font-medium text-adu-text">{title}</h1>
+          {description && <p className="text-body2 text-adu-text-secondary mt-1">{description}</p>}
         </div>
         <div className="flex items-center gap-3">
           {actions}
@@ -48,18 +48,18 @@ export function CatalogListShell({
       {/* Toolbar */}
       <div className="flex items-center justify-between px-8 py-4 shrink-0">
         <div className="flex items-center gap-3 flex-1 max-w-md relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-adu-text-muted" />
           <Input
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search..."
-            className="pl-9 bg-transparent border-white/15 text-white placeholder:text-white/40 w-full rounded-full"
+            className="pl-9 bg-transparent border-adu-border text-adu-text placeholder:text-adu-text-muted w-full rounded-full"
           />
         </div>
         <div className="flex items-center gap-3">
           {filters && (
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-white/40" />
+              <Filter className="w-4 h-4 text-adu-text-muted" />
               {filters}
             </div>
           )}

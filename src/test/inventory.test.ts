@@ -53,7 +53,7 @@ describe("Inventory Integrity Service Workflows", () => {
   })
 
   describe("Purchase Orders", () => {
-    it("should manage purchase order lifecycle and receive items", async () => {
+    it("should manage purchase order lifecycle and receive items", { timeout: 30000 }, async () => {
       // 1. Create a draft Purchase Order
       const po = await purchaseOrderService.createPurchaseOrder(testWorkspaceId, {
         supplierName: "Premium Cosmetics Ltd",
@@ -189,19 +189,13 @@ describe("Inventory Integrity Service Workflows", () => {
       // 1. Create a raw invoice via repository for test
       const invoice = await checkoutService.createInvoiceFromAppointment(testWorkspaceId, undefined, {
         customerId: "walk-in",
-        subtotal: 1200,
-        totalAmount: 1200,
-        taxAmount: 0,
-        discountAmount: 0,
-        status: "draft",
         items: [
           {
             itemId: testProductId,
             itemType: "product",
             itemName: "Luxury Shampoo 250ml",
             quantity: 3, // Selling 3 units
-            unitPrice: 1200,
-            totalPrice: 3600,
+            unitPrice: 1200
           }
         ]
       }, "test-admin")

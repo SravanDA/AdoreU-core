@@ -32,6 +32,17 @@ export const todayPulseService = {
     const capacityRemaining = openSlots * config.averageTicketValue
 
     const nextGap = findNextGap(appointments, config.timezone)
+    const now = new Date()
+
+    const upcoming = appointments
+      .filter(a => a.startsAt > now && a.status !== "cancelled" && a.status !== "checked_out")
+      .slice(0, 5)
+      .map(a => ({
+        id: a.id,
+        time: formatInTimeZone(a.startsAt, config.timezone, "h:mm a"),
+        service: a.services?.map(s => s.name).join(" + ") || "Service",
+        detail: `${a.customer?.fullName || "Walk-In"}, ${a.estimatedDurationMinutes}min with ${a.primaryStaff.fullName}`
+      }))
 
     return {
       status,
@@ -41,6 +52,7 @@ export const todayPulseService = {
       scheduleServed,
       scheduleTotal,
       nextGap,
+      upcoming,
     }
   },
 }

@@ -25,6 +25,7 @@ describe("WhatsApp Intent Confirmation Flow", () => {
         fullName: "Test Guest",
         phone: "+919876543210",
         status: "active",
+        marketingOptIn: true,
       }
     })
     testCustomerId = customer.id

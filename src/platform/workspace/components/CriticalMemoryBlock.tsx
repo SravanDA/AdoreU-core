@@ -4,8 +4,8 @@ import React from 'react';
 
 export const CriticalMemoryBlock: React.FC = () => {
   return (
-    <div className="p-6 border-b border-slate-200">
-      <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Critical Intel</h3>
+    <div className="p-6 border-b border-adu-border">
+      <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Critical Intel</h3>
       
       <div className="space-y-3">
         <div className="bg-red-50 border border-red-100 rounded-[16px] p-3">

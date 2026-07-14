@@ -81,8 +81,8 @@ export function PackageListView() {
       sortable: true,
       cell: (row) => (
         <div>
-          <p className="font-medium text-white">{row.name}</p>
-          <p className="text-body2 text-white/50">
+          <p className="font-medium text-adu-text">{row.name}</p>
+          <p className="text-body2 text-adu-text-secondary">
             {row.benefits?.reduce((acc, curr) => acc + Number(curr.value), 0) || 0} total sessions
           </p>
         </div>
@@ -93,7 +93,7 @@ export function PackageListView() {
       header: "Price",
       accessorKey: "price",
       sortable: true,
-      cell: (row) => <CurrencyDisplay amount={Number(row.price)} className="text-white font-medium" />
+      cell: (row) => <CurrencyDisplay amount={Number(row.price)} className="text-adu-text font-medium" />
     },
     {
       id: "status",
@@ -113,15 +113,17 @@ export function PackageListView() {
       className: "w-12 text-right",
       cell: (row) => (
         <DropdownMenu>
-          <DropdownMenuTrigger onClick={(e) => e.stopPropagation()}>
-            <Button variant="ghost" size="icon" className="w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity"> <MoreHorizontal className="w-4 h-4 text-white/60" />
-            </Button>
+          <DropdownMenuTrigger 
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex shrink-0 items-center justify-center rounded-md w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-adu-surface-hover"
+          >
+            <MoreHorizontal className="w-4 h-4 text-adu-text-secondary" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 bg-[#1A1A1A] border-white/10">
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setViewingId(row.id) }} className="text-white hover:bg-white/10">
+          <DropdownMenuContent align="end" className="w-48 bg-adu-surface border-adu-border">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setViewingId(row.id) }} className="text-adu-text hover:bg-adu-surface-hover">
               View details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(row.id) }} className="text-white hover:bg-white/10">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(row.id) }} className="text-adu-text hover:bg-adu-surface-hover">
               Duplicate
             </DropdownMenuItem>
             <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setDeleteId(row.id) }} className="text-red-400 hover:bg-red-400/10 hover:text-red-300">
@@ -158,23 +160,23 @@ export function PackageListView() {
       >
         {kpis && (
           <div className="mb-8 grid grid-cols-3 gap-6">
-            <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl">
-              <p className="text-micro font-bold text-white/30 uppercase tracking-widest mb-2">Total Active Packages</p>
-              <p className="text-3xl font-light text-white">{kpis.activeCount}</p>
+            <div className="bg-adu-surface border border-adu-border p-6 rounded-2xl">
+              <p className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-2">Total Active Packages</p>
+              <p className="text-3xl font-light text-adu-text">{kpis.activeCount}</p>
             </div>
-            <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl">
-              <p className="text-micro font-bold text-white/30 uppercase tracking-widest mb-2">Unredeemed Liability</p>
-              <p className="text-3xl font-light text-white"><CurrencyDisplay amount={kpis.unredeemedLiability} /></p>
+            <div className="bg-adu-surface border border-adu-border p-6 rounded-2xl">
+              <p className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-2">Unredeemed Liability</p>
+              <p className="text-3xl font-light text-adu-text"><CurrencyDisplay amount={kpis.unredeemedLiability} /></p>
             </div>
-            <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl">
-              <p className="text-micro font-bold text-white/30 uppercase tracking-widest mb-2 flex items-center gap-2">
+            <div className="bg-adu-surface border border-adu-border p-6 rounded-2xl">
+              <p className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-2 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-adu-critical" /> Expiry-Risk Queue
               </p>
-              <p className="text-3xl font-light text-white">{kpis.expiryRiskCount}</p>
+              <p className="text-3xl font-light text-adu-text">{kpis.expiryRiskCount}</p>
             </div>
           </div>
         )}
-        <div className="bg-transparent rounded-[24px] border border-white/15 overflow-hidden">
+        <div className="bg-transparent rounded-[24px] border border-adu-border overflow-hidden">
           <DataTable
             columns={columns}
             data={packages}

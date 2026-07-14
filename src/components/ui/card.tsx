@@ -5,8 +5,8 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   <div
     ref={ref}
     className={cn(
-      // 16px corner radius — matches Fresha cards
-      "rounded-[24px] border border-white/15 bg-black text-white shadow-none",
+      // MD3 Outlined Card
+      "rounded-[12px] border border-adu-border bg-adu-background text-adu-text shadow-none",
       className
     )}
     {...props}
@@ -15,7 +15,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
 Card.displayName = "Card"
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex flex-col space-y-1 p-7", className)} {...props} />
+  <div ref={ref} className={cn("flex flex-col space-y-1 p-4", className)} {...props} />
 ))
 CardHeader.displayName = "CardHeader"
 
@@ -25,17 +25,17 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HT
 CardTitle.displayName = "CardTitle"
 
 const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-[13px] font-medium tracking-wide text-white/40", className)} {...props} />
+  <p ref={ref} className={cn("text-[13px] font-medium tracking-wide text-adu-text-muted", className)} {...props} />
 ))
 CardDescription.displayName = "CardDescription"
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-7 pt-0", className)} {...props} />
+  <div ref={ref} className={cn("p-4 pt-0", className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex items-center p-7 pt-0", className)} {...props} />
+  <div ref={ref} className={cn("flex items-center p-4 pt-0", className)} {...props} />
 ))
 CardFooter.displayName = "CardFooter"
 

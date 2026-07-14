@@ -44,9 +44,10 @@ export function TeamHub() {
   const activeTab = TABS.find(t => t.id === queryTab) ? queryTab : "members"
 
   return (
-    <div className="w-full h-full flex flex-col bg-adu-background">
+    <div className="flex h-full bg-adu-background">
+
       {/* Content Area */}
-      <div key={activeTab} className="flex-1 overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-300 min-h-0">
+      <div key={activeTab} className="flex-1 overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-300 min-h-0 bg-adu-background">
         {activeTab === "members" && <TeamManagement />}
         {activeTab === "shifts" && <ShiftsView />}
         {activeTab === "timesheets" && <TimesheetsView />}

@@ -41,7 +41,7 @@ export function EndOfDayClose() {
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto px-6 py-12 flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-6 h-6 animate-spin text-white/40" />
+        <Loader2 className="w-6 h-6 animate-spin text-adu-text-muted" />
       </div>
     )
   }
@@ -49,7 +49,7 @@ export function EndOfDayClose() {
   if (!summary) {
     return (
       <div className="max-w-3xl mx-auto px-6 py-12">
-        <p className="text-white/60">Failed to load settlement data.</p>
+        <p className="text-adu-text-secondary">Failed to load settlement data.</p>
       </div>
     )
   }
@@ -80,13 +80,13 @@ export function EndOfDayClose() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-12">
       <div className="mb-10">
-        <h1 className="text-2xl font-bold text-white tracking-tight mb-2">End-of-Day Close</h1>
-        <p className="text-subheading text-white/50">Ensure all financial records are balanced before ending the business day.</p>
+        <h1 className="text-2xl font-semibold text-adu-text tracking-tight mb-2">End-of-Day Close</h1>
+        <p className="text-subheading text-adu-text-secondary">Ensure all financial records are balanced before ending the business day.</p>
       </div>
 
       {/* Stepper */}
       <div className="flex items-center justify-between mb-10 relative">
-        <div className="absolute top-1/2 left-0 w-full h-px bg-white/10 -z-10" />
+        <div className="absolute top-1/2 left-0 w-full h-px bg-adu-surface0 -z-10" />
         {[1, 2, 3, 4].map((s, i) => {
           const labels = ["Appointments", "Cash Count", "Card & Tips", "Close Report"]
           const isActive = step === s
@@ -94,15 +94,15 @@ export function EndOfDayClose() {
           return (
             <div key={s} className="flex flex-col items-center">
               <div className={cn(
-                "w-8 h-8 rounded-full flex items-center justify-center text-caption2 font-bold border transition-colors bg-black",
+                "w-8 h-8 rounded-full flex items-center justify-center text-caption2 font-semibold border transition-colors bg-adu-background",
                 isActive ? "border-indigo-500 text-indigo-400" :
-                isCompleted ? "border-green-500 text-green-500" : "border-white/20 text-white/30"
+                isCompleted ? "border-green-500 text-green-500" : "border-adu-border text-adu-text/30"
               )}>
                 {isCompleted ? <Check className="w-4 h-4" /> : s}
               </div>
               <span className={cn(
                 "text-micro uppercase tracking-widest mt-3 absolute -bottom-6 whitespace-nowrap",
-                isActive ? "text-indigo-400 font-bold" : isCompleted ? "text-green-500" : "text-white/30"
+                isActive ? "text-indigo-400 font-semibold" : isCompleted ? "text-green-500" : "text-adu-text/30"
               )}>
                 {labels[i]}
               </span>
@@ -111,20 +111,20 @@ export function EndOfDayClose() {
         })}
       </div>
 
-      <div className="mt-16 bg-white/[0.02] border border-white/[0.05] rounded-[24px] p-8 shadow-2xl">
+      <div className="mt-16 bg-adu-surface border border-adu-border rounded-[24px] p-8 shadow-2xl">
         
         {/* STEP 1: APPOINTMENTS */}
         {step === 1 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <h2 className="text-subtitle1 font-bold text-white mb-6">Verify Appointments</h2>
+            <h2 className="text-subtitle1 font-semibold text-adu-text mb-6">Verify Appointments</h2>
             
             <div className="grid grid-cols-2 gap-4 mb-8">
-              <div className="bg-black border border-white/10 rounded-[16px] p-5">
-                <p className="text-micro font-bold text-white/40 uppercase tracking-widest mb-2">Total</p>
-                <p className="text-3xl font-light text-white">{summary.totalAppointments}</p>
+              <div className="bg-adu-background border border-adu-border rounded-[16px] p-5">
+                <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-2">Total</p>
+                <p className="text-3xl font-light text-adu-text">{summary.totalAppointments}</p>
               </div>
-              <div className="bg-black border border-green-500/20 rounded-[16px] p-5">
-                <p className="text-micro font-bold text-green-400/50 uppercase tracking-widest mb-2">Completed</p>
+              <div className="bg-adu-background border border-green-500/20 rounded-[16px] p-5">
+                <p className="text-micro font-semibold text-green-400/50 uppercase tracking-widest mb-2">Completed</p>
                 <p className="text-3xl font-light text-green-400">{summary.totalAppointments}</p>
               </div>
             </div>
@@ -139,23 +139,23 @@ export function EndOfDayClose() {
         {/* STEP 2: CASH COUNT */}
         {step === 2 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <h2 className="text-subtitle1 font-bold text-white mb-6">Cash Drawer Reconciliation</h2>
+            <h2 className="text-subtitle1 font-semibold text-adu-text mb-6">Cash Drawer Reconciliation</h2>
             
             <div className="grid grid-cols-2 gap-6 mb-8">
-              <div className="bg-black border border-white/10 rounded-[16px] p-6 flex flex-col justify-center">
-                <p className="text-micro font-bold text-white/40 uppercase tracking-widest mb-2">System Expected Cash</p>
-                <CurrencyDisplay amount={summary.expectedCash} className="text-4xl font-light text-white" />
+              <div className="bg-adu-background border border-adu-border rounded-[16px] p-6 flex flex-col justify-center">
+                <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-2">System Expected Cash</p>
+                <CurrencyDisplay amount={summary.expectedCash} className="text-4xl font-light text-adu-text" />
               </div>
               
-              <div className="bg-black border border-indigo-500/30 rounded-[16px] p-6 relative">
-                <p className="text-micro font-bold text-indigo-400 uppercase tracking-widest mb-2">Actual Cash Counted</p>
+              <div className="bg-adu-background border border-indigo-500/30 rounded-[16px] p-6 relative">
+                <p className="text-micro font-semibold text-indigo-400 uppercase tracking-widest mb-2">Actual Cash Counted</p>
                 <div className="flex items-center gap-2">
-                  <span className="text-4xl font-light text-white">₹</span>
+                  <span className="text-4xl font-light text-adu-text">₹</span>
                   <input 
                     type="number"
                     value={cashCounted}
                     onChange={(e) => setCashCounted(e.target.value)}
-                    className="w-full bg-transparent text-4xl font-light text-white outline-none border-b border-white/20 focus:border-indigo-500 transition-colors py-1"
+                    className="w-full bg-transparent text-4xl font-light text-adu-text outline-none border-b border-adu-border focus:border-indigo-500 transition-colors py-1"
                   />
                 </div>
               </div>
@@ -168,10 +168,10 @@ export function EndOfDayClose() {
               )}>
                 <Calculator className={cn("w-5 h-5 mt-0.5", variance < 0 ? "text-red-400" : "text-amber-400")} />
                 <div>
-                  <p className={cn("text-body font-bold", variance < 0 ? "text-red-400" : "text-amber-400")}>
+                  <p className={cn("text-body font-semibold", variance < 0 ? "text-red-400" : "text-amber-400")}>
                     Cash Drawer {variance < 0 ? "Shortage" : "Overage"}: <CurrencyDisplay amount={Math.abs(variance)} />
                   </p>
-                  <p className="text-caption text-white/60 mt-1">
+                  <p className="text-caption text-adu-text-secondary mt-1">
                     This variance will be recorded in the closing report. Ensure you have recounted before proceeding.
                   </p>
                   <input 
@@ -179,7 +179,7 @@ export function EndOfDayClose() {
                     placeholder="Add a note explaining this variance..."
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="mt-3 w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white"
+                    className="mt-3 w-full bg-adu-background/50 border border-adu-border rounded-lg px-3 py-2 text-sm text-adu-text"
                   />
                 </div>
               </div>
@@ -190,20 +190,20 @@ export function EndOfDayClose() {
         {/* STEP 3: CARD & TIPS */}
         {step === 3 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <h2 className="text-subtitle1 font-bold text-white mb-6">Digital Payments & Tips</h2>
+            <h2 className="text-subtitle1 font-semibold text-adu-text mb-6">Digital Payments & Tips</h2>
             
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-5 bg-black border border-white/10 rounded-[16px]">
+              <div className="flex items-center justify-between p-5 bg-adu-background border border-adu-border rounded-[16px]">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
                     <CreditCard className="w-5 h-5 text-indigo-400" />
                   </div>
                   <div>
-                    <p className="text-body font-medium text-white">Card/Online Net</p>
-                    <p className="text-caption2 text-white/40">Expected bank deposit</p>
+                    <p className="text-body font-medium text-adu-text">Card/Online Net</p>
+                    <p className="text-caption2 text-adu-text-muted">Expected bank deposit</p>
                   </div>
                 </div>
-                <CurrencyDisplay amount={summary.totalRevenue - summary.totalCashIn} className="text-2xl font-light text-white" />
+                <CurrencyDisplay amount={summary.totalRevenue - summary.totalCashIn} className="text-2xl font-light text-adu-text" />
               </div>
             </div>
           </div>
@@ -212,37 +212,37 @@ export function EndOfDayClose() {
         {/* STEP 4: FINAL REPORT */}
         {step === 4 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <h2 className="text-subtitle1 font-bold text-white mb-6">Closing Summary</h2>
+            <h2 className="text-subtitle1 font-semibold text-adu-text mb-6">Closing Summary</h2>
             
             <div className="space-y-6">
               <div>
-                <p className="text-micro font-bold text-white/40 uppercase tracking-widest mb-3">Revenue Totals</p>
-                <div className="bg-black border border-white/10 rounded-[16px] divide-y divide-white/5">
+                <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-3">Revenue Totals</p>
+                <div className="bg-adu-background border border-adu-border rounded-[16px] divide-y divide-white/5">
                   <div className="flex justify-between p-4">
-                    <span className="text-white/60">Total Revenue</span>
-                    <CurrencyDisplay amount={summary.totalRevenue} className="text-white font-medium" />
+                    <span className="text-adu-text-secondary">Total Revenue</span>
+                    <CurrencyDisplay amount={summary.totalRevenue} className="text-adu-text font-medium" />
                   </div>
                   <div className="flex justify-between p-4">
-                    <span className="text-white/60">Total Cash In</span>
-                    <CurrencyDisplay amount={summary.totalCashIn} className="text-white font-medium" />
+                    <span className="text-adu-text-secondary">Total Cash In</span>
+                    <CurrencyDisplay amount={summary.totalCashIn} className="text-adu-text font-medium" />
                   </div>
                 </div>
               </div>
 
               <div>
-                <p className="text-micro font-bold text-white/40 uppercase tracking-widest mb-3">Drawer Status</p>
-                <div className="bg-black border border-white/10 rounded-[16px] divide-y divide-white/5">
+                <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-3">Drawer Status</p>
+                <div className="bg-adu-background border border-adu-border rounded-[16px] divide-y divide-white/5">
                   <div className="flex justify-between p-4">
-                    <span className="text-white/60">Expected Cash</span>
-                    <CurrencyDisplay amount={summary.expectedCash} className="text-white font-medium" />
+                    <span className="text-adu-text-secondary">Expected Cash</span>
+                    <CurrencyDisplay amount={summary.expectedCash} className="text-adu-text font-medium" />
                   </div>
                   <div className="flex justify-between p-4">
-                    <span className="text-white/60">Counted Cash</span>
-                    <CurrencyDisplay amount={Number(cashCounted)} className="text-white font-medium" />
+                    <span className="text-adu-text-secondary">Counted Cash</span>
+                    <CurrencyDisplay amount={Number(cashCounted)} className="text-adu-text font-medium" />
                   </div>
-                  <div className="flex justify-between p-4 bg-white/[0.02]">
-                    <span className="text-white/60 font-medium">Variance</span>
-                    <CurrencyDisplay amount={variance} className={cn("font-bold", variance === 0 ? "text-green-400" : variance < 0 ? "text-red-400" : "text-amber-400")} />
+                  <div className="flex justify-between p-4 bg-adu-surface">
+                    <span className="text-adu-text-secondary font-medium">Variance</span>
+                    <CurrencyDisplay amount={variance} className={cn("font-semibold", variance === 0 ? "text-green-400" : variance < 0 ? "text-red-400" : "text-amber-400")} />
                   </div>
                 </div>
               </div>
@@ -251,12 +251,12 @@ export function EndOfDayClose() {
         )}
 
         {/* Footer Actions */}
-        <div className="mt-10 pt-6 border-t border-white/10 flex justify-between items-center">
+        <div className="mt-10 pt-6 border-t border-adu-border flex justify-between items-center">
           <Button 
             variant="ghost" 
             onClick={handleBack}
             disabled={step === 1}
-            className="/50 hover:" > Back </Button> {step < 4 ? ( <Button onClick={handleNext} className="bg-white hover:bg-gray-200 rounded-full px-8"> Continue </Button> ) : ( <Button onClick={handleCloseDay} disabled={submitting} className="bg-indigo-500 hover:bg-indigo-600 rounded-full px-8"> {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            className="/50 hover:" > Back </Button> {step < 4 ? ( <Button onClick={handleNext} className="hover:bg-gray-200"> Continue </Button> ) : ( <Button onClick={handleCloseDay} disabled={submitting} className="bg-indigo-500 hover:bg-indigo-600"> {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               Confirm & Close Day
             </Button>
           )}

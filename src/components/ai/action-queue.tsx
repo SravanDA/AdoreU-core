@@ -24,12 +24,12 @@ export function ActionQueue({
   
   if (actions.length === 0) {
     return (
-      <div className="bg-gray-50 border border-gray-100 rounded-[20px] p-8 flex flex-col items-center justify-center text-center">
-        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-3">
-          <CheckCircle2 className="w-6 h-6 text-green-600" />
+      <div className="bg-adu-surface border border-adu-border rounded-[20px] p-8 flex flex-col items-center justify-center text-center">
+        <div className="w-12 h-12 bg-adu-surface-hover rounded-full flex items-center justify-center mb-3">
+          <CheckCircle2 className="w-6 h-6 text-adu-positive" />
         </div>
-        <h3 className="text-gray-900 font-medium">{emptyMessage}</h3>
-        <p className="text-gray-500 text-sm mt-1">
+        <h3 className="text-adu-text font-medium">{emptyMessage}</h3>
+        <p className="text-adu-text-secondary text-sm mt-1">
           When AI identifies high-confidence actions, they will appear here for your approval.
         </p>
       </div>
@@ -40,10 +40,10 @@ export function ActionQueue({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          <Sparkles className="w-5 h-5 text-adu-text" />
+          <h2 className="text-lg font-semibold text-adu-text">{title}</h2>
         </div>
-        <div className="bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+        <div className="bg-white text-adu-text-inverse px-2.5 py-0.5 rounded-full text-xs font-semibold">
           {actions.length} Pending
         </div>
       </div>

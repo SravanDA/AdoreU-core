@@ -52,7 +52,7 @@ export function CustomerFunnel({ funnel, vipCount }: Props) {
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
       <div className="flex items-baseline justify-between mb-6">
-        <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em]">
+        <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em]">
           How healthy is my customer base?
         </p>
         {vipCount > 0 && (
@@ -63,8 +63,8 @@ export function CustomerFunnel({ funnel, vipCount }: Props) {
       </div>
 
       {total === 0 ? (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-          <p className="text-[14px] text-white/40 font-light">
+        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-adu-border bg-adu-surface">
+          <p className="text-[14px] text-adu-text-muted font-light">
             Customer data is still building. Check back after your first week of operations.
           </p>
         </div>
@@ -72,17 +72,17 @@ export function CustomerFunnel({ funnel, vipCount }: Props) {
         <>
           {/* Hero number */}
           <div className="mb-8">
-            <span className="text-[36px] md:text-[42px] font-light text-white tabular-nums tracking-tight">
+            <span className="text-[36px] md:text-[42px] font-light text-adu-text tabular-nums tracking-tight">
               {total.toLocaleString("en-IN")}
             </span>
-            <span className="text-[13px] text-white/30 ml-3">total customers</span>
+            <span className="text-[13px] text-adu-text/30 ml-3">total customers</span>
           </div>
 
           {/* Funnel bars */}
           <div className="space-y-2">
             {stages.map((stage) => (
               <div key={stage.key} className="flex items-center gap-4">
-                <span className="text-[11px] text-white/30 font-semibold w-16 text-right uppercase tracking-wide shrink-0">
+                <span className="text-[11px] text-adu-text/30 font-semibold w-16 text-right uppercase tracking-wide shrink-0">
                   {stage.label}
                 </span>
                 <div className="flex-1 h-[20px] relative">
@@ -96,7 +96,7 @@ export function CustomerFunnel({ funnel, vipCount }: Props) {
                     }}
                   />
                 </div>
-                <span className="text-[13px] text-white/50 font-medium tabular-nums w-10 text-right shrink-0">
+                <span className="text-[13px] text-adu-text-secondary font-medium tabular-nums w-10 text-right shrink-0">
                   {stage.count}
                 </span>
               </div>

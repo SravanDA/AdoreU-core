@@ -1,7 +1,8 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { ReactNode } from "react"
+import { useRef, useEffect, ReactNode } from "react"
+import { gsap } from "gsap"
+import { luxuryEase, luxuryDuration } from "@/lib/motion"
 
 interface PageTransitionProps {
   children: ReactNode
@@ -9,18 +10,16 @@ interface PageTransitionProps {
 }
 
 export function PageTransition({ children, className }: PageTransitionProps) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!ref.current) return
+    gsap.fromTo(ref.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
+  }, [])
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{
-        duration: 0.4,
-        ease: [0.22, 1, 0.36, 1] as [number, number, number, number], // ease-out-quint
-      }}
-      className={className}
-    >
+    <div ref={ref} className={className} style={{ opacity: 0 }}>
       {children}
-    </motion.div>
+    </div>
   )
 }

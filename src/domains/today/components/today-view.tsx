@@ -47,23 +47,23 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
         <div className="absolute inset-0 adu-shimmer opacity-30 pointer-events-none z-10" />
         
         {/* Left Col */}
-        <div className="w-full md:w-[55%] lg:w-[60%] p-8 md:p-16 border-b md:border-b-0 md:border-r border-white/[0.08]">
-           <div className="h-3 w-24 bg-white/[0.05] rounded-none mb-8" />
-           <div className="h-12 w-full max-w-2xl bg-white/[0.06] rounded-none mb-4" />
-           <div className="h-12 w-11/12 max-w-xl bg-white/[0.04] rounded-none" />
+        <div className="w-full md:w-[55%] lg:w-[60%] p-8 md:p-16 border-b md:border-b-0 md:border-r border-adu-border">
+           <div className="h-3 w-24 bg-adu-surface-hover rounded-none mb-8" />
+           <div className="h-12 w-full max-w-2xl bg-adu-surface-hover rounded-none mb-4" />
+           <div className="h-12 w-11/12 max-w-xl bg-adu-surface rounded-none" />
         </div>
 
         {/* Right Col */}
         <div className="w-full md:w-[45%] lg:w-[40%] flex flex-col">
-          <div className="p-8 md:p-12 border-b border-white/[0.08] flex-1">
-             <div className="h-3 w-24 bg-white/[0.05] rounded-none mb-6" />
-             <div className="h-8 w-2/3 max-w-sm bg-white/[0.08] rounded-none mb-4" />
+          <div className="p-8 md:p-12 border-b border-adu-border flex-1">
+             <div className="h-3 w-24 bg-adu-surface-hover rounded-none mb-6" />
+             <div className="h-8 w-2/3 max-w-sm bg-adu-surface-hover rounded-none mb-4" />
              <div className="h-12 w-40 bg-white/[0.1] rounded-none mt-10" />
           </div>
           <div className="p-8 md:p-12 flex-1">
-             <div className="h-3 w-32 bg-white/[0.05] rounded-none mb-6" />
-             <div className="h-4 w-full bg-white/[0.04] rounded-none mb-3" />
-             <div className="h-4 w-full bg-white/[0.04] rounded-none mb-3" />
+             <div className="h-3 w-32 bg-adu-surface-hover rounded-none mb-6" />
+             <div className="h-4 w-full bg-adu-surface rounded-none mb-3" />
+             <div className="h-4 w-full bg-adu-surface rounded-none mb-3" />
           </div>
         </div>
       </div>
@@ -81,12 +81,12 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
       {/* Top Split Section */}
       <div className="w-full flex-1 flex flex-col md:flex-row">
       {/* 1. Left Column: Daily Brief */}
-      <div className="w-full md:w-[55%] lg:w-[60%] p-8 md:p-16 border-b md:border-b-0 md:border-r border-white/[0.08] flex flex-col relative overflow-hidden">
+      <div className="w-full md:w-[55%] lg:w-[60%] p-8 md:p-16 border-b md:border-b-0 md:border-r border-adu-border flex flex-col relative overflow-hidden">
         <section className="relative z-10">
-          <p className="text-[10px] font-bold text-white/25 uppercase tracking-[0.2em] mb-8">
+          <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
             Daily Brief
           </p>
-          <p className="text-[28px] md:text-[40px] font-light text-white leading-[1.3] tracking-tight max-w-3xl">
+          <p className="text-[28px] md:text-[40px] font-light text-adu-text leading-[1.3] tracking-tight max-w-3xl">
             {data.brief.summaryText}
           </p>
         </section>
@@ -94,17 +94,17 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
         <section className="mt-auto pt-24 flex flex-col w-full relative z-10">
            <div className="flex justify-between items-end mb-6">
              <div className="flex flex-col gap-1">
-                <span className="bg-[#eab308] text-black text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 w-max mb-2">
+                <span className="bg-[#eab308] text-adu-text-inverse text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 w-max mb-2">
                   Today
                 </span>
-                <p className="text-4xl md:text-4xl font-light tracking-tight text-white">
+                <p className="text-4xl md:text-4xl font-light tracking-tight text-adu-text">
                   +154
                 </p>
              </div>
-             <p className="text-[11px] uppercase tracking-widest text-white/40 font-bold mb-2">Bookings</p>
+             <p className="text-[11px] uppercase tracking-widest text-adu-text-muted font-semibold mb-2">Bookings</p>
            </div>
            
-           <div className="relative w-full h-[180px] border border-white/[0.04] bg-white/[0.01]">
+           <div className="relative w-full h-[180px] border border-adu-border bg-adu-surface">
              {/* Yellow Area Chart Background effect */}
              <div className="absolute inset-0 bg-[#eab308]/5 blur-2xl pointer-events-none" />
              
@@ -147,23 +147,23 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
       <div className="w-full md:w-[45%] lg:w-[40%] flex flex-col">
         
         {/* 2. Your Focus */}
-        <section className="p-8 md:p-12 border-b border-white/[0.08] flex-1">
+        <section className="p-8 md:p-12 border-b border-adu-border flex-1">
           {data.priorityType !== "none" && data.priority ? (
             <>
-              <p className="text-[10px] font-bold text-adu-rose/80 uppercase tracking-[0.2em] mb-6">
+              <p className="text-[10px] font-semibold text-adu-rose/80 uppercase tracking-[0.2em] mb-6">
                 Your Focus
               </p>
-              <h2 className="text-[22px] md:text-[28px] font-light text-white leading-[1.3] tracking-tight mb-4 max-w-2xl">
+              <h2 className="text-[22px] md:text-[28px] font-light text-adu-text leading-[1.3] tracking-tight mb-4 max-w-2xl">
                 {data.priority.title}
               </h2>
               {data.priority.description && (
-                <p className="text-[15px] md:text-[17px] font-light text-white/50 leading-relaxed mb-10 max-w-2xl">
+                <p className="text-[15px] md:text-[17px] font-light text-adu-text-secondary leading-relaxed mb-10 max-w-2xl">
                   {data.priority.description}
                 </p>
               )}
               <ActionButton
                 onClick={handlePriorityAction}
-                className="bg-white text-black hover:bg-gray-200 rounded-none h-12 px-8 text-[13px] font-bold uppercase tracking-wider transition-colors shadow-none flex items-center w-max"
+                className="text-adu-text-inverse hover:bg-gray-200 font-semibold uppercase tracking-wider transition-colors shadow-none flex items-center w-max"
               >
                 {priorityCta}
                 <ArrowRight className="w-4 h-4 ml-2 opacity-60" />
@@ -171,10 +171,10 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
             </>
           ) : (
             <>
-              <p className="text-[10px] font-bold text-white/25 uppercase tracking-[0.2em] mb-6">
+              <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-6">
                 Your Focus
               </p>
-              <p className="text-[22px] md:text-[26px] font-light text-white/40 leading-[1.3] tracking-tight max-w-2xl">
+              <p className="text-[22px] md:text-[26px] font-light text-adu-text-muted leading-[1.3] tracking-tight max-w-2xl">
                 Nothing pressing. Enjoy a great day.
               </p>
             </>
@@ -183,8 +183,8 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
 
         {/* 3. Also on your radar */}
         {radarItems.length > 0 && (
-          <section className="p-8 md:p-12 bg-white/[0.01] flex-1">
-            <p className="text-[10px] font-bold text-white/25 uppercase tracking-[0.2em] mb-8">
+          <section className="p-8 md:p-12 bg-adu-surface flex-1">
+            <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
               Also on your radar
             </p>
             <div className="space-y-6">
@@ -193,16 +193,16 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
                   key={item.id}
                   className="group flex items-start gap-4 py-1"
                 >
-                  <div className={`mt-2 w-1 h-1 rounded-none shrink-0 ${ item.kind === "signal" ? "bg-adu-warning/60" : "bg-white/20" }`} />
+                  <div className={`mt-2 w-1 h-1 rounded-none shrink-0 ${ item.kind === "signal" ? "bg-adu-warning/60" : "bg-adu-surface0" }`} />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-light text-white/80 leading-relaxed">
+                    <p className="text-[15px] font-light text-adu-text leading-relaxed">
                       {item.text}
                     </p>
                   </div>
                   <ActionButton
                     variant="ghost"
                     onClick={() => item.kind === "signal" ? handleDismissSignal(item.id) : handleActionOpportunity(item.id)}
-                    className="opacity-0 group-hover:opacity-100 h-6 px-2 text-[12px] font-medium text-white/30 hover:text-white transition-opacity shrink-0 mt-0.5 rounded-none"
+                    className="opacity-0 group-hover:opacity-100 h-6 px-2 text-[12px] font-medium text-adu-text/30 hover:text-adu-text transition-opacity shrink-0 mt-0.5 rounded-none"
                     successDuration={1000}
                   >
                     {item.kind === "signal" ? "Dismiss" : "Act"}
@@ -216,7 +216,7 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
       </div>
 
       {/* Bottom Metrics Grid */}
-      <div className="w-full grid grid-cols-1 sm:grid-cols-3 border-t border-white/[0.08] bg-black">
+      <div className="w-full grid grid-cols-1 sm:grid-cols-3 border-t border-adu-border bg-adu-background">
         <SparklineCard 
           title="Business Health" 
           value="46 / 100" 
@@ -334,7 +334,7 @@ function SparklineCard({
   const id = useMemo(() => title.replace(/\s+/g, '-').toLowerCase(), [title])
 
   return (
-    <div className="p-6 md:p-8 border-r border-b lg:border-b-0 border-white/[0.08] flex flex-col relative overflow-hidden group">
+    <div className="p-6 md:p-8 border-r border-b lg:border-b-0 border-adu-border flex flex-col relative overflow-hidden group">
       {/* Subtle hover gradient */}
       <div 
         className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
@@ -342,13 +342,13 @@ function SparklineCard({
       />
       
       <div className="flex justify-between items-start mb-8 relative z-10">
-        <h3 className="text-[12px] font-bold text-white/40 uppercase tracking-widest">{title}</h3>
+        <h3 className="text-[12px] font-semibold text-adu-text-muted uppercase tracking-widest">{title}</h3>
       </div>
       
       <div className="mt-auto relative z-10 flex items-end justify-between">
         <div className="flex flex-col gap-1">
-          <span className="text-2xl font-medium tracking-tight md:text-4xl font-light text-white">{value}</span>
-          <span className="text-[11px] font-medium tracking-wide text-white/50">{subtitle}</span>
+          <span className="text-2xl font-medium tracking-tight md:text-4xl font-light text-adu-text">{value}</span>
+          <span className="text-[11px] font-medium tracking-wide text-adu-text-secondary">{subtitle}</span>
         </div>
         
         <div className="w-24 h-12 relative">

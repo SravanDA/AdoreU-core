@@ -20,7 +20,7 @@ import {
   type WorkspaceContextValue,
 } from "@/lib/workspace-context"
 import { signOut } from "@/platform/workspace/actions/auth-actions"
-import { AnimatePresence } from "framer-motion"
+
 
 interface PlatformShellProps {
   session: WorkspaceContextValue
@@ -33,6 +33,7 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
   const [bookingOpen, setBookingOpen] = useState(false)
   const [blockTimeOpen, setBlockTimeOpen] = useState(false)
   const [quickSaleOpen, setQuickSaleOpen] = useState(false)
+  const [checkoutAppt, setCheckoutAppt] = useState<any>(null)
   const [insightsOpen, setInsightsOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -142,16 +143,14 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
 
           {/* Main Content Area */}
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <main
+          <main
             id="main-content"
             role="main"
             aria-label="Application content"
             data-lenis-prevent="true"
             className="flex-1 flex flex-col min-h-0 overflow-y-auto px-0 pb-0 bg-adu-background custom-scrollbar relative"
           >
-            <AnimatePresence mode="wait">
-              {children}
-            </AnimatePresence>
+            {children}
           </main>
             <ActiveServicesFooter />
           </div>
@@ -161,6 +160,11 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
         <BookAppointmentSheet
           open={bookingOpen}
           onOpenChange={setBookingOpen}
+          onCheckoutRequested={(appt) => {
+            setBookingOpen(false)
+            setCheckoutAppt(appt)
+            setQuickSaleOpen(true)
+          }}
           onBooked={() => {
             setBookingOpen(false)
             router.refresh()
@@ -176,9 +180,14 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
         {/* Global Transaction Workspace (Unattached Quick Sale) */}
         <TransactionWorkspaceSheet
           open={quickSaleOpen}
-          onOpenChange={setQuickSaleOpen}
+          onOpenChange={(open) => {
+            setQuickSaleOpen(open)
+            if (!open) setCheckoutAppt(null)
+          }}
+          appointment={checkoutAppt}
           onComplete={() => {
             setQuickSaleOpen(false)
+            setCheckoutAppt(null)
           }}
         />
 

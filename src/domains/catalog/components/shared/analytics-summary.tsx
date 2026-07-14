@@ -19,16 +19,16 @@ export function AnalyticsSummaryCards({ metrics }: AnalyticsSummaryCardsProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       {metrics.map((metric) => (
-        <Card key={metric.id} className="bg-white/[0.02] border-white/5 p-5">
+        <Card key={metric.id} className="bg-adu-surface border-adu-border p-5">
           <div className="flex flex-col gap-1">
-            <span className="text-caption1 text-white/50">{metric.label}</span>
+            <span className="text-caption1 text-adu-text-secondary">{metric.label}</span>
             <div className="flex items-end justify-between">
-              <span className="text-2xl font-medium text-white">{metric.value}</span>
+              <span className="text-2xl font-medium text-adu-text">{metric.value}</span>
               {metric.trend !== undefined && (
                 <span
                   className={cn(
                     "text-caption1 font-medium mb-1",
-                    metric.trend > 0 ? "text-emerald-400" : metric.trend < 0 ? "text-red-400" : "text-white/40"
+                    metric.trend > 0 ? "text-emerald-400" : metric.trend < 0 ? "text-red-400" : "text-adu-text-muted"
                   )}
                 >
                   {metric.trend > 0 ? "+" : ""}

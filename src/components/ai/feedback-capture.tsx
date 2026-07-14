@@ -56,7 +56,7 @@ export function FeedbackCapture({ decisionId, onFeedbackRecorded }: FeedbackCapt
       <button 
         onClick={() => handleFeedback('rejected')}
         disabled={isSubmitting}
-        className="p-1 text-white hover:text-red-300 hover:bg-white/10 rounded transition-colors disabled:opacity-50"
+        className="p-1 text-adu-text hover:text-red-300 hover:bg-adu-surface-hover rounded transition-colors disabled:opacity-50"
         title="No, this is incorrect or irrelevant"
       >
         <ThumbsDown className="w-3.5 h-3.5" />

@@ -6,7 +6,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { CloseButton } from "@/components/ui/close-button"
-import { motion } from "framer-motion"
+
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -34,6 +34,55 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   )
 }
 
+import { useRef, useEffect } from "react"
+import { gsap } from "gsap"
+import { luxuryEase, luxuryDuration } from "@/lib/motion"
+
+const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
+  const innerRef = useRef<HTMLDivElement>(null)
+  const combinedRef = React.useCallback((node: HTMLDivElement) => {
+    innerRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) (ref as React.MutableRefObject<HTMLDivElement>).current = node
+  }, [ref])
+  const side = props["data-side"] || "right"
+
+  const getSlideFrom = () => {
+    switch (side) {
+      case "top":    return { y: "-100%", x: 0 }
+      case "bottom": return { y: "100%",  x: 0 }
+      case "left":   return { x: "-100%", y: 0 }
+      default:       return { x: "100%",  y: 0 }
+    }
+  }
+
+  useEffect(() => {
+    const el = innerRef.current
+    if (!el) return
+
+    const animate = (open: boolean) => {
+      if (open) {
+        gsap.fromTo(el, { ...getSlideFrom(), opacity: 1 }, { x: 0, y: 0, opacity: 1, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
+      } else {
+        gsap.to(el, { ...getSlideFrom(), opacity: 1, duration: luxuryDuration.exit, ease: "power2.in", overwrite: true })
+      }
+    }
+
+    // Fire once on mount to set initial open state
+    animate("data-open" in el.dataset || el.hasAttribute("data-open"))
+
+    const observer = new MutationObserver(() => {
+      animate(el.hasAttribute("data-open"))
+    })
+    observer.observe(el, { attributes: true, attributeFilter: ["data-open"] })
+    return () => observer.disconnect()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return <div {...props} ref={combinedRef} />
+})
+MotionPopup.displayName = "MotionPopup"
+
 function SheetContent({
   className,
   children,
@@ -44,25 +93,23 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
-  const motionVariants = {
-    top: { initial: { y: "-100%", opacity: 0 }, animate: { y: 0, opacity: 1 } },
-    bottom: { initial: { y: "100%", opacity: 0 }, animate: { y: 0, opacity: 1 } },
-    left: { initial: { x: "-100%", opacity: 0 }, animate: { x: 0, opacity: 1 } },
-    right: { initial: { x: "100%", opacity: 0 }, animate: { x: 0, opacity: 1 } }
-  }
-
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}
-        render={<motion.div initial={motionVariants[side].initial} animate={motionVariants[side].animate} transition={{ type: "spring", stiffness: 300, damping: 30 }} />}
+        // Base UI waits for CSS transitions to unmount. 
+        // We supply a duration-300 so it gives Framer Motion exactly 300ms to exit.
         className={cn(
-          // Leading-edge 28px radius — reference-style side panels
-          "fixed z-50 flex flex-col gap-4 bg-black bg-clip-padding text-[14px] font-medium tracking-wide text-white shadow-2xl border-white/15 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:rounded-t-[28px] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:rounded-r-[28px] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:rounded-l-[28px] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:rounded-b-[28px]",
+          "fixed z-50 flex flex-col gap-4 bg-adu-background bg-clip-padding text-[14px] font-medium tracking-wide text-adu-text border-none shadow-none duration-300 transition-opacity",
+          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-[28px]",
+          "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:rounded-r-[28px]",
+          "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:rounded-l-[28px]",
+          "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:rounded-b-[28px]",
           className
         )}
+        render={<MotionPopup />}
         {...props}
       >
         {children}

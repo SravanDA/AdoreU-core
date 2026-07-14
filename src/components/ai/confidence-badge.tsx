@@ -9,15 +9,15 @@ export interface ConfidenceBadgeProps {
 }
 
 export function ConfidenceBadge({ score, factors = [] }: ConfidenceBadgeProps) {
-  let colorClass = "bg-green-500/10 text-green-400 border-green-500/20"
-  let iconColor = "text-green-500"
+  let colorClass = "bg-adu-positive/10 text-adu-positive border-adu-positive/20"
+  let iconColor = "text-adu-positive"
 
   if (score < 60) {
-    colorClass = "bg-orange-500/10 text-orange-400 border-orange-500/20"
-    iconColor = "text-orange-500"
+    colorClass = "bg-adu-giraffe/10 text-adu-giraffe border-adu-giraffe/20"
+    iconColor = "text-adu-giraffe"
   } else if (score < 80) {
-    colorClass = "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
-    iconColor = "text-yellow-500"
+    colorClass = "bg-adu-giraffe/10 text-adu-giraffe border-adu-giraffe/20"
+    iconColor = "text-adu-giraffe"
   }
 
   return (
@@ -30,7 +30,7 @@ export function ConfidenceBadge({ score, factors = [] }: ConfidenceBadgeProps) {
       )}
 
       {factors.length > 0 && (
-        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-48 bg-adu-background border border-white/15 text-white text-xs rounded shadow-lg p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-48 bg-adu-background border border-adu-border text-adu-text text-xs rounded shadow-lg p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
           <p className="font-semibold mb-1 opacity-80">AI Confidence Factors:</p>
           <ul className="list-disc pl-3 space-y-0.5">
             {factors.map((f, i) => (

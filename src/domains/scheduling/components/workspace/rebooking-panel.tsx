@@ -29,19 +29,19 @@ export function RebookingPanel({ appointment }: Props) {
     <div className="bg-gradient-to-br from-adu-surface to-adu-background border border-adu-periwinkle/20 p-5 mt-4">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-body font-semibold text-white flex items-center gap-2 mb-1">
+          <h3 className="text-body font-semibold text-adu-text flex items-center gap-2 mb-1">
             <Sparkles className="w-4 h-4 text-adu-periwinkle" /> Recommended Rebooking
           </h3>
           <p className="text-caption2 text-adu-text-secondary">
             Based on the services completed today, the optimal return time is {maxWeeks} weeks.
           </p>
-          <p className="text-body font-medium text-white mt-3 flex items-center gap-2">
-            <CalendarDays className="w-4 h-4 text-white/50" />
+          <p className="text-body font-medium text-adu-text mt-3 flex items-center gap-2">
+            <CalendarDays className="w-4 h-4 text-adu-text-secondary" />
             Week of {format(recommendedDate, "MMMM d, yyyy")}
           </p>
         </div>
         
-        <Button className="bg-adu-periwinkle hover:bg-adu-periwinkle/90 text-adu-background px-4 py-2 text-caption2 font-semibold transition-colors shadow-[0_0_15px_rgba(180,197,255,0.15)]">
+        <Button className="bg-adu-periwinkle hover:bg-adu-periwinkle/90 text-adu-background text-caption2 font-semibold transition-colors shadow-[0_0_15px_rgba(180,197,255,0.15)]">
           Book Next Visit
         </Button>
       </div>

@@ -66,7 +66,7 @@ function HealthRingSVG({ score, color, glow }: { score: number; color: string; g
         >
           {score}
         </span>
-        <span className="text-[11px] text-white/30 font-semibold uppercase tracking-[0.2em] mt-1">
+        <span className="text-[11px] text-adu-text/30 font-semibold uppercase tracking-[0.2em] mt-1">
           out of 100
         </span>
       </div>
@@ -99,7 +99,7 @@ export function ExecutiveHealthRing({ fitness, revenue, healthStatus }: Props) {
       {/* Right: Context */}
       <div className="flex flex-col gap-6 text-center md:text-left">
         <div>
-          <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-3">
+          <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-3">
             Business Health
           </p>
           <h1
@@ -111,7 +111,7 @@ export function ExecutiveHealthRing({ fitness, revenue, healthStatus }: Props) {
         </div>
 
         {/* Executive Summary — 1 line */}
-        <p className="text-[15px] md:text-[17px] font-light text-white/50 leading-relaxed max-w-lg text-wrap-pretty">
+        <p className="text-[15px] md:text-[17px] font-light text-adu-text-secondary leading-relaxed max-w-lg text-wrap-pretty">
           {fitness.biggestGain?.explanation || fitness.biggestRisk?.explanation || "Business operations are running smoothly."}
         </p>
 
@@ -119,32 +119,32 @@ export function ExecutiveHealthRing({ fitness, revenue, healthStatus }: Props) {
         <div className="flex flex-wrap gap-8 mt-2">
           {forecast && (
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] text-white/25 font-semibold uppercase tracking-[0.15em]">
+              <span className="text-[11px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
                 7-Day Forecast
               </span>
-              <span className="text-[24px] font-light text-white tabular-nums tracking-tight">
+              <span className="text-[24px] font-light text-adu-text tabular-nums tracking-tight">
                 {forecast}
               </span>
             </div>
           )}
           {targetPace && (
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] text-white/25 font-semibold uppercase tracking-[0.15em]">
+              <span className="text-[11px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
                 Daily Target
               </span>
-              <span className="text-[24px] font-light text-white tabular-nums tracking-tight">
+              <span className="text-[24px] font-light text-adu-text tabular-nums tracking-tight">
                 {targetPace.pct}%
-                <span className="text-[13px] text-white/30 ml-2">{targetPace.label}</span>
+                <span className="text-[13px] text-adu-text/30 ml-2">{targetPace.label}</span>
               </span>
             </div>
           )}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] text-white/25 font-semibold uppercase tracking-[0.15em]">
+            <span className="text-[11px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
               Revenue Quality
             </span>
-            <span className="text-[24px] font-light text-white tabular-nums tracking-tight">
+            <span className="text-[24px] font-light text-adu-text tabular-nums tracking-tight">
               {revenue.qualityScore}
-              <span className="text-[13px] text-white/30 ml-1">/ 100</span>
+              <span className="text-[13px] text-adu-text/30 ml-1">/ 100</span>
             </span>
           </div>
         </div>

@@ -50,13 +50,13 @@ export function OpportunityMatrix({ opportunities }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         What should I act on first?
       </p>
 
       {opportunities.length === 0 ? (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-          <p className="text-[14px] text-white/40 font-light">
+        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-adu-border bg-adu-surface">
+          <p className="text-[14px] text-adu-text-muted font-light">
             No open opportunities right now. AdoreU is continuously scanning your data for growth.
           </p>
         </div>
@@ -68,19 +68,19 @@ export function OpportunityMatrix({ opportunities }: Props) {
             return (
               <div
                 key={q}
-                className="rounded-xl border border-white/[0.05] p-5 min-h-[120px]"
+                className="rounded-xl border border-adu-border p-5 min-h-[120px]"
                 style={{ background: config.bg }}
               >
                 <div className="flex items-center gap-2 mb-4">
                   <div className="w-2 h-2 rounded-full" style={{ background: config.color }} />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.15em]" style={{ color: config.color }}>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: config.color }}>
                     {config.label}
                   </span>
-                  <span className="text-[10px] text-white/20 ml-auto">{config.sublabel}</span>
+                  <span className="text-[10px] text-adu-text/20 ml-auto">{config.sublabel}</span>
                 </div>
 
                 {opps.length === 0 ? (
-                  <p className="text-[12px] text-white/20 font-light">None right now</p>
+                  <p className="text-[12px] text-adu-text/20 font-light">None right now</p>
                 ) : (
                   <div className="space-y-2.5">
                     {opps.map((opp) => (
@@ -90,7 +90,7 @@ export function OpportunityMatrix({ opportunities }: Props) {
                         className="w-full text-left group"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[14px] text-white/70 font-medium group-hover:text-white/90 transition-colors leading-snug">
+                          <span className="text-[14px] text-adu-text-secondary font-medium group-hover:text-adu-text transition-colors leading-snug">
                             {opp.title}
                           </span>
                           <span className="text-[13px] font-semibold tabular-nums shrink-0 ml-3" style={{ color: config.color }}>
@@ -99,10 +99,10 @@ export function OpportunityMatrix({ opportunities }: Props) {
                         </div>
                         {expanded === opp.id && (
                           <div className="mt-2 flex items-center gap-3 animate-in fade-in duration-200">
-                            <span className="text-[11px] text-white/30 tabular-nums">
+                            <span className="text-[11px] text-adu-text/30 tabular-nums">
                               {opp.confidence}% confidence
                             </span>
-                            <span className="text-[12px] font-semibold px-3 py-1 rounded-md bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition-colors cursor-pointer">
+                            <span className="text-[12px] font-semibold px-3 py-1 rounded-md bg-adu-surface-hover text-adu-text-secondary hover:bg-adu-surface-hover transition-colors cursor-pointer">
                               {opp.cta}
                             </span>
                           </div>

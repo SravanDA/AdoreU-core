@@ -12,6 +12,7 @@ import type {
   DayPhase,
   PendingCheckout,
 } from "../types/owner-today.types"
+import type { MissionTrends } from "../repositories/today-invoice.repository"
 import { formatInTimeZone } from "date-fns-tz"
 import { differenceInMinutes } from "date-fns"
 
@@ -28,7 +29,8 @@ export const todayMissionService = {
     dismissedIds: string[],
     customersAtRisk: CustomerAtRiskRow[],
     expiringEntitlements: ExpiringEntitlementRow[],
-    pendingCheckouts: PendingCheckout[]
+    pendingCheckouts: PendingCheckout[],
+    trends: MissionTrends
   ): Promise<MissionData> {
     const now = new Date()
     const { phase, served, remaining, status } = determineDayArc(appointments, now)
@@ -78,6 +80,8 @@ export const todayMissionService = {
       brief: oneThing ? null : "All critical operations handled. Focus on the floor.",
       pendingCheckouts: phase === "closing" ? pendingCheckouts : [],
       tomorrowSummary: phase === "closing" ? { appointmentCount: 15, vipCount: 2 } : undefined,
+      topServices: trends.topServices,
+      topTeam: trends.topTeam,
     }
   },
 }

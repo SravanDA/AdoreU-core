@@ -25,7 +25,7 @@ export default async function TodayPage() {
 
   // Fallback to Stylist/Staff My Day view
   return (
-    <div className="w-full min-h-screen bg-[#030303]">
+    <div className="w-full min-h-screen bg-adu-background">
       <StaffTodayView staffId={session.user.id} />
     </div>
   )

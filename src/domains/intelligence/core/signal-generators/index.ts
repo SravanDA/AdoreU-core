@@ -3,7 +3,6 @@ import { capacitySignalService } from "./capacity-signal.service";
 import { retentionSignalService } from "./retention-signal.service";
 import { staffSignalService } from "./staff-signal.service";
 import { inventorySignalService } from "./inventory-signal.service";
-import { actionSignalService } from "../../engines/action-engine.service";
 
 export const signalGenerators = {
   revenue: revenueSignalService,
@@ -11,7 +10,6 @@ export const signalGenerators = {
   retention: retentionSignalService,
   staff: staffSignalService,
   inventory: inventorySignalService,
-  action: actionSignalService,
 
   /**
    * Run all domain engines to generate active signals.
@@ -22,8 +20,8 @@ export const signalGenerators = {
       this.capacity.generateSignals(workspaceId),
       this.retention.generateSignals(workspaceId),
       this.staff.generateSignals(workspaceId),
-      this.inventory.generateSignals(workspaceId),
-      this.action.generateSignalsForWorkspace(workspaceId)
+      this.inventory.generateSignals(workspaceId)
+
     ]);
     
     return results.flat();

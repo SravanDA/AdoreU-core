@@ -24,9 +24,9 @@ interface CarePlanCardProps {
 export function CarePlanCard({ plan }: CarePlanCardProps) {
   if (!plan || plan.items.length === 0) {
     return (
-      <div className="border border-white/15 p-8 bg-white/[0.01]">
-        <p className="text-body font-light text-white/40 italic">No active care plan.</p>
-        <Button className="mt-4 bg-white/10 hover:bg-white/20 rounded-[20px] h-10 text-micro px-6 uppercase tracking-wider font-bold transition-colors"> Create Care plan </Button> 
+      <div className="border border-adu-border p-8 bg-adu-surface">
+        <p className="text-body font-light text-adu-text-muted italic">No active care plan.</p>
+        <Button className="mt-4 bg-adu-surface0 hover:bg-adu-surface-hover text-micro uppercase tracking-wider font-semibold transition-colors"> Create Care plan </Button> 
       </div> 
     ); 
   } 
@@ -36,13 +36,13 @@ export function CarePlanCard({ plan }: CarePlanCardProps) {
   const nextItem = plan.items.find(i => i.status !== "COMPLETED"); 
   
   return ( 
-    <div className="border border-white/15 bg-white/[0.01] rounded-[20px] p-6 relative overflow-hidden"> 
+    <div className="border border-adu-border bg-adu-surface rounded-[20px] p-6 relative overflow-hidden"> 
       <div className="absolute top-0 left-0 w-1 h-full bg-adu-periwinkle" />
       
       <div className="flex items-start justify-between mb-6 pl-3">
         <div>
-          <h3 className="text-body1 font-medium text-white tracking-tight mb-1">Active Care plan</h3>
-          <p className="text-micro font-bold uppercase tracking-widest text-adu-periwinkle">
+          <h3 className="text-body1 font-medium text-adu-text tracking-tight mb-1">Active Care plan</h3>
+          <p className="text-micro font-semibold uppercase tracking-widest text-adu-periwinkle">
             {completedCount} of {totalCount} Steps Completed
           </p>
         </div>
@@ -61,27 +61,27 @@ export function CarePlanCard({ plan }: CarePlanCardProps) {
                 ) : isNext ? (
                   <ArrowRight className="w-4 h-4 text-adu-periwinkle" />
                 ) : (
-                  <Circle className="w-4 h-4 text-white/20" />
+                  <Circle className="w-4 h-4 text-adu-text/20" />
                 )}
               </div>
               <div>
-                <p className={`text-caption ${isNext ? 'text-white font-medium' : 'text-white/70'}`}>
+                <p className={`text-caption ${isNext ? 'text-adu-text font-medium' : 'text-adu-text-secondary'}`}>
                   {item.title}
                 </p>
                 {item.description && isNext && (
-                  <p className="text-micro text-white/40 mt-1">{item.description}</p>
+                  <p className="text-micro text-adu-text-muted mt-1">{item.description}</p>
                 )}
               </div>
             </div>
           )
         })}
         {plan.items.length > 3 && (
-          <p className="text-micro text-white/30 pl-7">+{plan.items.length - 3} more steps</p>
+          <p className="text-micro text-adu-text/30 pl-7">+{plan.items.length - 3} more steps</p>
         )}
       </div>
 
-      <div className="pl-3 pt-4 border-t border-white/15">
-        <Button className="w-full bg-white rounded-[20px] h-10 text-micro uppercase tracking-wider font-bold hover:bg-gray-200 transition-colors !">
+      <div className="pl-3 pt-4 border-t border-adu-border">
+        <Button className="w-full text-micro uppercase tracking-wider font-semibold hover:bg-gray-200 transition-colors !">
           View Full plan
         </Button>
       </div>

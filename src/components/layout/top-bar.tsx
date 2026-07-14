@@ -6,8 +6,14 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Search, BarChart3, Bell, MessageSquare, ChevronRight, Settings } from "lucide-react"
+import { Search, BarChart3, Bell, MessageSquare, ChevronRight, Settings, Plus, Calendar, Clock, ShoppingBag } from "lucide-react"
 import { InboxDrawer } from "@/components/layout/inbox-drawer"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { useWorkspace } from "@/lib/workspace-context"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
@@ -38,18 +44,13 @@ export function TopBar({
       .slice(0, 2) || "AU"
 
   return (
-    <header className="flex items-center h-[60px] shrink-0 border-b border-white/10 bg-black">
+    <header className="flex items-center h-[60px] shrink-0 border-b border-adu-border bg-adu-background">
       {/* Left: Logo */}
-      <div className="w-[72px] h-full flex items-center justify-center border-r border-white/10 shrink-0">
+      <div className="w-[72px] h-full flex items-center justify-center border-r border-adu-border shrink-0">
         <Link href="/today" className="flex items-center justify-center h-full group">
-          <Image
-            src="/logo-adoreu-new.png"
-            alt="AdoreU"
-            width={32}
-            height={32}
-            className="opacity-90 group-hover:opacity-100 transition-opacity"
-            priority
-          />
+          <span className="text-base font-semibold tracking-tight text-adu-text opacity-90 group-hover:opacity-100 transition-opacity">
+            AdoreU
+          </span>
         </Link>
       </div>
 
@@ -58,25 +59,39 @@ export function TopBar({
 
       {/* Right: Actions */}
       <div className="flex items-center gap-5 pr-5">
-        {/* Activate Plan Pill — Fresha's amber gradient CTA */}
-        <button
-          aria-label="Activate plan"
-          className="flex items-center gap-2 h-9 px-4 rounded-full text-body2 font-semibold text-white transition-all hover:opacity-90 active:scale-[0.97]"
-          style={{
-            background: "linear-gradient(135deg, #B8860B 0%, #DAA520 50%, #CD853F 100%)",
-          }}
-        >
-          <Settings className="w-4 h-4" strokeWidth={1.75} />
-          <span>Activate plan</span>
-          <ChevronRight className="w-3.5 h-3.5 opacity-70" strokeWidth={2} />
-        </button>
+        
+        {/* Quick Action Button */}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label="Quick Actions"
+            className="flex items-center justify-center w-8 h-8 rounded-full bg-white hover:bg-gray-200 text-adu-text-inverse transition-colors border-none outline-none cursor-pointer"
+          >
+            <Plus className="w-5 h-5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 bg-adu-background border-adu-border text-adu-text">
+            <DropdownMenuItem onClick={onNewAppointment} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
+              <Calendar className="mr-2 h-4 w-4" />
+              <span>Appointment</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onBlockTime} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
+              <Clock className="mr-2 h-4 w-4" />
+              <span>Block time</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onQuickSale} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
+              <ShoppingBag className="mr-2 h-4 w-4" />
+              <span>Quick sale</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+
 
         {/* Icon Row */}
-        <div className="flex items-center gap-4 text-white/60">
+        <div className="flex items-center gap-4 text-adu-text-secondary">
           <button
             aria-label="Search"
             onClick={onSearchOpen}
-            className="transition-all hover:scale-105 active:scale-95 hover:text-white"
+            className="transition-all hover:scale-105 active:scale-95 hover:text-adu-text"
             title="Search"
           >
             <Search className="w-5 h-5" strokeWidth={1.5} />
@@ -84,7 +99,7 @@ export function TopBar({
           <button
             aria-label="Insights"
             onClick={onInsightsOpen}
-            className="transition-all hover:scale-105 active:scale-95 hover:text-white"
+            className="transition-all hover:scale-105 active:scale-95 hover:text-adu-text"
             title="Insights"
           >
             <BarChart3 className="w-5 h-5" strokeWidth={1.5} />
@@ -92,7 +107,7 @@ export function TopBar({
           <button
             aria-label="Notifications"
             onClick={onNotificationsOpen}
-            className="transition-all hover:scale-105 active:scale-95 hover:text-white"
+            className="transition-all hover:scale-105 active:scale-95 hover:text-adu-text"
             title="Notifications"
           >
             <Bell className="w-5 h-5" strokeWidth={1.5} />
@@ -101,7 +116,7 @@ export function TopBar({
             <InboxDrawer
               icon={
                 <MessageSquare
-                  className="w-5 h-5 transition-colors hover:text-white"
+                  className="w-5 h-5 transition-colors hover:text-adu-text"
                   strokeWidth={1.5}
                 />
               }
@@ -110,7 +125,7 @@ export function TopBar({
         </div>
 
         {/* User Avatar */}
-        <div className="w-[32px] h-[32px] rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center text-caption1 transition-all hover:bg-white/20 hover:scale-105 active:scale-95">
+        <div className="w-[32px] h-[32px] rounded-full bg-adu-surface0 border border-adu-border text-adu-text flex items-center justify-center text-caption1 transition-all hover:bg-adu-surface-hover hover:scale-105 active:scale-95">
           {initials}
         </div>
       </div>
@@ -120,8 +135,8 @@ export function TopBar({
 
 export function TopBarPlaceholder({ title }: { title?: string }) {
   return (
-    <div className="h-[60px] shrink-0 border-b border-white/10 bg-black flex items-center px-6">
-      {title && <h1 className="text-subheading text-white">{title}</h1>}
+    <div className="h-[60px] shrink-0 border-b border-adu-border bg-adu-background flex items-center px-6">
+      {title && <h1 className="text-subheading text-adu-text">{title}</h1>}
     </div>
   )
 }

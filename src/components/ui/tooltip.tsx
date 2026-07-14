@@ -25,8 +25,6 @@ function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
-import { motion } from "framer-motion"
-import { luxuryPhysics } from "@/lib/motion"
 
 function TooltipContent({
   className,
@@ -52,7 +50,7 @@ function TooltipContent({
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
-          render={<motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={luxuryPhysics.snappy} />}
+          render={<div className="animate-in fade-in zoom-in-95 duration-200" />}
           className={cn(
             "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-[20px] bg-foreground px-3 py-1.5 text-[11px] uppercase tracking-widest text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-[20px] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className

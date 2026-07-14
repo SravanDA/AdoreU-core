@@ -41,39 +41,39 @@ export function PosClientSelector({ onSelectCustomer, onWalkIn, onAddNewClient }
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-black">
-      <div className="p-6 shrink-0 border-b border-white/15">
+    <div className="flex-1 flex flex-col h-full bg-adu-background">
+      <div className="p-6 shrink-0 border-b border-white/5">
         <div className="relative mb-6">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input 
             autoFocus
             placeholder="Search existing customers" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-12 pl-10 bg-transparent border-white/[0.15] text-subheading rounded-[20px] placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-indigo-500/50"
+            className="h-12 pl-12 bg-[#1a1a1a] border-transparent text-[15px] text-white rounded-full placeholder:text-gray-500 focus-visible:ring-1 focus-visible:ring-white/20 focus-visible:border-transparent transition-all shadow-inner"
           />
         </div>
 
-        <div className="space-y-2">
-          <Button 
+        <div className="space-y-1">
+          <button 
             onClick={onAddNewClient}
-            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-[20px] hover:bg-white/[0.04] transition-colors text-left group" > <div className="w-12 h-12 rounded-full bg-[#2D2A4A] group-hover:bg-[#38345C] flex items-center justify-center shrink-0 transition-colors"> <Plus className="w-5 h-5 text-indigo-400 stroke-[1.5]" />
+            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-2xl bg-transparent hover:bg-white/5 transition-colors text-left group" > <div className="w-12 h-12 rounded-full bg-[#353358] group-hover:bg-[#434071] flex items-center justify-center shrink-0 transition-colors"> <Plus className="w-5 h-5 text-indigo-300 stroke-[1.5]" />
             </div>
-            <span className="text-subheading font-medium text-white">Add new client</span>
-          </Button>
+            <span className="text-[15px] font-medium text-white tracking-wide">Add new client</span>
+          </button>
 
-          <Button 
+          <button 
             onClick={onWalkIn}
-            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-[20px] hover:bg-white/[0.04] transition-colors text-left group" > <div className="w-12 h-12 rounded-full bg-[#2D2A4A] group-hover:bg-[#38345C] flex items-center justify-center shrink-0 transition-colors"> <PersonStanding className="w-5 h-5 text-indigo-400 stroke-[1.5]" />
+            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-2xl bg-transparent hover:bg-white/5 transition-colors text-left group" > <div className="w-12 h-12 rounded-full bg-[#353358] group-hover:bg-[#434071] flex items-center justify-center shrink-0 transition-colors"> <PersonStanding className="w-5 h-5 text-indigo-300 stroke-[1.5]" />
             </div>
-            <span className="text-subheading font-medium text-white">Walk-In</span>
-          </Button>
+            <span className="text-[15px] font-medium text-white tracking-wide">Walk-In</span>
+          </button>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 pt-4">
         {loading ? (
-          <div className="py-8 text-center text-body text-white/40">Searching...</div>
+          <div className="py-8 text-center text-body text-adu-text-muted">Searching...</div>
         ) : customers.length === 0 ? (
           <div className="pt-4">
             <ConversationalEmptyState
@@ -87,21 +87,21 @@ export function PosClientSelector({ onSelectCustomer, onWalkIn, onAddNewClient }
         ) : (
           <div className="space-y-1">
             {customers.map((c) => (
-              <Button
+              <button
                 key={c.id}
                 onClick={() => onSelectCustomer(c)}
-                className="w-full flex items-center gap-4 p-3 -mx-3 rounded-[20px] hover:bg-white/[0.04] transition-colors text-left group"
+                className="w-full flex items-center gap-4 p-3 -mx-3 rounded-2xl bg-transparent hover:bg-white/5 transition-colors text-left group"
               >
-                <div className="w-12 h-12 rounded-full bg-[#2D2A4A] flex flex-col items-center justify-center shrink-0 transition-colors">
-                  <span className="text-indigo-300 font-semibold text-body1">
+                <div className="w-12 h-12 rounded-full bg-[#353358] flex flex-col items-center justify-center shrink-0 transition-colors">
+                  <span className="text-indigo-200 font-medium text-[16px]">
                     {c.fullName.charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div className="flex flex-col flex-1 min-w-0">
-                  <span className="text-subheading font-medium text-white truncate">{c.fullName}</span>
-                  <span className="text-body text-white/50 truncate">{c.email || c.phone || "No contact info"}</span>
+                  <span className="text-[15px] font-medium text-white truncate tracking-wide">{c.fullName}</span>
+                  <span className="text-[13px] text-gray-500 truncate">{c.email || c.phone || "No contact info"}</span>
                 </div>
-              </Button>
+              </button>
             ))}
           </div>
         )}

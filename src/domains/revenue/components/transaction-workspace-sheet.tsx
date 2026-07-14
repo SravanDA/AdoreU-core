@@ -6,7 +6,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { motion, AnimatePresence } from "framer-motion";
+
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { Input } from "@/components/ui/input"
@@ -68,7 +68,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
   const [discountType, setDiscountType] = useState<"none" | "fixed" | "percentage">("none")
   const [tipAllocations, setTipAllocations] = useState<{ staffId: string; amount: number }[]>([])
   
-  // View State for new POS layout
+  // View State for new POS
   const [viewState, setViewState] = useState<PosViewState>("home")
   const [discountModalOpen, setDiscountModalOpen] = useState(false)
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
@@ -359,20 +359,14 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" showCloseButton={false} className="fixed inset-y-0 right-0 !w-[85vw] !max-w-[1400px] !h-full p-0 border-l border-white/10 bg-black flex flex-col shadow-2xl">
-        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent pointer-events-none" />
-        <AnimatePresence>
-          {loading && (
-            <motion.div
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <Skeleton height={20} width={200} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <SheetContent 
+        side="right" 
+        showCloseButton={false} 
+        className="fixed inset-y-0 right-0 h-full outline-none bg-transparent p-0 flex justify-end w-full max-w-[450px] sm:max-w-[450px]"
+      >
+        <div className="flex flex-col h-full bg-[#111111] shadow-2xl w-full relative border-l border-adu-border/20">
+          <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent pointer-events-none" />
+        <PosProcessingOverlay open={loading} />
         <TransactionSuccessOverlay 
           show={done}
           amount={grandTotal}
@@ -448,68 +442,55 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
 
         {!done ? (
           <div className="flex h-full w-full overflow-hidden">
-            {/* LEFT PANEL / PAYMENT PANEL */}
-            {settlementView ? (
-              <PosPaymentPanel 
-                onBack={() => setSettlementView(false)}
-                onSelectMethod={(method) => setPaymentKeypadMethod(method)}
-              />
-            ) : (
-              <PosLeftPanel 
-                search={search}
-                setSearch={setSearch}
-                viewState={viewState}
-                setViewState={setViewState}
-                services={services}
-                products={products}
-                packagesList={packagesList}
-                membershipsList={membershipsList}
-                onAddItem={addItem}
-                onClose={() => onOpenChange(false)}
-              />
-            )}
-
-            {/* RIGHT PANEL */}
-            <div className="w-[45%] lg:w-[40%] xl:w-[35%] shrink-0 flex flex-col pt-4 overflow-hidden relative border-l border-white/10">
+            {/* The Checkout View (Customer & Cart or Payment) */}
+            <div className="w-full h-full flex flex-col overflow-hidden relative">
               <div className="flex-1 w-full h-full">
-                <PosRightPanel 
-                  cart={cart}
-                  onRemoveItem={removeItem}
-                  selectedCustomer={selectedCustomer}
-                  isWalkIn={isWalkIn}
-                  onRemoveCustomer={() => {
-                    setSelectedCustomer(null)
-                    setIsWalkIn(false)
-                  }}
-                  onSelectCustomer={setSelectedCustomer}
-                  onWalkIn={() => setIsWalkIn(true)}
-                  onAddNewClient={() => setIsCreatingNewCustomer(true)}
-                  subtotal={subtotal}
-                  taxAmount={taxAmount}
-                  discountAmount={discountAmount}
-                  grandTotal={grandTotal}
-                  onOpenDiscountModal={() => setDiscountModalOpen(true)}
-                  onApplyDiscount={(t, v, a) => {
-                    setDiscountType(t)
-                    setDiscountValue(v)
-                  }}
-                  onContinueToPayment={() => setSettlementView(true)}
-                  onEditItemRequest={(id) => setEditingItemId(id)}
-                  isPaymentView={settlementView}
-                  onQuickAction={(action) => {
-                    if (action === "cancel") {
-                      setCart([])
+                {settlementView ? (
+                  <PosPaymentPanel 
+                    onBack={() => setSettlementView(false)}
+                    onSelectMethod={(method) => setPaymentKeypadMethod(method)}
+                  />
+                ) : (
+                  <PosRightPanel 
+                    cart={cart}
+                    onRemoveItem={removeItem}
+                    selectedCustomer={selectedCustomer}
+                    isWalkIn={isWalkIn}
+                    onRemoveCustomer={() => {
                       setSelectedCustomer(null)
                       setIsWalkIn(false)
-                      setDiscountValue(0)
-                      setDiscountType("none")
-                    }
-                  }}
-                />
+                    }}
+                    onSelectCustomer={setSelectedCustomer}
+                    onWalkIn={() => setIsWalkIn(true)}
+                    onAddNewClient={() => setIsCreatingNewCustomer(true)}
+                    subtotal={subtotal}
+                    taxAmount={taxAmount}
+                    discountAmount={discountAmount}
+                    grandTotal={grandTotal}
+                    onOpenDiscountModal={() => setDiscountModalOpen(true)}
+                    onApplyDiscount={(t, v, a) => {
+                      setDiscountType(t)
+                      setDiscountValue(v)
+                    }}
+                    onContinueToPayment={() => setSettlementView(true)}
+                    onEditItemRequest={(id) => setEditingItemId(id)}
+                    isPaymentView={settlementView}
+                    onQuickAction={(action) => {
+                      if (action === "cancel") {
+                        setCart([])
+                        setSelectedCustomer(null)
+                        setIsWalkIn(false)
+                        setDiscountValue(0)
+                        setDiscountType("none")
+                      }
+                    }}
+                  />
+                )}
               </div>
             </div>
               </div>
         ) : null}
+        </div>
       </SheetContent>
 
       <PosDiscountModal 
@@ -542,7 +523,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         }}
       />
 
-      <PosProcessingOverlay open={loading} />
+
 
       <PosEditItemModal
         open={!!editingItemId}
@@ -589,6 +570,12 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         onBooked={() => {
           setBookSheetOpen(false)
           ValidationLibrary.success.appointmentBooked()
+          onOpenChange(false)
+          onComplete()
+        }}
+        onCheckoutRequested={(appt) => {
+          setBookSheetOpen(false)
+          toast.success("Appointment booked. Please open it from the calendar to check out.")
           onOpenChange(false)
           onComplete()
         }}

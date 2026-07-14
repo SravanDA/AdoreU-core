@@ -19,9 +19,9 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
   const { pulse, pipeline, salesChart } = data
 
   return (
-    <div className="w-full min-h-screen bg-[#030303] text-white">
+    <div className="w-full min-h-screen bg-adu-background text-adu-text">
       {/* ── Section 1: Executive Health Ring ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <ExecutiveHealthRing
           fitness={pulse.fitness}
           revenue={pulse.intelligence.revenue}
@@ -30,7 +30,7 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
       </section>
 
       {/* ── Section 2: Business Health Radar ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <HealthRadar
           dimensions={pulse.fitness.dimensions}
           biggestGain={pulse.fitness.biggestGain}
@@ -39,12 +39,12 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
       </section>
 
       {/* ── Section 3: Risk & Signal Strip ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <RiskStrip risks={pulse.risks} />
       </section>
 
       {/* ── Section 4: Revenue Flow ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <RevenueFlow
           revenue={pulse.intelligence.revenue}
           salesChart={salesChart}
@@ -52,7 +52,7 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
       </section>
 
       {/* ── Section 5: Customer Health ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <CustomerFunnel
           funnel={pulse.intelligence.customer.funnel}
           vipCount={pulse.intelligence.customer.vipCount}
@@ -60,7 +60,7 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
       </section>
 
       {/* ── Section 6: Capacity ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <CapacityMountain
           team={pulse.intelligence.team}
           operations={pulse.intelligence.operations}
@@ -68,12 +68,12 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
       </section>
 
       {/* ── Section 7: Opportunity Matrix ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <OpportunityMatrix opportunities={pulse.opportunities} />
       </section>
 
       {/* ── Section 8: Recommendations ── */}
-      <section className="w-full border-b border-white/[0.06]">
+      <section className="w-full border-b border-adu-border">
         <DecisionCards recommendations={pipeline.recommendations} />
       </section>
 

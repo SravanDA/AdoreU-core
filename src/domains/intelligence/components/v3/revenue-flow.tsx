@@ -61,7 +61,7 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-6">
+      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-6">
         Where is the money coming from?
       </p>
 
@@ -70,10 +70,10 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
         <div className="flex-1 min-w-0">
           {/* Hero Total */}
           <div className="mb-6">
-            <span className="text-[36px] md:text-[42px] font-light text-white tabular-nums tracking-tight">
+            <span className="text-[36px] md:text-[42px] font-light text-adu-text tabular-nums tracking-tight">
               ₹{total.toLocaleString("en-IN")}
             </span>
-            <span className="text-[13px] text-white/30 ml-3">this month</span>
+            <span className="text-[13px] text-adu-text/30 ml-3">this month</span>
           </div>
 
           {/* Stacked Bar */}
@@ -97,10 +97,10 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
             {segments.map((seg) => (
               <div key={seg.key} className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full" style={{ background: seg.bg }} />
-                <span className="text-[12px] text-white/40 font-medium">
+                <span className="text-[12px] text-adu-text-muted font-medium">
                   {seg.label}
                 </span>
-                <span className="text-[12px] text-white/60 font-semibold tabular-nums">
+                <span className="text-[12px] text-adu-text-secondary font-semibold tabular-nums">
                   ₹{seg.value.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -109,9 +109,9 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
 
           {/* Revenue at risk */}
           {revenue.revenueAtRisk > 0 && (
-            <div className="mt-6 flex items-center gap-2.5 px-4 py-3 rounded-lg border border-[#F87171]/10 bg-[#F87171]/[0.03]">
+            <div className="mt-6 flex items-center gap-2.5 px-4 py-3 rounded-lg border border-adu-border/10 bg-[#F87171]/[0.03]">
               <div className="w-1.5 h-1.5 rounded-full bg-[#F87171]" />
-              <span className="text-[13px] text-white/50">
+              <span className="text-[13px] text-adu-text-secondary">
                 ₹{revenue.revenueAtRisk.toLocaleString("en-IN")} at risk from overdue customers
               </span>
             </div>
@@ -120,7 +120,7 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
 
         {/* Right: 7-Day Sparkline */}
         <div className="shrink-0 flex flex-col items-end">
-          <p className="text-[10px] font-semibold text-white/20 uppercase tracking-[0.15em] mb-3">
+          <p className="text-[10px] font-semibold text-adu-text/20 uppercase tracking-[0.15em] mb-3">
             Last 7 Days
           </p>
           <svg width={200} height={48} viewBox="0 -4 200 56" className="overflow-visible">
@@ -145,10 +145,10 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
             )}
           </svg>
           <div className="flex gap-4 mt-2">
-            <span className="text-[11px] text-white/30 tabular-nums">
+            <span className="text-[11px] text-adu-text/30 tabular-nums">
               ₹{salesChart.totalSales.toLocaleString("en-IN")} total
             </span>
-            <span className="text-[11px] text-white/30 tabular-nums">
+            <span className="text-[11px] text-adu-text/30 tabular-nums">
               {salesChart.totalAppointments} appts
             </span>
           </div>

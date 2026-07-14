@@ -26,6 +26,8 @@ import { format } from "date-fns"
 import { ConversationalEmptyState } from "@/components/ui/conversational-empty-state"
 import { CreditCard } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { TransactionWorkspaceSheet } from "./transaction-workspace-sheet"
+import { InvoiceDetailDrawer } from "./invoice-detail-drawer"
 
 export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesListFilters }) {
   const [items, setItems] = useState<SalesListItem[]>([])
@@ -36,15 +38,26 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
   const [staffOptions, setStaffOptions] = useState<{ id: string; fullName: string }[]>([])
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+
+  const [workspaceOpen, setWorkspaceOpen] = useState(false)
+  const [detailOpen, setDetailOpen] = useState(false)
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
   const loadData = useCallback(async () => {
     setLoading(true)
-    const res = await getSalesListAction({ ...filters, search: searchQuery })
+    const res = await getSalesListAction({ ...filters, search: debouncedSearch })
     if (res.success) {
       setItems(res.data.items)
       setSummary(res.data.summary)
     }
     setLoading(false)
-  }, [filters, searchQuery])
+  }, [filters, debouncedSearch])
 
   useEffect(() => {
     loadData()
@@ -56,6 +69,28 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
     })
   }, [])
 
+  const handleDownload = () => {
+    const headers = ["Ref", "Customer", "Staff", "Date", "Status", "Total"]
+    const rows = items.map(i => [
+      i.ref,
+      i.clientName || "Walk-In",
+      i.staffName || "—",
+      format(new Date(i.date), "dd MMM yyyy, hh:mm a"),
+      i.status,
+      i.grandTotal.toString()
+    ])
+    const csvContent = [headers.join(","), ...rows.map(e => e.join(","))].join("\n")
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement("a")
+    const url = URL.createObjectURL(blob)
+    link.setAttribute("href", url)
+    link.setAttribute("download", `sales-export-${format(new Date(), "yyyy-MM-dd")}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
   const columns: DataTableColumn<SalesListItem>[] = [
     {
       id: "ref",
@@ -63,7 +98,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
       sortable: true,
       accessorKey: "ref",
       cell: (row) => (
-        <span className="text-body2 font-mono text-white">#{row.ref}</span>
+        <span className="text-body2 font-mono text-adu-text">#{row.ref}</span>
       ),
     },
     {
@@ -77,7 +112,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
               {row.clientName?.charAt(0)?.toUpperCase() || "?"}
             </AvatarFallback>
           </Avatar>
-          <span className="text-body2 text-white truncate max-w-[150px]">
+          <span className="text-body2 text-adu-text truncate max-w-[150px]">
             {row.clientName || "Walk-In"}
           </span>
         </div>
@@ -119,7 +154,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
       headerClassName: "text-right",
       className: "text-right",
       cell: (row) => (
-        <CurrencyDisplay amount={row.grandTotal} className="text-subtitle2 text-white" />
+        <CurrencyDisplay amount={row.grandTotal} className="text-subtitle2 text-adu-text" />
       ),
     },
   ]
@@ -130,42 +165,32 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-h6 text-white">Sales</h1>
+            <h1 className="text-h6 text-adu-text">Sales</h1>
             <p className="text-body2 text-adu-text-muted mt-1">
               {summary.count} transaction{summary.count !== 1 ? "s" : ""}
             </p>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button className="flex items-center gap-2 px-5 py-2.5 rounded-full font-button2 bg-white/5 hover:bg-white/10 transition-colors ! ! !" />
-              }
-            >
-              Options
-              <ChevronDown className="w-4 h-4 opacity-50" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="bg-black border border-white/15 text-white rounded-[24px] shadow-2xl p-2"
-            >
-              <DropdownMenuItem className="px-3 py-2 text-body2 cursor-pointer rounded-[20px] focus:bg-white/[0.04]">
-                <Download className="w-4 h-4 mr-2 opacity-60" />
-                Export CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-white/[0.04]">
-                <Download className="w-4 h-4 mr-2 opacity-60" />
-                Export Excel
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Actions */}
+          <div className="flex items-center gap-3">
+            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover" onClick={handleDownload}>
+              <Download className="w-4 h-4 mr-2" />
+              Download
+            </Button>
+            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-[#F87171]" onClick={() => setWorkspaceOpen(true)}>
+              Refund
+            </Button>
+            <Button onClick={() => setWorkspaceOpen(true)}>
+              New Sale
+            </Button>
+          </div>
         </div>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <SummaryCard label="Total Sales" value={<CurrencyDisplay amount={summary.totalRevenue} className="text-2xl font-bold text-white" />} />
-          <SummaryCard label="Transactions" value={<span className="text-2xl font-bold text-white">{summary.count}</span>} />
-          <SummaryCard label="Total Discount" value={<CurrencyDisplay amount={summary.totalDiscount} className="text-2xl font-bold text-adu-text-secondary" />} />
-          <SummaryCard label="Total Tips" value={<CurrencyDisplay amount={summary.totalTips} className="text-2xl font-bold text-adu-text-secondary" />} />
+          <SummaryCard label="Total Sales" value={<CurrencyDisplay amount={summary.totalRevenue} className="text-2xl font-semibold text-adu-text" />} />
+          <SummaryCard label="Transactions" value={<span className="text-2xl font-semibold text-adu-text">{summary.count}</span>} />
+          <SummaryCard label="Total Discount" value={<CurrencyDisplay amount={summary.totalDiscount} className="text-2xl font-semibold text-adu-text-secondary" />} />
+          <SummaryCard label="Total Tips" value={<CurrencyDisplay amount={summary.totalTips} className="text-2xl font-semibold text-adu-text-secondary" />} />
         </div>
 
         {/* Filters Bar */}
@@ -177,7 +202,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search sales..."
-              className="w-full h-10 pl-11 pr-4 rounded-[12px] bg-transparent border border-white/15 text-body text-white placeholder:text-adu-text-muted outline-none focus:border-white/30 transition-colors"
+              className="w-full h-10 pl-11 pr-4 rounded-[12px] bg-transparent border border-adu-border text-body text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
 
@@ -185,7 +210,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <select
               value={filters.status || "all"}
               onChange={(e) => setFilters(f => ({ ...f, status: e.target.value }))}
-              className="h-10 pl-5 pr-10 rounded-[12px] bg-transparent border border-white/15 text-body text-white outline-none appearance-none cursor-pointer hover:border-white/30 transition-colors"
+              className="h-10 pl-5 pr-10 rounded-[12px] bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
             >
               <option value="all">All statuses</option>
               <option value="paid">Completed</option>
@@ -200,7 +225,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <select
               value={filters.staffId || ""}
               onChange={(e) => setFilters(f => ({ ...f, staffId: e.target.value || undefined }))}
-              className="h-10 pl-5 pr-10 rounded-[12px] bg-transparent border border-white/15 text-body text-white outline-none appearance-none cursor-pointer hover:border-white/30 transition-colors"
+              className="h-10 pl-5 pr-10 rounded-[12px] bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
             >
               <option value="">All staff</option>
               {staffOptions.map(s => (
@@ -210,25 +235,25 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted pointer-events-none" />
           </div>
 
-          <div className="flex items-center gap-2 bg-transparent border border-white/15 rounded-[12px] h-10">
+          <div className="flex items-center gap-2 bg-transparent border border-adu-border rounded-[12px] h-10 px-2" style={{ colorScheme: 'dark' }}>
             <input
               type="date"
               value={filters.startDate || ""}
               onChange={(e) => setFilters(f => ({ ...f, startDate: e.target.value || undefined }))}
-              className="h-full px-3 rounded-[12px] bg-transparent border-none text-body text-white outline-none cursor-pointer"
+              className="h-full bg-transparent border-none text-body text-adu-text outline-none cursor-pointer"
             />
-            <span className="text-white/40 text-caption font-medium">to</span>
+            <span className="text-adu-text-muted text-caption font-medium">to</span>
             <input
               type="date"
               value={filters.endDate || ""}
               onChange={(e) => setFilters(f => ({ ...f, endDate: e.target.value || undefined }))}
-              className="h-full px-3 rounded-[12px] bg-transparent border-none text-body text-white outline-none cursor-pointer"
+              className="h-full bg-transparent border-none text-body text-adu-text outline-none cursor-pointer"
             />
           </div>
         </div>
 
         {/* Data Table */}
-        <div className="bg-transparent border border-white/15 rounded-[24px] overflow-hidden p-2">
+        <div className="bg-transparent border border-adu-border rounded-[24px] overflow-hidden p-2">
           <DataTable
             columns={columns}
             data={items}
@@ -238,27 +263,46 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             onSelectionChange={setSelectedIds}
             loading={loading}
             emptyMessage="No sales found"
+            onRowClick={(row) => {
+              setSelectedInvoiceId(row.id)
+              setDetailOpen(true)
+            }}
             emptyState={
               <ConversationalEmptyState
                 title="No sales logged yet"
                 description="Your daily sales and checkout records will appear here once you process your first transaction."
                 icon={<CreditCard className="w-5 h-5" />}
                 actionLabel="New Checkout"
-                onAction={() => window.dispatchEvent(new CustomEvent('open-quick-sale'))}
+                onAction={() => setWorkspaceOpen(true)}
               />
             }
             pageSize={25}
           />
         </div>
       </div>
+
+      <TransactionWorkspaceSheet 
+        open={workspaceOpen} 
+        onOpenChange={setWorkspaceOpen}
+        onComplete={() => {
+          setWorkspaceOpen(false)
+          loadData()
+        }}
+      />
+      
+      <InvoiceDetailDrawer 
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        invoiceId={selectedInvoiceId}
+      />
     </div>
   )
 }
 
 function SummaryCard({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="bg-transparent border border-white/15 p-6 rounded-[24px]">
-      <p className="text-micro font-bold uppercase tracking-widest text-white/50 mb-3">{label}</p>
+    <div className="bg-transparent border border-adu-border p-6 rounded-[24px]">
+      <p className="text-micro font-semibold uppercase tracking-widest text-adu-text-secondary mb-3">{label}</p>
       {value}
     </div>
   )

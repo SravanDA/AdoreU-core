@@ -46,41 +46,41 @@ export function ProductCreateWizard({ onComplete, onCancel }: ProductCreateWizar
       content: (
         <div className="space-y-6">
           <div className="space-y-2">
-            <Label className="text-white/80">Product Name *</Label>
+            <Label className="text-adu-text">Product Name *</Label>
             <Input 
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="e.g. Daily Moisture Shampoo 500ml"
-              className="bg-white/[0.03] border-white/10 text-white"
+              className="bg-adu-surface border-adu-border text-adu-text"
             />
           </div>
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-white/80">Brand</Label>
+              <Label className="text-adu-text">Brand</Label>
               <Input 
                 value={formData.brand}
                 onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                 placeholder="e.g. L'Oreal"
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-white/80">Supplier</Label>
+              <Label className="text-adu-text">Supplier</Label>
               <Input 
                 value={formData.supplier}
                 onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
                 placeholder="e.g. Beauty Dist. Co."
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
               />
             </div>
           </div>
           <div className="space-y-2">
-            <Label className="text-white/80">Description</Label>
+            <Label className="text-adu-text">Description</Label>
             <Textarea 
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the product..."
-              className="bg-white/[0.03] border-white/10 text-white min-h-[100px]"
+              className="bg-adu-surface border-adu-border text-adu-text min-h-[100px]"
             />
           </div>
         </div>
@@ -95,29 +95,29 @@ export function ProductCreateWizard({ onComplete, onCancel }: ProductCreateWizar
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-white/80">SKU (Stock Keeping Unit)</Label>
+              <Label className="text-adu-text">SKU (Stock Keeping Unit)</Label>
               <Input 
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
                 placeholder="e.g. SHAMP-500-DMS"
-                className="bg-white/[0.03] border-white/10 text-white uppercase"
+                className="bg-adu-surface border-adu-border text-adu-text uppercase"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-white/80">Barcode (UPC/EAN)</Label>
+              <Label className="text-adu-text">Barcode (UPC/EAN)</Label>
               <Input 
                 value={formData.barcode}
                 onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
                 placeholder="Scan or enter barcode"
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl mt-6">
+          <div className="flex items-center justify-between p-4 bg-adu-surface border border-adu-border rounded-xl mt-6">
             <div>
-              <Label className="text-white">Track Inventory</Label>
-              <p className="text-body2 text-white/50">Keep track of stock levels for this product.</p>
+              <Label className="text-adu-text">Track Inventory</Label>
+              <p className="text-body2 text-adu-text-secondary">Keep track of stock levels for this product.</p>
             </div>
             <Switch 
               checked={formData.trackInventory}
@@ -136,35 +136,35 @@ export function ProductCreateWizard({ onComplete, onCancel }: ProductCreateWizar
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label className="text-white/80">Cost Price</Label>
+              <Label className="text-adu-text">Cost Price</Label>
               <Input 
                 type="number"
                 value={formData.costPrice}
                 onChange={(e) => setFormData({ ...formData, costPrice: Number(e.target.value) })}
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
                 min={0}
                 step={0.01}
               />
-              <p className="text-caption1 text-white/40">Your cost to purchase</p>
+              <p className="text-caption1 text-adu-text-muted">Your cost to purchase</p>
             </div>
             <div className="space-y-2">
-              <Label className="text-white/80">Retail Price *</Label>
+              <Label className="text-adu-text">Retail Price *</Label>
               <Input 
                 type="number"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                className="bg-white/[0.03] border-white/10 text-white"
+                className="bg-adu-surface border-adu-border text-adu-text"
                 min={0}
                 step={0.01}
               />
-              <p className="text-caption1 text-white/40">Selling price to customers</p>
+              <p className="text-caption1 text-adu-text-muted">Selling price to customers</p>
             </div>
           </div>
           
-          <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl">
+          <div className="flex items-center justify-between p-4 bg-adu-surface border border-adu-border rounded-xl">
             <div>
-              <Label className="text-white">Charge Tax on this Product</Label>
-              <p className="text-body2 text-white/50">Apply standard sales tax to this item.</p>
+              <Label className="text-adu-text">Charge Tax on this Product</Label>
+              <p className="text-body2 text-adu-text-secondary">Apply standard sales tax to this item.</p>
             </div>
             <Switch 
               checked={formData.isTaxable}
@@ -172,10 +172,10 @@ export function ProductCreateWizard({ onComplete, onCancel }: ProductCreateWizar
             />
           </div>
 
-          <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-xl mt-4">
+          <div className="flex items-center justify-between p-4 bg-adu-surface border border-adu-border rounded-xl mt-4">
             <div>
-              <Label className="text-white">Enable Staff Commissions</Label>
-              <p className="text-body2 text-white/50">Staff can earn commission on selling this product.</p>
+              <Label className="text-adu-text">Enable Staff Commissions</Label>
+              <p className="text-body2 text-adu-text-secondary">Staff can earn commission on selling this product.</p>
             </div>
             <Switch 
               checked={formData.commissionEnabled}
@@ -191,25 +191,25 @@ export function ProductCreateWizard({ onComplete, onCancel }: ProductCreateWizar
       description: "Review your product before saving.",
       isValid: true,
       content: (
-        <div className="space-y-6 bg-white/[0.02] border border-white/5 rounded-xl p-6">
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Name</span>
-            <span className="text-white font-medium">{formData.name}</span>
+        <div className="space-y-6 bg-adu-surface border border-adu-border rounded-xl p-6">
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Name</span>
+            <span className="text-adu-text font-medium">{formData.name}</span>
           </div>
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">SKU</span>
-            <span className="text-white font-medium">{formData.sku || "—"}</span>
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">SKU</span>
+            <span className="text-adu-text font-medium">{formData.sku || "—"}</span>
           </div>
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Inventory</span>
-            <span className="text-white font-medium">{formData.trackInventory ? "Tracked" : "Not Tracked"}</span>
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Inventory</span>
+            <span className="text-adu-text font-medium">{formData.trackInventory ? "Tracked" : "Not Tracked"}</span>
           </div>
-          <div className="flex justify-between border-b border-white/5 pb-4">
-            <span className="text-white/60">Retail Price</span>
-            <span className="text-white font-medium">${formData.price.toFixed(2)}</span>
+          <div className="flex justify-between border-b border-adu-border pb-4">
+            <span className="text-adu-text-secondary">Retail Price</span>
+            <span className="text-adu-text font-medium">${formData.price.toFixed(2)}</span>
           </div>
           <div className="flex justify-between pb-2">
-            <span className="text-white/60">Margin</span>
+            <span className="text-adu-text-secondary">Margin</span>
             <span className="text-emerald-400 font-medium">
               {formData.costPrice > 0 
                 ? `${(((formData.price - formData.costPrice) / formData.price) * 100).toFixed(1)}%`

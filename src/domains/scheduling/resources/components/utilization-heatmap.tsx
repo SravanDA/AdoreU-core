@@ -16,7 +16,7 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
   // Function to determine opacity based on utilization %
   // 0-20% -> white/10, 20-40% -> white/20, 40-60% -> white/35, 60-80% -> white/50, 80-100% -> white/80
   const getOpacityClass = (util: number) => {
-    if (util === 0) return "bg-white/[0.02]"
+    if (util === 0) return "bg-adu-surface"
     if (util <= 20) return "bg-white/[0.10]"
     if (util <= 40) return "bg-white/[0.20]"
     if (util <= 60) return "bg-white/[0.35]"
@@ -44,19 +44,19 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
   const headers = getHeaders()
 
   return (
-    <div className="flex flex-col bg-white/[0.01] border border-white/15">
+    <div className="flex flex-col bg-adu-surface border border-adu-border">
       {/* Controls Header */}
-      <div className="flex items-center justify-between p-6 border-b border-white/15">
-        <h3 className="text-body font-medium text-white tracking-wide">Resource Heatmap</h3>
-        <div className="flex bg-white/[0.04] p-1">
+      <div className="flex items-center justify-between p-6 border-b border-adu-border">
+        <h3 className="text-body font-medium text-adu-text tracking-wide">Resource Heatmap</h3>
+        <div className="flex bg-adu-surface p-1">
           {(["daily", "weekly", "revenue"] as const).map((m) => (
             <Button
               key={m}
               onClick={() => setView(m)}
-              className={`px-4 py-1.5 text-micro uppercase tracking-widest font-bold transition-colors ${
+              className={`px-4 py-1.5 text-micro uppercase tracking-widest font-semibold transition-colors ${
                 view === m 
-                  ? "bg-white text-black" 
-                  : "text-white/60 hover:text-white"
+                  ? "bg-white text-adu-text-inverse" 
+                  : "text-adu-text-secondary hover:text-adu-text"
               }`}
             >
               {m}
@@ -68,14 +68,14 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
       <div className="overflow-x-auto">
         <div className="min-w-[800px]">
           {/* Header Row */}
-          <div className="flex items-center px-6 py-4 border-b border-white/15 bg-white/[0.02]">
+          <div className="flex items-center px-6 py-4 border-b border-adu-border bg-adu-surface">
             <div className="w-48 shrink-0">
-              <span className="text-micro uppercase tracking-widest font-bold text-white/40">Resource</span>
+              <span className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Resource</span>
             </div>
             <div className="flex-1 flex gap-1">
               {headers.map((h, i) => (
                 <div key={i} className="flex-1 text-center">
-                  <span className="text-micro uppercase tracking-widest font-bold text-white/40">{h}</span>
+                  <span className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">{h}</span>
                 </div>
               ))}
             </div>
@@ -86,12 +86,12 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
             {data.map((row, i) => (
               <div 
                 key={row.resourceId} 
-                className={`flex items-center px-6 py-4 hover:bg-white/[0.02] transition-colors ${
-                  i !== data.length - 1 ? "border-b border-white/15" : ""
+                className={`flex items-center px-6 py-4 hover:bg-adu-surface-hover transition-colors ${
+                  i !== data.length - 1 ? "border-b border-adu-border" : ""
                 }`}
               >
                 <div className="w-48 shrink-0 flex flex-col gap-0.5">
-                  <span className="text-caption font-medium text-white truncate pr-4">{row.resourceName}</span>
+                  <span className="text-caption font-medium text-adu-text truncate pr-4">{row.resourceName}</span>
                   <span className="text-micro uppercase tracking-widest text-adu-text-secondary">
                     {row.displayType.replace("_", " ")}
                   </span>
@@ -103,8 +103,8 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
                       key={j} 
                       className={`flex-1 h-full transition-colors group relative ${getOpacityClass(h.utilizationPct)}`}
                     >
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/50 backdrop-blur-sm">
-                        <span className="text-micro font-bold text-white">{h.utilizationPct}%</span>
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-adu-background/50 backdrop-blur-sm">
+                        <span className="text-micro font-semibold text-adu-text">{h.utilizationPct}%</span>
                       </div>
                     </div>
                   ))}
@@ -114,8 +114,8 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
                       key={j} 
                       className={`flex-1 h-full transition-colors group relative ${getOpacityClass(d.utilizationPct)}`}
                     >
-                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/50 backdrop-blur-sm">
-                        <span className="text-micro font-bold text-white">{d.utilizationPct}%</span>
+                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-adu-background/50 backdrop-blur-sm">
+                        <span className="text-micro font-semibold text-adu-text">{d.utilizationPct}%</span>
                       </div>
                     </div>
                   ))}
@@ -124,10 +124,10 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
                     <div className="flex-1 flex items-center gap-8 pl-4">
                       {/* Revenue Bar */}
                       <div className="w-1/2 flex items-center gap-4">
-                        <span className="text-body font-medium text-white w-20">${row.revenue.toLocaleString()}</span>
-                        <div className="flex-1 h-2 bg-white/[0.04]">
+                        <span className="text-body font-medium text-adu-text w-20">${row.revenue.toLocaleString()}</span>
+                        <div className="flex-1 h-2 bg-adu-surface">
                            <div 
-                             className="h-full bg-white/50" 
+                             className="h-full bg-adu-surface0" 
                              style={{ width: `${Math.min(100, (row.revenue / 100000) * 100)}%` }} 
                            />
                         </div>
@@ -135,7 +135,7 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
                       
                       {/* Yield Score */}
                       <div className="flex flex-col">
-                        <span className="text-body font-medium text-white">${Math.round(row.revenue / 300).toLocaleString()}/hr</span>
+                        <span className="text-body font-medium text-adu-text">${Math.round(row.revenue / 300).toLocaleString()}/hr</span>
                       </div>
                     </div>
                   )}
@@ -146,7 +146,7 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
 
           {data.length === 0 && (
             <div className="py-20 flex flex-col items-center justify-center text-center">
-              <span className="text-white/40 text-caption">No resources available.</span>
+              <span className="text-adu-text-muted text-caption">No resources available.</span>
             </div>
           )}
         </div>
@@ -154,8 +154,8 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
       
       {/* Legend */}
       {view !== "revenue" && data.length > 0 && (
-        <div className="flex items-center gap-6 px-6 py-4 border-t border-white/15">
-          <span className="text-micro uppercase tracking-widest font-bold text-white/40">Utilization</span>
+        <div className="flex items-center gap-6 px-6 py-4 border-t border-adu-border">
+          <span className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Utilization</span>
           <div className="flex items-center gap-4">
             {[
               { label: "0-20%", class: "bg-white/[0.10]" },
@@ -166,7 +166,7 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
             ].map(l => (
               <div key={l.label} className="flex items-center gap-2">
                 <div className={`w-3 h-3 ${l.class}`} />
-                <span className="text-micro uppercase tracking-widest text-white/40">{l.label}</span>
+                <span className="text-micro uppercase tracking-widest text-adu-text-muted">{l.label}</span>
               </div>
             ))}
           </div>

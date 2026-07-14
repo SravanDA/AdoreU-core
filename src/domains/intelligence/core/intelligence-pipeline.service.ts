@@ -4,7 +4,7 @@ import { decisionEngineService } from "./decision-engine.service";
 import { BusinessContextService } from "../scoring/business-context.service";
 import { goalProgressTrackerService } from "./goal-progress-tracker.service";
 import { memoryReaderService } from "./memory-reader.service";
-import type { BusinessSignal, IntelligenceContext, IntelligenceRecommendation } from "../types/pipeline.types";
+import type { BusinessSignal, IntelligenceContext, IntelligenceRecommendation, BusinessDecision } from "../types/pipeline.types";
 import { startOfDay, endOfDay } from "date-fns";
 
 export const intelligencePipelineService = {
@@ -15,6 +15,7 @@ export const intelligencePipelineService = {
   async runPipeline(workspaceId: string): Promise<{
     signals: BusinessSignal[];
     context: IntelligenceContext;
+    decisions: BusinessDecision[];
     recommendations: IntelligenceRecommendation[];
   }> {
     

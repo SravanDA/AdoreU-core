@@ -30,7 +30,7 @@ export class LLMGatewayService {
     let result = "{}"
     try {
       const response = await ai.models.generateContent({
-        model: process.env.LLM_MODEL || "gemini-1.5-flash",
+        model: "gemini-2.5-flash",
         contents: `${prompt.system}\n\nContext:\n${JSON.stringify(safeContext)}\n\nUser:\n${prompt.user}`,
         config: {
           temperature: 0.3,
@@ -43,7 +43,8 @@ export class LLMGatewayService {
         result = result.replace(/```(?:json)?\n?/, '').replace(/```\n?$/, '').trim()
       }
     } catch (e) {
-      console.error("LLM Gateway Error:", e)
+      // Use console.warn instead of console.error so Next.js doesn't replay it as a critical browser error during SSR
+      console.warn("LLM Gateway Warning (Graceful Fallback):", e)
       result = "{}"
     }
     

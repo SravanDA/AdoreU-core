@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { verifyPinAction } from "../actions/pin.actions"
 import { listTeamMembersAction } from "@/domains/team/actions/team.actions"
+import Image from "next/image"
 import { toast } from "sonner"
 import { Lock, LogOut } from "lucide-react"
 
@@ -72,9 +73,9 @@ export function SharedDeviceGateway() {
 
   if (!selectedMember) {
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-8">
+      <div className="min-h-screen bg-adu-background text-adu-text flex flex-col items-center justify-center p-8">
         <h1 className="text-3xl font-serif font-light tracking-tight mb-2">Welcome to AdoreU</h1>
-        <p className="text-white/40 mb-12">Select your profile to unlock</p>
+        <p className="text-adu-text-muted mb-12">Select your profile to unlock</p>
         
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-5xl">
           {members.map(member => (
@@ -83,19 +84,19 @@ export function SharedDeviceGateway() {
               onClick={() => setSelectedMember(member)}
               className="flex flex-col items-center cursor-pointer group"
             >
-              <div className="w-24 h-24 rounded-full bg-white/5 border border-white/15 flex items-center justify-center overflow-hidden mb-4 group-hover:border-white/40 group-hover:bg-white/10 transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] group-hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+              <div className="relative w-24 h-24 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden mb-4 group-hover:border-adu-border group-hover:bg-adu-surface-hover transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] group-hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]">
                 {member.avatarUrl ? (
-                  <img src={member.avatarUrl} alt={member.fullName} className="w-full h-full object-cover" />
+                  <Image src={member.avatarUrl} alt={member.fullName} fill className="object-cover" />
                 ) : (
-                  <span className="text-2xl font-light text-white/60">
+                  <span className="text-2xl font-light text-adu-text-secondary">
                     {member.fullName.split(' ').map(n => n[0]).join('').slice(0,2)}
                   </span>
                 )}
               </div>
-              <p className="text-sm font-medium tracking-wide text-white/80 group-hover:text-white transition-colors">
+              <p className="text-sm font-medium tracking-wide text-adu-text group-hover:text-adu-text transition-colors">
                 {member.fullName}
               </p>
-              <p className="text-[10px] uppercase tracking-widest text-white/40 mt-1">
+              <p className="text-[10px] uppercase tracking-widest text-adu-text-muted mt-1">
                 {member.role}
               </p>
             </div>
@@ -106,26 +107,26 @@ export function SharedDeviceGateway() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-8 relative">
+    <div className="min-h-screen bg-adu-background text-adu-text flex flex-col items-center justify-center p-8 relative">
       <button 
         onClick={() => { setSelectedMember(null); setPin(""); }}
-        className="absolute top-8 left-8 flex items-center text-sm uppercase tracking-widest font-bold text-white/40 hover:text-white transition-colors"
+        className="absolute top-8 left-8 flex items-center text-sm uppercase tracking-widest font-semibold text-adu-text-muted hover:text-adu-text transition-colors"
       >
         <LogOut className="w-4 h-4 mr-2" />Professional</button>
 
       <div className="flex flex-col items-center max-w-sm w-full">
-        <div className="w-20 h-20 rounded-full bg-white/5 border border-white/20 flex items-center justify-center overflow-hidden mb-6">
+        <div className="relative w-20 h-20 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden mb-6">
           {selectedMember.avatarUrl ? (
-            <img src={selectedMember.avatarUrl} alt={selectedMember.fullName} className="w-full h-full object-cover" />
+            <Image src={selectedMember.avatarUrl} alt={selectedMember.fullName} fill className="object-cover" />
           ) : (
-            <span className="text-xl font-light text-white/60">
+            <span className="text-xl font-light text-adu-text-secondary">
               {selectedMember.fullName.split(' ').map(n => n[0]).join('').slice(0,2)}
             </span>
           )}
         </div>
         
         <h2 className="text-2xl font-serif font-light mb-1">{selectedMember.fullName}</h2>
-        <p className="text-white/40 text-sm tracking-wide mb-8 flex items-center">
+        <p className="text-adu-text-muted text-sm tracking-wide mb-8 flex items-center">
           <Lock className="w-3 h-3 mr-2" />
           Enter PIN to unlock
         </p>
@@ -134,7 +135,7 @@ export function SharedDeviceGateway() {
           {[0, 1, 2, 3].map(i => (
             <div 
               key={i} 
-              className={`w-4 h-4 rounded-full transition-all duration-300 ${pin.length > i ? "bg-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "bg-white/20"}`}
+              className={`w-4 h-4 rounded-full transition-all duration-300 ${pin.length > i ? "bg-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "bg-adu-surface0"}`}
             />
           ))}
         </div>
@@ -146,7 +147,7 @@ export function SharedDeviceGateway() {
               key={num}
               onClick={() => handleKeypadClick(num.toString())}
               disabled={loading}
-              className="h-16 rounded-[24px] bg-white/5 hover:bg-white/10 active:bg-white/20 border border-white/15 text-2xl font-light transition-colors flex items-center justify-center"
+              className="h-16 rounded-[24px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-2xl font-light transition-colors flex items-center justify-center"
             >
               {num}
             </button>
@@ -155,14 +156,14 @@ export function SharedDeviceGateway() {
           <button
             onClick={() => handleKeypadClick("0")}
             disabled={loading}
-            className="h-16 rounded-[24px] bg-white/5 hover:bg-white/10 active:bg-white/20 border border-white/15 text-2xl font-light transition-colors flex items-center justify-center"
+            className="h-16 rounded-[24px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-2xl font-light transition-colors flex items-center justify-center"
           >
             0
           </button>
           <button
             onClick={handleBackspace}
             disabled={loading}
-            className="h-16 rounded-[24px] bg-transparent hover:bg-white/5 active:bg-white/10 /40 transition-colors flex items-center justify-center !"
+            className="h-16 rounded-[24px] bg-transparent hover:bg-adu-surface-hover active:bg-adu-surface0 /40 transition-colors flex items-center justify-center !"
           >
             ⌫
           </button>

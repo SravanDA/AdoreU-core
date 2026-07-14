@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -93,38 +94,38 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[450px] bg-adu-background border-white/15 text-white p-0 overflow-hidden">
+      <DialogContent className="sm:max-w-[450px] bg-adu-background border-adu-border text-adu-text p-0 overflow-hidden">
         <div className="p-8 flex flex-col items-center">
           <div className="w-12 h-12 rounded-full bg-adu-warning/10 border border-adu-warning/20 flex items-center justify-center mb-4">
             <Lock className="w-5 h-5 text-adu-warning" />
           </div>
           <DialogHeader className="mb-8">
             <DialogTitle className="font-serif text-2xl font-normal text-center">Approval Required</DialogTitle>
-            <p className="text-white/40 text-center text-sm mt-2">
-              Action <span className="font-mono text-xs bg-white/10 px-1 rounded">{action}</span> requires manager approval.
+            <p className="text-adu-text-muted text-center text-sm mt-2">
+              Action <span className="font-mono text-xs bg-adu-surface0 px-1 rounded">{action}</span> requires manager approval.
             </p>
           </DialogHeader>
 
           {!selectedApprover ? (
             <div className="w-full">
-              <p className="text-xs uppercase tracking-widest text-white/40 mb-4 font-bold">Select Approver</p>
+              <p className="text-xs uppercase tracking-widest text-adu-text-muted mb-4 font-semibold">Select Approver</p>
               <div className="grid grid-cols-3 gap-4 max-h-[300px] overflow-y-auto custom-scrollbar pr-2">
                 {approvers.map(approver => (
                   <div 
                     key={approver.id} 
                     onClick={() => setSelectedApprover(approver)}
-                    className="flex flex-col items-center cursor-pointer group p-2 rounded-[20px] hover:bg-white/5 transition-colors"
+                    className="flex flex-col items-center cursor-pointer group p-2 rounded-[20px] hover:bg-adu-surface-hover transition-colors"
                   >
-                    <div className="w-12 h-12 rounded-full bg-white/5 border border-white/15 flex items-center justify-center overflow-hidden mb-2 group-hover:border-white/40 transition-colors">
+                    <div className="relative w-12 h-12 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden mb-2 group-hover:border-adu-border transition-colors">
                       {approver.avatarUrl ? (
-                        <img src={approver.avatarUrl} alt={approver.fullName} className="w-full h-full object-cover" />
+                        <Image src={approver.avatarUrl} alt={approver.fullName} fill className="object-cover" />
                       ) : (
-                        <span className="text-sm font-light text-white/60">
+                        <span className="text-sm font-light text-adu-text-secondary">
                           {approver.fullName.split(' ').map(n => n[0]).join('').slice(0,2)}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] font-medium tracking-wide text-white/80 text-center truncate w-full">
+                    <p className="text-[11px] font-medium tracking-wide text-adu-text text-center truncate w-full">
                       {approver.fullName.split(' ')[0]}
                     </p>
                   </div>
@@ -135,7 +136,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
             <div className="flex flex-col items-center w-full">
               <button 
                 onClick={() => { setSelectedApprover(null); setPin(""); }}
-                className="text-[10px] uppercase tracking-widest font-bold text-white/40 hover:text-white transition-colors mb-6"
+                className="text-[10px] uppercase tracking-widest font-semibold text-adu-text-muted hover:text-adu-text transition-colors mb-6"
               >
                 ← Change Approver
               </button>
@@ -144,7 +145,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
                 {[0, 1, 2, 3].map(i => (
                   <div 
                     key={i} 
-                    className={`w-3 h-3 rounded-full transition-all duration-300 ${pin.length > i ? "bg-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "bg-white/20"}`}
+                    className={`w-3 h-3 rounded-full transition-all duration-300 ${pin.length > i ? "bg-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "bg-adu-surface0"}`}
                   />
                 ))}
               </div>
@@ -156,7 +157,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
                     key={num}
                     onClick={() => handleKeypadClick(num.toString())}
                     disabled={loading}
-                    className="h-12 rounded-[20px] bg-white/5 hover:bg-white/10 active:bg-white/20 border border-white/15 text-xl font-light transition-colors flex items-center justify-center"
+                    className="h-12 rounded-[20px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-xl font-light transition-colors flex items-center justify-center"
                   >
                     {num}
                   </button>
@@ -165,14 +166,14 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
                 <button
                   onClick={() => handleKeypadClick("0")}
                   disabled={loading}
-                  className="h-12 rounded-[20px] bg-white/5 hover:bg-white/10 active:bg-white/20 border border-white/15 text-xl font-light transition-colors flex items-center justify-center"
+                  className="h-12 rounded-[20px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-xl font-light transition-colors flex items-center justify-center"
                 >
                   0
                 </button>
                 <button
                   onClick={handleBackspace}
                   disabled={loading}
-                  className="h-12 rounded-[20px] bg-transparent hover:bg-white/5 active:bg-white/10 /40 transition-colors flex items-center justify-center !"
+                  className="h-12 rounded-[20px] bg-transparent hover:bg-adu-surface-hover active:bg-adu-surface0 /40 transition-colors flex items-center justify-center !"
                 >
                   ⌫
                 </button>

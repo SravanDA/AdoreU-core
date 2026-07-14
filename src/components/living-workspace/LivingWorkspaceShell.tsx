@@ -30,9 +30,9 @@ export const LivingWorkspaceShell: React.FC<LivingWorkspaceShellProps> = ({
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-24">
       {/* Top Banner (Mode Context) */}
-      <div className="bg-slate-900 text-white px-6 py-2 flex items-center justify-between sticky top-0 z-50 shadow-sm">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Universal Framework</span>
-        <span className="text-xs font-bold uppercase tracking-widest">{mode} Mode</span>
+      <div className="bg-slate-900 text-adu-text px-6 py-2 flex items-center justify-between sticky top-0 z-50 shadow-sm">
+        <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Universal Framework</span>
+        <span className="text-xs font-semibold uppercase tracking-widest">{mode} Mode</span>
       </div>
 
       <main className="max-w-[1400px] mx-auto px-4 md:px-6 py-8">

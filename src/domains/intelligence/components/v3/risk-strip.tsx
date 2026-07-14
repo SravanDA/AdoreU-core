@@ -25,14 +25,14 @@ export function RiskStrip({ risks }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-6">
+      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-6">
         What needs my attention?
       </p>
 
       {sorted.length === 0 ? (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-adu-border bg-adu-surface">
           <div className="w-2 h-2 rounded-full bg-[#4ADE80]" style={{ boxShadow: "0 0 6px rgba(74,222,128,0.3)" }} />
-          <p className="text-[14px] text-white/45 font-light">
+          <p className="text-[14px] text-adu-text/45 font-light">
             All clear. No critical risks detected right now.
           </p>
         </div>
@@ -43,7 +43,7 @@ export function RiskStrip({ risks }: Props) {
             return (
               <div
                 key={risk.id}
-                className="shrink-0 w-[280px] md:w-[320px] rounded-xl border p-5 transition-all duration-200 hover:border-white/10"
+                className="shrink-0 w-[280px] md:w-[320px] rounded-xl border p-5 transition-all duration-200 hover:border-adu-border"
                 style={{
                   background: config.bg,
                   borderColor: config.border,
@@ -55,14 +55,14 @@ export function RiskStrip({ risks }: Props) {
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ background: config.dot }}
                   />
-                  <span className="text-[10px] font-bold text-white/30 uppercase tracking-[0.15em]">
+                  <span className="text-[10px] font-semibold text-adu-text/30 uppercase tracking-[0.15em]">
                     {risk.severity}
                   </span>
                 </div>
-                <h3 className="text-[15px] font-medium text-white/80 leading-snug mb-1.5 line-clamp-2">
+                <h3 className="text-[15px] font-medium text-adu-text leading-snug mb-1.5 line-clamp-2">
                   {risk.title}
                 </h3>
-                <p className="text-[13px] text-white/35 font-light leading-relaxed line-clamp-2">
+                <p className="text-[13px] text-adu-text/35 font-light leading-relaxed line-clamp-2">
                   {risk.description}
                 </p>
               </div>

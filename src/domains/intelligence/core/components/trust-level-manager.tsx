@@ -48,8 +48,8 @@ export function TrustLevelManager({ configs, onLevelChange, onResetCircuit }: Tr
   }
 
   return (
-    <div className="bg-white rounded-[20px] shadow-sm border border-gray-100 overflow-hidden">
-      <div className="p-6 border-b border-gray-100 bg-gray-50/50">
+    <div className="bg-white rounded-[20px] shadow-sm border border-adu-border overflow-hidden">
+      <div className="p-6 border-b border-adu-border bg-gray-50/50">
         <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
           <Shield className="w-5 h-5 text-indigo-600" />
           AI Trust Configuration
@@ -117,7 +117,7 @@ export function TrustLevelManager({ configs, onLevelChange, onResetCircuit }: Tr
                       disabled={updating === config.actionType}
                       className={`w-8 h-8 flex items-center justify-center rounded-[20px] text-sm font-medium transition-all ${
                         config.level === level 
-                          ? 'bg-white text-indigo-600 shadow-sm border border-gray-200' 
+                          ? 'bg-white text-indigo-600 shadow-sm border border-adu-border' 
                           : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
                       }`}
                       title={LEVEL_DESCRIPTIONS[level]}

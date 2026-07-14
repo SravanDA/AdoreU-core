@@ -63,7 +63,7 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
   if (loading || !giftCard) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-white/50" />
+        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
       </div>
     )
   }
@@ -81,23 +81,23 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
         <div className="space-y-8">
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Gift Card Details</h3>
+              <h3 className="text-lg font-medium text-adu-text">Gift Card Details</h3>
               <div className="space-y-4">
                 <div>
-                  <Label className="text-white/60 mb-1 block">Card Code</Label>
+                  <Label className="text-adu-text-secondary mb-1 block">Card Code</Label>
                   <div className="flex items-center gap-2">
-                    <p className="text-white text-xl font-mono tracking-wider">{giftCard.code}</p>
+                    <p className="text-adu-text text-xl font-mono tracking-wider">{giftCard.code}</p>
                     <Button onClick={handleCopyCode} className="/40 transition-colors"> <Copy className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
                 <div>
-                  <Label className="text-white/60 mb-1 block">Issued On</Label>
-                  <p className="text-white text-base">{format(new Date(giftCard.createdAt), "MMMM d, yyyy")}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Issued On</Label>
+                  <p className="text-adu-text text-base">{format(new Date(giftCard.createdAt), "MMMM d, yyyy")}</p>
                 </div>
                 <div>
-                  <Label className="text-white/60 mb-1 block">Expires On</Label>
-                  <p className="text-white text-base">
+                  <Label className="text-adu-text-secondary mb-1 block">Expires On</Label>
+                  <p className="text-adu-text text-base">
                     {giftCard.expiresAt ? format(new Date(giftCard.expiresAt), "MMMM d, yyyy") : "No expiration"}
                   </p>
                 </div>
@@ -105,14 +105,14 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
             </div>
             
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Value & Balance</h3>
-              <div className="space-y-4 bg-white/[0.02] border border-white/5 rounded-xl p-5">
+              <h3 className="text-lg font-medium text-adu-text">Value & Balance</h3>
+              <div className="space-y-4 bg-adu-surface border border-adu-border rounded-xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Original Value</span>
-                  <CurrencyDisplay amount={Number(giftCard.initialValue)} className="text-white font-medium" />
+                  <span className="text-adu-text-secondary">Original Value</span>
+                  <CurrencyDisplay amount={Number(giftCard.initialValue)} className="text-adu-text font-medium" />
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Remaining Balance</span>
+                  <span className="text-adu-text-secondary">Remaining Balance</span>
                   <CurrencyDisplay amount={Number(giftCard.remainingValue)} className="text-emerald-400 font-medium text-xl" />
                 </div>
               </div>
@@ -120,16 +120,16 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
           </div>
           
           {giftCard.purchaserId && (
-            <div className="space-y-4 pt-4 border-t border-white/10">
-              <h3 className="text-lg font-medium text-white">Recipient Information</h3>
+            <div className="space-y-4 pt-4 border-t border-adu-border">
+              <h3 className="text-lg font-medium text-adu-text">Recipient Information</h3>
               <div className="grid grid-cols-2 gap-8">
                 <div>
-                  <Label className="text-white/60 mb-1 block">To</Label>
-                  <p className="text-white text-base">
+                  <Label className="text-adu-text-secondary mb-1 block">To</Label>
+                  <p className="text-adu-text text-base">
                   {giftCard.purchaserId && (
-                    <div className="flex justify-between items-start pt-3 border-t border-white/5">
-                      <span className="text-white/60">Purchaser ID</span>
-                      <span className="text-white text-right max-w-[200px]">
+                    <div className="flex justify-between items-start pt-3 border-t border-adu-border">
+                      <span className="text-adu-text-secondary">Purchaser ID</span>
+                      <span className="text-adu-text text-right max-w-[200px]">
                         {giftCard.purchaserId}
                       </span>
                     </div>

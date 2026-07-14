@@ -55,7 +55,7 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
   if (loading || !membership) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-white/50" />
+        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
       </div>
     )
   }
@@ -68,60 +68,60 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
         <div className="space-y-8">
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Basic Information</h3>
+              <h3 className="text-lg font-medium text-adu-text">Basic Information</h3>
               <div className="space-y-4">
                 <div>
-                  <Label className="text-white/60 mb-1 block">Membership Name</Label>
-                  <p className="text-white text-base">{membership.name}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Membership Name</Label>
+                  <p className="text-adu-text text-base">{membership.name}</p>
                 </div>
                 <div>
-                  <Label className="text-white/60 mb-1 block">Description</Label>
-                  <p className="text-white text-base">{membership.description || "No description provided."}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Description</Label>
+                  <p className="text-adu-text text-base">{membership.description || "No description provided."}</p>
                 </div>
               </div>
             </div>
             
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Pricing & Billing</h3>
-              <div className="space-y-4 bg-white/[0.02] border border-white/5 rounded-xl p-5">
+              <h3 className="text-lg font-medium text-adu-text">Pricing & Billing</h3>
+              <div className="space-y-4 bg-adu-surface border border-adu-border rounded-xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Billing Cycle</span>
-                  <span className="text-white font-medium capitalize">{membership.billingCycle}</span>
+                  <span className="text-adu-text-secondary">Billing Cycle</span>
+                  <span className="text-adu-text font-medium capitalize">{membership.billingCycle}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Price</span>
-                  <CurrencyDisplay amount={Number(membership.price)} className="text-white font-medium text-lg" />
+                  <span className="text-adu-text-secondary">Price</span>
+                  <CurrencyDisplay amount={Number(membership.price)} className="text-adu-text font-medium text-lg" />
                 </div>
               </div>
             </div>
           </div>
           
-          <div className="space-y-4 pt-4 border-t border-white/10">
-            <h3 className="text-lg font-medium text-white">Included Benefits</h3>
+          <div className="space-y-4 pt-4 border-t border-adu-border">
+            <h3 className="text-lg font-medium text-adu-text">Included Benefits</h3>
             {membership.benefits.length === 0 ? (
-              <p className="text-white/50">No benefits defined.</p>
+              <p className="text-adu-text-secondary">No benefits defined.</p>
             ) : (
               <div className="grid grid-cols-2 gap-4">
                 {membership.benefits.map((benefit) => (
-                  <div key={benefit.id} className="bg-white/[0.02] border border-white/5 rounded-lg p-4">
+                  <div key={benefit.id} className="bg-adu-surface border border-adu-border rounded-lg p-4">
                     <div className="flex justify-between items-start mb-1">
-                      <span className="text-white/60 capitalize text-sm">{benefit.benefitType.replace("_", " ")}</span>
+                      <span className="text-adu-text-secondary capitalize text-sm">{benefit.benefitType.replace("_", " ")}</span>
                       {benefit.categoryId ? (
-                        <span className="text-micro uppercase tracking-wider bg-white/10 text-white/80 px-2 py-0.5 rounded-full">Specific Category</span>
+                        <span className="text-micro uppercase tracking-wider bg-adu-surface0 text-adu-text px-2 py-0.5 rounded-full">Specific Category</span>
                       ) : benefit.serviceId ? (
-                        <span className="text-micro uppercase tracking-wider bg-white/10 text-white/80 px-2 py-0.5 rounded-full">Specific Service</span>
+                        <span className="text-micro uppercase tracking-wider bg-adu-surface0 text-adu-text px-2 py-0.5 rounded-full">Specific Service</span>
                       ) : (
-                        <span className="text-micro uppercase tracking-wider bg-white/5 text-white/50 px-2 py-0.5 rounded-full">All Services</span>
+                        <span className="text-micro uppercase tracking-wider bg-adu-surface text-adu-text-secondary px-2 py-0.5 rounded-full">All Services</span>
                       )}
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-white font-medium text-lg">
+                      <span className="text-adu-text font-medium text-lg">
                         {benefit.benefitType === "discount" ? `${Number(benefit.value)}% off` : 
                          benefit.benefitType === "wallet_credit" ? `$${Number(benefit.value)} credit` : 
                          `${Number(benefit.value)} included`}
                       </span>
                       {benefit.maxUsesPerCycle && (
-                        <span className="text-white/40 text-sm">({benefit.maxUsesPerCycle}/cycle)</span>
+                        <span className="text-adu-text-muted text-sm">({benefit.maxUsesPerCycle}/cycle)</span>
                       )}
                     </div>
                   </div>
@@ -145,7 +145,7 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
               { id: "4", label: "Avg. LTV", value: "$1,200", trend: 2 },
             ]}
           />
-          <div className="h-64 border border-white/10 rounded-xl flex items-center justify-center text-white/40 bg-white/[0.02]">
+          <div className="h-64 border border-adu-border rounded-xl flex items-center justify-center text-adu-text-muted bg-adu-surface">
             Membership growth chart will appear here
           </div>
         </div>

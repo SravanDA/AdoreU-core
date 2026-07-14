@@ -55,7 +55,7 @@ export function PackageDetailView({ packageId, onBack }: PackageDetailViewProps)
   if (loading || !pkg) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-white/50" />
+        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
       </div>
     )
   }
@@ -68,55 +68,55 @@ export function PackageDetailView({ packageId, onBack }: PackageDetailViewProps)
         <div className="space-y-8">
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Basic Information</h3>
+              <h3 className="text-lg font-medium text-adu-text">Basic Information</h3>
               <div className="space-y-4">
                 <div>
-                  <Label className="text-white/60 mb-1 block">Package Name</Label>
-                  <p className="text-white text-base">{pkg.name}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Package Name</Label>
+                  <p className="text-adu-text text-base">{pkg.name}</p>
                 </div>
                 <div>
-                  <Label className="text-white/60 mb-1 block">Description</Label>
-                  <p className="text-white text-base">{pkg.description || "No description provided."}</p>
+                  <Label className="text-adu-text-secondary mb-1 block">Description</Label>
+                  <p className="text-adu-text text-base">{pkg.description || "No description provided."}</p>
                 </div>
               </div>
             </div>
             
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-white">Pricing & Validity</h3>
-              <div className="space-y-4 bg-white/[0.02] border border-white/5 rounded-xl p-5">
+              <h3 className="text-lg font-medium text-adu-text">Pricing & Validity</h3>
+              <div className="space-y-4 bg-adu-surface border border-adu-border rounded-xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Validity</span>
-                  <span className="text-white font-medium">{pkg.validityDays ? `${pkg.validityDays} days` : "No expiry"}</span>
+                  <span className="text-adu-text-secondary">Validity</span>
+                  <span className="text-adu-text font-medium">{pkg.validityDays ? `${pkg.validityDays} days` : "No expiry"}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60">Price</span>
-                  <CurrencyDisplay amount={Number(pkg.price)} className="text-white font-medium text-lg" />
+                  <span className="text-adu-text-secondary">Price</span>
+                  <CurrencyDisplay amount={Number(pkg.price)} className="text-adu-text font-medium text-lg" />
                 </div>
               </div>
             </div>
           </div>
           
-          <div className="space-y-4 pt-4 border-t border-white/10">
-            <h3 className="text-lg font-medium text-white">Included Sessions</h3>
+          <div className="space-y-4 pt-4 border-t border-adu-border">
+            <h3 className="text-lg font-medium text-adu-text">Included Sessions</h3>
             {pkg.benefits.length === 0 ? (
-              <p className="text-white/50">No sessions defined.</p>
+              <p className="text-adu-text-secondary">No sessions defined.</p>
             ) : (
               <div className="grid grid-cols-2 gap-4">
                 {pkg.benefits.map((benefit) => (
-                  <div key={benefit.id} className="bg-white/[0.02] border border-white/5 rounded-lg p-4">
+                  <div key={benefit.id} className="bg-adu-surface border border-adu-border rounded-lg p-4">
                     <div className="flex justify-between items-start mb-2">
-                      <span className="text-white/60 capitalize text-sm">Service Allowance</span>
+                      <span className="text-adu-text-secondary capitalize text-sm">Service Allowance</span>
                       {benefit.categoryId ? (
-                        <span className="text-micro uppercase tracking-wider bg-white/10 text-white/80 px-2 py-0.5 rounded-full">Specific Category</span>
+                        <span className="text-micro uppercase tracking-wider bg-adu-surface0 text-adu-text px-2 py-0.5 rounded-full">Specific Category</span>
                       ) : benefit.serviceId ? (
-                        <span className="text-micro uppercase tracking-wider bg-white/10 text-white/80 px-2 py-0.5 rounded-full">Specific Service</span>
+                        <span className="text-micro uppercase tracking-wider bg-adu-surface0 text-adu-text px-2 py-0.5 rounded-full">Specific Service</span>
                       ) : (
-                        <span className="text-micro uppercase tracking-wider bg-white/5 text-white/50 px-2 py-0.5 rounded-full">All Services</span>
+                        <span className="text-micro uppercase tracking-wider bg-adu-surface text-adu-text-secondary px-2 py-0.5 rounded-full">All Services</span>
                       )}
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-white font-medium text-xl">{Number(benefit.value)}</span>
-                      <span className="text-white/50 text-sm">sessions included</span>
+                      <span className="text-adu-text font-medium text-xl">{Number(benefit.value)}</span>
+                      <span className="text-adu-text-secondary text-sm">sessions included</span>
                     </div>
                   </div>
                 ))}
@@ -139,7 +139,7 @@ export function PackageDetailView({ packageId, onBack }: PackageDetailViewProps)
               { id: "4", label: "Redemption Rate", value: "85%", trend: 2 },
             ]}
           />
-          <div className="h-64 border border-white/10 rounded-xl flex items-center justify-center text-white/40 bg-white/[0.02]">
+          <div className="h-64 border border-adu-border rounded-xl flex items-center justify-center text-adu-text-muted bg-adu-surface">
             Package sales chart will appear here
           </div>
         </div>

@@ -77,11 +77,11 @@ export function TimesheetsView() {
       sortable: true,
       cell: (row) => (
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-white/[0.08] flex items-center justify-center text-micro font-bold text-white shrink-0">
+          <div className="w-7 h-7 rounded-full bg-adu-surface-hover flex items-center justify-center text-micro font-semibold text-adu-text shrink-0">
             {row.teamMember.fullName.charAt(0)}
           </div>
           <div>
-            <p className="text-sm font-medium text-white">{row.teamMember.fullName}</p>
+            <p className="text-sm font-medium text-adu-text">{row.teamMember.fullName}</p>
             <p className="text-micro text-adu-text-muted">{row.teamMember.role}</p>
           </div>
         </div>
@@ -91,13 +91,13 @@ export function TimesheetsView() {
       id: "date",
       header: "Date",
       sortable: true,
-      cell: (row) => <span className="text-sm text-white">{format(new Date(row.date), "d MMM yyyy")}</span>,
+      cell: (row) => <span className="text-sm text-adu-text">{format(new Date(row.date), "d MMM yyyy")}</span>,
     },
     {
       id: "clockIn",
       header: "Clock In",
       cell: (row) => (
-        <span className="text-sm text-white">
+        <span className="text-sm text-adu-text">
           {row.clockIn ? format(new Date(row.clockIn), "HH:mm") : "—"}
         </span>
       ),
@@ -106,7 +106,7 @@ export function TimesheetsView() {
       id: "clockOut",
       header: "Clock Out",
       cell: (row) => (
-        <span className="text-sm text-white">
+        <span className="text-sm text-adu-text">
           {row.clockOut ? format(new Date(row.clockOut), "HH:mm") : <span className="text-adu-text-muted">Active</span>}
         </span>
       ),
@@ -117,7 +117,7 @@ export function TimesheetsView() {
       headerClassName: "text-right",
       className: "text-right",
       cell: (row) => (
-        <span className="text-sm font-semibold text-white">{formatMinutes(row.totalMinutes)}</span>
+        <span className="text-sm font-semibold text-adu-text">{formatMinutes(row.totalMinutes)}</span>
       ),
     },
     {
@@ -161,7 +161,7 @@ export function TimesheetsView() {
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-white">Timesheets</h1>
+            <h1 className="text-xl font-semibold text-adu-text">Timesheets</h1>
             <p className="text-sm text-adu-text-muted mt-1">{timesheets.length} entries</p>
           </div>
         </div>
@@ -174,7 +174,7 @@ export function TimesheetsView() {
               onClick={() => setTab(t.id)}
               className={cn(
                 "px-4 py-2 rounded-[20px] text-sm transition-all",
-                tab === t.id ? "bg-white/[0.08] text-white font-medium" : "text-adu-text-secondary hover:text-white hover:bg-white/[0.04]"
+                tab === t.id ? "bg-adu-surface-hover text-adu-text font-medium" : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover"
               )}
             >
               {t.label}
@@ -191,13 +191,13 @@ export function TimesheetsView() {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search Team Member..."
-              className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-white/[0.04] border border-white/15 text-sm text-white placeholder:text-adu-text-muted outline-none focus:border-white/[0.15] transition-colors"
+              className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
         </div>
 
         {/* Table */}
-        <div className="border border-white/15 bg-white/[0.01] rounded-[16px] overflow-hidden">
+        <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
           <DataTable
             columns={columns}
             data={filtered}

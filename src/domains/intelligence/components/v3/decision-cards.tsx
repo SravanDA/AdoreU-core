@@ -18,14 +18,14 @@ export function DecisionCards({ recommendations }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         Recommended Decisions
       </p>
 
       {top.length === 0 ? (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-adu-border bg-adu-surface">
           <div className="w-2 h-2 rounded-full bg-[#4ADE80]" style={{ boxShadow: "0 0 6px rgba(74,222,128,0.3)" }} />
-          <p className="text-[14px] text-white/40 font-light">
+          <p className="text-[14px] text-adu-text-muted font-light">
             No pending decisions. You're on top of everything.
           </p>
         </div>
@@ -58,13 +58,13 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
   return (
     <div className={`rounded-xl border p-5 md:p-6 transition-all duration-300 ${
       executed 
-        ? "border-[#4ADE80]/20 bg-[#4ADE80]/[0.02]" 
-        : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.1]"
+        ? "border-adu-border/20 bg-[#4ADE80]/[0.02]" 
+        : "border-adu-border bg-white/[0.015] hover:border-adu-border"
     }`}>
       <div className="flex flex-col md:flex-row md:items-start gap-4">
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <h3 className="text-[16px] md:text-[18px] font-medium text-white/85 leading-snug">
+          <h3 className="text-[16px] md:text-[18px] font-medium text-adu-text/85 leading-snug">
             {rec.title}
           </h3>
 
@@ -76,7 +76,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
               </span>
             )}
             <ConfidenceRing pct={confidencePct} />
-            <span className="text-[11px] text-white/25 uppercase tracking-wider">
+            <span className="text-[11px] text-adu-text/25 uppercase tracking-wider">
               {rec.timeHorizon}
             </span>
           </div>
@@ -84,7 +84,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
           {/* Expandable "Why?" */}
           <button
             onClick={() => setShowWhy(!showWhy)}
-            className="flex items-center gap-1 mt-3 text-[12px] text-white/30 hover:text-white/50 transition-colors"
+            className="flex items-center gap-1 mt-3 text-[12px] text-adu-text/30 hover:text-adu-text-secondary transition-colors"
           >
             Why this?
             {showWhy ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -92,7 +92,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
 
           {showWhy && (
             <div className="mt-3 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
-              <p className="text-[13px] text-white/45 font-light leading-relaxed">
+              <p className="text-[13px] text-adu-text/45 font-light leading-relaxed">
                 {rec.narrative.explanation}
               </p>
               {rec.narrative.coachingNote && (
@@ -112,7 +112,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
             <button
               onClick={handleExecute}
               disabled={executing}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black text-[13px] font-semibold hover:bg-white/90 active:scale-[0.98] transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-adu-text-inverse text-[13px] font-semibold hover:bg-adu-surface-hover active:scale-[0.98] transition-all disabled:opacity-50"
             >
               {executing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -149,7 +149,7 @@ function ConfidenceRing({ pct }: { pct: number }) {
           strokeLinecap="round"
         />
       </svg>
-      <span className="text-[11px] text-white/30 tabular-nums">{Math.round(pct * 100)}%</span>
+      <span className="text-[11px] text-adu-text/30 tabular-nums">{Math.round(pct * 100)}%</span>
     </div>
   )
 }

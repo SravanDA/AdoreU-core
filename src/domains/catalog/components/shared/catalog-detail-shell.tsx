@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
-import { motion, AnimatePresence } from "framer-motion"
+
 
 export interface CatalogDetailTab {
   id: string
@@ -50,12 +50,12 @@ export function CatalogDetailShell({
   return (
     <div className="flex flex-col h-full bg-adu-background">
       {/* Header */}
-      <div className="px-8 py-6 border-b border-white/10 shrink-0 sticky top-0 bg-adu-background z-20">
+      <div className="px-8 py-6 border-b border-adu-border shrink-0 sticky top-0 bg-adu-background z-20">
         <div className="flex items-center gap-4 mb-4">
           <Button onClick={onBack} className="/60 transition-colors"> <ChevronLeft className="w-5 h-5" />
           </Button>
           <div className="flex items-center gap-3 flex-1">
-            <h1 className="text-2xl font-medium text-white">{title}</h1>
+            <h1 className="text-2xl font-medium text-adu-text">{title}</h1>
             {status && <StatusBadge status={status.label as any}  />}
           </div>
           <div className="flex items-center gap-3">
@@ -67,25 +67,24 @@ export function CatalogDetailShell({
             
             {(actions?.onDuplicate || actions?.onArchive || actions?.onDelete || actions?.customActions) && (
               <DropdownMenu>
-                <DropdownMenuTrigger>
-                  <Button variant="ghost" size="icon" className="w-9 h-9"> <MoreHorizontal className="w-4 h-4" />
-                  </Button>
+                <DropdownMenuTrigger className="inline-flex shrink-0 items-center justify-center rounded-md w-9 h-9 hover:bg-adu-surface-hover text-adu-text-secondary">
+                  <MoreHorizontal className="w-4 h-4" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48 bg-[#1A1A1A] border-white/10">
+                <DropdownMenuContent align="end" className="w-48 bg-adu-surface border-adu-border">
                   {actions.customActions}
                   {actions.onDuplicate && (
-                    <DropdownMenuItem onClick={actions.onDuplicate} className="text-white hover:bg-white/10">
+                    <DropdownMenuItem onClick={actions.onDuplicate} className="text-adu-text hover:bg-adu-surface-hover">
                       Duplicate
                     </DropdownMenuItem>
                   )}
                   {actions.onArchive && (
-                    <DropdownMenuItem onClick={actions.onArchive} className="text-white hover:bg-white/10">
+                    <DropdownMenuItem onClick={actions.onArchive} className="text-adu-text hover:bg-adu-surface-hover">
                       Archive
                     </DropdownMenuItem>
                   )}
                   {actions.onDelete && (
                     <>
-                      <DropdownMenuSeparator className="bg-white/10" />
+                      <DropdownMenuSeparator className="bg-adu-surface0" />
                       <DropdownMenuItem onClick={actions.onDelete} className="text-red-400 hover:bg-red-400/10 hover:text-red-300">
                         Delete
                       </DropdownMenuItem>
@@ -105,15 +104,14 @@ export function CatalogDetailShell({
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "relative pb-3 text-body2 font-medium transition-colors outline-none",
-                activeTab === tab.id ? "text-white" : "text-white/50 hover:text-white"
+                activeTab === tab.id ? "text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
               )}
             >
               {tab.label}
               {activeTab === tab.id && (
-                <motion.div
-                  layoutId="catalog-detail-tab"
+                <div
                   className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-t-full"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                 
                 />
               )}
             </Button>
@@ -123,18 +121,18 @@ export function CatalogDetailShell({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto bg-[#141414]">
-        <AnimatePresence mode="wait">
-          <motion.div
+        <>
+          <div
             key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
+           
+           
+           
+           
             className="p-8 max-w-5xl mx-auto w-full"
           >
             {activeContent}
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </>
       </div>
     </div>
   )

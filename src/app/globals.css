@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -19,27 +18,24 @@
 
 @theme {
   /* GLOBAL OVERRIDES */
-  --color-black: #000000;
-  --color-white: #ffffff;
+  --color-black: #191919;
+  --color-white: #FCFCFC;
 
   /* ===== SURFACES — Reference Dashboard Palette ===== */
-  /* Pure black base — matches reference exactly */
-  /* Pure black base — true 'all black' look */
-  --color-adu-background: #000000;
-  --color-adu-surface: #000000;
-  --color-adu-surface-hover: #000000;
-  --color-adu-surface-active: #000000;
-  --color-adu-border: rgba(255, 255, 255, 0.10);
-  --color-adu-border-subtle: rgba(255, 255, 255, 0.06);
+  --color-adu-background: #191919;
+  --color-adu-surface: #1F1F1F;
+  --color-adu-surface-hover: #262626;
+  --color-adu-surface-active: #262626;
+  --color-adu-border: #262626;
+  --color-adu-border-subtle: #262626;
 
   /* ===== TEXT — Reference Dashboard Palette ===== */
-  --color-white: #ffffff;
-  --color-adu-text: #ffffff;
-  /* reference uses ~55% opacity white for secondary */
-  --color-adu-text-secondary: rgba(255, 255, 255, 0.55);
+  --color-adu-text: #FCFCFC;
+  /* ~55% opacity for secondary */
+  --color-adu-text-secondary: rgba(252, 252, 252, 0.55);
   /* muted at ~30% opacity */
-  --color-adu-text-muted: rgba(255, 255, 255, 0.30);
-  --color-adu-text-inverse: #0A0A0A;
+  --color-adu-text-muted: rgba(252, 252, 252, 0.30);
+  --color-adu-text-inverse: #191919;
 
   /* ===== ACCENTS — Reference Dashboard Palette ===== */
   /* Neon yellow — the hero accent, use very sparingly */
@@ -68,7 +64,7 @@
   --color-adu-critical-muted: rgba(248, 113, 113, 0.1);
 
   /* ===== TYPOGRAPHY ===== */
-  --font-sans: 'Epilogue', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
 
   /* ===== TRANSITIONS ===== */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -132,28 +128,24 @@
 
 /* ===== :root — Reference dashboard palette. Dark-first. ===== */
 :root {
-  /* Pure black base */
-  --background: #000000;
-  --foreground: #ffffff;
-  /* iOS-grey dark card surfaces */
-  --card: #111111;
-  --card-foreground: #ffffff;
-  --popover: #111111;
-  --popover-foreground: #ffffff;
-  /* White as primary — buttons, CTAs */
-  --primary: #ffffff;
-  --primary-foreground: #0A0A0A;
-  --secondary: #2C2C2E;
-  --secondary-foreground: #ffffff;
-  --muted: #2C2C2E;
-  --muted-foreground: rgba(255, 255, 255, 0.40);
-  --accent: #2C2C2E;
-  --accent-foreground: #ffffff;
+  --background: #191919;
+  --foreground: #FCFCFC;
+  --card: #1F1F1F;
+  --card-foreground: #FCFCFC;
+  --popover: #1F1F1F;
+  --popover-foreground: #FCFCFC;
+  --primary: #FCFCFC;
+  --primary-foreground: #191919;
+  --secondary: #1F1F1F;
+  --secondary-foreground: #FCFCFC;
+  --muted: #1F1F1F;
+  --muted-foreground: rgba(252, 252, 252, 0.40);
+  --accent: #1F1F1F;
+  --accent-foreground: #FCFCFC;
   --destructive: #F87171;
-  /* Visible borders — Fresha uses ~10% white */
-  --border: rgba(255, 255, 255, 0.10);
-  --input: rgba(255, 255, 255, 0.10);
-  --ring: rgba(255, 255, 255, 0.20);
+  --border: #262626;
+  --input: #262626;
+  --ring: rgba(252, 252, 252, 0.20);
   --chart-1: #C2DBE9;
   --chart-2: #CFDDDB;
   --chart-3: #E4CDED;
@@ -161,14 +153,14 @@
   --chart-5: #C9CAEF;
   /* Base radius = 1.25rem (20px). Components scale up from here. */
   --radius: 1.25rem;
-  --sidebar: #000000;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0A0A0A;
-  --sidebar-accent: rgba(255, 255, 255, 0.06);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.10);
-  --sidebar-ring: rgba(255, 255, 255, 0.20);
+  --sidebar: #191919;
+  --sidebar-foreground: #FCFCFC;
+  --sidebar-primary: #FCFCFC;
+  --sidebar-primary-foreground: #191919;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #FCFCFC;
+  --sidebar-border: #262626;
+  --sidebar-ring: rgba(252, 252, 252, 0.20);
 }
 
 /* ===== BASE ===== */
@@ -338,7 +330,7 @@ body {
 
 /* ===== UTILITY CLASSES ===== */
 
-/* Glass surface — replaces ad-hoc bg-white/[0.04] */
+/* Glass surface — replaces ad-hoc bg-adu-surface */
 .adu-glass {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.06);

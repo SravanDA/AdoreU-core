@@ -35,7 +35,7 @@ export const LivingWorkspace: React.FC<Props> = ({ workspaceId, customerId }) =>
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-24">
       {/* Top Banner: AI Summary */}
-      <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-center sticky top-0 z-50 shadow-sm">
+      <div className="bg-slate-900 text-adu-text px-6 py-4 flex items-center justify-center sticky top-0 z-50 shadow-sm">
         <AIRelationshipSummary dossier={dossier} />
       </div>
 

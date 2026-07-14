@@ -32,24 +32,24 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
         <section className="flex flex-col p-8 md:p-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="flex flex-col gap-2">
-              <span className="text-micro uppercase tracking-widest font-medium text-white/40">
+              <span className="text-micro uppercase tracking-widest font-medium text-adu-text-muted">
                 Business Capability
               </span>
-              <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white leading-none">
+              <h1 className="text-4xl md:text-5xl font-light tracking-tight text-adu-text leading-none">
                 Resource Intelligence
               </h1>
             </div>
             
             <div className="flex flex-col sm:flex-row items-start md:items-center gap-4">
-              <div className="flex bg-white/[0.04] p-1 rounded-full">
+              <div className="flex bg-adu-surface p-1 rounded-full">
                 {(["overview", "heatmap"] as const).map((t) => (
                   <Button
                     key={t}
                     onClick={() => setActiveTab(t)}
-                    className={`px-6 py-2 text-micro uppercase tracking-widest font-bold rounded-full transition-colors ${
+                    className={`px-6 py-2 text-micro uppercase tracking-widest font-semibold rounded-full transition-colors ${
                       activeTab === t 
-                        ? "bg-white text-black shadow-sm" 
-                        : "text-white/60 hover:text-white"
+                        ? "bg-white text-adu-text-inverse shadow-sm" 
+                        : "text-adu-text-secondary hover:text-adu-text"
                     }`}
                   >
                     {t}
@@ -59,7 +59,7 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
 
               <Button
                 onClick={() => setCreateOpen(true)}
-                className="bg-white text-black hover:bg-gray-200 rounded-full h-10 px-6 text-micro uppercase tracking-wider font-bold transition-colors shadow-none"
+                className="bg-white text-adu-text-inverse hover:bg-gray-200 rounded-full h-10 px-6 text-micro uppercase tracking-wider font-semibold transition-colors shadow-none"
               >
                 + Create Resource
               </Button>
@@ -69,7 +69,7 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
 
         {/* Signals Section (Only show if there are bottlenecks) */}
         {bottlenecks.length > 0 && activeTab === "overview" && (
-          <section className="flex flex-col border-b border-white/15">
+          <section className="flex flex-col border-b border-adu-border">
             {bottlenecks.map(b => (
               <ResourceBottleneckBanner 
                 key={b.id}

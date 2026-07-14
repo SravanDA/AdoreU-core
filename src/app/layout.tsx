@@ -3,14 +3,16 @@
 // Dark-first. Inter font. All providers wrapped.
 
 import type { Metadata } from "next"
-import { Caveat } from "next/font/google"
+import { Caveat, Epilogue } from "next/font/google"
 import { Toaster } from "sonner"
 
 import { QueryProvider } from "@/components/providers/query-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider"
 import { SuccessProvider } from "@/components/providers/success-provider"
-import { CommandPalette } from "@/components/CommandPalette"
+import dynamic from "next/dynamic"
+
+const CommandPalette = dynamic(() => import("@/components/CommandPalette").then(mod => mod.CommandPalette))
 
 import "./globals.css"
 
@@ -19,6 +21,12 @@ const caveat = Caveat({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-logo",
+})
+
+const epilogue = Epilogue({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans",
 })
 
 export const metadata: Metadata = {
@@ -44,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${caveat.variable} antialiased`} suppressHydrationWarning>
+      <body className={`${caveat.variable} ${epilogue.variable} font-sans antialiased`} suppressHydrationWarning>
         <SmoothScrollProvider>
           <QueryProvider>
             <TooltipProvider>
@@ -64,7 +72,7 @@ export default function RootLayout({
             info: <span className="hidden" />,
           }}
           toastOptions={{
-            className: "border border-white/15 bg-black text-white flex justify-center items-center rounded-none shadow-none text-sm font-light",
+            className: "border border-adu-border bg-adu-background text-adu-text flex justify-center items-center rounded-none shadow-none text-sm font-light",
             style: {
               background: "#0A0A0A",
               border: "1px solid rgba(255, 255, 255, 0.08)",

@@ -219,14 +219,14 @@ export function BookAppointmentSheet({
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 border-none shadow-2xl justify-end !w-full"
+          className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full"
         >
         {loading ? (
-          <div className="w-[720px] h-full flex flex-col items-center justify-center bg-black shadow-2xl">
-            <Loader2 className="w-6 h-6 animate-spin text-white/50" />
+          <div className="w-[720px] h-full flex flex-col items-center justify-center bg-adu-background shadow-2xl">
+            <Loader2 className="w-6 h-6 animate-spin text-adu-text-secondary" />
           </div>
         ) : (
-          <div className="flex h-full bg-black shadow-2xl">
+          <div className="flex h-full bg-adu-background shadow-2xl">
             <ClientSelectionPanel 
               customers={customers}
               selectedCustomer={selectedCustomer}

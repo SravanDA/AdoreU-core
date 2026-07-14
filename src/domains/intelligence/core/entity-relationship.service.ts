@@ -10,24 +10,24 @@ export const entityRelationshipService = {
    * Initializes the event listeners that populate the Knowledge Graph.
    */
   init() {
-    eventBus.subscribe(EventTypes.APPOINTMENT_COMPLETED, async (event: BaseDomainEvent) => {
+    eventBus.on(EventTypes.APPOINTMENT_COMPLETED, async (event: BaseDomainEvent) => {
       const { workspaceId, payload } = event
       if (!payload.customerId || !payload.staffId) return
 
       // Edge 1: Customer -> Staff (served_by)
       await this.upsertEdge(
         workspaceId, 
-        "customer", payload.customerId, 
-        "staff", payload.staffId, 
+        "customer", payload.customerId as string, 
+        "staff", payload.staffId as string, 
         "served_by", 1.0
       )
 
       // Edge 2: Customer -> Service (received)
       if (payload.serviceId) {
         await this.upsertEdge(
-          workspaceId,
-          "customer", payload.customerId,
-          "service", payload.serviceId,
+          workspaceId, 
+          "customer", payload.customerId as string, 
+          "service", payload.serviceId as string, 
           "received", 1.0
         )
       }

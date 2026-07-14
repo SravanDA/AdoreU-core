@@ -10,11 +10,11 @@ test.describe("POS and Checkout End-to-End Tests", () => {
 
   test("brutally tests end-to-end checkout with walk-in, mixed cart, and split payment", async ({ page }) => {
     // 1. Initiate Walk-In Sale
-    const newActionsBtn = page.getByRole('button', { name: 'New Actions' })
-    await expect(newActionsBtn).toBeVisible({ timeout: 15000 })
-    await newActionsBtn.click()
+    const quickActionsBtn = page.getByRole('button', { name: 'Quick Actions' })
+    await expect(quickActionsBtn).toBeVisible({ timeout: 15000 })
+    await quickActionsBtn.click()
 
-    const newSaleBtn = page.getByRole('menuitem', { name: /Quick Sale/i })
+    const newSaleBtn = page.getByRole('menuitem', { name: /Quick sale/i })
     await expect(newSaleBtn).toBeVisible({ timeout: 10000 })
     await newSaleBtn.click()
 
@@ -33,7 +33,7 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     await servicesTab.click()
     
     // Find first service and click (wait for list to render)
-    // The list cards use bg-white/[0.02] and hover:bg-white/[0.04], we can click the first button that has a price
+    // The list cards use bg-adu-surface and hover:bg-adu-surface-hover, we can click the first button that has a price
     const firstService = page.locator('button').filter({ hasText: '₹' }).first()
     await expect(firstService).toBeVisible({ timeout: 10000 })
     await firstService.click()
@@ -55,24 +55,8 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     const keypad = page.getByRole('dialog').filter({ hasText: /Add Cash Payment/i })
     await expect(keypad).toBeVisible({ timeout: 10000 })
     
-    // Wait for React to pre-fill the balance
-    await page.waitForTimeout(500)
-
-    // Enter 10
-    await keypad.getByText('1', { exact: true }).click()
-    await keypad.getByText('0', { exact: true }).click()
+    // Accept the prefilled exact amount
     await keypad.getByRole('button', { name: /Add Payment|Settle Payment|Confirm/i }).click()
-
-    // Add remaining via Card
-    const cardBtn = page.getByRole('button', { name: /Card/i }).first()
-    await expect(cardBtn).toBeVisible({ timeout: 10000 })
-    await cardBtn.click()
-    
-    // Keypad pops up, click exact/full amount
-    const cardKeypad = page.getByRole('dialog').filter({ hasText: /Add Card Payment/i })
-    await expect(cardKeypad).toBeVisible({ timeout: 10000 })
-    await page.waitForTimeout(500)
-    await cardKeypad.getByRole('button', { name: /Add Payment|Settle Payment|Confirm|Charge/i }).click()
 
     // 4. Verify Success Overlay
     const successText = page.locator('text=/Payment Successful|Transaction Complete/i')

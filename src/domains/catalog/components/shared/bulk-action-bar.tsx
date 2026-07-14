@@ -2,7 +2,7 @@
 
 import { Archive, Trash2, Copy, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { motion, AnimatePresence } from "framer-motion"
+
 
 export interface BulkActionBarProps {
   selectedCount: number
@@ -20,19 +20,19 @@ export function BulkActionBar({
   onDuplicate,
 }: BulkActionBarProps) {
   return (
-    <AnimatePresence>
+    <>
       {selectedCount > 0 && (
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center bg-[#1A1A1A] border border-white/10 rounded-full px-4 py-3 shadow-2xl"
+        <div
+         
+         
+         
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center bg-adu-surface border border-adu-border rounded-full px-4 py-3 shadow-2xl"
         >
-          <div className="flex items-center gap-3 pr-4 border-r border-white/10">
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-adu-zoom text-white text-xs font-medium">
+          <div className="flex items-center gap-3 pr-4 border-r border-adu-border">
+            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-adu-zoom text-adu-text text-xs font-medium">
               {selectedCount}
             </span>
-            <span className="text-white text-sm font-medium">Selected</span>
+            <span className="text-adu-text text-sm font-medium">Selected</span>
             <Button
               onClick={onClearSelection}
               className="/40 transition-colors ml-2" > <X className="w-4 h-4" />
@@ -41,12 +41,12 @@ export function BulkActionBar({
           
           <div className="flex items-center gap-2 pl-4">
             {onDuplicate && (
-              <Button variant="ghost" size="sm" onClick={onDuplicate} className="hover:bg-white/10"> <Copy className="w-4 h-4 mr-2" />
+              <Button variant="ghost" size="sm" onClick={onDuplicate} className="hover:bg-adu-surface-hover"> <Copy className="w-4 h-4 mr-2" />
                 Duplicate
               </Button>
             )}
             {onArchive && (
-              <Button variant="ghost" size="sm" onClick={onArchive} className="hover:bg-white/10"> <Archive className="w-4 h-4 mr-2" />
+              <Button variant="ghost" size="sm" onClick={onArchive} className="hover:bg-adu-surface-hover"> <Archive className="w-4 h-4 mr-2" />
                 Archive
               </Button>
             )}
@@ -56,8 +56,8 @@ export function BulkActionBar({
               </Button>
             )}
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   )
 }

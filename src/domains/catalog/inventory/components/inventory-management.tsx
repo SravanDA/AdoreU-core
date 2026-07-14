@@ -66,7 +66,7 @@ export function InventoryManagement() {
       accessorKey: "name",
       cell: (row) => (
         <div>
-          <p className="text-sm font-medium text-white">{row.name}</p>
+          <p className="text-sm font-medium text-adu-text">{row.name}</p>
           {row.category && <p className="text-xs text-adu-text-muted">{row.category.name}</p>}
         </div>
       ),
@@ -95,7 +95,7 @@ export function InventoryManagement() {
       className: "text-right",
       cell: (row) => (
         row.type === "retail"
-          ? <CurrencyDisplay amount={Number(row.price)} className="text-sm font-semibold text-white" />
+          ? <CurrencyDisplay amount={Number(row.price)} className="text-sm font-semibold text-adu-text" />
           : <span className="text-sm text-adu-text-muted">—</span>
       ),
     },
@@ -117,7 +117,7 @@ export function InventoryManagement() {
             )}
             <span className={cn(
               "text-sm font-medium",
-              isZero ? "text-red-400" : isLow ? "text-amber-400" : "text-white"
+              isZero ? "text-red-400" : isLow ? "text-amber-400" : "text-adu-text"
             )}>
               {stock}
             </span>
@@ -142,7 +142,7 @@ export function InventoryManagement() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-white">Inventory</h1>
+            <h1 className="text-xl font-semibold text-adu-text">Inventory</h1>
             <p className="text-sm text-adu-text-muted mt-1">
               {products.length} product{products.length !== 1 ? "s" : ""}
               {alerts.length > 0 && (
@@ -150,7 +150,7 @@ export function InventoryManagement() {
               )}
             </p>
           </div>
-          <Button onClick={() => setIsCreateOpen(true)} className="bg-white text-black hover:bg-gray-200">
+          <Button onClick={() => setIsCreateOpen(true)} className="bg-white text-adu-text-inverse hover:bg-gray-200">
             <Plus className="w-4 h-4 mr-2" />
             New Product
           </Button>
@@ -195,8 +195,8 @@ export function InventoryManagement() {
               className={cn(
                 "px-4 py-2 rounded-[20px] text-sm transition-all",
                 activeTab === tab.id
-                  ? "bg-white/[0.08] text-white font-medium"
-                  : "text-adu-text-secondary hover:text-white hover:bg-white/[0.04]"
+                  ? "bg-adu-surface-hover text-adu-text font-medium"
+                  : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover"
               )}
             >
               {tab.label}
@@ -213,13 +213,13 @@ export function InventoryManagement() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products..."
-              className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-white/[0.04] border border-white/15 text-sm text-white placeholder:text-adu-text-muted outline-none focus:border-white/[0.15] transition-colors"
+              className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
         </div>
 
         {/* Data Table */}
-        <div className="border border-white/15 bg-white/[0.01] rounded-[16px] overflow-hidden">
+        <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
           <DataTable
             columns={columns}
             data={filtered}

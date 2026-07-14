@@ -1,18 +1,20 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { pageTransitionVariants } from "@/lib/motion"
+import { useRef, useEffect } from "react"
+import { gsap } from "gsap"
+import { luxuryEase, luxuryDuration } from "@/lib/motion"
 
 export default function Template({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!ref.current) return
+    gsap.fromTo(ref.current, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
+  }, [])
+
   return (
-    <motion.div
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      variants={pageTransitionVariants}
-      className="flex flex-col h-full w-full"
-    >
+    <div ref={ref} className="flex flex-col h-full w-full" style={{ opacity: 0 }}>
       {children}
-    </motion.div>
+    </div>
   )
 }

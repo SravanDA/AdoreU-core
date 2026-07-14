@@ -153,15 +153,15 @@ export function RevenueManagement() {
   return (
     <div className="w-full pb-32 flex flex-col">
       {/* Daily Settlement Section */}
-      <section className="px-8 md:px-12 py-12 border-b border-white/15">
+      <section className="px-8 md:px-12 py-12 border-b border-adu-border">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-[1.1rem] font-semibold text-white">Daily Settlement</h2>
+            <h2 className="text-[1.1rem] font-semibold text-adu-text">Daily Settlement</h2>
             <p className="text-[13px] text-adu-text-secondary mt-1">Close out the day and reconcile all transactions.</p>
           </div>
-          <Button onClick={handlePreviewSettlement} disabled={settling} className="bg-white/[0.05] hover:bg-white/[0.1] rounded-[20px] h-9 px-4 text-[12px] font-semibold transition-colors"> Preview Settlement </Button> </div> </section> {/* Invoice History Section */} <section className="px-8 md:px-12 py-12 border-b border-white/15"> <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4"> <div> <h2 className="text-[1.1rem] font-semibold ">Invoice History</h2> <p className="text-[13px] text-adu-text-secondary mt-1">Review past transactions and revenue.</p> </div> <div className="flex items-center gap-3 flex-wrap"> <Select value={invoiceDateRange} onValueChange={(v) => v && setInvoiceDateRange(v)}> <SelectTrigger className="bg-transparent border border-white/15 h-10 rounded-[20px] text-[12px] uppercase tracking-wider font-bold w-48 focus:ring-0"> <div className="flex items-center gap-2"> <span>Date:</span> <span className=""><SelectValue placeholder="All"> {invoiceDateRange === "today" ? "Today" : invoiceDateRange === "7d" ? "Last 7 Days" : invoiceDateRange === "30d" ? "Last 30 Days" : "All Time"} </SelectValue></span> </div> </SelectTrigger> <SelectContent className="bg-adu-background border-white/15 rounded-[20px] shadow-2xl"> <SelectItem value="today" className="rounded-[20px] hover:bg-white/[0.04]">Today</SelectItem> <SelectItem value="7d" className="rounded-[20px] hover:bg-white/[0.04]">Last 7 Days</SelectItem> <SelectItem value="30d" className="rounded-[20px] hover:bg-white/[0.04]">Last 30 Days</SelectItem> <SelectItem value="all" className="rounded-[20px] hover:bg-white/[0.04]">All Time</SelectItem> </SelectContent> </Select> <Select value={invoiceStatusFilter} onValueChange={(v) => v && setInvoiceStatusFilter(v)}> <SelectTrigger className="bg-transparent border border-white/15 h-10 rounded-[20px] text-[12px] uppercase tracking-wider font-bold w-48 focus:ring-0"> <div className="flex items-center gap-2"> <span>Status:</span> <span className=""><SelectValue placeholder="All"> {invoiceStatusFilter === "paid" ? "Paid" : invoiceStatusFilter === "pending" ? "Pending" : invoiceStatusFilter === "refunded" ? "Refunded" : "All Status"} </SelectValue></span> </div> </SelectTrigger> <SelectContent className="bg-adu-background border-white/15 rounded-[20px] shadow-2xl"> <SelectItem value="all" className="rounded-[20px] hover:bg-white/[0.04]">All Status</SelectItem> <SelectItem value="paid" className="rounded-[20px] hover:bg-white/[0.04]">Paid</SelectItem> <SelectItem value="pending" className="rounded-[20px] hover:bg-white/[0.04]">Pending</SelectItem> <SelectItem value="refunded" className="rounded-[20px] hover:bg-white/[0.04]">Refunded</SelectItem> </SelectContent> </Select> <Select value={invoicePaymentMethod} onValueChange={(v) => v && setInvoicePaymentMethod(v)}> <SelectTrigger className="bg-transparent border border-white/15 h-10 rounded-[20px] text-[12px] uppercase tracking-wider font-bold w-48 focus:ring-0"> <div className="flex items-center gap-2"> <span>Method:</span> <span className=""><SelectValue placeholder="All"> {invoicePaymentMethod === "card" ? "Card" : invoicePaymentMethod === "cash" ? "Cash" : invoicePaymentMethod === "upi" ? "UPI" : "All Methods"} </SelectValue></span> </div> </SelectTrigger> <SelectContent className="bg-adu-background border-white/15 rounded-[20px] shadow-2xl"> <SelectItem value="all" className="rounded-[20px] hover:bg-white/[0.04]">All Methods</SelectItem> <SelectItem value="card" className="rounded-[20px] hover:bg-white/[0.04]">Card</SelectItem> <SelectItem value="cash" className="rounded-[20px] hover:bg-white/[0.04]">Cash</SelectItem> <SelectItem value="upi" className="rounded-[20px] hover:bg-white/[0.04]">UPI</SelectItem> </SelectContent> </Select> </div> </div> {invoices.length === 0 ? ( <div className="bg-white/[0.01] rounded-[20px] p-12 text-center border border-white/15"> <p className="text-[14px] text-adu-text-secondary mb-3">No invoices match your filters.</p> </div> ) : ( <div className="overflow-x-auto border border-white/10 rounded-[20px] overflow-hidden bg-transparent"> <table className="w-full text-left border-collapse"> <thead> <tr className="border-b border-white/10 bg-white/[0.02]"> <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-adu-text-secondary border-r border-white/10 last:border-r-0">Invoice</th> <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-adu-text-secondary border-r border-white/10 last:border-r-0">Date</th> <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-adu-text-secondary border-r border-white/10 last:border-r-0">Guest</th> <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-adu-text-secondary text-right border-r border-white/10 last:border-r-0">Amount</th> <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-adu-text-secondary text-center border-r border-white/10 last:border-r-0">Status</th> </tr> </thead> <tbody> {invoices.map((inv) => ( <tr key={inv.id} className="border-b border-white/10 last:border-b-0 hover:bg-white/[0.02] transition-colors"> <td className="px-6 py-4 text-[13px] font-medium border-r border-white/10 last:border-r-0">{inv.invoiceNumber}</td> <td className="px-6 py-4 text-[13px] text-adu-text-muted border-r border-white/10 last:border-r-0">{format(new Date(inv.createdAt), "MMM d, yyyy")}</td> <td className="px-6 py-4 text-[13px] border-r border-white/10 last:border-r-0">{inv.customer?.fullName || "Walk-in Guest"}</td> <td className="px-6 py-4 text-[13px] font-medium text-right border-r border-white/10 last:border-r-0"><CurrencyDisplay amount={Number(inv.totalAmount).toLocaleString("en-IN")} /></td>
-                    <td className="px-6 py-4 flex justify-center border-r border-white/10 last:border-r-0">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-[20px] text-[10px] font-bold uppercase tracking-wider
+          <Button onClick={handlePreviewSettlement} disabled={settling} className="bg-adu-surface-hover hover:bg-adu-surface-hover font-semibold transition-colors"> Preview Settlement </Button> </div> </section> {/* Invoice History Section */} <section className="px-8 md:px-12 py-12 border-b border-adu-border"> <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4"> <div> <h2 className="text-[1.1rem] font-semibold ">Invoice History</h2> <p className="text-[13px] text-adu-text-secondary mt-1">Review past transactions and revenue.</p> </div> <div className="flex items-center gap-3 flex-wrap"> <Select value={invoiceDateRange} onValueChange={(v) => v && setInvoiceDateRange(v)}> <SelectTrigger className="bg-transparent border border-adu-border h-10 rounded-[20px] text-[12px] uppercase tracking-wider font-semibold w-48 focus:ring-0"> <div className="flex items-center gap-2"> <span>Date:</span> <span className=""><SelectValue placeholder="All"> {invoiceDateRange === "today" ? "Today" : invoiceDateRange === "7d" ? "Last 7 Days" : invoiceDateRange === "30d" ? "Last 30 Days" : "All Time"} </SelectValue></span> </div> </SelectTrigger> <SelectContent className="bg-adu-background border-adu-border rounded-[20px] shadow-2xl"> <SelectItem value="today" className="rounded-[20px] hover:bg-adu-surface-hover">Today</SelectItem> <SelectItem value="7d" className="rounded-[20px] hover:bg-adu-surface-hover">Last 7 Days</SelectItem> <SelectItem value="30d" className="rounded-[20px] hover:bg-adu-surface-hover">Last 30 Days</SelectItem> <SelectItem value="all" className="rounded-[20px] hover:bg-adu-surface-hover">All Time</SelectItem> </SelectContent> </Select> <Select value={invoiceStatusFilter} onValueChange={(v) => v && setInvoiceStatusFilter(v)}> <SelectTrigger className="bg-transparent border border-adu-border h-10 rounded-[20px] text-[12px] uppercase tracking-wider font-semibold w-48 focus:ring-0"> <div className="flex items-center gap-2"> <span>Status:</span> <span className=""><SelectValue placeholder="All"> {invoiceStatusFilter === "paid" ? "Paid" : invoiceStatusFilter === "pending" ? "Pending" : invoiceStatusFilter === "refunded" ? "Refunded" : "All Status"} </SelectValue></span> </div> </SelectTrigger> <SelectContent className="bg-adu-background border-adu-border rounded-[20px] shadow-2xl"> <SelectItem value="all" className="rounded-[20px] hover:bg-adu-surface-hover">All Status</SelectItem> <SelectItem value="paid" className="rounded-[20px] hover:bg-adu-surface-hover">Paid</SelectItem> <SelectItem value="pending" className="rounded-[20px] hover:bg-adu-surface-hover">Pending</SelectItem> <SelectItem value="refunded" className="rounded-[20px] hover:bg-adu-surface-hover">Refunded</SelectItem> </SelectContent> </Select> <Select value={invoicePaymentMethod} onValueChange={(v) => v && setInvoicePaymentMethod(v)}> <SelectTrigger className="bg-transparent border border-adu-border h-10 rounded-[20px] text-[12px] uppercase tracking-wider font-semibold w-48 focus:ring-0"> <div className="flex items-center gap-2"> <span>Method:</span> <span className=""><SelectValue placeholder="All"> {invoicePaymentMethod === "card" ? "Card" : invoicePaymentMethod === "cash" ? "Cash" : invoicePaymentMethod === "upi" ? "UPI" : "All Methods"} </SelectValue></span> </div> </SelectTrigger> <SelectContent className="bg-adu-background border-adu-border rounded-[20px] shadow-2xl"> <SelectItem value="all" className="rounded-[20px] hover:bg-adu-surface-hover">All Methods</SelectItem> <SelectItem value="card" className="rounded-[20px] hover:bg-adu-surface-hover">Card</SelectItem> <SelectItem value="cash" className="rounded-[20px] hover:bg-adu-surface-hover">Cash</SelectItem> <SelectItem value="upi" className="rounded-[20px] hover:bg-adu-surface-hover">UPI</SelectItem> </SelectContent> </Select> </div> </div> {invoices.length === 0 ? ( <div className="bg-adu-surface rounded-[20px] p-12 text-center border border-adu-border"> <p className="text-[14px] text-adu-text-secondary mb-3">No invoices match your filters.</p> </div> ) : ( <div className="overflow-x-auto border border-adu-border rounded-[20px] overflow-hidden bg-transparent"> <table className="w-full text-left border-collapse"> <thead> <tr className="border-b border-adu-border bg-adu-surface"> <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wider text-adu-text-secondary border-r border-adu-border last:border-r-0">Invoice</th> <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wider text-adu-text-secondary border-r border-adu-border last:border-r-0">Date</th> <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wider text-adu-text-secondary border-r border-adu-border last:border-r-0">Guest</th> <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wider text-adu-text-secondary text-right border-r border-adu-border last:border-r-0">Amount</th> <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wider text-adu-text-secondary text-center border-r border-adu-border last:border-r-0">Status</th> </tr> </thead> <tbody> {invoices.map((inv) => ( <tr key={inv.id} className="border-b border-adu-border last:border-b-0 hover:bg-adu-surface-hover transition-colors"> <td className="px-6 py-4 text-[13px] font-medium border-r border-adu-border last:border-r-0">{inv.invoiceNumber}</td> <td className="px-6 py-4 text-[13px] text-adu-text-muted border-r border-adu-border last:border-r-0">{format(new Date(inv.createdAt), "MMM d, yyyy")}</td> <td className="px-6 py-4 text-[13px] border-r border-adu-border last:border-r-0">{inv.customer?.fullName || "Walk-in Guest"}</td> <td className="px-6 py-4 text-[13px] font-medium text-right border-r border-adu-border last:border-r-0"><CurrencyDisplay amount={Number(inv.totalAmount).toLocaleString("en-IN")} /></td>
+                    <td className="px-6 py-4 flex justify-center border-r border-adu-border last:border-r-0">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-[20px] text-[10px] font-semibold uppercase tracking-wider
                         ${inv.status === "paid" ? "bg-adu-positive/10 text-adu-positive border border-adu-positive/20" : 
                           inv.status === "refunded" ? "bg-adu-critical/10 text-adu-critical border border-adu-critical/20" : 
                           "bg-adu-warning/10 text-adu-warning border border-adu-warning/20"}`}>
@@ -177,30 +177,30 @@ export function RevenueManagement() {
       </section>
 
       {/* Memberships Section */}
-      <section className="px-8 md:px-12 py-12 border-b border-white/15">
+      <section className="px-8 md:px-12 py-12 border-b border-adu-border">
         <div className="flex items-center justify-between mb-10">
           <div>
-            <h2 className="text-[1.1rem] font-semibold text-white">Membership Plans</h2>
+            <h2 className="text-[1.1rem] font-semibold text-adu-text">Membership Plans</h2>
             <p className="text-[13px] text-adu-text-secondary mt-1">Membership programs for your most valued guests.</p>
           </div>
-          <Button onClick={() => setPlanOpen(true)} className="bg-white/[0.05] text-white hover:bg-white/[0.1] rounded-[20px] h-9 px-4 text-[12px] font-semibold transition-colors">
+          <Button onClick={() => setPlanOpen(true)} className="bg-adu-surface-hover text-adu-text hover:bg-adu-surface-hover rounded-[20px] h-9 px-4 text-[12px] font-semibold transition-colors">
             + New Membership
           </Button>
         </div>
 
         {memberships.length === 0 ? (
-          <div className="bg-white/[0.01] rounded-[20px] p-12 text-center border border-white/15">
+          <div className="bg-adu-surface rounded-[20px] p-12 text-center border border-adu-border">
             <p className="text-[14px] text-adu-text-secondary mb-3">No membership programs yet.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {memberships.map((m) => (
-              <div key={m.id} className="bg-white/[0.01] rounded-[20px] p-8 border border-white/15 hover:bg-white/[0.02] transition-colors">
+              <div key={m.id} className="bg-adu-surface rounded-[20px] p-8 border border-adu-border hover:bg-adu-surface-hover transition-colors">
                 <div className="flex items-start justify-between mb-4">
-                  <h3 className="text-[14px] font-semibold text-white">{m.name}</h3>
+                  <h3 className="text-[14px] font-semibold text-adu-text">{m.name}</h3>
                   {!m.isActive && <span className="text-[10px] text-adu-text-muted uppercase tracking-wider">Inactive</span>}
                 </div>
-                <p className="text-[18px] font-semibold text-white mb-1">
+                <p className="text-[18px] font-semibold text-adu-text mb-1">
                   <CurrencyDisplay amount={Number(m.price).toLocaleString("en-IN")} /> <span className="text-[12px] text-adu-text-muted font-normal">/ {m.billingCycle}</span>
                 </p>
                 <p className="text-[12px] text-adu-text-muted mt-4">
@@ -216,27 +216,27 @@ export function RevenueManagement() {
       <section className="px-8 md:px-12 py-12">
         <div className="flex items-center justify-between mb-10">
           <div>
-            <h2 className="text-[1.1rem] font-semibold text-white">Service Packages</h2>
+            <h2 className="text-[1.1rem] font-semibold text-adu-text">Service Packages</h2>
             <p className="text-[13px] text-adu-text-secondary mt-1">Session packages that reward commitment.</p>
           </div>
-          <Button onClick={() => setPackageOpen(true)} className="bg-white/[0.05] text-white hover:bg-white/[0.1] rounded-[20px] h-9 px-4 text-[12px] font-semibold transition-colors">
+          <Button onClick={() => setPackageOpen(true)} className="bg-adu-surface-hover text-adu-text hover:bg-adu-surface-hover rounded-[20px] h-9 px-4 text-[12px] font-semibold transition-colors">
             + New Package
           </Button>
         </div>
 
         {packages.length === 0 ? (
-          <div className="bg-white/[0.01] rounded-[20px] p-12 text-center border border-white/15">
+          <div className="bg-adu-surface rounded-[20px] p-12 text-center border border-adu-border">
             <p className="text-[14px] text-adu-text-secondary mb-3">No packages yet.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {packages.map((p) => (
-              <div key={p.id} className="bg-white/[0.01] rounded-[20px] p-8 border border-white/15 hover:bg-white/[0.02] transition-colors">
+              <div key={p.id} className="bg-adu-surface rounded-[20px] p-8 border border-adu-border hover:bg-adu-surface-hover transition-colors">
                 <div className="flex items-start justify-between mb-4">
-                  <h3 className="text-[14px] font-semibold text-white">{p.name}</h3>
+                  <h3 className="text-[14px] font-semibold text-adu-text">{p.name}</h3>
                   {!p.isActive && <span className="text-[10px] text-adu-text-muted uppercase tracking-wider">Inactive</span>}
                 </div>
-                <p className="text-[18px] font-semibold text-white mb-1">
+                <p className="text-[18px] font-semibold text-adu-text mb-1">
                   <CurrencyDisplay amount={Number(p.price).toLocaleString("en-IN")} />
                 </p>
                 <p className="text-[12px] text-adu-text-muted mt-4">
@@ -249,53 +249,53 @@ export function RevenueManagement() {
       </section>
 
       <Dialog open={planOpen} onOpenChange={setPlanOpen}>
-        <DialogContent className="bg-adu-surface border-white/15 text-white rounded-[20px]">
+        <DialogContent className="bg-adu-surface border-adu-border text-adu-text rounded-[20px]">
           <DialogHeader>
             <DialogTitle className="text-[1.1rem]">New Membership Membership</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div>
               <Label className="text-[12px] text-adu-text-secondary mb-2 block">Membership Name</Label>
-              <Input value={planData.name} onChange={e => setPlanData({...planData, name: e.target.value})} placeholder="e.g. AdoreU Platinum" className="bg-adu-background border-white/15 text-white" />
+              <Input value={planData.name} onChange={e => setPlanData({...planData, name: e.target.value})} placeholder="e.g. AdoreU Platinum" className="bg-adu-background border-adu-border text-adu-text" />
             </div>
             <div>
               <Label className="text-[12px] text-adu-text-secondary mb-2 block">Price</Label>
-              <Input type="number" value={planData.price} onChange={e => setPlanData({...planData, price: e.target.value})} placeholder="0" className="bg-adu-background border-white/15 text-white" />
+              <Input type="number" value={planData.price} onChange={e => setPlanData({...planData, price: e.target.value})} placeholder="0" className="bg-adu-background border-adu-border text-adu-text" />
             </div>
             <div>
               <Label className="text-[12px] text-adu-text-secondary mb-2 block">Checkout Cycle</Label>
-              <Input value={planData.billingCycle} onChange={e => setPlanData({...planData, billingCycle: e.target.value})} placeholder="monthly" className="bg-adu-background border-white/15 text-white" />
+              <Input value={planData.billingCycle} onChange={e => setPlanData({...planData, billingCycle: e.target.value})} placeholder="monthly" className="bg-adu-background border-adu-border text-adu-text" />
             </div>
           </div>
-          <ActionButton onClick={handleCreatePlan} disabled={submitting || !planData.name || !planData.price} className="w-full bg-adu-periwinkle text-adu-background font-semibold rounded-[20px] h-11"> Create Membership </ActionButton> </DialogContent> </Dialog> <Dialog open={packageOpen} onOpenChange={setPackageOpen}> <DialogContent className="bg-adu-surface border-white/15 rounded-[20px]"> <DialogHeader> <DialogTitle className="text-[1.1rem]">New Service Package</DialogTitle> </DialogHeader> <div className="space-y-4 py-4"> <div> <Label className="text-[12px] text-adu-text-secondary mb-2 block">Package Name</Label> <Input value={pkgData.name} onChange={e => setPkgData({...pkgData, name: e.target.value})} placeholder="e.g. 5x Haircut Pack" className="bg-adu-background border-white/15 text-white" />
+          <ActionButton onClick={handleCreatePlan} disabled={submitting || !planData.name || !planData.price} className="w-full bg-adu-periwinkle text-adu-background font-semibold"> Create Membership </ActionButton> </DialogContent> </Dialog> <Dialog open={packageOpen} onOpenChange={setPackageOpen}> <DialogContent className="bg-adu-surface border-adu-border rounded-[20px]"> <DialogHeader> <DialogTitle className="text-[1.1rem]">New Service Package</DialogTitle> </DialogHeader> <div className="space-y-4 py-4"> <div> <Label className="text-[12px] text-adu-text-secondary mb-2 block">Package Name</Label> <Input value={pkgData.name} onChange={e => setPkgData({...pkgData, name: e.target.value})} placeholder="e.g. 5x Haircut Pack" className="bg-adu-background border-adu-border text-adu-text" />
             </div>
             <div>
               <Label className="text-[12px] text-adu-text-secondary mb-2 block">Price</Label>
-              <Input type="number" value={pkgData.price} onChange={e => setPkgData({...pkgData, price: e.target.value})} placeholder="0" className="bg-adu-background border-white/15 text-white" />
+              <Input type="number" value={pkgData.price} onChange={e => setPkgData({...pkgData, price: e.target.value})} placeholder="0" className="bg-adu-background border-adu-border text-adu-text" />
             </div>
             <div>
               <Label className="text-[12px] text-adu-text-secondary mb-2 block">Validity (Days)</Label>
-              <Input type="number" value={pkgData.validityDays} onChange={e => setPkgData({...pkgData, validityDays: e.target.value})} placeholder="90" className="bg-adu-background border-white/15 text-white" />
+              <Input type="number" value={pkgData.validityDays} onChange={e => setPkgData({...pkgData, validityDays: e.target.value})} placeholder="90" className="bg-adu-background border-adu-border text-adu-text" />
             </div>
           </div>
-          <ActionButton onClick={handleCreatePackage} disabled={submitting || !pkgData.name || !pkgData.price} className="w-full bg-adu-periwinkle text-adu-background font-semibold rounded-[20px] h-11"> Create Package </ActionButton> </DialogContent> </Dialog> <Dialog open={settlementOpen} onOpenChange={setSettlementOpen}> <DialogContent className="bg-adu-surface border-white/15 rounded-[20px] max-w-md"> <DialogHeader> <DialogTitle className="text-[1.1rem]">Daily Settlement Preview</DialogTitle> <DialogDescription className="text-adu-text-secondary"> Review today&apos;s numbers before closing out. </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> {settlementData && ( <> <div className="flex justify-between items-center py-2 border-b border-white/15"> <span className="text-[13px] text-adu-text-secondary">Total Revenue</span> <span className="font-semibold "><CurrencyDisplay amount={Number(settlementData.totalRevenue).toLocaleString("en-IN")} /></span>
+          <ActionButton onClick={handleCreatePackage} disabled={submitting || !pkgData.name || !pkgData.price} className="w-full bg-adu-periwinkle text-adu-background font-semibold"> Create Package </ActionButton> </DialogContent> </Dialog> <Dialog open={settlementOpen} onOpenChange={setSettlementOpen}> <DialogContent className="bg-adu-surface border-adu-border rounded-[20px] max-w-md"> <DialogHeader> <DialogTitle className="text-[1.1rem]">Daily Settlement Preview</DialogTitle> <DialogDescription className="text-adu-text-secondary"> Review today&apos;s numbers before closing out. </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> {settlementData && ( <> <div className="flex justify-between items-center py-2 border-b border-adu-border"> <span className="text-[13px] text-adu-text-secondary">Total Revenue</span> <span className="font-semibold "><CurrencyDisplay amount={Number(settlementData.totalRevenue).toLocaleString("en-IN")} /></span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-white/15">
+                <div className="flex justify-between items-center py-2 border-b border-adu-border">
                   <span className="text-[13px] text-adu-text-secondary">Transactions</span>
-                  <span className="text-white">{settlementData.transactionCount}</span>
+                  <span className="text-adu-text">{settlementData.transactionCount}</span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-white/15">
+                <div className="flex justify-between items-center py-2 border-b border-adu-border">
                   <span className="text-[13px] text-adu-text-secondary">Total Tax</span>
-                  <span className="text-white"><CurrencyDisplay amount={Number(settlementData.totalTax).toLocaleString("en-IN")} /></span>
+                  <span className="text-adu-text"><CurrencyDisplay amount={Number(settlementData.totalTax).toLocaleString("en-IN")} /></span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-white/15">
+                <div className="flex justify-between items-center py-2 border-b border-adu-border">
                   <span className="text-[13px] text-adu-text-secondary">Tips</span>
-                  <span className="text-white"><CurrencyDisplay amount={Number(settlementData.totalTips).toLocaleString("en-IN")} /></span>
+                  <span className="text-adu-text"><CurrencyDisplay amount={Number(settlementData.totalTips).toLocaleString("en-IN")} /></span>
                 </div>
               </>
             )}
           </div>
-          <ActionButton onClick={handleCloseOutDay} disabled={settling} className="w-full bg-adu-periwinkle text-adu-background font-semibold rounded-[20px] h-11">
+          <ActionButton onClick={handleCloseOutDay} disabled={settling} className="w-full bg-adu-periwinkle text-adu-background font-semibold">
             Confirm & Close Out Day
           </ActionButton>
         </DialogContent>

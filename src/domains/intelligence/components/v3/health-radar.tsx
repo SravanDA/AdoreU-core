@@ -56,7 +56,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-16 lg:px-24">
-      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         Where am I strong? Where am I weak?
       </p>
 
@@ -170,7 +170,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
                 <InsightRow type="risk" insight={biggestRisk} />
               )}
               {!biggestGain && !biggestRisk && (
-                <p className="text-[14px] text-white/40 font-light">
+                <p className="text-[14px] text-adu-text-muted font-light">
                   All dimensions are balanced. Tap any axis to explore details.
                 </p>
               )}
@@ -189,11 +189,11 @@ function AxisDetail({ dim }: { dim: BusinessFitnessDimension }) {
 
   return (
     <div className="animate-in fade-in duration-300">
-      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-2">
+      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-2">
         {dim.name}
       </p>
       <div className="flex items-baseline gap-3">
-        <span className="text-[40px] font-light text-white tabular-nums tracking-tight">
+        <span className="text-[40px] font-light text-adu-text tabular-nums tracking-tight">
           {dim.currentScore}
         </span>
         <span className="text-[14px] font-medium tabular-nums" style={{ color: deltaColor }}>
@@ -201,7 +201,7 @@ function AxisDetail({ dim }: { dim: BusinessFitnessDimension }) {
         </span>
       </div>
       {/* Mini bar */}
-      <div className="h-[3px] bg-white/[0.06] rounded-full overflow-hidden mt-4 w-full max-w-xs relative">
+      <div className="h-[3px] bg-adu-surface-hover rounded-full overflow-hidden mt-4 w-full max-w-xs relative">
         <div
           className="absolute inset-y-0 left-0 w-full rounded-full origin-left"
           style={{
@@ -226,10 +226,10 @@ function InsightRow({ type, insight }: { type: "gain" | "risk"; insight: Busines
         }}
       />
       <div>
-        <p className="text-[13px] font-semibold text-white/70 uppercase tracking-wide">
+        <p className="text-[13px] font-semibold text-adu-text-secondary uppercase tracking-wide">
           {type === "gain" ? "Biggest Gain" : "Biggest Risk"} · {insight.dimension}
         </p>
-        <p className="text-[14px] text-white/45 font-light mt-0.5 leading-relaxed">
+        <p className="text-[14px] text-adu-text/45 font-light mt-0.5 leading-relaxed">
           {insight.explanation}
         </p>
       </div>

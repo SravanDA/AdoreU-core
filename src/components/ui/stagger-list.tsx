@@ -1,7 +1,8 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { ReactNode } from "react"
+import { useRef, useEffect, ReactNode } from "react"
+import { gsap } from "gsap"
+import { luxuryEase, luxuryDuration } from "@/lib/motion"
 
 interface StaggerContainerProps {
   children?: ReactNode
@@ -9,28 +10,21 @@ interface StaggerContainerProps {
   delay?: number
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05, // 50ms stagger
-    }
-  }
-}
-
 export function StaggerContainer({ children, className, delay = 0 }: StaggerContainerProps) {
-  return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="show"
-      className={className}
-      transition={{ delay }}
-    >
-      {children}
-    </motion.div>
-  )
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!ref.current) return
+    const items = ref.current.querySelectorAll(":scope > *")
+    if (!items.length) return
+    gsap.fromTo(
+      items,
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: luxuryDuration.fluid, ease: luxuryEase.ease, stagger: luxuryDuration.stagger, delay, overwrite: true }
+    )
+  }, [delay])
+
+  return <div ref={ref} className={className}>{children}</div>
 }
 
 interface StaggerItemProps {
@@ -38,22 +32,7 @@ interface StaggerItemProps {
   className?: string
 }
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.4,
-      ease: [0.22, 1, 0.36, 1] as [number, number, number, number], // ease-out-quint
-    }
-  }
-}
-
+// StaggerItem is a transparent wrapper — animation is driven by StaggerContainer on its direct children
 export function StaggerItem({ children, className }: StaggerItemProps) {
-  return (
-    <motion.div variants={itemVariants} className={className}>
-      {children}
-    </motion.div>
-  )
+  return <div className={className}>{children}</div>
 }

@@ -89,7 +89,7 @@ export default function SimulationAdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-24">
-      <header className="bg-slate-900 text-white px-6 py-12 mb-6 shadow-md border-b-4 border-red-500">
+      <header className="bg-slate-900 text-adu-text px-6 py-12 mb-6 shadow-md border-b-4 border-red-500">
         <div className="max-w-4xl mx-auto flex justify-between items-end">
           <div>
             <h1 className="text-3xl md:text-4xl font-serif tracking-tight flex items-center gap-3">
@@ -98,7 +98,7 @@ export default function SimulationAdminPage() {
               Engine Status: {process.env.NEXT_PUBLIC_SIMULATION_MODE === 'true' ? 'ARMED' : 'DISARMED'}
             </p>
           </div>
-          <span className="px-3 py-1 bg-red-500/20 text-red-400 text-xs font-bold rounded border border-red-500/50">
+          <span className="px-3 py-1 bg-red-500/20 text-red-400 text-xs font-semibold rounded border border-red-500/50">
             DANGER ZONE
           </span>
         </div>
@@ -107,33 +107,33 @@ export default function SimulationAdminPage() {
       <main className="max-w-4xl mx-auto px-4 md:px-6 space-y-12">
         {message && (
           <div className={`p-4 rounded-[16px] border ${message.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
-            <p className="text-sm font-bold">{message.text}</p>
+            <p className="text-sm font-semibold">{message.text}</p>
           </div>
         )}
 
-        <section className="bg-white border border-slate-200 rounded-[20px] p-8 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-6">Engine Controls</h2>
+        <section className="bg-white border border-adu-border rounded-[20px] p-8 shadow-sm">
+          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-6">Engine Controls</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="border border-slate-100 rounded-[16px] p-6 flex flex-col items-start bg-slate-50">
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Simulate Salon Day</h3>
+            <div className="border border-adu-border rounded-[16px] p-6 flex flex-col items-start bg-slate-50">
+              <h3 className="text-lg font-semibold text-slate-900 mb-2">Simulate Salon Day</h3>
               <p className="text-xs text-slate-500 mb-6">Generates 15 random appointments spread across 9 AM - 8 PM using Marvel character profiles. Also generates checkouts and exceptions.</p>
               <Button 
                 onClick={handleGenerate}
                 disabled={isGenerating || isCleaning}
-                className="mt-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-sm font-bold rounded shadow-sm transition-colors disabled:opacity-50"
+                className="mt-auto bg-emerald-600 hover:bg-emerald-700 font-semibold rounded shadow-sm transition-colors disabled:opacity-50"
               >
                 {isGenerating ? 'Generating...' : 'Inject Traffic (15 Appts)'}
               </Button>
             </div>
 
             <div className="border border-red-100 rounded-[16px] p-6 flex flex-col items-start bg-red-50/30">
-              <h3 className="text-lg font-bold text-red-700 mb-2">Nuclear Reset</h3>
+              <h3 className="text-lg font-semibold text-red-700 mb-2">Nuclear Reset</h3>
               <p className="text-xs text-red-500 mb-6">Executes a cascading delete on all records where `source = 'simulation'`. Leaves all organic data untouched.</p>
               <Button 
                 onClick={handleCleanup}
                 disabled={isGenerating || isCleaning}
-                className="mt-auto px-6 py-3 bg-red-600 hover:bg-red-700 text-sm font-bold rounded shadow-sm transition-colors disabled:opacity-50"
+                className="mt-auto bg-red-600 hover:bg-red-700 font-semibold rounded shadow-sm transition-colors disabled:opacity-50"
               >
                 {isCleaning ? 'Nuking...' : 'Nuke Simulated Data'}
               </Button>
@@ -141,8 +141,8 @@ export default function SimulationAdminPage() {
           </div>
         </section>
 
-        <section className="bg-white border border-slate-200 rounded-[20px] p-8 shadow-sm">
-          <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-6">Reality Simulation Edge Cases</h2>
+        <section className="bg-white border border-adu-border rounded-[20px] p-8 shadow-sm">
+          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-6">Reality Simulation Edge Cases</h2>
           
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {[
@@ -161,23 +161,23 @@ export default function SimulationAdminPage() {
                 key={scenario.id}
                 onClick={() => handleSimulateScenario(scenario.id)}
                 disabled={isGenerating || isCleaning}
-                className="flex flex-col items-center justify-center p-4 border border-slate-200 rounded hover:border-emerald-500 hover:bg-emerald-50 transition-colors disabled:opacity-50 group"
+                className="flex flex-col items-center justify-center p-4 border border-adu-border rounded hover:border-emerald-500 hover:bg-emerald-50 transition-colors disabled:opacity-50 group"
               >
-                <span className="text-xs font-bold text-slate-400 group-hover:text-emerald-500 mb-2">SCENARIO {scenario.id}</span>
+                <span className="text-xs font-semibold text-slate-400 group-hover:text-emerald-500 mb-2">SCENARIO {scenario.id}</span>
                 <span className="text-sm text-slate-700 text-center font-medium leading-tight">{scenario.name}</span>
               </Button>
             ))}
           </div>
         </section>
 
-        <section className="bg-slate-900 border border-slate-800 rounded-[20px] p-8 text-white shadow-lg">
-           <h2 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-6">Cron Schedule Config</h2>
+        <section className="bg-slate-900 border border-adu-border rounded-[20px] p-8 text-adu-text shadow-lg">
+           <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-6">Cron Schedule Config</h2>
            <div className="space-y-4 font-mono text-sm">
-             <div className="flex justify-between border-b border-slate-800 pb-2">
+             <div className="flex justify-between border-b border-adu-border pb-2">
                 <span className="text-slate-400">0 8 * * *</span>
                 <span className="text-emerald-400">Morning Generation (Baseline)</span>
              </div>
-             <div className="flex justify-between border-b border-slate-800 pb-2">
+             <div className="flex justify-between border-b border-adu-border pb-2">
                 <span className="text-slate-400">0 12 * * *</span>
                 <span className="text-emerald-400">Mid-day Rush Injection</span>
              </div>

@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Search, Plus, Download, ChevronDown, MoreVertical, Mail, Trash2 } from "lucide-react"
-import { motion } from "framer-motion"
+
 import { Button } from "@/components/ui/button"
 
 const ROLE_LABELS: Record<string, string> = {
@@ -104,6 +104,28 @@ export function TeamManagement() {
       )
     : members
 
+  const handleExportCsv = () => {
+    const headers = ["Name", "Email", "Phone", "Role", "Specialization", "Status"]
+    const rows = filteredMembers.map(m => [
+      m.fullName,
+      m.email || "",
+      m.phone || "",
+      ROLE_LABELS[m.role] || m.role,
+      m.specialization || "",
+      m.status
+    ])
+    const csvContent = [headers.join(","), ...rows.map(e => e.join(","))].join("\n")
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement("a")
+    const url = URL.createObjectURL(blob)
+    link.setAttribute("href", url)
+    link.setAttribute("download", `team_export.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
   const columns: DataTableColumn<TeamMember>[] = [
     {
       id: "name",
@@ -119,7 +141,7 @@ export function TeamManagement() {
             </AvatarFallback>
           </Avatar>
           <div>
-            <span className="text-sm font-medium text-white">{row.fullName}</span>
+            <span className="text-sm font-medium text-adu-text">{row.fullName}</span>
             {row.specialization && (
               <p className="text-xs text-adu-text-muted">{row.specialization}</p>
             )}
@@ -134,7 +156,7 @@ export function TeamManagement() {
       headerClassName: "text-left",
       cell: (row) => (
         <div>
-          {row.email && <p className="text-sm text-white truncate max-w-[200px]">{row.email}</p>}
+          {row.email && <p className="text-sm text-adu-text truncate max-w-[200px]">{row.email}</p>}
           {row.phone && <p className="text-xs text-adu-text-muted">{row.phone}</p>}
           {!row.email && !row.phone && <span className="text-sm text-adu-text-muted">—</span>}
         </div>
@@ -148,7 +170,7 @@ export function TeamManagement() {
       className: "text-left",
       headerClassName: "text-left",
       cell: (row) => (
-        <span className={`text-micro font-medium px-2 py-0.5 rounded border ${ROLE_COLORS[row.role] || "text-adu-text-muted bg-white/[0.04] border-adu-border"}`}>
+        <span className={`text-micro font-medium px-2 py-0.5 rounded border ${ROLE_COLORS[row.role] || "text-adu-text-muted bg-adu-surface border-adu-border"}`}>
           {ROLE_LABELS[row.role] || row.role}
         </span>
       ),
@@ -168,23 +190,23 @@ export function TeamManagement() {
             render={
               <Button
                 onClick={(e) => e.stopPropagation()}
-                className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-white hover:bg-white/[0.04] transition-all"
+                className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all"
               />
             }
           >
             <MoreVertical className="w-4 h-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-adu-background border border-white/15 text-white rounded-[20px] shadow-2xl p-1">
+          <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px] shadow-2xl p-1">
             <DropdownMenuItem
               onClick={(e) => { e.stopPropagation(); setEditId(row.id); }}
-              className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04]"
+              className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover"
             >
               Edit member
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-white/[0.06] m-0" />
+            <DropdownMenuSeparator className="bg-adu-surface-hover m-0" />
             <DropdownMenuItem
               onClick={(e) => { e.stopPropagation(); setRemoveId(row.id); }}
-              className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04] text-adu-critical"
+              className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover text-adu-critical"
             >
               <Trash2 className="w-4 h-4 mr-2" /> Remove
             </DropdownMenuItem>
@@ -200,7 +222,7 @@ export function TeamManagement() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-white">Team members</h1>
+            <h1 className="text-xl font-semibold text-adu-text">Team members</h1>
             <p className="text-sm text-adu-text-muted mt-1">
               {members.length} member{members.length !== 1 ? "s" : ""}
               {invites.length > 0 && ` · ${invites.length} pending invite${invites.length !== 1 ? "s" : ""}`}
@@ -210,23 +232,23 @@ export function TeamManagement() {
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <Button className="flex items-center gap-2 px-3 py-2 rounded-[20px] text-sm text-adu-text-secondary border border-white/15 hover:bg-white/[0.04] transition-all ! ! !" />
+                  <Button className="flex items-center gap-2 text-adu-text-secondary border border-adu-border hover:bg-adu-surface-hover transition-all ! ! !" />
                 }
               >
                 Options
                 <ChevronDown className="w-4 h-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-adu-background border border-white/15 text-white rounded-[20px] shadow-2xl p-1">
-                <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04]">
+              <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px] shadow-2xl p-1">
+                <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover">
                   <Mail className="w-4 h-4 mr-2 opacity-60" /> Invite via email
                 </DropdownMenuItem>
-                <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-white/[0.04]">
+                <DropdownMenuItem onClick={handleExportCsv} className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover">
                   <Download className="w-4 h-4 mr-2 opacity-60" /> Export CSV
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button 
-              className="bg-white hover:bg-gray-200 h-10 px-4 rounded-[20px] shadow-lg transition-transform active:scale-95" onClick={() => { setEditId(undefined); setCreateOpen(true); }} > <Plus className="w-4 h-4 mr-2" />
+              className="hover:bg-gray-200 shadow-lg transition-transform active:scale-95" onClick={() => { setEditId(undefined); setCreateOpen(true); }} > <Plus className="w-4 h-4 mr-2" />
               Add Team Member
             </Button>
           </div>
@@ -241,13 +263,13 @@ export function TeamManagement() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search team members..."
-              className="w-full h-10 pl-10 pr-4 rounded-[20px] bg-white/[0.04] border border-white/15 text-sm text-white placeholder:text-adu-text-muted outline-none focus:border-white/[0.15] transition-colors"
+              className="w-full h-10 pl-10 pr-4 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
         </div>
 
         {/* Data Table */}
-        <div className="border border-adu-border bg-white/[0.01] rounded-[16px] overflow-hidden">
+        <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
           <DataTable
             columns={columns}
             data={filteredMembers}
@@ -268,9 +290,9 @@ export function TeamManagement() {
             <h2 className="text-sm font-semibold text-adu-text-secondary mb-3">Pending invitations</h2>
             <div className="space-y-2">
               {invites.map(inv => (
-                <div key={inv.id} className="flex items-center justify-between px-4 py-3 border border-adu-border bg-white/[0.02] rounded-[16px]">
+                <div key={inv.id} className="flex items-center justify-between px-4 py-3 border border-adu-border bg-adu-surface rounded-[16px]">
                   <div>
-                    <p className="text-sm text-white">{inv.email}</p>
+                    <p className="text-sm text-adu-text">{inv.email}</p>
                     <p className="text-xs text-adu-text-muted">{inv.role.displayName}</p>
                   </div>
                   <Button

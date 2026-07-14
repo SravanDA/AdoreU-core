@@ -48,10 +48,10 @@ interface Props {
 }
 
 const STATUS_CONFIG: Record<string, { dot: string; label: string; next?: { label: string; color: string; bg: string; action: string } }> = {
-  booked: { dot: "bg-adu-sky", label: "Booked", next: { label: "Check In", color: "text-white", bg: "bg-adu-mint", action: "checkin" } },
-  confirmed: { dot: "bg-adu-periwinkle", label: "Confirmed", next: { label: "Check In", color: "text-white", bg: "bg-adu-mint", action: "checkin" } },
-  checked_in: { dot: "bg-adu-mint", label: "Checked In", next: { label: "Start Service", color: "text-white", bg: "bg-adu-lavender", action: "start" } },
-  in_service: { dot: "bg-adu-lavender", label: "In Service", next: { label: "Complete", color: "text-white", bg: "bg-adu-positive", action: "complete" } },
+  booked: { dot: "bg-adu-sky", label: "Booked", next: { label: "Check In", color: "text-adu-text", bg: "bg-adu-mint", action: "checkin" } },
+  confirmed: { dot: "bg-adu-periwinkle", label: "Confirmed", next: { label: "Check In", color: "text-adu-text", bg: "bg-adu-mint", action: "checkin" } },
+  checked_in: { dot: "bg-adu-mint", label: "Checked In", next: { label: "Start Service", color: "text-adu-text", bg: "bg-adu-lavender", action: "start" } },
+  in_service: { dot: "bg-adu-lavender", label: "In Service", next: { label: "Complete", color: "text-adu-text", bg: "bg-adu-positive", action: "complete" } },
   completed: { dot: "bg-adu-positive", label: "Done", next: { label: "Checkout & Pay", color: "text-adu-text-inverse", bg: "bg-adu-positive", action: "checkout" } },
   cancelled: { dot: "bg-adu-critical", label: "Cancelled" },
   no_show: { dot: "bg-adu-warning", label: "No Show" },
@@ -225,41 +225,41 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="w-full sm:max-w-[760px] flex flex-row gap-0 h-full outline-none bg-black p-0 shadow-2xl border-l border-white/10"
+        className="w-full sm:max-w-[760px] flex flex-row gap-0 h-full outline-none bg-adu-background p-0"
       >
         {acting ? (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-black">
-            <Loader2 className="w-6 h-6 animate-spin text-white/50" />
+          <div className="w-full h-full flex flex-col items-center justify-center bg-adu-background">
+            <Loader2 className="w-6 h-6 animate-spin text-adu-text-secondary" />
           </div>
         ) : appointment.type === "blocked" ? (
           <div className="flex-1 bg-adu-background flex flex-col relative h-full">
             <div className="p-6 pb-6 bg-adu-primary flex flex-col gap-4">
               <div className="flex justify-between items-start">
                 <div className="flex flex-col">
-                  <h2 className="text-[28px] font-semibold text-white tracking-tight flex items-center gap-2">
+                  <h2 className="text-[28px] font-semibold text-adu-text tracking-tight flex items-center gap-2">
                     Blocked Time
                   </h2>
-                  <p className="text-white/80 text-body mt-1">
+                  <p className="text-adu-text text-body mt-1">
                     {format(new Date(appointment.startsAt), "EEE d MMM")} • {format(new Date(appointment.startsAt), "h:mma").toLowerCase()}
                   </p>
                 </div>
                 <Button 
                   onClick={() => onOpenChange(false)}
-                  className="w-10 h-10 rounded-full bg-black/20 hover:bg-black/40 flex items-center justify-center text-white transition-colors shrink-0"
+                  className="w-10 h-10 rounded-full bg-adu-background/20 hover:bg-adu-background/40 flex items-center justify-center text-adu-text transition-colors shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </Button>
               </div>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-6 hide-scrollbar">
-              <h3 className="text-white font-medium text-lg mb-4">Details</h3>
-              <div className="bg-white/5 rounded-xl p-4 border border-white/10 flex flex-col gap-2">
-                <p className="text-white text-subheading">{appointment.notes?.replace("BLOCKED: ", "") || "Break"}</p>
-                <p className="text-white/50 text-caption">{appointment.estimatedDurationMinutes} minutes</p>
-                <p className="text-white/50 text-caption">Staff: {appointment.primaryStaff?.fullName}</p>
+              <h3 className="text-adu-text font-medium text-lg mb-4">Details</h3>
+              <div className="bg-adu-surface rounded-xl p-4 border border-adu-border flex flex-col gap-2">
+                <p className="text-adu-text text-subheading">{appointment.notes?.replace("BLOCKED: ", "") || "Break"}</p>
+                <p className="text-adu-text-secondary text-caption">{appointment.estimatedDurationMinutes} minutes</p>
+                <p className="text-adu-text-secondary text-caption">Staff: {appointment.primaryStaff?.fullName}</p>
               </div>
             </div>
-            <div className="p-6 border-t border-white/10 bg-black">
+            <div className="p-6 border-t border-adu-border bg-adu-background">
               <Button
                 onClick={() => setCancelOpen(true)}
                 className="w-full h-12 rounded-full bg-[#FF4B4B]/10 hover:bg-[#FF4B4B]/20 text-[#FF4B4B] flex items-center justify-center text-subheading font-semibold transition-colors"
@@ -467,11 +467,11 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
 function TimelineItem({ label, time }: { label: string; time: string | Date }) {
   return (
     <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-      <div className="flex items-center justify-center w-3 h-3 rounded-full border-2 border-adu-background bg-white/20 text-slate-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2" />
-      <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-adu-surface p-3 rounded-[20px] border border-white/15">
+      <div className="flex items-center justify-center w-3 h-3 rounded-full border-2 border-adu-background bg-adu-surface0 text-slate-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2" />
+      <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-adu-surface p-3 rounded-[20px] border border-adu-border">
         <div className="flex items-center justify-between">
-          <span className="text-caption text-white font-medium">{label}</span>
-          <span className="text-micro text-white/40">{format(new Date(time), "h:mm a")}</span>
+          <span className="text-caption text-adu-text font-medium">{label}</span>
+          <span className="text-micro text-adu-text-muted">{format(new Date(time), "h:mm a")}</span>
         </div>
       </div>
     </div>

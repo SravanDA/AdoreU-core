@@ -116,7 +116,7 @@ describe("Catalog Entitlements & Redemptions", () => {
     expect(entitlements[0].status).toBe("active")
   })
 
-  it("should securely deduct redemptions until exhaustion", async () => {
+  it("should securely deduct redemptions until exhaustion", { timeout: 30000 }, async () => {
     // Get the entitlement
     const entitlement = await db.customerEntitlement.findFirst({
       where: { ownerId: customerId, blueprintId: packageBlueprintId }

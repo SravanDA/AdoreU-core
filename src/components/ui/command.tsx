@@ -16,8 +16,7 @@ import {
   InputGroupAddon,
 } from "@/components/ui/input-group"
 import { SearchIcon, CheckIcon } from "lucide-react"
-import { motion } from "framer-motion"
-import { luxuryPhysics, staggerContainerVariants, staggerItemVariants } from "@/lib/motion"
+
 
 function Command({
   className,

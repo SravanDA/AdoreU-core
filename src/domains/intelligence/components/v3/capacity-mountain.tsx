@@ -54,10 +54,10 @@ function UtilizationArc({ score }: { score: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[36px] font-light text-white tabular-nums tracking-tight" style={{ color }}>
+        <span className="text-[36px] font-light text-adu-text tabular-nums tracking-tight" style={{ color }}>
           {score}%
         </span>
-        <span className="text-[10px] text-white/25 font-semibold uppercase tracking-[0.15em]">
+        <span className="text-[10px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
           Utilization
         </span>
       </div>
@@ -68,7 +68,7 @@ function UtilizationArc({ score }: { score: number }) {
 export function CapacityMountain({ team, operations }: Props) {
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-white/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         Where am I wasting capacity?
       </p>
 
@@ -108,7 +108,7 @@ export function CapacityMountain({ team, operations }: Props) {
       </div>
 
       {/* Operations row */}
-      <div className="flex flex-wrap gap-6 mt-10 pt-6 border-t border-white/[0.04]">
+      <div className="flex flex-wrap gap-6 mt-10 pt-6 border-t border-adu-border">
         <OpsStat label="Operations Score" value={`${operations.score}/100`} />
         <OpsStat label="No-Show Rate" value={`${operations.noShowRate}%`} alert={operations.noShowRate > 10} />
         <OpsStat label="Cancellation Rate" value={`${operations.cancellationRate}%`} alert={operations.cancellationRate > 15} />
@@ -122,9 +122,9 @@ export function CapacityMountain({ team, operations }: Props) {
 
 function StaffCallout({ label, name, metric, color }: { label: string; name: string; metric: string; color: string }) {
   return (
-    <div className="rounded-xl border border-white/[0.05] bg-white/[0.015] p-4">
-      <p className="text-[10px] text-white/25 font-semibold uppercase tracking-[0.15em] mb-2">{label}</p>
-      <p className="text-[16px] font-medium text-white/80">{name}</p>
+    <div className="rounded-xl border border-adu-border bg-white/[0.015] p-4">
+      <p className="text-[10px] text-adu-text/25 font-semibold uppercase tracking-[0.15em] mb-2">{label}</p>
+      <p className="text-[16px] font-medium text-adu-text">{name}</p>
       <p className="text-[12px] font-medium mt-0.5 tabular-nums" style={{ color }}>{metric}</p>
     </div>
   )
@@ -133,8 +133,8 @@ function StaffCallout({ label, name, metric, color }: { label: string; name: str
 function OpsStat({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] text-white/20 font-semibold uppercase tracking-[0.15em]">{label}</span>
-      <span className={`text-[18px] font-light tabular-nums tracking-tight ${alert ? "text-[#F87171]" : "text-white/60"}`}>
+      <span className="text-[10px] text-adu-text/20 font-semibold uppercase tracking-[0.15em]">{label}</span>
+      <span className={`text-[18px] font-light tabular-nums tracking-tight ${alert ? "text-[#F87171]" : "text-adu-text-secondary"}`}>
         {value}
       </span>
     </div>

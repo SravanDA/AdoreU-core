@@ -58,15 +58,15 @@ export function PreparedExecutionSheet({ action, open, onOpenChange }: PreparedE
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[90vh] sm:h-[80vh] rounded-t-2xl bg-[#0a0a0a] border-t border-white/10 p-0 sm:max-w-2xl sm:mx-auto">
+      <SheetContent side="bottom" className="h-[90vh] sm:h-[80vh] rounded-t-2xl bg-[#0a0a0a] p-0 sm:max-w-2xl sm:mx-auto">
         
         {/* Drag handle */}
-        <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mt-4 mb-2" />
+        <div className="w-12 h-1.5 bg-adu-surface0 rounded-full mx-auto mt-4 mb-2" />
 
         <div className="px-6 sm:px-12 py-8 h-full flex flex-col">
           <SheetHeader className="text-left mb-8">
-            <SheetTitle className="text-2xl font-light text-white">Review & Send</SheetTitle>
-            <SheetDescription className="text-white/50 text-[15px]">
+            <SheetTitle className="text-2xl font-light text-adu-text">Review & Send</SheetTitle>
+            <SheetDescription className="text-adu-text-secondary text-[15px]">
               {action.impact.whyNow}
             </SheetDescription>
           </SheetHeader>
@@ -77,19 +77,19 @@ export function PreparedExecutionSheet({ action, open, onOpenChange }: PreparedE
                 <Check className="w-10 h-10 text-emerald-500" />
               </div>
               <div>
-                <h3 className="text-2xl font-light text-white mb-2">Did you send it?</h3>
-                <p className="text-white/50">Confirming will mark this opportunity as handled.</p>
+                <h3 className="text-2xl font-light text-adu-text mb-2">Did you send it?</h3>
+                <p className="text-adu-text-secondary">Confirming will mark this opportunity as handled.</p>
               </div>
               <div className="flex items-center gap-4 pt-4">
                 <Button 
                   variant="outline" 
-                  className="h-12 px-8 rounded-full border-white/10 text-white hover:bg-white/5"
+                  className="border-adu-border text-adu-text hover:bg-adu-surface-hover"
                   onClick={() => setIsSent(false)}
                 >
                   I didn't send it
                 </Button>
                 <Button 
-                  className="h-12 px-8 rounded-full bg-white text-black hover:bg-white/90"
+                  className="text-adu-text-inverse hover:bg-adu-surface-hover"
                   onClick={handleConfirmSent}
                 >
                   Yes, I sent it
@@ -100,19 +100,19 @@ export function PreparedExecutionSheet({ action, open, onOpenChange }: PreparedE
             <div className="flex-1 flex flex-col">
               {/* WhatsApp Preview */}
               {execution.type === "whatsapp" && execution.whatsapp && (
-                <div className="bg-[#111] rounded-2xl p-6 border border-white/5 relative">
+                <div className="bg-[#111] rounded-2xl p-6 border border-adu-border relative">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-8 h-8 rounded-full bg-[#25D366]/20 flex items-center justify-center">
                       <MessageCircle className="w-4 h-4 text-[#25D366]" />
                     </div>
-                    <span className="text-sm font-medium text-white/80">WhatsApp Preview</span>
+                    <span className="text-sm font-medium text-adu-text">WhatsApp Preview</span>
                   </div>
-                  <div className="bg-white/[0.02] border-l-2 border-white/20 p-5 rounded-r-xl">
-                    <p className="text-[15px] italic text-white/70 whitespace-pre-wrap leading-relaxed">
+                  <div className="bg-adu-surface border-l-2 border-adu-border p-5 rounded-r-xl">
+                    <p className="text-[15px] italic text-adu-text-secondary whitespace-pre-wrap leading-relaxed">
                       "{execution.whatsapp.message}"
                     </p>
                   </div>
-                  <p className="text-xs text-white/30 mt-4 px-2">
+                  <p className="text-xs text-adu-text/30 mt-4 px-2">
                     Message is completely editable in WhatsApp before sending.
                   </p>
                 </div>
@@ -120,24 +120,24 @@ export function PreparedExecutionSheet({ action, open, onOpenChange }: PreparedE
 
               {/* Call Preview */}
               {execution.type === "call" && execution.call && (
-                <div className="bg-[#111] rounded-2xl p-6 border border-white/5">
+                <div className="bg-[#111] rounded-2xl p-6 border border-adu-border">
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
                       <Phone className="w-4 h-4 text-blue-400" />
                     </div>
-                    <span className="text-sm font-medium text-white/80">Talking Points</span>
+                    <span className="text-sm font-medium text-adu-text">Talking Points</span>
                   </div>
                   <ul className="space-y-4">
                     {execution.call.talkingPoints.map((point, i) => (
-                      <li key={i} className="flex gap-3 text-[15px] text-white/70">
-                        <span className="text-white/20">•</span>
+                      <li key={i} className="flex gap-3 text-[15px] text-adu-text-secondary">
+                        <span className="text-adu-text/20">•</span>
                         {point}
                       </li>
                     ))}
                   </ul>
                   {execution.call.contextNote && (
-                    <div className="mt-6 p-4 bg-white/[0.02] rounded-xl border border-white/5">
-                      <p className="text-[13px] text-white/40">Context: {execution.call.contextNote}</p>
+                    <div className="mt-6 p-4 bg-adu-surface rounded-xl border border-adu-border">
+                      <p className="text-[13px] text-adu-text-muted">Context: {execution.call.contextNote}</p>
                     </div>
                   )}
                 </div>
@@ -147,7 +147,7 @@ export function PreparedExecutionSheet({ action, open, onOpenChange }: PreparedE
                 <Button 
                   onClick={handleExecute}
                   disabled={isExecuting}
-                  className="w-full h-14 rounded-full bg-white text-black hover:bg-white/90 text-[16px] font-medium transition-all"
+                  className="w-full text-adu-text-inverse hover:bg-adu-surface-hover font-medium transition-all"
                 >
                   {isExecuting ? <Loader2 className="w-5 h-5 animate-spin" /> : (
                     <span className="flex items-center justify-center gap-2">

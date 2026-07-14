@@ -70,9 +70,9 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[500px] sm:max-w-[500px] bg-adu-background border-l border-white/15 p-0 flex flex-col">
-        <SheetHeader className="px-8 pt-8 pb-4 border-b border-white/15">
-          <SheetTitle className="text-[1.2rem] font-semibold text-white">Eligible Services</SheetTitle>
+      <SheetContent side="right" className="w-[500px] sm:max-w-[500px] bg-adu-background p-0 flex flex-col">
+        <SheetHeader className="px-8 pt-8 pb-4 border-b border-adu-border">
+          <SheetTitle className="text-[1.2rem] font-semibold text-adu-text">Eligible Services</SheetTitle>
           <p className="text-caption text-adu-text-muted mt-1">Assign services and set professional-specific overrides.</p>
         </SheetHeader>
 
@@ -81,17 +81,17 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
             const sel = selections[s.id]
             if (!sel) return null
             return (
-              <div key={s.id} className={`p-4 rounded-[20px] border transition-colors ${sel.selected ? "bg-adu-surface border-adu-periwinkle/30" : "bg-white/[0.01] border-white/15 hover:bg-white/[0.03]"}`}>
+              <div key={s.id} className={`p-4 rounded-[20px] border transition-colors ${sel.selected ? "bg-adu-surface border-adu-periwinkle/30" : "bg-adu-surface border-adu-border hover:bg-adu-surface-hover"}`}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <input 
                       type="checkbox" 
                       checked={sel.selected} 
                       onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], selected: e.target.checked } }))}
-                      className="w-4 h-4 rounded-[20px] border-white/20 bg-white/5 accent-adu-periwinkle"
+                      className="w-4 h-4 rounded-[20px] border-adu-border bg-adu-surface accent-adu-periwinkle"
                     />
                     <div>
-                      <p className="text-body font-medium text-white">{s.name}</p>
+                      <p className="text-body font-medium text-adu-text">{s.name}</p>
                       <p className="text-caption2 text-adu-text-muted">{s.durationMinutes} min · <CurrencyDisplay amount={Number(s.price)} /></p>
                     </div>
                   </div>
@@ -106,7 +106,7 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
                           placeholder={String(s.durationMinutes)} 
                           value={sel.durationOverride}
                           onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], durationOverride: e.target.value } }))}
-                          className="h-8 bg-adu-background border-white/15 text-caption2 text-white" 
+                          className="h-8 bg-adu-background border-adu-border text-caption2 text-adu-text" 
                         />
                       </div>
                       <div>
@@ -115,7 +115,7 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
                           placeholder={String(Number(s.price))} 
                           value={sel.priceOverride}
                           onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], priceOverride: e.target.value } }))}
-                          className="h-8 bg-adu-background border-white/15 text-caption2 text-white" 
+                          className="h-8 bg-adu-background border-adu-border text-caption2 text-adu-text" 
                         />
                       </div>
                     </div>
@@ -126,7 +126,7 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
                         <select 
                           value={sel.skillLevel}
                           onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], skillLevel: e.target.value } }))}
-                          className="w-full h-8 px-3 bg-adu-background border border-white/15 text-caption2 text-white rounded-[20px] focus:outline-none focus:border-white/30"
+                          className="w-full h-8 px-3 bg-adu-background border border-adu-border text-caption2 text-adu-text rounded-[20px] focus:outline-none focus:border-adu-border"
                         >
                           <option value="beginner">Beginner</option>
                           <option value="intermediate">Intermediate</option>
@@ -139,9 +139,9 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
                           type="checkbox"
                           checked={sel.isSpecialty}
                           onChange={e => setSelections(prev => ({ ...prev, [s.id]: { ...prev[s.id], isSpecialty: e.target.checked } }))}
-                          className="w-4 h-4 rounded-[20px] border-white/20 bg-white/5 accent-adu-periwinkle"
+                          className="w-4 h-4 rounded-[20px] border-adu-border bg-adu-surface accent-adu-periwinkle"
                         />
-                        <label className="text-caption2 font-medium text-white">Mark as Specialty</label>
+                        <label className="text-caption2 font-medium text-adu-text">Mark as Specialty</label>
                       </div>
                     </div>
                   </div>
@@ -151,9 +151,9 @@ export function StaffServicesSheet({ open, onOpenChange, staffId, currentService
           })}
         </div>
 
-        <div className="px-8 py-4 border-t border-white/15 flex gap-3">
-          <Button onClick={() => onOpenChange(false)} variant="outline" className="flex-1 rounded-[20px] h-10 border-white/15 text-caption">Cancel</Button>
-          <ActionButton onClick={handleSave} disabled={saving} className="flex-1 bg-adu-periwinkle text-adu-text-inverse rounded-[20px] h-10 text-caption font-semibold">Save Assignments</ActionButton>
+        <div className="px-8 py-4 border-t border-adu-border flex gap-3">
+          <Button onClick={() => onOpenChange(false)} variant="outline" className="flex-1 rounded-[20px] h-10 border-adu-border text-caption">Cancel</Button>
+          <ActionButton onClick={handleSave} disabled={saving} className="flex-1 bg-adu-periwinkle text-adu-text-inverse text-caption font-semibold">Save Assignments</ActionButton>
         </div>
       </SheetContent>
     </Sheet>

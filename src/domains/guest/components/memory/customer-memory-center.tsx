@@ -39,14 +39,14 @@ export function CustomerMemoryCenter({ customerId }: Props) {
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-white/15 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-adu-border pb-6">
         <div className="flex flex-col md:flex-row md:items-center gap-4">
           <div>
-            <h3 className="text-micro font-bold text-white/30 uppercase tracking-widest mb-1">Guest</h3>
-            <p className="text-caption text-white/50">Relationship Intelligence Layer</p>
+            <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-1">Guest</h3>
+            <p className="text-caption text-adu-text-secondary">Relationship Intelligence Layer</p>
           </div>
           {healthScore && (
-            <span className={`text-micro font-bold uppercase tracking-widest px-2.5 py-1 border rounded-[20px] self-start md:self-center md:ml-4 ${healthScore.color}`}>
+            <span className={`text-micro font-semibold uppercase tracking-widest px-2.5 py-1 border rounded-[20px] self-start md:self-center md:ml-4 ${healthScore.color}`}>
               {healthScore.label} Memory
             </span>
           )}
@@ -54,7 +54,7 @@ export function CustomerMemoryCenter({ customerId }: Props) {
         <div className="flex items-center">
           <Button 
             onClick={() => setShowCapture(!showCapture)}
-            className="text-micro font-bold uppercase tracking-wider text-white hover:bg-white/[0.08] flex items-center gap-2 transition-colors bg-white/[0.04] px-5 h-10 border border-white/15"
+            className="text-micro font-semibold uppercase tracking-wider text-adu-text hover:bg-adu-surface-hover flex items-center gap-2 transition-colors bg-adu-surface px-5 h-10 border border-adu-border"
           >
             {showCapture ? "Cancel" : <><Plus className="w-3.5 h-3.5" /> Capture Memory</>}
           </Button>
@@ -75,14 +75,14 @@ export function CustomerMemoryCenter({ customerId }: Props) {
       )}
 
       {loading ? (
-        <div className="h-32 flex items-center justify-center border border-white/15 bg-white/[0.01]">
-          <div className="w-5 h-5 rounded-full border-2 border-white/20 border-t-white/60 animate-spin" />
+        <div className="h-32 flex items-center justify-center border border-adu-border bg-adu-surface">
+          <div className="w-5 h-5 rounded-full border-2 border-adu-border border-t-white/60 animate-spin" />
         </div>
       ) : memories.length === 0 ? (
-        <div className="border border-dashed border-white/15 p-10 flex flex-col items-center justify-center text-center bg-white/[0.01]">
-          <Brain className="w-8 h-8 text-white/10 mb-3" />
-          <p className="text-body text-white/40 font-medium">No institutional memory captured.</p>
-          <p className="text-caption2 text-white/30 mt-1 max-w-sm">Use the Capture Memory button to log preferences, formulas, or sensitivities.</p>
+        <div className="border border-dashed border-adu-border p-10 flex flex-col items-center justify-center text-center bg-adu-surface">
+          <Brain className="w-8 h-8 text-adu-text/10 mb-3" />
+          <p className="text-body text-adu-text-muted font-medium">No institutional memory captured.</p>
+          <p className="text-caption2 text-adu-text/30 mt-1 max-w-sm">Use the Capture Memory button to log preferences, formulas, or sensitivities.</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -101,14 +101,14 @@ function MemoryGroup({ title, importance, memories, icon }: { title: string, imp
 
   return (
     <div>
-      <h4 className="text-caption2 font-bold text-white/40 uppercase tracking-widest mb-4 flex items-center gap-2">
+      <h4 className="text-caption2 font-semibold text-adu-text-muted uppercase tracking-widest mb-4 flex items-center gap-2">
         {icon} {title}
       </h4>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map(memory => (
-          <div key={memory.id} className={`p-5 border rounded-[20px] bg-white/[0.01] ${IMPORTANCE_COLORS[memory.importance]}`}>
+          <div key={memory.id} className={`p-5 border rounded-[20px] bg-adu-surface ${IMPORTANCE_COLORS[memory.importance]}`}>
             <div className="flex items-start justify-between mb-3">
-              <h5 className="text-body font-bold tracking-tight">{memory.title}</h5>
+              <h5 className="text-body font-semibold tracking-tight">{memory.title}</h5>
               <span className="text-micro font-semibold uppercase tracking-widest opacity-60 px-2 py-0.5 border border-current rounded-[20px]">
                 {memory.category}
               </span>
@@ -134,7 +134,7 @@ function MemoryGroup({ title, importance, memories, icon }: { title: string, imp
 }
 
 function calculateHealth(memories: any[]) {
-  if (memories.length === 0) return { label: "Unknown", color: "text-white/40 border-white/15" }
+  if (memories.length === 0) return { label: "Unknown", color: "text-adu-text-muted border-adu-border" }
   
   const hasFormula = memories.some(m => m.category === "formula")
   const hasCritical = memories.some(m => m.importance === "critical")

@@ -57,6 +57,13 @@ export interface PulseData {
     time: string
     durationMinutes: number
   }
+  /** Live upcoming appointments for Business Snapshot */
+  upcoming: {
+    id: string
+    time: string
+    service: string
+    detail: string
+  }[]
 }
 
 export type OperationalStatus = "healthy" | "attention" | "at_risk"
@@ -78,6 +85,21 @@ export interface MissionData {
   pendingCheckouts: PendingCheckout[]
   /** Summary of tomorrow's schedule. Shown in Day Closing mode. */
   tomorrowSummary?: TomorrowSummary
+  /** Live rankings for Mission Zone tables */
+  topServices: TopServiceRank[]
+  topTeam: TopTeamRank[]
+}
+
+export interface TopServiceRank {
+  name: string
+  thisMonth: number
+  lastMonth: number
+}
+
+export interface TopTeamRank {
+  name: string
+  thisMonth: string
+  lastMonth: string
 }
 
 export interface DayArcData {

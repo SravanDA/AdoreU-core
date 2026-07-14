@@ -48,22 +48,22 @@ export function PinSetupDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline" className="rounded-full tracking-tight border-white/15 hover:bg-white/5"> <KeyRound className="w-4 h-4 mr-2" />
+          <Button variant="outline" className="tracking-tight border-adu-border hover:bg-adu-surface-hover"> <KeyRound className="w-4 h-4 mr-2" />
             Setup PIN
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-[400px] bg-adu-background border-white/15 text-white">
+      <DialogContent className="sm:max-w-[400px] bg-adu-background border-adu-border text-adu-text">
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl font-normal">Secure your account</DialogTitle>
         </DialogHeader>
-        <p className="text-white/60 text-sm">
+        <p className="text-adu-text-secondary text-sm">
           A 4-digit PIN allows you to quickly log in on shared devices in the salon.
         </p>
         <form onSubmit={handleSetup} className="space-y-6 pt-4">
           <div className="space-y-4">
             <div className="space-y-2 text-center">
-              <label className="text-sm font-medium text-white/80">Enter 4-Digit PIN</label>
+              <label className="text-sm font-medium text-adu-text">Enter 4-Digit PIN</label>
               <div className="flex justify-center">
                 <input
                   type="password"
@@ -71,14 +71,14 @@ export function PinSetupDialog() {
                   maxLength={4}
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                  className="bg-white/5 border border-white/15 text-center text-2xl tracking-widest rounded-[16px] w-40 h-16 text-white focus:outline-none focus:border-white/40"
+                  className="bg-adu-surface border border-adu-border text-center text-2xl tracking-widest rounded-[16px] w-40 h-16 text-adu-text focus:outline-none focus:border-adu-border"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-2 text-center">
-              <label className="text-sm font-medium text-white/80">Confirm PIN</label>
+              <label className="text-sm font-medium text-adu-text">Confirm PIN</label>
               <div className="flex justify-center">
                 <input
                   type="password"
@@ -86,7 +86,7 @@ export function PinSetupDialog() {
                   maxLength={4}
                   value={confirmPin}
                   onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ''))}
-                  className="bg-white/5 border border-white/15 text-center text-2xl tracking-widest rounded-[16px] w-40 h-16 text-white focus:outline-none focus:border-white/40"
+                  className="bg-adu-surface border border-adu-border text-center text-2xl tracking-widest rounded-[16px] w-40 h-16 text-adu-text focus:outline-none focus:border-adu-border"
                   required
                 />
               </div>
@@ -95,7 +95,7 @@ export function PinSetupDialog() {
 
           <Button 
             type="submit" 
-            className="w-full rounded-full bg-white hover:bg-gray-200" disabled={loading || pin.length !== 4 || confirmPin.length !== 4} > {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            className="w-full hover:bg-gray-200" disabled={loading || pin.length !== 4 || confirmPin.length !== 4} > {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             Save PIN
           </Button>
         </form>

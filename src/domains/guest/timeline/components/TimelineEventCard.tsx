@@ -43,8 +43,8 @@ export const TimelineEventCard: React.FC<{ event: DomainEvent; isThreaded?: bool
       {!isThreaded && <div className="absolute top-8 bottom-[-24px] left-[15px] w-px bg-slate-200 -z-10"></div>}
       
       {/* Thread Connector Line */}
-      {isThreaded && <div className="absolute top-4 bottom-[-16px] left-[-24px] w-px border-l-2 border-dashed border-slate-200 -z-10"></div>}
-      {isThreaded && <div className="absolute top-4 left-[-24px] w-[20px] h-px border-t-2 border-dashed border-slate-200 -z-10"></div>}
+      {isThreaded && <div className="absolute top-4 bottom-[-16px] left-[-24px] w-px border-l-2 border-dashed border-adu-border -z-10"></div>}
+      {isThreaded && <div className="absolute top-4 left-[-24px] w-[20px] h-px border-t-2 border-dashed border-adu-border -z-10"></div>}
 
       {/* The Icon Node */}
       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs z-10 ${iconBg} ${iconText} ring-4 ring-white`}>
@@ -57,19 +57,19 @@ export const TimelineEventCard: React.FC<{ event: DomainEvent; isThreaded?: bool
         className={`flex-1 rounded-[20px] p-4 border transition-colors cursor-pointer ${
           event.severity === 'critical' ? 'bg-red-50/50 border-red-100 hover:border-red-200' :
           event.isRelationshipMoment ? 'bg-indigo-50/30 border-indigo-100 hover:border-indigo-200 shadow-sm' :
-          'bg-white border-slate-100 hover:border-slate-300'
+          'bg-white border-adu-border hover:border-adu-border'
         }`}
       >
         <div className="flex justify-between items-baseline mb-1">
           <div className="flex items-center gap-2">
-            <h4 className={`text-sm font-bold ${event.severity === 'critical' ? 'text-red-900' : 'text-slate-900'}`}>
+            <h4 className={`text-sm font-semibold ${event.severity === 'critical' ? 'text-red-900' : 'text-slate-900'}`}>
               {event.title}
             </h4>
             {event.isRelationshipMoment && (
-              <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-micro font-bold uppercase rounded">Moment</span>
+              <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-micro font-semibold uppercase rounded">Moment</span>
             )}
           </div>
-          <span className="text-micro font-bold text-slate-400 uppercase tracking-wider">
+          <span className="text-micro font-semibold text-slate-400 uppercase tracking-wider">
             {event.timestamp.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
           </span>
         </div>
@@ -78,12 +78,12 @@ export const TimelineEventCard: React.FC<{ event: DomainEvent; isThreaded?: bool
 
         {/* Expandable Metadata Payload */}
         {expanded && Object.keys(event.metadata).length > 0 && (
-          <div className="mt-4 pt-3 border-t border-slate-200/50">
+          <div className="mt-4 pt-3 border-t border-adu-border/50">
             <pre className="text-micro font-mono text-slate-500 bg-slate-100/50 p-2 rounded-[16px] overflow-x-auto">
               {JSON.stringify(event.metadata, null, 2)}
             </pre>
             <div className="mt-3 flex justify-end">
-              <Button className="text-micro font-bold uppercase tracking-widest hover:">
+              <Button className="text-micro font-semibold uppercase tracking-widest hover:">
                 View Full Details ↗
               </Button>
             </div>

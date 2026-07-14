@@ -32,53 +32,53 @@ export default async function MagicMomentPage() {
   const { focus, impact } = getFocusAndImpact(primaryGoal, profile.businessType)
 
   return (
-    <div className="min-h-screen bg-adu-background flex justify-center selection:bg-white/20">
-      <div className="w-full max-w-[600px] border-l border-r border-white/15 min-h-screen flex flex-col justify-center px-12 lg:px-16 relative">
+    <div className="min-h-screen bg-adu-background flex justify-center selection:bg-adu-surface0">
+      <div className="w-full max-w-[600px] border-l border-r border-adu-border min-h-screen flex flex-col justify-center px-12 lg:px-16 relative">
         
         <div className="mb-16">
-          <h1 className="text-micro uppercase tracking-widest font-bold text-white/30 mb-4">
+          <h1 className="text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-4">
             Initialization Complete
           </h1>
-          <h2 className="text-3xl text-white font-light tracking-tight mb-2" style={{ textWrap: "balance" }}>
+          <h2 className="text-3xl text-adu-text font-light tracking-tight mb-2" style={{ textWrap: "balance" }}>
             Welcome to AdoreU.
           </h2>
-          <p className="text-body text-white/40 tracking-wide">
+          <p className="text-body text-adu-text-muted tracking-wide">
             We've fully prepared your workspace infrastructure.
           </p>
         </div>
 
-        <div className="border border-white/15 bg-white/[0.02] p-8 lg:p-10 text-left mb-16 grid grid-cols-2 gap-8">
+        <div className="border border-adu-border bg-adu-surface p-8 lg:p-10 text-left mb-16 grid grid-cols-2 gap-8">
           
           <div>
-            <p className="text-micro uppercase tracking-widest font-bold text-white/30 mb-2">Business Type</p>
-            <p className="text-caption text-white/90 font-light">{profile.businessType}</p>
+            <p className="text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-2">Business Type</p>
+            <p className="text-caption text-adu-text font-light">{profile.businessType}</p>
           </div>
           
           <div>
-            <p className="text-micro uppercase tracking-widest font-bold text-white/30 mb-2">Growth Stage</p>
-            <p className="text-caption text-white/90 font-light">{profile.maturity}</p>
+            <p className="text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-2">Growth Stage</p>
+            <p className="text-caption text-adu-text font-light">{profile.maturity}</p>
           </div>
 
-          <div className="col-span-2 pt-6 border-t border-white/15">
-            <p className="text-micro uppercase tracking-widest font-bold text-white/30 mb-2">Primary Goal</p>
-            <p className="text-body text-white font-medium">{primaryGoal}</p>
+          <div className="col-span-2 pt-6 border-t border-adu-border">
+            <p className="text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-2">Primary Goal</p>
+            <p className="text-body text-adu-text font-medium">{primaryGoal}</p>
           </div>
 
           <div className="col-span-2">
-            <p className="text-micro uppercase tracking-widest font-bold text-white/30 mb-2">Suggested Focus</p>
+            <p className="text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-2">Suggested Focus</p>
             <p className="text-body text-adu-periwinkle/90 font-medium">{focus}</p>
           </div>
 
-          <div className="col-span-2 pt-6 border-t border-white/15">
-            <p className="text-micro uppercase tracking-widest font-bold text-white/30 mb-2">Expected Impact</p>
-            <p className="text-caption text-white/60 leading-relaxed font-light">{impact}</p>
+          <div className="col-span-2 pt-6 border-t border-adu-border">
+            <p className="text-micro uppercase tracking-widest font-semibold text-adu-text/30 mb-2">Expected Impact</p>
+            <p className="text-caption text-adu-text-secondary leading-relaxed font-light">{impact}</p>
           </div>
 
         </div>
 
         <Link 
           href="/today"
-          className="block w-full text-center py-4 text-micro uppercase tracking-widest font-bold text-adu-background bg-white hover:bg-white/90 transition-colors"
+          className="block w-full text-center py-4 text-micro uppercase tracking-widest font-semibold text-adu-background bg-white hover:bg-adu-surface-hover transition-colors"
         >
           Enter AdoreU
         </Link>
