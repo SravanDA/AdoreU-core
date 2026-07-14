@@ -12,15 +12,29 @@ export interface LogContext {
 }
 
 import { getLoggerContext } from "./logger-context"
+import { headers } from "next/headers"
 
 class Logger {
   private log(level: LogLevel, message: string, context?: LogContext, error?: unknown) {
     const traceContext = getLoggerContext()
+    
+    // Fallback to Next.js headers if AsyncLocalStorage context isn't set (e.g. in Server Components)
+    let correlationId = traceContext?.requestId;
+    if (!correlationId) {
+      try {
+        const headersList = headers();
+        correlationId = headersList.get("x-correlation-id") || undefined;
+      } catch (e) {
+        // `headers()` throws if called outside of a request context (e.g. in background jobs)
+      }
+    }
+
     const entry = {
       timestamp: new Date().toISOString(),
       level,
       message,
-      ...(traceContext ? { requestId: traceContext.requestId, userId: traceContext.userId, workspaceId: traceContext.workspaceId } : {}),
+      requestId: correlationId,
+      ...(traceContext ? { userId: traceContext.userId, workspaceId: traceContext.workspaceId } : {}),
       ...context,
       ...(error instanceof Error ? { error: { message: error.message, stack: error.stack } } : error ? { error } : {}),
     }

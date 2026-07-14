@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { apiLimiter, authLimiter } from "./lib/rate-limit";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   // 1. Generate Correlation ID for tracing
   const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
   
@@ -48,10 +49,31 @@ export function middleware(request: NextRequest) {
   // Pass nonce to Server Components
   requestHeaders.set("x-nonce", nonce);
   
-  // 4. Return correlation ID to client as well for debugging
+  // 4. Rate Limiting
+  const ip = request.ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
+  const path = request.nextUrl.pathname;
+  
+  let rateLimitResult;
+  if (path.startsWith("/login") || path.startsWith("/signup") || path.startsWith("/api/auth")) {
+    rateLimitResult = await authLimiter.limit(ip);
+  } else if (path.startsWith("/api/")) {
+    rateLimitResult = await apiLimiter.limit(ip);
+  }
+
+  if (rateLimitResult && !rateLimitResult.success) {
+    return new NextResponse("Too Many Requests", {
+      status: 429,
+      headers: {
+        "Retry-After": rateLimitResult.reset.toString(),
+        "x-correlation-id": correlationId,
+      },
+    });
+  }
+
+  // 5. Return correlation ID to client as well for debugging
   response.headers.set("x-correlation-id", correlationId);
 
-  // Note: Authentication, Workspace Resolution, and Rate Limiting
+  // Note: Workspace Resolution and Feature Flags
   // will be implemented here in subsequent PR phases.
 
   return response;
