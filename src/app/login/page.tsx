@@ -19,9 +19,9 @@ export default function LoginPage() {
   const errorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (heroRef.current) gsap.to(heroRef.current, { scale: 1, opacity: 1, duration: 1.5, ease: "power2.out" })
-    if (logoRef.current) gsap.to(logoRef.current, { y: 0, opacity: 1, duration: 1, delay: 0.5, ease: "power2.out" })
-    if (formRef.current) gsap.to(formRef.current, { x: 0, opacity: 1, duration: 0.8, delay: 0.2, ease: "power2.out" })
+    if (heroRef.current) gsap.from(heroRef.current, { scale: 1.05, opacity: 0, duration: 1.5, ease: "power2.out" })
+    if (logoRef.current) gsap.from(logoRef.current, { y: 20, opacity: 0, duration: 1, delay: 0.5, ease: "power2.out" })
+    if (formRef.current) gsap.from(formRef.current, { x: 20, opacity: 0, duration: 0.8, delay: 0.2, ease: "power2.out" })
   }, [])
 
   useEffect(() => {
@@ -52,7 +52,6 @@ export default function LoginPage() {
         <div 
           ref={heroRef}
           className="absolute inset-0 z-0"
-          style={{ transform: "scale(1.05)", opacity: 0 }}
         >
           <Image 
             src="/login-hero.png" 
@@ -69,7 +68,6 @@ export default function LoginPage() {
         <div 
           ref={logoRef}
           className="relative z-10 flex flex-col items-center justify-center"
-          style={{ opacity: 0, transform: "translateY(20px)" }}
         >
           <Image 
             src="/logo-aU.png" 
@@ -87,7 +85,6 @@ export default function LoginPage() {
         <div 
           ref={formRef}
           className="w-full max-w-[440px]"
-          style={{ opacity: 0, transform: "translateX(20px)" }}
         >
           {/* Mobile Logo (hidden on desktop) */}
           <div className="lg:hidden mb-12 flex justify-center">
@@ -161,23 +158,17 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="relative w-full overflow-hidden group disabled:opacity-50 transition-opacity" > {/* Button Background & Hover Effects */}
-                <div className="absolute inset-0 bg-white transition-transform duration-300 group-hover:scale-[1.02]" />
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-x-[-100%] group-hover:translate-x-[100%]" />
-                
-                {/* Button Content */}
-                <div className="relative h-full flex items-center justify-center">
-                  <span className="text-caption uppercase tracking-widest font-semibold text-adu-text-inverse flex items-center gap-2">
-                    {loading ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
-                        Preparing Workspace...
-                      </>
-                    ) : (
-                      "Continue to Dashboard"
-                    )}
-                  </span>
-                </div>
+                size="lg"
+                className="w-full text-[11px] uppercase tracking-widest font-semibold"
+              >
+                {loading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                    Preparing Workspace...
+                  </>
+                ) : (
+                  "Continue to Dashboard"
+                )}
               </Button>
             </div>
           </form>

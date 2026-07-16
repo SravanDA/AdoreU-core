@@ -14,7 +14,7 @@ import { TransactionWorkspaceSheet } from "@/domains/revenue/components/transact
 import { Button } from "@/components/ui/button"
 import { ActionButton } from "@/components/ui/action-button"
 import { Input } from "@/components/ui/input"
-import { Plus, Edit2, Star, Mail, Phone, Calendar, Clock, ArrowRight, User as UserIcon, Tag, Store, CreditCard, FileText } from "lucide-react"
+import { Plus, Edit2, Star, Mail, Phone, Calendar, Clock, ArrowRight, User as UserIcon, Tag, Store, CreditCard, FileText, MessageCircle, MoreHorizontal, Beaker } from "lucide-react"
 import { HospitalityLoadingOverlay } from "@/components/ui/hospitality-loading"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -379,7 +379,6 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
         <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#8b7aef]/[0.03] rounded-full blur-[100px] -translate-y-1/2 pointer-events-none" />
         
         <Link href="/customers" className="relative z-10 text-micro font-semibold text-adu-text/30 uppercase tracking-widest hover:text-adu-text transition-colors mb-8 inline-flex items-center gap-2">
-          ← Back to Clients
         </Link>
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-start justify-between gap-8">
           <div className="flex flex-col md:flex-row md:items-start gap-8">
@@ -402,103 +401,116 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
               <div className="flex items-center gap-4">
                 <h1 className="text-h4 md:text-h3 font-light text-adu-text tracking-tight leading-none">{profile.fullName}</h1>
                 {profile.isVip && (
-                  <span className="text-micro font-semibold text-[#D4AF37] uppercase tracking-widest px-3 py-1 border border-adu-border/30 bg-[#D4AF37]/10 rounded-full shadow-[0_0_15px_rgba(212,175,55,0.2)]">VIP</span>
+                  <span className="text-micro font-semibold text-[#D4AF37] uppercase tracking-widest px-3 py-1 border border-[#D4AF37]/30 bg-[#D4AF37]/10 rounded-full shadow-[0_0_15px_rgba(212,175,55,0.15)] flex items-center gap-1.5">
+                    <Star className="w-3 h-3 fill-[#D4AF37]" /> VIP
+                  </span>
                 )}
               </div>
-              <div className="mt-4 text-caption text-adu-text-muted tracking-wider font-medium flex items-center gap-3">
+              
+              <div className="mt-4 text-caption text-adu-text-muted tracking-wider font-medium flex flex-wrap items-center gap-3">
                  <span>Client since {format(new Date(profile.createdAt), 'yyyy')}</span>
                  <span className="w-1 h-1 rounded-full bg-adu-surface0" />
                  <span>{totalVisitsCount} visits</span>
                  <span className="w-1 h-1 rounded-full bg-adu-surface0" />
                  <span className="flex items-center gap-1">LTV: <CurrencyDisplay amount={ltvNumber} /></span>
+                 {profile.lastVisitDate && (
+                  <>
+                    <span className="w-1 h-1 rounded-full bg-adu-surface0" />
+                    <span>Last Visit: {format(new Date(profile.lastVisitDate), "MMM d")}</span>
+                  </>
+                 )}
               </div>
+
+              {/* Contact Data & Badges Row */}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-5">
-                <p className="text-subheading font-light text-adu-text-secondary">{profile.phone}</p>
-                {profile.email && (
-                  <p className="text-subheading font-light text-adu-text-secondary">{profile.email}</p>
-                )}
-                <span className={`text-caption2 font-semibold uppercase tracking-widest ${health.color}`}>
+                <div className="flex items-center gap-4">
+                  {profile.phone && (
+                    <div className="group relative flex items-center gap-2">
+                       <p className="text-subheading font-light text-adu-text-secondary">{profile.phone}</p>
+                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                         <button onClick={() => window.open(`tel:${profile.phone.replace(/[^0-9+]/g, '')}`, '_self')} className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-adu-surface hover:text-adu-text text-adu-text-muted transition-colors"><Phone className="w-3 h-3" /></button>
+                         <button onClick={() => window.open(`https://wa.me/${profile.phone.replace(/[^0-9]/g, '')}`, '_blank')} className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[#25D366]/20 hover:text-[#25D366] text-adu-text-muted transition-colors"><MessageCircle className="w-3 h-3" /></button>
+                       </div>
+                    </div>
+                  )}
+                  {profile.email && (
+                    <>
+                      <span className="w-1 h-1 rounded-full bg-adu-border" />
+                      <p className="text-subheading font-light text-adu-text-secondary">{profile.email}</p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Badges / Preferences Row */}
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                <span className={`text-caption2 font-semibold uppercase tracking-widest px-2.5 py-1 rounded-md ${health.color.replace('text-', 'bg-/10 text-')} ${health.color}`}>
                   {health.label}
                 </span>
-                {profile.lastVisitDate && (
-                  <span className="text-caption2 font-semibold text-adu-text-muted tracking-wider">
-                    Last Visit: {format(new Date(profile.lastVisitDate), "MMM d")}
-                  </span>
-                )}
+                
                 {rollup?.outstandingBalance > 0 && (
-                  <span className="text-caption2 font-semibold text-adu-critical tracking-wider px-2 py-0.5 border border-adu-critical/20 bg-adu-critical/10 rounded-sm">
+                  <span className="text-caption2 font-semibold text-adu-critical tracking-wider px-2.5 py-1 border border-adu-critical/20 bg-adu-critical/10 rounded-md">
                     Balance Due: <CurrencyDisplay amount={rollup.outstandingBalance} />
                   </span>
                 )}
                 {rollup?.noShowCount > 0 && (
-                  <span className="text-caption2 font-semibold text-adu-warning tracking-wider px-2 py-0.5 border border-adu-warning/20 bg-adu-warning/10 rounded-sm">
+                  <span className="text-caption2 font-semibold text-adu-warning tracking-wider px-2.5 py-1 border border-adu-warning/20 bg-adu-warning/10 rounded-md">
                     {rollup.noShowCount} No-Shows
                   </span>
                 )}
                 {profile.preferredChannel && (
-                  <span className="text-caption2 font-medium text-adu-text-muted tracking-wider">
+                  <span className="text-caption2 font-medium text-adu-text-muted tracking-wider px-2.5 py-1 rounded-md bg-adu-surface/50">
                     Prefers {profile.preferredChannel}
                   </span>
                 )}
                 {preferredStaff !== "No Preference" && (
-                  <span className="text-caption2 font-medium text-adu-text-muted tracking-wider">
-                    Prefers Team Member: {preferredStaff}
+                  <span className="text-caption2 font-medium text-adu-text-muted tracking-wider px-2.5 py-1 rounded-md bg-adu-surface/50">
+                    Team: {preferredStaff}
                   </span>
                 )}
                 {preferredTime && (
-                  <span className="text-caption2 font-medium text-adu-text-muted tracking-wider">
-                    Prefers: {preferredTime}
+                  <span className="text-caption2 font-medium text-adu-text-muted tracking-wider px-2.5 py-1 rounded-md bg-adu-surface/50">
+                    Time: {preferredTime}
                   </span>
                 )}
-                <div className="flex gap-2">
-                  <Button 
-                    onClick={() => { window.open(`https://wa.me/${profile.phone.replace(/[^0-9]/g, '')}`, '_blank') }}
-                    className="h-7 px-3 rounded-[20px] border border-adu-border text-micro font-medium text-adu-text hover:bg-adu-surface-hover transition-colors"
-                  >
-                    WhatsApp
-                  </Button>
-                  <Button 
-                    onClick={() => { window.open(`tel:${profile.phone.replace(/[^0-9+]/g, '')}`, '_self') }}
-                    className="h-7 px-3 rounded-[20px] border border-adu-border text-micro font-medium text-adu-text hover:bg-adu-surface-hover transition-colors"
-                  >
-                    Call
-                  </Button>
-                </div>
               </div>
             </div>
           </div>
 
           {/* Action Buttons (Right side of header) */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0 mt-4 xl:mt-0">
             <Button
+              variant="outline"
               onClick={() => setFormulaSheetOpen(true)}
-              className="h-10 px-5 rounded-full border border-adu-border text-caption font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all backdrop-blur-sm"
+              className="h-9 px-4 rounded-full border border-adu-border text-caption font-medium text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface transition-all flex items-center gap-2"
             >
-              Formulas
+              <Beaker className="w-3.5 h-3.5" /> Formulas
             </Button>
             <Button
+              variant="outline"
               onClick={() => setConsultationSheetOpen(true)}
-              className="h-10 px-5 rounded-full border border-adu-border text-caption font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all backdrop-blur-sm"
+              className="h-9 px-4 rounded-full border border-adu-border text-caption font-medium text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface transition-all flex items-center gap-2"
             >
-              Consultation
+              <FileText className="w-3.5 h-3.5" /> Consultation
             </Button>
             <Button
+              variant="outline"
               onClick={() => setEditOpen(true)}
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all backdrop-blur-sm"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-adu-border text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface transition-all"
+              aria-label="Edit Profile"
             >
-              <Edit2 className="w-4 h-4" />
+              <MoreHorizontal className="w-4 h-4" />
             </Button>
+            <div className="w-px h-6 bg-adu-border mx-1 hidden sm:block" />
             <Button
               onClick={() => setBookSheetOpen(true)}
-              className="h-10 px-6 rounded-full text-caption font-semibold text-adu-text-inverse bg-white hover:bg-gray-100 shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-all flex items-center gap-2"
+              className="h-9 px-6 rounded-full text-caption font-semibold text-adu-text-inverse bg-adu-text hover:bg-adu-text/90 transition-all flex items-center gap-2 shadow-sm"
             >
-              <Calendar className="w-4 h-4" /> Book
+              <Calendar className="w-3.5 h-3.5" /> Book Appt
             </Button>
           </div>
         </div>
-
       </div>
-
       <div className="px-8 md:px-12 py-12 max-w-[1200px] mx-auto">
       
       {/* THE USUAL */}

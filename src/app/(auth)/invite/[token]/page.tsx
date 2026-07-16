@@ -62,10 +62,10 @@ export default async function InviteLandingPage({ params }: { params: { token: s
 
         {session ? (
           <form action={handleAccept} className="w-full">
-            <Button type="submit" className="w-full hover:bg-adu-surface-hover text-body1 font-semibold"> Accept Invitation </Button> <p className="text-caption text-adu-text-muted mt-4"> Signed in as {session.user.email} </p> </form> ) : ( <div className="w-full space-y-4"> <Button render={<a href={`/login?returnTo=/invite/${token}`} />} className="w-full rounded-full bg-white text-adu-text-inverse hover:bg-adu-surface-hover h-14 text-body1 font-semibold">
+            <Button type="submit" className="w-full hover:bg-adu-surface-hover text-body1 font-semibold"> Accept Invitation </Button> <p className="text-caption text-adu-text-muted mt-4"> Signed in as {session.user.email} </p> </form> ) : ( <div className="w-full space-y-4"> <Button render={<a href={`/login?returnTo=/invite/${token}`} />} size="lg" className="w-full text-body1 font-semibold h-14">
               Sign In to Accept
             </Button>
-            <Button variant="outline" render={<a href={`/signup?returnTo=/invite/${token}&email=${encodeURIComponent(invitation.email)}`} />} className="w-full rounded-full h-14 text-body1 font-semibold border-adu-border text-adu-text hover:bg-adu-surface-hover">
+            <Button variant="outline" size="lg" render={<a href={`/signup?returnTo=/invite/${token}&email=${encodeURIComponent(invitation.email)}`} />} className="w-full h-14 text-body1 font-semibold border-adu-border text-adu-text hover:bg-adu-surface-hover">
               Create Account
             </Button>
           </div>

@@ -76,7 +76,7 @@ export function CatalogCreateWizard({
           </div>
           <div className="flex items-center gap-4">
             {saveDraft && (
-              <Button variant="ghost" size="sm" onClick={saveDraft} className="/60 hover:"> <Save className="w-4 h-4 mr-2" />
+              <Button variant="ghost" size="sm" onClick={saveDraft} className="/60 hover:"> <Save className="w-4 h-4" />
                 Save Draft
               </Button>
             )}
@@ -162,7 +162,7 @@ export function CatalogCreateWizard({
                 variant="ghost"
                 onClick={handleBack}
                 disabled={currentStepIndex === 0 || isSubmitting}
-                className="/80 hover:" > <ChevronLeft className="w-4 h-4 mr-2" />
+                className="/80 hover:" > <ChevronLeft className="w-4 h-4" />
                 Back
               </Button>
               
@@ -171,7 +171,7 @@ export function CatalogCreateWizard({
                   variant="default"
                   onClick={onComplete}
                   disabled={!currentStep.isValid || isSubmitting}
-                  className="bg-adu-zoom hover:bg-adu-zoom/90" > Complete Creation </Button> ) : ( <Button variant="default" onClick={handleNext} disabled={!currentStep.isValid} className="hover:bg-adu-surface-hover" > Continue <ChevronRight className="w-4 h-4 ml-2" />
+                  className="bg-adu-zoom hover:bg-adu-zoom/90" > Complete Creation </Button> ) : ( <Button variant="default" onClick={handleNext} disabled={!currentStep.isValid} className="hover:bg-adu-surface-hover" > Continue <ChevronRight className="w-4 h-4" />
                 </Button>
               )}
             </div>

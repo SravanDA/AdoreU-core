@@ -12,6 +12,7 @@ import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { Search, AlertTriangle, Package, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { motion } from "framer-motion"
 import { CreateProductSheet } from "./create-product-sheet"
 import { ConversationalEmptyState } from "@/components/ui/conversational-empty-state"
 
@@ -187,21 +188,31 @@ export function InventoryManagement() {
         )}
 
         {/* Tabs */}
-        <div className="flex items-center gap-1 mb-4">
-          {TABS.map(tab => (
-            <Button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "px-4 py-2 rounded-[20px] text-sm transition-all",
-                activeTab === tab.id
-                  ? "bg-adu-surface-hover text-adu-text font-medium"
-                  : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover"
-              )}
-            >
-              {tab.label}
-            </Button>
-          ))}
+        <div className="flex bg-adu-surface p-1 rounded-full w-fit mb-4 relative">
+          {TABS.map(tab => {
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "relative px-4 py-2 text-sm font-medium rounded-full transition-colors",
+                  isActive
+                    ? "text-adu-text-inverse"
+                    : "text-adu-text-secondary hover:text-adu-text"
+                )}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="inventory-active-tab"
+                    className="absolute inset-0 bg-white shadow-sm rounded-full"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            )
+          })}
         </div>
 
         {/* Search */}

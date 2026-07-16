@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { motion } from "framer-motion"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import { 
   Building2, CalendarDays, Tag, Smile, CreditCard, Users, FileText, Smartphone 
@@ -82,18 +83,28 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
           <p className="text-adu-text-secondary text-[15px]">Manage settings for AdoreU.</p>
         </div>
 
-        <div className="flex bg-adu-surface p-1 rounded-full w-fit mb-10">
-          {["Settings", "Online presence", "Marketing", "Other"].map(tab => (
-            <button 
-              key={tab}
-              onClick={() => setActiveTab(tab.toLowerCase())}
-              className={`px-6 py-2 text-sm font-medium rounded-full transition-colors ${
-                activeTab === tab.toLowerCase() ? "bg-white text-adu-text-inverse shadow-sm" : "text-adu-text-secondary hover:text-adu-text"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+        <div className="flex bg-adu-surface p-1 rounded-full w-fit mb-10 relative">
+          {["Settings", "Online presence", "Marketing", "Other"].map(tab => {
+            const isActive = activeTab === tab.toLowerCase()
+            return (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab.toLowerCase())}
+                className={`relative px-6 py-2 text-sm font-medium rounded-full transition-colors ${
+                  isActive ? "text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"
+                }`}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="settings-active-tab"
+                    className="absolute inset-0 bg-white shadow-sm rounded-full"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <span className="relative z-10">{tab}</span>
+              </button>
+            )
+          })}
         </div>
 
         {activeTab === "settings" && (

@@ -10,6 +10,7 @@ import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { useState, useEffect, useRef } from "react"
 import { gsap } from "gsap"
+import { motion } from "framer-motion"
 import {
   Home,
   Calendar,
@@ -77,13 +78,6 @@ const NAV_SECTIONS: NavSection[] = [
         showFor: ["owner_experience", "manager_experience", "reception_experience", "professional_experience"],
       },
       {
-        id: "intelligence",
-        label: "Business Intelligence",
-        href: "/intelligence",
-        icon: BrainCircuit,
-        showFor: ["owner_experience", "manager_experience"],
-      },
-      {
         id: "calendar",
         label: "Calendar",
         href: "/calendar",
@@ -109,15 +103,13 @@ const NAV_SECTIONS: NavSection[] = [
         icon: Tag,
         showFor: ["owner_experience", "manager_experience", "reception_experience"],
         subItems: [
-          { id: "new-sale", label: "New Sale", href: "/sales?tab=new-sale", section: "Primary Actions" },
-          { id: "appointment-checkout", label: "Appointment Checkout", href: "/sales?tab=appointment-checkout", section: "Primary Actions" },
-          { id: "collect-payment", label: "Collect Payment", href: "/sales?tab=collect-payment", section: "Primary Actions" },
-          { id: "refund", label: "Refund", href: "/sales?tab=refund", section: "Primary Actions" },
-          { id: "recent-transactions", label: "Recent Transactions", href: "/sales?tab=recent-transactions", section: "Secondary Sections" },
-          { id: "pending-payments", label: "Pending Payments", href: "/sales?tab=pending-payments", section: "Secondary Sections" },
-          { id: "draft-bills", label: "Draft Bills", href: "/sales?tab=draft-bills", section: "Secondary Sections" },
-          { id: "receipts", label: "Receipts", href: "/sales?tab=receipts", section: "Secondary Sections" },
-          { id: "transaction-search", label: "Transaction Search", href: "/sales?tab=transaction-search", section: "Secondary Sections" },
+          { id: "recent-transactions", label: "Recent Transactions", href: "/sales?tab=recent-transactions", section: "Sales" },
+          { id: "appointment-checkout", label: "Ready to Pay", href: "/sales?tab=appointment-checkout", section: "Sales" },
+          { id: "collect-payment", label: "Outstanding", href: "/sales?tab=collect-payment", section: "Sales" },
+          { id: "new-sale", label: "Retail Sale", href: "/sales?tab=new-sale", section: "Actions" },
+          { id: "refund", label: "Refund", href: "/sales?tab=refund", section: "Actions" },
+          { id: "draft-bills", label: "Draft Bills", href: "/sales?tab=draft-bills", section: "Records" },
+          { id: "receipts", label: "Receipts", href: "/sales?tab=receipts", section: "Records" },
         ],
       }
     ]
@@ -172,6 +164,13 @@ const NAV_SECTIONS: NavSection[] = [
           { id: "automations", label: "Automations", href: "/growth?tab=automations", section: "Marketing" },
           { id: "broadcasts", label: "Broadcasts", href: "/growth?tab=broadcasts", section: "Marketing" },
         ],
+      },
+      {
+        id: "intelligence",
+        label: "Intelligence",
+        href: "/intelligence",
+        icon: BrainCircuit,
+        showFor: ["owner_experience", "manager_experience"],
       }
     ]
   },
@@ -269,7 +268,7 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
   return (
     <TooltipProvider>
       <aside
-        className="flex flex-col h-full w-[72px] shrink-0 border-r border-adu-border bg-adu-background z-50 relative"
+        className="flex flex-col h-full w-[80px] shrink-0 border-r border-adu-border bg-adu-background z-50 relative"
         role="navigation"
         aria-label="Main navigation"
       >
@@ -286,18 +285,26 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                   const Icon = item.icon
 
                   const innerContent = (
-                    <Icon
-                      className={cn(
-                        "w-[24px] h-[24px] transition-colors relative z-10",
-                        active ? "text-adu-text" : "text-adu-text-secondary group-hover/icon:text-adu-text"
+                    <div className="flex flex-col items-center justify-center h-full w-full relative">
+                      {active && (
+                        <motion.div
+                          layoutId="sidebar-active-tab"
+                          className="absolute inset-0 bg-white/[0.10] rounded-[16px]"
+                          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                        />
                       )}
-                      strokeWidth={active ? 2.5 : 1.75}
-                    />
+                      <Icon
+                        className={cn(
+                          "w-6 h-6 transition-colors relative z-10",
+                          active ? "text-adu-text" : "text-adu-text-secondary group-hover/icon:text-adu-text"
+                        )}
+                      />
+                    </div>
                   )
 
                   const linkClass = cn(
                     "relative flex items-center justify-center w-12 h-12 rounded-[16px] transition-all duration-200 group/icon outline-none bg-transparent",
-                    active ? "bg-white/[0.10]" : "hover:bg-adu-surface-hover"
+                    !active && "hover:bg-adu-surface-hover"
                   )
 
                   return (

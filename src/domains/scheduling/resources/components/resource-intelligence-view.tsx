@@ -8,6 +8,7 @@ import { ResourceCreateModal } from "./resource-create-modal"
 import { ResourceBottleneckBanner } from "./resource-bottleneck-banner"
 import { ResourceOpportunityCard } from "./resource-opportunity-card"
 import { Button } from "@/components/ui/button"
+import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 
 interface ResourceIntelligenceViewProps {
@@ -41,20 +42,30 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
             </div>
             
             <div className="flex flex-col sm:flex-row items-start md:items-center gap-4">
-              <div className="flex bg-adu-surface p-1 rounded-full">
-                {(["overview", "heatmap"] as const).map((t) => (
-                  <Button
-                    key={t}
-                    onClick={() => setActiveTab(t)}
-                    className={`px-6 py-2 text-micro uppercase tracking-widest font-semibold rounded-full transition-colors ${
-                      activeTab === t 
-                        ? "bg-white text-adu-text-inverse shadow-sm" 
-                        : "text-adu-text-secondary hover:text-adu-text"
-                    }`}
-                  >
-                    {t}
-                  </Button>
-                ))}
+              <div className="flex bg-adu-surface p-1 rounded-full relative">
+                {(["overview", "heatmap"] as const).map((t) => {
+                  const isActive = activeTab === t;
+                  return (
+                    <button
+                      key={t}
+                      onClick={() => setActiveTab(t)}
+                      className={`relative px-6 py-2 text-micro uppercase tracking-widest font-semibold rounded-full transition-colors ${
+                        isActive 
+                          ? "text-adu-text-inverse" 
+                          : "text-adu-text-secondary hover:text-adu-text"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.div
+                          layoutId="resource-intel-tab"
+                          className="absolute inset-0 bg-white shadow-sm rounded-full"
+                          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                        />
+                      )}
+                      <span className="relative z-10">{t}</span>
+                    </button>
+                  )
+                })}
               </div>
 
               <Button

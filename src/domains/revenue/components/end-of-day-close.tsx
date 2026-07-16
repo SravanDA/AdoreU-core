@@ -256,7 +256,7 @@ export function EndOfDayClose() {
             variant="ghost" 
             onClick={handleBack}
             disabled={step === 1}
-            className="/50 hover:" > Back </Button> {step < 4 ? ( <Button onClick={handleNext} className="hover:bg-gray-200"> Continue </Button> ) : ( <Button onClick={handleCloseDay} disabled={submitting} className="bg-indigo-500 hover:bg-indigo-600"> {submitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            className="/50 hover:" > Back </Button> {step < 4 ? ( <Button onClick={handleNext} className="hover:bg-gray-200"> Continue </Button> ) : ( <Button onClick={handleCloseDay} disabled={submitting} className="bg-indigo-500 hover:bg-indigo-600"> {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Confirm & Close Day
             </Button>
           )}

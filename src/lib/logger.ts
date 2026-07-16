@@ -22,7 +22,7 @@ class Logger {
     let correlationId = traceContext?.requestId;
     if (!correlationId) {
       try {
-        const headersList = headers();
+        const headersList = headers() as any;
         correlationId = headersList.get("x-correlation-id") || undefined;
       } catch (e) {
         // `headers()` throws if called outside of a request context (e.g. in background jobs)

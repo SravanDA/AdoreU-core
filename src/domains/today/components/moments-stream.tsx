@@ -17,7 +17,7 @@ function StatusBadge({ status }: { status: string }) {
     confirmed: "bg-[#006AFE]/20 text-[#5B9BFF]",
     completed: "bg-[#4ADE80]/15 text-[#4ADE80]",
     cancelled: "bg-[#F87171]/15 text-[#F87171]",
-    vip: "bg-[#E8FF37]/15 text-[#E8FF37]",
+    vip: "bg-[#8EACF4]/15 text-[#8EACF4]",
     birthday: "bg-[#A855F7]/15 text-[#A855F7]",
     first_timer: "bg-[#3B82F6]/15 text-[#3B82F6]",
     action: "bg-[#FBBF24]/15 text-[#FBBF24]",

@@ -10,6 +10,28 @@ import { getTodayOverviewAction, dismissSignalAction, actionOpportunityAction } 
 import type { IntelligenceOverview, Opportunity, Signal } from "@/domains/intelligence/types/intelligence.types"
 import { Loader2, ArrowRight } from "lucide-react"
 import { ActionButton } from "@/components/ui/action-button"
+import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+
+const chartConfig = {
+  bookings: {
+    label: "Bookings",
+    color: "#8EACF4",
+  }
+}
+
+const mockChartData = [
+  { time: "9am", bookings: 4 },
+  { time: "10am", bookings: 12 },
+  { time: "11am", bookings: 24 },
+  { time: "12pm", bookings: 36 },
+  { time: "1pm", bookings: 28 },
+  { time: "2pm", bookings: 54 },
+  { time: "3pm", bookings: 88 },
+  { time: "4pm", bookings: 110 },
+  { time: "5pm", bookings: 135 },
+  { time: "6pm", bookings: 154 }
+]
 
 export function TodayView({ initialData }: { initialData: IntelligenceOverview }) {
   const [data, setData] = useState<IntelligenceOverview>(initialData)
@@ -94,7 +116,7 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
         <section className="mt-auto pt-24 flex flex-col w-full relative z-10">
            <div className="flex justify-between items-end mb-6">
              <div className="flex flex-col gap-1">
-                <span className="bg-[#eab308] text-adu-text-inverse text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 w-max mb-2">
+                <span className="bg-[#8EACF4] text-adu-text-inverse text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 w-max mb-2">
                   Today
                 </span>
                 <p className="text-4xl md:text-4xl font-light tracking-tight text-adu-text">
@@ -104,42 +126,42 @@ export function TodayView({ initialData }: { initialData: IntelligenceOverview }
              <p className="text-[11px] uppercase tracking-widest text-adu-text-muted font-semibold mb-2">Bookings</p>
            </div>
            
-           <div className="relative w-full h-[180px] border border-adu-border bg-adu-surface">
-             {/* Yellow Area Chart Background effect */}
-             <div className="absolute inset-0 bg-[#eab308]/5 blur-2xl pointer-events-none" />
-             
-             <svg viewBox="0 0 400 180" preserveAspectRatio="none" className="w-full h-full absolute inset-0 overflow-visible">
-                <defs>
-                  <filter id="neon-glow-yellow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur1" />
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur2" />
-                    <feMerge>
-                      <feMergeNode in="blur1" />
-                      <feMergeNode in="blur2" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                  <linearGradient id="neon-fill-yellow" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#eab308" stopOpacity="0.4" />
-                    <stop offset="100%" stopColor="#eab308" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-                
-                {/* Subtle Grid */}
-                <path d="M 0 45 L 400 45 M 0 90 L 400 90 M 0 135 L 400 135" stroke="rgba(255,255,255,0.03)" strokeWidth="1" />
-                <path d="M 100 0 L 100 180 M 200 0 L 200 180 M 300 0 L 300 180" stroke="rgba(255,255,255,0.03)" strokeWidth="1" />
-                
-                {/* Area Fill */}
-                <path d="M 0 150 C 40 150, 60 120, 100 130 C 140 140, 180 60, 220 80 C 260 100, 320 50, 360 60 C 380 65, 390 20, 400 30 L 400 180 L 0 180 Z" fill="url(#neon-fill-yellow)" />
-                
-                {/* Neon Line */}
-                <path d="M 0 150 C 40 150, 60 120, 100 130 C 140 140, 180 60, 220 80 C 260 100, 320 50, 360 60 C 380 65, 390 20, 400 30" fill="none" stroke="#eab308" strokeWidth="3" filter="url(#neon-glow-yellow)" strokeLinejoin="round" strokeLinecap="round" />
-                
-                {/* Dots */}
-                <circle cx="0" cy="150" r="4" fill="#eab308" filter="url(#neon-glow-yellow)" />
-                <circle cx="400" cy="30" r="4" fill="#eab308" filter="url(#neon-glow-yellow)" />
-             </svg>
-           </div>
+           <div className="relative w-full h-[220px] border border-adu-border bg-adu-surface pt-6 pb-2 pr-4 pl-0">
+              <ChartContainer config={chartConfig} className="w-full h-full">
+                <AreaChart
+                  data={mockChartData}
+                  margin={{ left: 0, right: 0, top: 10, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="neon-fill-yellow" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#8EACF4" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="#8EACF4" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.03)" strokeDasharray="3 3" />
+                  <ChartTooltip
+                    cursor={{ stroke: "rgba(255,255,255,0.1)" }}
+                    content={<ChartTooltipContent indicator="line" className="bg-[#1c1c1c] border-adu-border/50 text-white shadow-xl" />}
+                  />
+                  <XAxis 
+                    dataKey="time" 
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+                    dy={10}
+                    tickMargin={5}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="bookings"
+                    stroke="#8EACF4"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#neon-fill-yellow)"
+                  />
+                </AreaChart>
+              </ChartContainer>
+            </div>
         </section>
       </div>
 

@@ -161,7 +161,7 @@ export function ResourceCreateModal({
             />
           </div>
 
-          <Button type="submit" className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors shadow-none mt-4" disabled={loading}> {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          <Button type="submit" className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors shadow-none mt-4" disabled={loading}> {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             Create Resource
           </Button>
         </form>

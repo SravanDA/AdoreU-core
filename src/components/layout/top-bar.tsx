@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Search, BarChart3, Bell, MessageSquare, ChevronRight, Settings, Plus, Calendar, Clock, ShoppingBag } from "lucide-react"
+import { Search, BarChart3, Bell, MessageSquare, ChevronRight, Settings, Plus, Calendar, Clock, ShoppingBag, UserPlus } from "lucide-react"
 import { InboxDrawer } from "@/components/layout/inbox-drawer"
 import {
   DropdownMenu,
@@ -21,6 +21,7 @@ interface TopBarProps {
   onNewAppointment?: () => void
   onBlockTime?: () => void
   onQuickSale?: () => void
+  onWalkIn?: () => void
   onInsightsOpen?: () => void
   onNotificationsOpen?: () => void
   onSearchOpen?: () => void
@@ -30,6 +31,7 @@ export function TopBar({
   onNewAppointment,
   onBlockTime,
   onQuickSale,
+  onWalkIn,
   onInsightsOpen,
   onNotificationsOpen,
   onSearchOpen,
@@ -46,7 +48,7 @@ export function TopBar({
   return (
     <header className="flex items-center h-[60px] shrink-0 border-b border-adu-border bg-adu-background">
       {/* Left: Logo */}
-      <div className="w-[72px] h-full flex items-center justify-center border-r border-adu-border shrink-0">
+      <div className="w-[80px] h-full flex items-center justify-center border-r border-adu-border shrink-0">
         <Link href="/today" className="flex items-center justify-center h-full group">
           <span className="text-base font-semibold tracking-tight text-adu-text opacity-90 group-hover:opacity-100 transition-opacity">
             AdoreU
@@ -70,16 +72,20 @@ export function TopBar({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 bg-adu-background border-adu-border text-adu-text">
             <DropdownMenuItem onClick={onNewAppointment} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
-              <Calendar className="mr-2 h-4 w-4" />
+              <Calendar className="h-4 w-4" />
               <span>Appointment</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onBlockTime} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
-              <Clock className="mr-2 h-4 w-4" />
+              <Clock className="h-4 w-4" />
               <span>Block time</span>
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={onWalkIn} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
+              <UserPlus className="h-4 w-4" />
+              <span>Walk-in</span>
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={onQuickSale} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
-              <ShoppingBag className="mr-2 h-4 w-4" />
-              <span>Quick sale</span>
+              <ShoppingBag className="h-4 w-4" />
+              <span>Retail Sale</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

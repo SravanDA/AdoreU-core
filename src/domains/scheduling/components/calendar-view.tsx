@@ -5,7 +5,7 @@
 // Click-to-create popup. Detail drawer. Clean header.
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
-import { Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, CheckCircle2, Clock, Check, CalendarDays, Plus, User, FileText, Inbox, AlertTriangle, Zap, Settings, RefreshCw, SlidersHorizontal, ChevronDown, Bell } from "lucide-react"
+import { Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, CheckCircle2, Clock, Check, CalendarDays, Plus, User, FileText, Inbox, AlertTriangle, Zap, Settings, RefreshCw, SlidersHorizontal, ChevronDown, Bell, UserPlus, ShoppingBag } from "lucide-react"
 import { format, addDays, subDays, startOfDay } from "date-fns"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
@@ -640,8 +640,8 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
           <DropdownMenu>
             <DropdownMenuTrigger render={
-              <Button className="w-10 flex items-center justify-center hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text transition-colors outline-none cursor-pointer"> 
-                <SlidersHorizontal className="w-[18px] h-[18px]" strokeWidth={1.5} />
+              <Button variant="secondary" className="w-10 flex items-center justify-center outline-none cursor-pointer"> 
+                <SlidersHorizontal className="w-[18px] h-[18px]" />
               </Button>
             } />
             <DropdownMenuContent align="start" className="w-56 bg-adu-background border border-adu-border rounded-[20px] p-1.5 shadow-2xl">
@@ -664,7 +664,8 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger render={
-              <Button className="w-10 flex items-center justify-center hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text transition-colors outline-none cursor-pointer"> <Settings className="w-[18px] h-[18px]" strokeWidth={1.5} />
+              <Button variant="secondary" className="w-10 flex items-center justify-center outline-none cursor-pointer"> 
+                <Settings className="w-[18px] h-[18px]" />
               </Button>
             } />
             <DropdownMenuContent align="end" className="w-48 bg-adu-background border border-adu-border rounded-[20px] p-1.5 shadow-2xl">
@@ -763,15 +764,29 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                 className="relative flex cursor-pointer select-none items-center rounded-[16px] px-3 py-2 text-sm outline-none transition-colors focus:bg-adu-surface-hover focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-adu-surface-hover"
                 onClick={() => setBookingOpen(true)}
               >
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 <span>Appointment</span>
               </div>
               <div 
                 className="relative flex cursor-pointer select-none items-center rounded-[16px] px-3 py-2 text-sm outline-none transition-colors focus:bg-adu-surface-hover focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-adu-surface-hover"
                 onClick={() => setBlockTimeOpen(true)}
               >
-                <AlertTriangle className="mr-2 h-4 w-4 text-orange-400" />
+                <AlertTriangle className="h-4 w-4 text-orange-400" />
                 <span>Block Time</span>
+              </div>
+              <div 
+                className="relative flex cursor-pointer select-none items-center rounded-[16px] px-3 py-2 text-sm outline-none transition-colors focus:bg-adu-surface-hover focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-adu-surface-hover"
+                onClick={() => window.dispatchEvent(new Event("open-walk-in"))}
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Walk-in</span>
+              </div>
+              <div 
+                className="relative flex cursor-pointer select-none items-center rounded-[16px] px-3 py-2 text-sm outline-none transition-colors focus:bg-adu-surface-hover focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-adu-surface-hover"
+                onClick={() => window.dispatchEvent(new Event("open-quick-sale"))}
+              >
+                <ShoppingBag className="h-4 w-4" />
+                <span>Retail Sale</span>
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -1092,7 +1107,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
       {/* ─── Click-to-create popup ──────────────────────── */}
       {createPopup && (
         <div
-          className="fixed z-50 bg-adu-surface border border-adu-border rounded-[20px] shadow-2xl py-1 w-44 animate-in fade-in zoom-in-95 duration-100"
+          className="fixed z-50 bg-adu-surface border border-adu-border rounded-[20px] py-1 w-44 animate-in zoom-in-95 duration-100"
           style={{ left: createPopup.x, top: createPopup.y }}
           onClick={(e) => e.stopPropagation()}
         >

@@ -35,23 +35,23 @@ export function BulkActionBar({
             <span className="text-adu-text text-sm font-medium">Selected</span>
             <Button
               onClick={onClearSelection}
-              className="/40 transition-colors ml-2" > <X className="w-4 h-4" />
+              className="/40 transition-colors" > <X className="w-4 h-4" />
             </Button>
           </div>
           
           <div className="flex items-center gap-2 pl-4">
             {onDuplicate && (
-              <Button variant="ghost" size="sm" onClick={onDuplicate} className="hover:bg-adu-surface-hover"> <Copy className="w-4 h-4 mr-2" />
+              <Button variant="ghost" size="sm" onClick={onDuplicate} className="hover:bg-adu-surface-hover"> <Copy className="w-4 h-4" />
                 Duplicate
               </Button>
             )}
             {onArchive && (
-              <Button variant="ghost" size="sm" onClick={onArchive} className="hover:bg-adu-surface-hover"> <Archive className="w-4 h-4 mr-2" />
+              <Button variant="ghost" size="sm" onClick={onArchive} className="hover:bg-adu-surface-hover"> <Archive className="w-4 h-4" />
                 Archive
               </Button>
             )}
             {onDelete && (
-              <Button variant="ghost" size="sm" onClick={onDelete} className="text-red-400 hover:text-red-300 hover:bg-red-400/10"> <Trash2 className="w-4 h-4 mr-2" />
+              <Button variant="ghost" size="sm" onClick={onDelete} className="text-red-400 hover:text-red-300 hover:bg-red-400/10"> <Trash2 className="w-4 h-4" />
                 Delete
               </Button>
             )}

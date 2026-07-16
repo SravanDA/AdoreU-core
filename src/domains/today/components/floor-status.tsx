@@ -21,7 +21,7 @@ function StatusDot({ color }: { color: string }) {
 
 function FlagBadge({ flag }: { flag: string }) {
   const styles: Record<string, string> = {
-    vip: "bg-[#E8FF37]/15 text-[#E8FF37]",
+    vip: "bg-[#8EACF4]/15 text-[#8EACF4]",
     birthday: "bg-purple-500/15 text-purple-400",
     first_timer: "bg-blue-500/15 text-blue-400",
   }

@@ -190,7 +190,7 @@ export function CreateProductSheet({ open, onOpenChange, onSuccess }: CreateProd
           <Button variant="outline" onClick={() => onOpenChange(false)} className="border-adu-border text-adu-text hover:bg-adu-surface-hover">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving || !name.trim() || !price || isNaN(Number(price))} className="hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"> {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          <Button onClick={handleSave} disabled={saving || !name.trim() || !price || isNaN(Number(price))} className="hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"> {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {saving ? "Saving..." : "Save Product"}
           </Button>
         </div>

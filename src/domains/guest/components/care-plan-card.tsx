@@ -24,9 +24,15 @@ interface CarePlanCardProps {
 export function CarePlanCard({ plan }: CarePlanCardProps) {
   if (!plan || plan.items.length === 0) {
     return (
-      <div className="border border-adu-border p-8 bg-adu-surface">
-        <p className="text-body font-light text-adu-text-muted italic">No active care plan.</p>
-        <Button className="mt-4 bg-adu-surface0 hover:bg-adu-surface-hover text-micro uppercase tracking-wider font-semibold transition-colors"> Create Care plan </Button> 
+      <div className="border border-dashed border-adu-border p-10 bg-adu-surface/30 rounded-[24px] flex flex-col items-center justify-center text-center transition-colors hover:bg-adu-surface/50">
+        <div className="w-12 h-12 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 text-adu-text/20 shadow-sm">
+          <CheckCircle2 className="w-5 h-5" />
+        </div>
+        <p className="text-body font-medium text-adu-text-muted tracking-tight">No active care plan</p>
+        <p className="text-caption2 text-adu-text/40 mt-1 mb-6 max-w-[200px] leading-relaxed">Create a structured journey for this guest's goals.</p>
+        <Button className="h-9 px-6 rounded-full bg-adu-surface hover:bg-adu-surface-hover text-micro uppercase tracking-wider font-semibold text-adu-text transition-all border border-adu-border/60"> 
+          Create Plan 
+        </Button> 
       </div> 
     ); 
   } 

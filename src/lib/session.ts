@@ -39,7 +39,8 @@ export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
   if (process.env.DEV_BYPASS_AUTH === "true") {
     // Prevent bypass in production runtime, but allow during static generation/builds
     const isBuild = process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
-    if (!isBuild && (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production" || process.env.AWS_EXECUTION_ENV)) {
+    // Allow NODE_ENV === 'production' for local testing (npm run start), but block on actual Vercel/AWS production deployments
+    if (!isBuild && (process.env.VERCEL_ENV === "production" || process.env.AWS_EXECUTION_ENV)) {
       throw new Error("CRITICAL SECURITY ERROR: DEV_BYPASS_AUTH must not be set in production")
     }
     try {

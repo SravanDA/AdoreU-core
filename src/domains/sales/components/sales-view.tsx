@@ -1,20 +1,25 @@
 "use client"
 
 import { useSearchParams } from "next/navigation"
+import { useEffect } from "react"
 import { EmptyState } from "@/components/ui/empty-state"
 import { SalesAppointmentsView } from "./sales-appointments-view"
 import { SalesListView } from "@/domains/revenue/components/sales-list-view"
+import { SalesRefundView } from "./sales-refund-view"
 
+// F4: Consolidated tabs — each one is clearly a different thing.
+// "Ready to Pay" = completed appointments awaiting payment (a list, not an action)
+// "Outstanding" = invoices with pending balance (a list, not an action)
+// "Retail Sale" = opens POS for product/walk-in sales (an action)
+// The checkout path for appointments is: Calendar → click appointment → "Checkout & Pay"
 const TABS = [
-  { id: "new-sale", label: "New Sale" },
-  { id: "appointment-checkout", label: "Appointment Checkout" },
-  { id: "collect-payment", label: "Collect Payment" },
-  { id: "refund", label: "Refund" },
   { id: "recent-transactions", label: "Recent Transactions" },
-  { id: "pending-payments", label: "Pending Payments" },
+  { id: "appointment-checkout", label: "Ready to Pay" },
+  { id: "collect-payment", label: "Outstanding" },
+  { id: "new-sale", label: "Retail Sale" },
+  { id: "refund", label: "Refund" },
   { id: "draft-bills", label: "Draft Bills" },
   { id: "receipts", label: "Receipts" },
-  { id: "transaction-search", label: "Transaction Search" },
 ] as const
 
 type Tab = typeof TABS[number]["id"]
@@ -30,12 +35,17 @@ function StubView({ title, description }: { title: string, description: string }
   )
 }
 
-function NewSaleView() {
+function RetailSaleView() {
+  useEffect(() => {
+    // F1: immediately open the global quick-sale workspace
+    window.dispatchEvent(new Event("open-quick-sale"))
+  }, [])
+
   return (
     <div className="py-20 px-8 max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[500px]">
       <EmptyState
-        heading="New Sale"
-        body="Use the + button in the top navigation bar to launch the Point of Sale and process walk-ins, retail sales, or memberships."
+        heading="Retail Sale"
+        body="The sale workspace should have opened. If not, use the + button in the top bar."
       />
     </div>
   )
@@ -49,21 +59,14 @@ export function SalesView() {
 
   return (
     <div className="w-full h-full flex flex-col bg-adu-background">
-      {/* Tab Content */}
       <div key={activeTab} className="animate-in fade-in slide-in-from-bottom-2 duration-500 flex-1 overflow-y-auto min-h-0">
-        
-        {/* Primary Actions */}
-        {activeTab === "new-sale" && <NewSaleView />}
+        {activeTab === "recent-transactions" && <SalesListView />}
         {activeTab === "appointment-checkout" && <SalesAppointmentsView />}
         {activeTab === "collect-payment" && <SalesListView initialFilters={{ status: "pending" }} />}
-        {activeTab === "refund" && <StubView title="Refund" description="Search for an invoice to process a full or partial refund." />}
-        
-        {/* Secondary Sections */}
-        {activeTab === "recent-transactions" && <SalesListView />}
-        {activeTab === "pending-payments" && <SalesListView initialFilters={{ status: "pending" }} />}
+        {activeTab === "new-sale" && <RetailSaleView />}
+        {activeTab === "refund" && <SalesRefundView />}
         {activeTab === "draft-bills" && <SalesListView initialFilters={{ status: "draft" }} />}
         {activeTab === "receipts" && <SalesListView initialFilters={{ status: "paid" }} />}
-        {activeTab === "transaction-search" && <SalesListView />}
       </div>
     </div>
   )

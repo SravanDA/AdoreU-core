@@ -3,79 +3,107 @@
 
 import { NextResponse, type NextRequest } from "next/server"
 import { updateSession } from "@/lib/supabase/middleware"
+import { apiLimiter, authLimiter } from "./lib/rate-limit"
 
 export async function proxy(request: NextRequest) {
+  let response: NextResponse;
+
   // 1. Check DEV_BYPASS_AUTH for local development mock sessions
   if (process.env.DEV_BYPASS_AUTH === "true") {
     const hasMockSession = request.cookies.has("adoreu_mock_auth_id")
     const isAuthRoute = request.nextUrl.pathname.startsWith("/login") || request.nextUrl.pathname.startsWith("/signup")
     const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding")
 
-    // Handle explicit session clear to break redirect loops
     if (request.nextUrl.searchParams.get("clear") === "1") {
       const url = request.nextUrl.clone()
       url.pathname = "/login"
       url.searchParams.delete("clear")
-      const finalResponse = NextResponse.redirect(url)
-      finalResponse.cookies.delete("adoreu_mock_auth_id")
-      return finalResponse
+      response = NextResponse.redirect(url)
+      response.cookies.delete("adoreu_mock_auth_id")
+    } else if (!hasMockSession && !isAuthRoute && !isPublicRoute) {
+      response = NextResponse.redirect(new URL("/login", request.url))
+    } else if (hasMockSession && isAuthRoute) {
+      response = NextResponse.redirect(new URL("/today", request.url))
+    } else {
+      response = NextResponse.next()
     }
+  } else {
+    // 2. Validate Supabase Session
+    const { supabaseResponse, user } = await updateSession(request)
+    response = supabaseResponse
 
-    if (!hasMockSession && !isAuthRoute && !isPublicRoute) {
-      return NextResponse.redirect(new URL("/login", request.url))
-    }
-    if (hasMockSession && isAuthRoute) {
-      return NextResponse.redirect(new URL("/today", request.url))
-    }
+    const isAuthRoute = request.nextUrl.pathname.startsWith("/login") || request.nextUrl.pathname.startsWith("/signup")
+    const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding")
 
-    return NextResponse.next()
-  }
-
-  // 2. Validate Supabase Session
-  const { supabaseResponse, user } = await updateSession(request)
-
-  const isAuthRoute = request.nextUrl.pathname.startsWith("/login") || request.nextUrl.pathname.startsWith("/signup")
-  const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding")
-
-  // Handle explicit session clear to break redirect loops
-  if (request.nextUrl.searchParams.get("clear") === "1") {
-    const url = request.nextUrl.clone()
-    url.pathname = "/login"
-    url.searchParams.delete("clear")
-    const finalResponse = NextResponse.redirect(url)
-    
-    // Attempt to delete supabase auth cookies
-    const allCookies = request.cookies.getAll()
-    allCookies.forEach(cookie => {
-      if (cookie.name.includes('sb-') || cookie.name.includes('supabase') || cookie.name === 'adoreu_mock_auth_id') {
-        finalResponse.cookies.delete(cookie.name)
+    if (request.nextUrl.searchParams.get("clear") === "1") {
+      const url = request.nextUrl.clone()
+      url.pathname = "/login"
+      url.searchParams.delete("clear")
+      response = NextResponse.redirect(url)
+      
+      const allCookies = request.cookies.getAll()
+      allCookies.forEach(cookie => {
+        if (cookie.name.includes('sb-') || cookie.name.includes('supabase') || cookie.name === 'adoreu_mock_auth_id') {
+          response.cookies.delete(cookie.name)
+        }
+      })
+    } else if (!user && !isAuthRoute && !isPublicRoute) {
+      // Unauthenticated user trying to access a protected route
+      if (!request.nextUrl.pathname.startsWith("/_next") && !request.nextUrl.pathname.startsWith("/api") && !request.nextUrl.pathname.includes(".")) {
+        response = NextResponse.redirect(new URL("/login?clear=1", request.url))
       }
-    })
-    
-    return finalResponse
+    } else if (user && isAuthRoute) {
+      // Authenticated user trying to access login/signup
+      response = NextResponse.redirect(new URL("/today", request.url))
+    }
   }
 
-  // Allow static assets, images, and API routes to pass through (API routes have their own auth)
-  if (
-    request.nextUrl.pathname.startsWith("/_next") ||
-    request.nextUrl.pathname.startsWith("/api") ||
-    request.nextUrl.pathname.includes(".")
-  ) {
-    return supabaseResponse
+  // 3. Rate Limiting and Security Headers
+  const correlationId = request.headers.get("x-correlation-id") || crypto.randomUUID();
+  response.headers.set("x-correlation-id", correlationId);
+
+  const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
+  const path = request.nextUrl.pathname;
+  
+  let rateLimitResult;
+  if (path.startsWith("/login") || path.startsWith("/signup") || path.startsWith("/api/auth")) {
+    rateLimitResult = await authLimiter.limit(ip);
+  } else if (path.startsWith("/api/")) {
+    rateLimitResult = await apiLimiter.limit(ip);
   }
 
-  // 3. Authorization Logic
-  if (!user && !isAuthRoute && !isPublicRoute) {
-    // Unauthenticated user trying to access a protected route
-    return NextResponse.redirect(new URL("/login?clear=1", request.url))
+  if (rateLimitResult && !rateLimitResult.success) {
+    return new NextResponse("Too Many Requests", {
+      status: 429,
+      headers: {
+        "Retry-After": rateLimitResult.reset.toString(),
+        "x-correlation-id": correlationId,
+      },
+    });
   }
 
-  if (user && isAuthRoute) {
-    // Authenticated user trying to access login/signup
-    return NextResponse.redirect(new URL("/today", request.url))
-  }
+  // Set Security Headers (CSP, Nonce)
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const cspHeader = `
+    default-src 'self';
+    script-src 'self' 'nonce-${nonce}' 'strict-dynamic';
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co;
+    connect-src 'self' https://*.supabase.co wss://*.supabase.co;
+    frame-ancestors 'none';
+  `.replace(/\s{2,}/g, " ").trim();
 
-  return supabaseResponse
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-XSS-Protection", "1; mode=block");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), payment=(self)");
+  response.headers.set("Content-Security-Policy", cspHeader);
+  response.headers.set("x-nonce", nonce);
+
+  return response
 }
 
 export const config = {

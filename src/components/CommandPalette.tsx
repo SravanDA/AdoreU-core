@@ -43,16 +43,16 @@ export function CommandPalette() {
         
         <CommandGroup heading="Actions">
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/front-desk/appointments"))}>
-            <Calendar className="mr-2 h-4 w-4" />
+            <Calendar className="h-4 w-4" />
             <span>New Appointment</span>
             <CommandShortcut>⌘N</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/customers"))}>
-            <User className="mr-2 h-4 w-4" />
+            <User className="h-4 w-4" />
             <span>Search Customers</span>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/front-desk/pos"))}>
-            <CreditCard className="mr-2 h-4 w-4" />
+            <CreditCard className="h-4 w-4" />
             <span>Point of Sale</span>
           </CommandItem>
         </CommandGroup>
@@ -61,7 +61,7 @@ export function CommandPalette() {
         
         <CommandGroup heading="Intelligence">
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/intelligence"))}>
-            <Smile className="mr-2 h-4 w-4" />
+            <Smile className="h-4 w-4" />
             <span>Command Center</span>
           </CommandItem>
         </CommandGroup>
@@ -70,7 +70,7 @@ export function CommandPalette() {
 
         <CommandGroup heading="Settings">
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/settings"))}>
-            <Settings className="mr-2 h-4 w-4" />
+            <Settings className="h-4 w-4" />
             <span>Workspace Settings</span>
             <CommandShortcut>⌘S</CommandShortcut>
           </CommandItem>

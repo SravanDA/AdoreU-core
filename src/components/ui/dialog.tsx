@@ -40,42 +40,7 @@ function DialogOverlay({
   )
 }
 
-import { useRef, useEffect } from "react"
-import { gsap } from "gsap"
-import { luxuryEase, luxuryDuration } from "@/lib/motion"
 
-const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
-  const innerRef = useRef<HTMLDivElement>(null)
-  const combinedRef = React.useCallback((node: HTMLDivElement) => {
-    innerRef.current = node
-    if (typeof ref === 'function') ref(node)
-    else if (ref) (ref as React.MutableRefObject<HTMLDivElement>).current = node
-  }, [ref])
-
-  useEffect(() => {
-    const el = innerRef.current
-    if (!el) return
-
-    const animate = (open: boolean) => {
-      if (open) {
-        gsap.fromTo(el, { opacity: 0, scale: 0.96, y: 8, xPercent: -50, yPercent: -50 }, { opacity: 1, scale: 1, y: 0, xPercent: -50, yPercent: -50, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
-      } else {
-        gsap.to(el, { opacity: 0, scale: 0.96, y: 8, xPercent: -50, yPercent: -50, duration: luxuryDuration.exit, ease: "power2.in", overwrite: true })
-      }
-    }
-
-    animate(el.hasAttribute("data-open"))
-
-    const observer = new MutationObserver(() => {
-      animate(el.hasAttribute("data-open"))
-    })
-    observer.observe(el, { attributes: true, attributeFilter: ["data-open"] })
-    return () => observer.disconnect()
-  }, [])
-
-  return <div {...props} ref={combinedRef} />
-})
-MotionPopup.displayName = "MotionPopup"
 
 function DialogContent({
   className,
@@ -93,10 +58,9 @@ function DialogContent({
         // Base UI waits for CSS transitions to unmount. 
         // We supply a duration-300 so it gives Framer Motion exactly 300ms to exit.
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[28px] bg-adu-background border border-adu-border p-6 text-[14px] font-medium tracking-wide text-adu-text shadow-2xl outline-none sm:max-w-sm duration-300 transition-opacity",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[28px] bg-adu-background border border-adu-border p-6 text-[14px] font-medium tracking-wide text-adu-text outline-none sm:max-w-sm",
           className
         )}
-        render={<MotionPopup />}
         {...props}
       >
         {children}

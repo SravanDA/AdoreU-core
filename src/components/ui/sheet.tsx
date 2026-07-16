@@ -34,52 +34,36 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   )
 }
 
-import { useRef, useEffect } from "react"
-import { gsap } from "gsap"
-import { luxuryEase, luxuryDuration } from "@/lib/motion"
+import { motion } from "framer-motion"
 
 const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
-  const innerRef = useRef<HTMLDivElement>(null)
-  const combinedRef = React.useCallback((node: HTMLDivElement) => {
-    innerRef.current = node
-    if (typeof ref === 'function') ref(node)
-    else if (ref) (ref as React.MutableRefObject<HTMLDivElement>).current = node
-  }, [ref])
-  const side = props["data-side"] || "right"
+  const isOpen = props["data-open"] !== undefined;
+  const side = props["data-side"] || "right";
 
-  const getSlideFrom = () => {
+  const getSlideOffset = () => {
     switch (side) {
-      case "top":    return { y: "-100%", x: 0 }
-      case "bottom": return { y: "100%",  x: 0 }
-      case "left":   return { x: "-100%", y: 0 }
-      default:       return { x: "100%",  y: 0 }
+      case "top":    return { y: "-100%", x: "0%" }
+      case "bottom": return { y: "100%",  x: "0%" }
+      case "left":   return { x: "-100%", y: "0%" }
+      default:       return { x: "100%",  y: "0%" }
     }
   }
 
-  useEffect(() => {
-    const el = innerRef.current
-    if (!el) return
+  const offset = getSlideOffset();
 
-    const animate = (open: boolean) => {
-      if (open) {
-        gsap.fromTo(el, { ...getSlideFrom(), opacity: 1 }, { x: 0, y: 0, opacity: 1, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
-      } else {
-        gsap.to(el, { ...getSlideFrom(), opacity: 1, duration: luxuryDuration.exit, ease: "power2.in", overwrite: true })
-      }
-    }
-
-    // Fire once on mount to set initial open state
-    animate("data-open" in el.dataset || el.hasAttribute("data-open"))
-
-    const observer = new MutationObserver(() => {
-      animate(el.hasAttribute("data-open"))
-    })
-    observer.observe(el, { attributes: true, attributeFilter: ["data-open"] })
-    return () => observer.disconnect()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return <div {...props} ref={combinedRef} />
+  return (
+    <motion.div
+      ref={ref}
+      {...props}
+      initial={{ ...offset, opacity: 1 }}
+      animate={{ 
+        x: isOpen ? "0%" : offset.x, 
+        y: isOpen ? "0%" : offset.y, 
+        opacity: 1 
+      }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+    />
+  )
 })
 MotionPopup.displayName = "MotionPopup"
 
@@ -102,7 +86,7 @@ function SheetContent({
         // Base UI waits for CSS transitions to unmount. 
         // We supply a duration-300 so it gives Framer Motion exactly 300ms to exit.
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-adu-background bg-clip-padding text-[14px] font-medium tracking-wide text-adu-text border-none shadow-none duration-300 transition-opacity",
+          "fixed z-50 flex flex-col gap-4 bg-adu-background bg-clip-padding text-[14px] font-medium tracking-wide text-adu-text border-none shadow-none",
           "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-[28px]",
           "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:rounded-r-[28px]",
           "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:rounded-l-[28px]",

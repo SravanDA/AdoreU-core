@@ -179,7 +179,7 @@ export function InsightsHub() {
             showChart={showChart}
             onToggleChart={() => setShowChart(p => !p)}
             onOpenAI={() => setShowAIPanel(true)}
-            reportType={activeTab}
+            reportType={activeTab as any}
           />
 
           {error ? (
@@ -196,7 +196,7 @@ export function InsightsHub() {
               
               {showChart && data?.chartData && (
                 <div className="mb-6">
-                  <ReportChart data={data.chartData} type={activeTab} />
+                  <ReportChart data={data.chartData} type={activeTab as any} />
                 </div>
               )}
 

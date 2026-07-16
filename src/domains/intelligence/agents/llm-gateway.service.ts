@@ -34,13 +34,15 @@ export class LLMGatewayService {
         contents: `${prompt.system}\n\nContext:\n${JSON.stringify(safeContext)}\n\nUser:\n${prompt.user}`,
         config: {
           temperature: 0.3,
-          maxOutputTokens: 400
+          maxOutputTokens: 800,
+          responseMimeType: "application/json"
         }
       })
       result = response.text || "{}"
-      // Strip markdown code block if present
-      if (result.startsWith('```')) {
-        result = result.replace(/```(?:json)?\n?/, '').replace(/```\n?$/, '').trim()
+      // With responseMimeType: 'application/json', Gemini returns raw JSON without backticks.
+      // But just in case, we still clean it.
+      if (result.trim().startsWith('```')) {
+        result = result.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim()
       }
     } catch (e) {
       // Use console.warn instead of console.error so Next.js doesn't replay it as a critical browser error during SSR

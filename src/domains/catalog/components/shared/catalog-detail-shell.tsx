@@ -3,6 +3,7 @@
 import { ReactNode, useState } from "react"
 import { ChevronLeft, MoreHorizontal, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { motion } from "framer-motion"
 import { StatusBadge } from "@/components/ui/status-badge"
 import {
   DropdownMenu,
@@ -109,9 +110,10 @@ export function CatalogDetailShell({
             >
               {tab.label}
               {activeTab === tab.id && (
-                <div
+                <motion.div
+                  layoutId="catalog-detail-tab"
                   className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-t-full"
-                 
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
             </Button>

@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { useRef } from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-
+import gsap from "gsap"
+import { luxuryDuration, luxuryEase } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 
@@ -18,40 +20,7 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
-import { useRef, useEffect } from "react"
-import { gsap } from "gsap"
-import { luxuryEase, luxuryDuration } from "@/lib/motion"
 
-const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
-  const innerRef = useRef<HTMLDivElement>(null)
-  const combinedRef = React.useCallback((node: HTMLDivElement) => {
-    innerRef.current = node
-    if (typeof ref === 'function') ref(node)
-    else if (ref) (ref as React.MutableRefObject<HTMLDivElement>).current = node
-  }, [ref])
-
-  useEffect(() => {
-    const el = innerRef.current
-    if (!el) return
-
-    const animate = (open: boolean) => {
-      if (open) {
-        gsap.fromTo(el, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
-      } else {
-        gsap.to(el, { opacity: 0, scale: 0.95, duration: luxuryDuration.exit, ease: "power2.in", overwrite: true })
-      }
-    }
-
-    animate(el.hasAttribute("data-open"))
-
-    const observer = new MutationObserver(() => animate(el.hasAttribute("data-open")))
-    observer.observe(el, { attributes: true, attributeFilter: ["data-open"] })
-    return () => observer.disconnect()
-  }, [])
-
-  return <div {...props} ref={combinedRef} />
-})
-MotionPopup.displayName = "MotionPopup"
 
 function DropdownMenuContent({
   align = "start",
@@ -77,10 +46,9 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[24px] bg-adu-background p-1.5 text-adu-text shadow-2xl ring-1 ring-white/[0.05] outline-none duration-300 transition-opacity",
+            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[24px] bg-adu-background p-1.5 text-adu-text border border-adu-border outline-none",
             className
           )}
-          render={<MotionPopup />}
           {...props}
         />
       </MenuPrimitive.Positioner>
@@ -179,7 +147,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn("w-auto min-w-[96px] rounded-[20px] bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      className={cn("w-auto min-w-[96px] rounded-[20px] bg-adu-background p-1 text-adu-text border border-adu-border", className )}
       align={align}
       alignOffset={alignOffset}
       side={side}

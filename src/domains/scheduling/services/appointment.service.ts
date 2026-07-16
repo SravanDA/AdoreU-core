@@ -150,16 +150,18 @@ export const appointmentService = {
     })
 
     // Emit visit created
-    const visitData = visit as { id: string; customerId: string; totalAmount: unknown; visitDate: Date }
-    await eventBus.emit(EventTypes.VISIT_CREATED, {
-      type: EventTypes.VISIT_CREATED,
-      workspaceId,
-      entityType: "visit",
-      entityId: visitData.id,
-      timestamp: new Date(),
-      performedBy,
-      payload: { customerId: visitData.customerId, totalAmount: visitData.totalAmount },
-    })
+    if (visit) {
+      const visitData = visit as { id: string; customerId: string; totalAmount: unknown; visitDate: Date }
+      await eventBus.emit(EventTypes.VISIT_CREATED, {
+        type: EventTypes.VISIT_CREATED,
+        workspaceId,
+        entityType: "visit",
+        entityId: visitData.id,
+        timestamp: new Date(),
+        performedBy,
+        payload: { customerId: visitData.customerId, totalAmount: visitData.totalAmount },
+      })
+    }
 
     // Note: Inventory consumption has been moved to Invoice Finalization (Checkout) 
     // to ensure ad-hoc services added to the cart also consume inventory.

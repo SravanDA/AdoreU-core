@@ -140,26 +140,6 @@ export function CustomerListView() {
 
   return (
     <div className="flex h-full bg-adu-background">
-      {/* Sub Navigation Sidebar */}
-      <div className="w-[240px] shrink-0 border-r border-adu-border bg-adu-background pt-6 px-3 flex flex-col gap-4">
-        <h2 className="text-[20px] font-semibold text-adu-text px-3 tracking-tight">Clients</h2>
-        <nav className="space-y-0.5">
-          {SUB_NAV.map(item => (
-            <Button
-              key={item.id}
-              variant="ghost"
-              onClick={() => setActiveTab(item.id)}
-              className={`w-full justify-start px-3 py-2 h-auto rounded-lg text-[15px] font-medium transition-colors border-none ${
-                activeTab === item.id 
-                  ? "text-adu-text bg-adu-surface-hover hover:bg-adu-surface-hover" 
-                  : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover"
-              }`}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </nav>
-      </div>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col px-8 md:px-12 py-8 overflow-y-auto hide-scrollbar max-w-[1200px]">

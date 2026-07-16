@@ -1,0 +1,376 @@
+"use client"
+
+// AdoreU — Global Command Palette
+// Fresha-style universal search: find clients, book appointments, navigate anywhere.
+// Triggered by "/" key or search icon in top bar.
+
+import { useState, useEffect, useCallback, useRef } from "react"
+import { useRouter } from "next/navigation"
+import {
+  Search,
+  User,
+  Calendar,
+  Tag,
+  Clock,
+  ArrowRight,
+  Scissors,
+  Plus,
+  ShoppingBag,
+  UserPlus,
+} from "lucide-react"
+import { listCustomersAction } from "@/domains/guest/actions/customer.actions"
+import { listAppointmentsAction } from "@/domains/scheduling/actions/appointment.actions"
+import { cn } from "@/lib/utils"
+
+interface CommandPaletteProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onNewAppointment?: () => void
+  onQuickSale?: () => void
+  onWalkIn?: () => void
+}
+
+interface SearchResult {
+  id: string
+  type: "client" | "appointment" | "action" | "page"
+  title: string
+  subtitle?: string
+  icon: React.ReactNode
+  href?: string
+  action?: () => void
+}
+
+// Quick actions always shown when search is empty
+const QUICK_ACTIONS: SearchResult[] = [
+  {
+    id: "action-appointment",
+    type: "action",
+    title: "New Appointment",
+    subtitle: "Book a service",
+    icon: <Calendar className="w-4 h-4" />,
+    action: undefined, // wired via props
+  },
+  {
+    id: "action-walkin",
+    type: "action",
+    title: "Walk-in",
+    subtitle: "Quick walk-in booking",
+    icon: <UserPlus className="w-4 h-4" />,
+    action: undefined,
+  },
+  {
+    id: "action-sale",
+    type: "action",
+    title: "Retail Sale",
+    subtitle: "Sell products",
+    icon: <ShoppingBag className="w-4 h-4" />,
+    action: undefined,
+  },
+]
+
+const NAV_PAGES: SearchResult[] = [
+  { id: "nav-calendar", type: "page", title: "Calendar", subtitle: "View schedule", icon: <Calendar className="w-4 h-4" />, href: "/calendar" },
+  { id: "nav-customers", type: "page", title: "Customers", subtitle: "Client list", icon: <User className="w-4 h-4" />, href: "/customers" },
+  { id: "nav-sales", type: "page", title: "Sales", subtitle: "Transactions", icon: <Tag className="w-4 h-4" />, href: "/sales" },
+  { id: "nav-catalog", type: "page", title: "Catalog", subtitle: "Services & products", icon: <Scissors className="w-4 h-4" />, href: "/catalog" },
+  { id: "nav-operations", type: "page", title: "Operations", subtitle: "Team & inventory", icon: <Clock className="w-4 h-4" />, href: "/operations" },
+  { id: "nav-settings", type: "page", title: "Settings", icon: <Clock className="w-4 h-4" />, href: "/settings" },
+]
+
+export function CommandPalette({
+  open,
+  onOpenChange,
+  onNewAppointment,
+  onQuickSale,
+  onWalkIn,
+}: CommandPaletteProps) {
+  const router = useRouter()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const [query, setQuery] = useState("")
+  const [selectedIndex, setSelectedIndex] = useState(0)
+  const [clients, setClients] = useState<SearchResult[]>([])
+  const [appointments, setAppointments] = useState<SearchResult[]>([])
+  const [searching, setSearching] = useState(false)
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  // Wire quick action callbacks
+  const quickActions = QUICK_ACTIONS.map((a) => {
+    if (a.id === "action-appointment") return { ...a, action: onNewAppointment }
+    if (a.id === "action-walkin") return { ...a, action: onWalkIn }
+    if (a.id === "action-sale") return { ...a, action: onQuickSale }
+    return a
+  })
+
+  // Build results list
+  const results: SearchResult[] = query.trim()
+    ? [
+        ...clients,
+        ...appointments,
+        ...NAV_PAGES.filter(
+          (p) =>
+            p.title.toLowerCase().includes(query.toLowerCase()) ||
+            p.subtitle?.toLowerCase().includes(query.toLowerCase())
+        ),
+        ...quickActions.filter((a) =>
+          a.title.toLowerCase().includes(query.toLowerCase())
+        ),
+      ]
+    : [...quickActions, ...NAV_PAGES]
+
+  // Focus input on open
+  useEffect(() => {
+    if (open) {
+      setQuery("")
+      setSelectedIndex(0)
+      setClients([])
+      setAppointments([])
+      setTimeout(() => inputRef.current?.focus(), 50)
+    }
+  }, [open])
+
+  // Search clients and appointments on query change
+  useEffect(() => {
+    if (!query.trim() || query.length < 2) {
+      setClients([])
+      setAppointments([])
+      return
+    }
+
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(async () => {
+      setSearching(true)
+
+      // Search clients
+      const cRes = await listCustomersAction({ search: query })
+      if (cRes.success) {
+        const customerData = (cRes.data as any)?.customers || (cRes.data as any) || []
+        const arr = Array.isArray(customerData) ? customerData : []
+        setClients(
+          arr.slice(0, 5).map((c: any) => ({
+            id: `client-${c.id}`,
+            type: "client" as const,
+            title: c.fullName || c.name || "Unknown",
+            subtitle: c.phone || c.email || "",
+            icon: <User className="w-4 h-4" />,
+            href: `/customers?client=${c.id}`,
+          }))
+        )
+      }
+
+      // Search today's appointments by client name
+      const today = new Date()
+      const aRes = await listAppointmentsAction({ date: today })
+      if (aRes.success) {
+        const apptData = Array.isArray(aRes.data) ? aRes.data : []
+        const matched = apptData
+          .filter((a: any) => {
+            const clientName = a.customer?.fullName || a.customerName || ""
+            const staffName = a.primaryStaff?.fullName || ""
+            const q = query.toLowerCase()
+            return (
+              clientName.toLowerCase().includes(q) ||
+              staffName.toLowerCase().includes(q)
+            )
+          })
+          .slice(0, 3)
+
+        setAppointments(
+          matched.map((a: any) => ({
+            id: `appt-${a.id}`,
+            type: "appointment" as const,
+            title: a.customer?.fullName || "Walk-in",
+            subtitle: `${a.primaryStaff?.fullName || "Staff"} · ${a.status}`,
+            icon: <Calendar className="w-4 h-4" />,
+            href: `/calendar`,
+          }))
+        )
+      }
+
+      setSearching(false)
+    }, 250) // 250ms debounce
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    }
+  }, [query])
+
+  // Clamp selected index
+  useEffect(() => {
+    if (selectedIndex >= results.length) setSelectedIndex(Math.max(0, results.length - 1))
+  }, [results.length, selectedIndex])
+
+  const handleSelect = useCallback(
+    (result: SearchResult) => {
+      onOpenChange(false)
+      if (result.action) {
+        result.action()
+      } else if (result.href) {
+        router.push(result.href)
+      }
+    },
+    [onOpenChange, router]
+  )
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      switch (e.key) {
+        case "ArrowDown":
+          e.preventDefault()
+          setSelectedIndex((i) => Math.min(i + 1, results.length - 1))
+          break
+        case "ArrowUp":
+          e.preventDefault()
+          setSelectedIndex((i) => Math.max(i - 1, 0))
+          break
+        case "Enter":
+          e.preventDefault()
+          if (results[selectedIndex]) handleSelect(results[selectedIndex])
+          break
+        case "Escape":
+          e.preventDefault()
+          onOpenChange(false)
+          break
+      }
+    },
+    [results, selectedIndex, handleSelect, onOpenChange]
+  )
+
+  // Scroll selected item into view
+  useEffect(() => {
+    if (!listRef.current) return
+    const items = listRef.current.querySelectorAll("[data-command-item]")
+    items[selectedIndex]?.scrollIntoView({ block: "nearest" })
+  }, [selectedIndex])
+
+  if (!open) return null
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh]">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150"
+        onClick={() => onOpenChange(false)}
+      />
+
+      {/* Palette */}
+      <div className="relative w-full max-w-[560px] mx-4 bg-adu-background border border-adu-border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        {/* Search input */}
+        <div className="flex items-center gap-3 px-4 h-14 border-b border-adu-border">
+          <Search className="w-5 h-5 text-adu-text-muted shrink-0" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setSelectedIndex(0)
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder="Search clients, appointments, or type a command..."
+            className="flex-1 bg-transparent text-adu-text text-body1 placeholder:text-adu-text-muted outline-none"
+          />
+          <kbd className="hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-adu-surface text-adu-text-muted text-[10px] font-mono">
+            ESC
+          </kbd>
+        </div>
+
+        {/* Results */}
+        <div ref={listRef} className="max-h-[360px] overflow-y-auto custom-scrollbar py-2">
+          {searching && (
+            <div className="px-4 py-3 text-caption1 text-adu-text-muted">Searching...</div>
+          )}
+
+          {!searching && query.trim().length >= 2 && results.length === 0 && (
+            <div className="px-4 py-8 text-center">
+              <p className="text-body2 text-adu-text-muted">No results for "{query}"</p>
+              <p className="text-caption1 text-adu-text-muted mt-1">Try a client name, phone number, or command</p>
+            </div>
+          )}
+
+          {/* Group: Quick Actions (when no query) */}
+          {!query.trim() && (
+            <div className="px-3 pt-1 pb-1">
+              <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">
+                Quick Actions
+              </p>
+            </div>
+          )}
+
+          {results.map((result, index) => {
+            // Section headers for grouped results
+            const showClientsHeader =
+              query.trim() && result.type === "client" && (index === 0 || results[index - 1]?.type !== "client")
+            const showApptsHeader =
+              query.trim() && result.type === "appointment" && (index === 0 || results[index - 1]?.type !== "appointment")
+            const showPagesHeader =
+              !query.trim() && result.type === "page" && (index === 0 || results[index - 1]?.type !== "page")
+
+            return (
+              <div key={result.id}>
+                {showClientsHeader && (
+                  <div className="px-5 pt-3 pb-1">
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">Clients</p>
+                  </div>
+                )}
+                {showApptsHeader && (
+                  <div className="px-5 pt-3 pb-1">
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">Today's Appointments</p>
+                  </div>
+                )}
+                {showPagesHeader && (
+                  <div className="px-3 pt-3 pb-1">
+                    <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">Navigate</p>
+                  </div>
+                )}
+
+                <button
+                  data-command-item
+                  onClick={() => handleSelect(result)}
+                  onMouseEnter={() => setSelectedIndex(index)}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors",
+                    index === selectedIndex
+                      ? "bg-adu-surface-hover text-adu-text"
+                      : "text-adu-text-secondary hover:bg-adu-surface-hover/50"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex items-center justify-center w-8 h-8 rounded-xl shrink-0 transition-colors",
+                      index === selectedIndex ? "bg-adu-surface text-adu-text" : "bg-adu-surface/50 text-adu-text-muted"
+                    )}
+                  >
+                    {result.icon}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-body2 truncate">{result.title}</p>
+                    {result.subtitle && (
+                      <p className="text-caption2 text-adu-text-muted truncate">{result.subtitle}</p>
+                    )}
+                  </div>
+                  {index === selectedIndex && (
+                    <ArrowRight className="w-4 h-4 text-adu-text-muted shrink-0" />
+                  )}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Footer hints */}
+        <div className="flex items-center gap-4 px-4 h-9 border-t border-adu-border text-[10px] text-adu-text-muted">
+          <span className="flex items-center gap-1">
+            <kbd className="px-1 py-0.5 rounded bg-adu-surface font-mono">↑↓</kbd> navigate
+          </span>
+          <span className="flex items-center gap-1">
+            <kbd className="px-1 py-0.5 rounded bg-adu-surface font-mono">↵</kbd> select
+          </span>
+          <span className="flex items-center gap-1">
+            <kbd className="px-1 py-0.5 rounded bg-adu-surface font-mono">esc</kbd> close
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -42,9 +42,24 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
 
   useEffect(() => {
     if (open) {
-      listCustomersAction({}).then(res => { if (res.success) setCustomers(res.data as any) })
-      listServicesAction({}).then(res => { if (res.success) setServices(res.data as any) })
-      listTeamMembersAction({ status: "active" }).then(res => { if (res.success) setStaff(res.data as any) })
+      listCustomersAction({}).then(res => { 
+        if (res.success) {
+          const data = (res.data as any)?.customers || (res.data as any) || []
+          setCustomers(Array.isArray(data) ? data : [])
+        } 
+      })
+      listServicesAction({}).then(res => { 
+        if (res.success) {
+          const data = (res.data as any)?.services || (res.data as any) || []
+          setServices(Array.isArray(data) ? data : [])
+        } 
+      })
+      listTeamMembersAction({ status: "active" }).then(res => { 
+        if (res.success) {
+          const data = (res.data as any)?.staff || (res.data as any) || []
+          setStaff(Array.isArray(data) ? data : [])
+        } 
+      })
       const now = new Date()
       setTimeStr(`${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`)
     } else {

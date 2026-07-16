@@ -222,23 +222,17 @@ export default function SignupPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="relative w-full overflow-hidden group disabled:opacity-50 transition-opacity" > {/* Button Background & Hover Effects */}
-                <div className="absolute inset-0 bg-white transition-transform duration-300 group-hover:scale-[1.02]" />
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-x-[-100%] group-hover:translate-x-[100%]" />
-                
-                {/* Button Content */}
-                <div className="relative h-full flex items-center justify-center">
-                  <span className="text-caption uppercase tracking-widest font-semibold text-adu-text-inverse flex items-center gap-2">
-                    {loading ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
-                        Preparing Environment...
-                      </>
-                    ) : (
-                      "Create Workspace"
-                    )}
-                  </span>
-                </div>
+                size="lg"
+                className="w-full text-[11px] uppercase tracking-widest font-semibold"
+              >
+                {loading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                    Preparing Environment...
+                  </>
+                ) : (
+                  "Create Workspace"
+                )}
               </Button>
             </div>
           </form>

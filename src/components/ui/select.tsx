@@ -60,36 +60,7 @@ function SelectTrigger({
 }
 
 
-const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
-  const innerRef = useRef<HTMLDivElement>(null)
-  const combinedRef = React.useCallback((node: HTMLDivElement) => {
-    innerRef.current = node
-    if (typeof ref === 'function') ref(node)
-    else if (ref) (ref as React.MutableRefObject<HTMLDivElement>).current = node
-  }, [ref])
 
-  useEffect(() => {
-    const el = innerRef.current
-    if (!el) return
-
-    const animate = (open: boolean) => {
-      if (open) {
-        gsap.fromTo(el, { opacity: 0, scale: 0.98, y: -4 }, { opacity: 1, scale: 1, y: 0, duration: luxuryDuration.fluid, ease: luxuryEase.fluid, overwrite: true })
-      } else {
-        gsap.to(el, { opacity: 0, scale: 0.98, y: -4, duration: luxuryDuration.exit, ease: "power2.in", overwrite: true })
-      }
-    }
-
-    animate(el.hasAttribute("data-open"))
-
-    const observer = new MutationObserver(() => animate(el.hasAttribute("data-open")))
-    observer.observe(el, { attributes: true, attributeFilter: ["data-open"] })
-    return () => observer.disconnect()
-  }, [])
-
-  return <div {...props} ref={combinedRef} />
-})
-MotionPopup.displayName = "MotionPopup"
 
 function SelectContent({
   className,
@@ -118,9 +89,8 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
-          render={<MotionPopup />}
           className={cn(
-            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[24px] bg-adu-background border border-adu-border text-adu-text shadow-xl duration-300 transition-opacity data-[align-trigger=true]:animate-none",
+            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[24px] bg-adu-background border border-adu-border text-adu-text data-[align-trigger=true]:animate-none",
             className
           )}
           {...props}

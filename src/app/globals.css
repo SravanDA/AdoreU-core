@@ -38,9 +38,9 @@
   --color-adu-text-inverse: #191919;
 
   /* ===== ACCENTS — Reference Dashboard Palette ===== */
-  /* Neon yellow — the hero accent, use very sparingly */
-  --color-adu-neon: #E8FF37;
-  --color-adu-neon-muted: rgba(232, 255, 55, 0.12);
+  /* Neon primary — the hero accent, use sparingly */
+  --color-adu-neon: #8EACF4;
+  --color-adu-neon-muted: rgba(142, 172, 244, 0.12);
   --color-adu-mint: #CFDDDB;
   --color-adu-lavender: #E4CDED;
   --color-adu-sky: #C2DBE9;

@@ -230,7 +230,7 @@ export function MembershipCreateWizard({ onComplete, onCancel }: MembershipCreat
             </div>
           ))}
 
-          <Button variant="outline" onClick={addBenefit} className="w-full border-dashed border-adu-border hover:bg-adu-surface-hover"> <Plus className="w-4 h-4 mr-2" />
+          <Button variant="outline" onClick={addBenefit} className="w-full border-dashed border-adu-border hover:bg-adu-surface-hover"> <Plus className="w-4 h-4" />
             Add Benefit
           </Button>
         </div>

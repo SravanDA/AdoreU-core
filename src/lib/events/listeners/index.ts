@@ -24,6 +24,6 @@ export function registerAllDomainListeners() {
   registerInboxListeners()
   registerNotificationListeners()
   registerAutomationListeners()
-  registerIntelligenceListeners(require("../../events").eventBus)
+  registerIntelligenceListeners()
   registerAiListeners()
 }

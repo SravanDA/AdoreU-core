@@ -1,47 +1,111 @@
 "use client"
 
-import { useState } from "react"
-import { CalendarDays, Sparkles, User, ChevronRight, CheckCircle2 } from "lucide-react"
-import { createPublicAppointmentAction } from "@/domains/scheduling/actions/public-booking.actions"
+import { useState, useTransition, useEffect } from "react"
+import { CalendarDays, Sparkles, User, ChevronRight, CheckCircle2, ArrowLeft, Clock } from "lucide-react"
+import { createPublicAppointmentAction, getAvailableSlotsAction } from "@/domains/scheduling/actions/public-booking.actions"
 import { toast } from "sonner"
-import { CurrencyDisplay } from "@/components/ui/currency-display"
+import { formatCurrencyAmount } from "@/lib/currency"
 import { Button } from "@/components/ui/button"
 
-export function BookingClient({ workspaceId, name, categories, staff, slug }: any) {
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null)
+type Step = "stylist" | "services" | "time" | "details" | "success"
+
+export function BookingClient({ workspaceId, name, currency, categories, staff, slug }: any) {
+  const [step, setStep] = useState<Step>("stylist")
+  
+  // Selections
+  const [selectedStaffId, setSelectedStaffId] = useState<string>("")
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([])
   const [selectedDate, setSelectedDate] = useState<string>("")
   const [selectedTime, setSelectedTime] = useState<string>("")
-  const [selectedStaffId, setSelectedStaffId] = useState<string>("")
   
+  // Customer Details
   const [customerName, setCustomerName] = useState("")
-  const [customerEmail, setCustomerEmail] = useState("")
   const [customerPhone, setCustomerPhone] = useState("")
+  const [notes, setNotes] = useState("")
   
-  const [step, setStep] = useState<"service" | "slot" | "details" | "success">("service")
+  // Slots state
+  const [isPending, startTransition] = useTransition()
+  const [availableSlots, setAvailableSlots] = useState<string[]>([])
+  
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  // Derived data
+  const selectedStaff = staff.find((s: any) => s.id === selectedStaffId)
+  
+  const allServices = Object.values(categories).flat() as any[]
+  const selectedServices = allServices.filter(s => selectedServiceIds.includes(s.id))
+  
+  const totalDuration = selectedServices.reduce((sum, s) => sum + s.duration, 0)
+  const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0)
+
+  // Handlers
+  const handleToggleService = (serviceId: string) => {
+    setSelectedServiceIds(prev => 
+      prev.includes(serviceId) 
+        ? prev.filter(id => id !== serviceId)
+        : [...prev, serviceId]
+    )
+  }
+
+  // Generate next 14 days
+  const next14Days = Array.from({ length: 14 }).map((_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() + i)
+    return {
+      dateStr: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+      dayName: d.toLocaleDateString("en-US", { weekday: "short" }),
+      dayNum: d.getDate()
+    }
+  })
+
+  // Auto-select today if no date selected when reaching time step
+  useEffect(() => {
+    if (step === "time" && !selectedDate) {
+      handleDateSelect(next14Days[0].dateStr)
+    }
+  }, [step])
+
+  const handleDateSelect = (dateStr: string) => {
+    setSelectedDate(dateStr)
+    setSelectedTime("") // reset time when date changes
+    
+    startTransition(async () => {
+      const res = await getAvailableSlotsAction({
+        workspaceId,
+        staffId: selectedStaffId,
+        date: dateStr,
+        totalDurationMinutes: totalDuration
+      })
+      if (res.success) {
+        setAvailableSlots(res.data)
+      } else {
+        toast.error("Failed to load availability")
+        setAvailableSlots([])
+      }
+    })
+  }
+
   const handleBook = async () => {
-    if (!selectedServiceId || !selectedDate || !selectedTime || !selectedStaffId || !customerName) {
-      toast.error("Please fill in all details")
+    if (!customerName || !customerPhone) {
+      toast.error("Please provide your name and phone number")
       return
     }
 
     setIsSubmitting(true)
     const res = await createPublicAppointmentAction({
       workspaceId,
-      serviceId: selectedServiceId,
+      serviceIds: selectedServiceIds,
       staffId: selectedStaffId,
       date: selectedDate,
       time: selectedTime,
       customerName,
-      customerEmail,
       customerPhone,
+      notes,
       timezoneOffset: new Date().getTimezoneOffset(),
     })
     setIsSubmitting(false)
 
     if (res.success) {
-      toast.success("Appointment Confirmed")
       setStep("success")
     } else {
       toast.error(res.error || "Failed to book")
@@ -50,157 +114,378 @@ export function BookingClient({ workspaceId, name, categories, staff, slug }: an
 
   if (step === "success") {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center p-12">
-        <CheckCircle2 className="w-16 h-16 text-emerald-400 mb-6" />
-        <h2 className="text-3xl font-light text-adu-text mb-2">Appointment Confirmed</h2>
-        <p className="text-adu-text-secondary">We look forward to seeing you at {name}.</p>
+      <div className="flex-1 flex flex-col items-center justify-center text-center p-6 md:p-12">
+        <div className="w-24 h-24 bg-adu-surface rounded-full flex items-center justify-center mb-8 border border-adu-border">
+          <CheckCircle2 className="w-12 h-12 text-emerald-400" />
+        </div>
+        <h2 className="text-3xl font-light text-adu-text mb-4">You're all set!</h2>
+        <p className="text-adu-text-secondary max-w-md mx-auto mb-8 text-lg">
+          We've booked your appointment with {selectedStaff?.name} at {name}.
+        </p>
+        
+        <div className="bg-adu-surface border border-adu-border rounded-[20px] p-6 max-w-md w-full text-left space-y-4">
+          <div className="flex justify-between items-center border-b border-adu-border/50 pb-4">
+            <span className="text-adu-text-secondary">When</span>
+            <span className="text-adu-text font-medium">{new Date(selectedDate + "T12:00:00").toLocaleDateString()} @ {selectedTime}</span>
+          </div>
+          <div>
+            <span className="text-adu-text-secondary block mb-2">Services</span>
+            <div className="space-y-1">
+              {selectedServices.map(s => (
+                <div key={s.id} className="text-adu-text">{s.name}</div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     )
   }
 
   return (
     <>
-      <header className="border-b border-adu-border p-6 flex justify-between items-center bg-adu-surface/50 backdrop-blur-md">
-        <h1 className="text-xl font-light tracking-tight text-adu-text uppercase tracking-widest">
-          {name}
-        </h1>
+      <header className="border-b border-adu-border p-6 flex justify-between items-center bg-adu-surface/50 backdrop-blur-md sticky top-0 z-10">
+        <div className="flex items-center gap-4">
+          {step !== "stylist" && (
+            <button 
+              onClick={() => {
+                if (step === "services") setStep("stylist")
+                if (step === "time") setStep("services")
+                if (step === "details") setStep("time")
+              }}
+              className="p-2 hover:bg-adu-surface border border-transparent hover:border-adu-border rounded-full transition-colors text-adu-text-secondary hover:text-adu-text"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          )}
+          <h1 className="text-xl font-light tracking-tight text-adu-text uppercase tracking-widest">
+            {name}
+          </h1>
+        </div>
       </header>
 
-      <main className="flex-1 flex flex-col max-w-4xl mx-auto w-full p-6 md:p-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+      <main className="flex-1 flex flex-col max-w-5xl mx-auto w-full p-6 md:p-12 pb-32">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           
-          {/* Left Column: Flow */}
-          <div className="space-y-8">
-            {step === "service" && (
-              <div>
-                <h3 className="text-xl font-medium tracking-tight text-adu-text mb-6">Select Service</h3>
+          {/* Left/Main Column: Flow */}
+          <div className="lg:col-span-2 space-y-8">
+            
+            {/* STEP 1: STYLIST */}
+            {step === "stylist" && (
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">Who would you like to see?</h3>
+                <p className="text-adu-text-secondary mb-8">Select a professional to view their availability.</p>
+                
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {staff.map((m: any) => (
+                    <button 
+                      key={m.id}
+                      onClick={() => {
+                        setSelectedStaffId(m.id)
+                        setStep("services")
+                      }}
+                      className={`flex flex-col items-center p-6 rounded-[20px] border transition-all duration-300 ${
+                        selectedStaffId === m.id 
+                          ? "border-white bg-white/5" 
+                          : "border-adu-border bg-adu-surface hover:border-white/50"
+                      }`}
+                    >
+                      <div className="w-20 h-20 rounded-full bg-adu-background border border-adu-border mb-4 flex items-center justify-center overflow-hidden">
+                        {m.avatarUrl ? (
+                          <img src={m.avatarUrl} alt={m.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-8 h-8 text-adu-text-secondary" />
+                        )}
+                      </div>
+                      <h4 className="text-adu-text font-medium text-center">{m.name}</h4>
+                      {m.specialization && (
+                        <p className="text-xs text-adu-text-secondary mt-1 text-center">{m.specialization}</p>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: SERVICES */}
+            {step === "services" && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">Choose your services</h3>
+                <p className="text-adu-text-secondary mb-8">Select one or more services to book with {selectedStaff?.name}.</p>
+
                 {Object.keys(categories).map(catName => (
-                  <div key={catName} className="mb-6">
-                    <h4 className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-3">{catName}</h4>
+                  <div key={catName} className="mb-8">
+                    <h4 className="text-sm font-semibold uppercase tracking-widest text-adu-text-secondary mb-4 px-2">{catName}</h4>
                     <div className="space-y-2">
-                      {categories[catName].map((s: any) => (
-                        <Button 
-                          key={s.id}
-                          onClick={() => setSelectedServiceId(s.id)}
-                          className={`w-full text-left p-4 border transition-all duration-300 flex justify-between items-center ${
-                            selectedServiceId === s.id 
-                              ? "border-adu-border bg-adu-surface text-adu-text" 
-                              : "border-adu-border hover:border-adu-border text-adu-text-secondary hover:text-adu-text"
-                          }`}
-                        >
-                          <div>
-                            <div className="font-light">{s.name}</div>
-                            <div className="text-xs opacity-50">{s.duration} min</div>
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <span className="text-sm"><CurrencyDisplay amount={s.price} /></span>
-                            {selectedServiceId === s.id && <CheckCircle2 className="w-4 h-4 text-adu-text" />}
-                          </div>
-                        </Button>
-                      ))}
+                      {categories[catName].map((s: any) => {
+                        const isSelected = selectedServiceIds.includes(s.id)
+                        return (
+                          <button 
+                            key={s.id}
+                            onClick={() => handleToggleService(s.id)}
+                            className={`w-full text-left p-4 rounded-[16px] border transition-all duration-300 flex justify-between items-center group ${
+                              isSelected
+                                ? "border-white bg-white/5" 
+                                : "border-adu-border bg-adu-surface hover:border-white/30"
+                            }`}
+                          >
+                            <div>
+                              <div className={`font-medium mb-1 transition-colors ${isSelected ? "text-white" : "text-adu-text"}`}>{s.name}</div>
+                              <div className="text-sm text-adu-text-secondary flex items-center gap-1">
+                                <Clock className="w-3 h-3" /> {s.duration} min
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-6">
+                              <span className={`text-base transition-colors ${isSelected ? "text-white" : "text-adu-text-secondary"}`}>
+                                {formatCurrencyAmount(s.price, currency)}
+                              </span>
+                              <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors ${
+                                isSelected 
+                                  ? "bg-white border-white text-black" 
+                                  : "border-adu-border group-hover:border-white/50"
+                              }`}>
+                                {isSelected && <CheckCircle2 className="w-4 h-4" />}
+                              </div>
+                            </div>
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
                 ))}
-                <Button 
-                  onClick={() => setStep("slot")} 
-                  disabled={!selectedServiceId}
-                  className="mt-6 w-full bg-white text-adu-text-inverse p-4 text-xs uppercase tracking-widest font-semibold disabled:opacity-50"
-                >
-                  Continue to Schedule
-                </Button>
               </div>
             )}
 
-            {step === "slot" && (
-              <div className="space-y-6">
-                <h3 className="text-xl font-medium tracking-tight text-adu-text mb-6">Select Time</h3>
+            {/* STEP 3: TIME */}
+            {step === "time" && (
+              <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">When works for you?</h3>
+                <p className="text-adu-text-secondary mb-8">Showing availability for {totalDuration} minutes with {selectedStaff?.name}.</p>
                 
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block">Date</label>
-                  <input type="date" className="w-full bg-adu-surface border border-adu-border p-3 text-adu-text" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} />
+                {/* Day Strip */}
+                <div className="flex overflow-x-auto pb-4 mb-8 gap-3 snap-x hide-scrollbar">
+                  {next14Days.map(day => (
+                    <button
+                      key={day.dateStr}
+                      onClick={() => handleDateSelect(day.dateStr)}
+                      className={`flex flex-col items-center justify-center min-w-[72px] h-[90px] rounded-2xl border transition-all duration-300 snap-start ${
+                        selectedDate === day.dateStr
+                          ? "border-white bg-white/10 text-white"
+                          : "border-adu-border bg-adu-surface text-adu-text-secondary hover:border-white/50 hover:text-adu-text"
+                      }`}
+                    >
+                      <span className="text-xs uppercase tracking-widest mb-1">{day.dayName}</span>
+                      <span className="text-2xl font-light">{day.dayNum}</span>
+                    </button>
+                  ))}
                 </div>
                 
+                {/* Time Slots */}
                 <div>
-                  <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block">Time</label>
-                  <input type="time" className="w-full bg-adu-surface border border-adu-border p-3 text-adu-text" value={selectedTime} onChange={e => setSelectedTime(e.target.value)} />
+                  <h4 className="text-sm font-semibold uppercase tracking-widest text-adu-text-secondary mb-4 px-2">
+                    Available Times
+                  </h4>
+                  
+                  {isPending ? (
+                    <div className="p-8 text-center text-adu-text-secondary border border-adu-border rounded-[20px] border-dashed">
+                      <div className="animate-pulse flex flex-col items-center">
+                        <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin mb-4" />
+                        Finding perfect slots...
+                      </div>
+                    </div>
+                  ) : availableSlots.length > 0 ? (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                      {availableSlots.map(time => (
+                        <button
+                          key={time}
+                          onClick={() => setSelectedTime(time)}
+                          className={`py-3 px-2 rounded-full border transition-all duration-300 text-sm font-medium ${
+                            selectedTime === time
+                              ? "border-white bg-white text-black"
+                              : "border-adu-border bg-adu-surface text-adu-text hover:border-white/50"
+                          }`}
+                        >
+                          {time}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-12 text-center text-adu-text-secondary border border-adu-border rounded-[20px] bg-adu-surface/50">
+                      No availability on this date for the selected duration.
+                      <br />
+                      Try selecting another day.
+                    </div>
+                  )}
                 </div>
 
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block">Professional</label>
-                  <select className="w-full bg-adu-surface border border-adu-border p-3 text-adu-text" value={selectedStaffId} onChange={e => setSelectedStaffId(e.target.value)}>
-                    <option value="">No Preference</option>
-                    {staff.map((m: any) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                  </select>
-                </div>
-
-                <div className="flex gap-4">
-                  <Button onClick={() => setStep("service")} className="flex-1 border border-adu-border text-adu-text p-4 text-xs uppercase tracking-widest font-semibold">Back</Button>
+                <div className="mt-12 flex justify-end">
                   <Button 
                     onClick={() => setStep("details")} 
-                    disabled={!selectedDate || !selectedTime || !selectedStaffId}
-                    className="flex-1 bg-white text-adu-text-inverse p-4 text-xs uppercase tracking-widest font-semibold disabled:opacity-50"
+                    disabled={!selectedDate || !selectedTime}
+                    className="bg-white text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
                   >
-                    Continue
+                    Continue to Details
                   </Button>
                 </div>
               </div>
             )}
 
+            {/* STEP 4: DETAILS */}
             {step === "details" && (
-              <div className="space-y-6">
-                <h3 className="text-xl font-medium tracking-tight text-adu-text mb-6">Your Details</h3>
+              <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">Almost done!</h3>
+                <p className="text-adu-text-secondary mb-8">We just need a few details to confirm your booking.</p>
                 
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block">Full Name</label>
-                  <input type="text" className="w-full bg-adu-surface border border-adu-border p-3 text-adu-text" value={customerName} onChange={e => setCustomerName(e.target.value)} />
-                </div>
-                
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block">Email</label>
-                  <input type="email" className="w-full bg-adu-surface border border-adu-border p-3 text-adu-text" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} />
-                </div>
+                <div className="space-y-6 max-w-lg">
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block px-2">Full Name</label>
+                    <input 
+                      type="text" 
+                      placeholder="Jane Doe"
+                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-white/50 transition-colors" 
+                      value={customerName} 
+                      onChange={e => setCustomerName(e.target.value)} 
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block px-2">Phone Number</label>
+                    <input 
+                      type="tel" 
+                      placeholder="+1 (555) 000-0000"
+                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-white/50 transition-colors" 
+                      value={customerPhone} 
+                      onChange={e => setCustomerPhone(e.target.value)} 
+                    />
+                  </div>
 
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block">Phone</label>
-                  <input type="tel" className="w-full bg-adu-surface border border-adu-border p-3 text-adu-text" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} />
-                </div>
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block px-2">Special Requests (Optional)</label>
+                    <textarea 
+                      placeholder="Any notes for your stylist?"
+                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-white/50 transition-colors min-h-[120px] resize-none" 
+                      value={notes} 
+                      onChange={e => setNotes(e.target.value)} 
+                    />
+                  </div>
 
-                <div className="flex gap-4">
-                  <Button onClick={() => setStep("slot")} className="flex-1 border border-adu-border text-adu-text p-4 text-xs uppercase tracking-widest font-semibold">Back</Button>
-                  <Button 
-                    onClick={handleBook} 
-                    disabled={!customerName || isSubmitting}
-                    className="flex-1 uppercase tracking-widest font-semibold disabled:opacity-50 !"
-                  >
-                    {isSubmitting ? "Confirming..." : "Confirm Booking"}
-                  </Button>
+                  <div className="pt-6">
+                    <Button 
+                      onClick={handleBook} 
+                      disabled={!customerName || !customerPhone || isSubmitting}
+                      className="w-full bg-white text-adu-text-inverse py-7 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
+                    >
+                      {isSubmitting ? "Confirming..." : "Confirm Booking"}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
           </div>
 
           {/* Right Column: Receipt summary */}
-          <div className="p-8 border border-adu-border bg-adu-surface h-fit sticky top-12">
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-adu-text-secondary mb-6">Summary</h3>
-            {selectedServiceId ? (
-               <div className="space-y-4">
-                 <div className="flex justify-between">
-                   <span className="text-adu-text">Service</span>
-                   <span className="text-adu-text-secondary">Selected</span>
-                 </div>
-                 {selectedDate && selectedTime && (
-                   <div className="flex justify-between">
-                     <span className="text-adu-text">When</span>
-                     <span className="text-adu-text-secondary">{selectedDate} @ {selectedTime}</span>
-                   </div>
-                 )}
-               </div>
-            ) : (
-              <p className="text-sm text-adu-text-secondary">Please select a service first</p>
-            )}
+          <div className="hidden lg:block">
+            <div className="p-8 border border-adu-border bg-adu-surface rounded-[24px] sticky top-32">
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-adu-text-secondary mb-6 border-b border-adu-border/50 pb-4">
+                Booking Summary
+              </h3>
+              
+              {!selectedStaffId && !selectedServiceIds.length ? (
+                <p className="text-sm text-adu-text-secondary">Your booking details will appear here.</p>
+              ) : (
+                <div className="space-y-6">
+                  {/* Stylist */}
+                  {selectedStaff && (
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-full bg-adu-background border border-adu-border flex items-center justify-center overflow-hidden shrink-0">
+                        {selectedStaff.avatarUrl ? (
+                          <img src={selectedStaff.avatarUrl} alt={selectedStaff.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-5 h-5 text-adu-text-secondary" />
+                        )}
+                      </div>
+                      <div>
+                        <div className="text-xs text-adu-text-secondary uppercase tracking-widest mb-0.5">Professional</div>
+                        <div className="text-adu-text font-medium">{selectedStaff.name}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Services */}
+                  {selectedServices.length > 0 && (
+                    <div>
+                      <div className="text-xs text-adu-text-secondary uppercase tracking-widest mb-3">Services</div>
+                      <div className="space-y-3">
+                        {selectedServices.map(s => (
+                          <div key={s.id} className="flex justify-between items-start text-sm">
+                            <span className="text-adu-text pr-4">{s.name}</span>
+                            <span className="text-adu-text-secondary shrink-0">{formatCurrencyAmount(s.price, currency)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Time */}
+                  {selectedDate && selectedTime && (
+                    <div>
+                      <div className="text-xs text-adu-text-secondary uppercase tracking-widest mb-2">When</div>
+                      <div className="text-adu-text font-medium">
+                        {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+                        <br />
+                        at {selectedTime}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Totals */}
+                  {selectedServices.length > 0 && (
+                    <div className="pt-6 border-t border-adu-border/50">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm text-adu-text-secondary">Total Duration</span>
+                        <span className="text-sm text-adu-text">{totalDuration} min</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-adu-text-secondary">Total Due Today</span>
+                        <span className="text-lg text-white font-medium">{formatCurrencyAmount(totalPrice, currency)}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
+
+      {/* Mobile/Sticky Cart Bar (only shows on Services step when items selected) */}
+      {step === "services" && selectedServices.length > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-adu-background/80 backdrop-blur-xl border-t border-adu-border z-20 lg:hidden animate-in slide-in-from-bottom-full">
+          <div className="flex items-center justify-between max-w-5xl mx-auto">
+            <div>
+              <div className="text-white font-medium mb-0.5">{formatCurrencyAmount(totalPrice, currency)}</div>
+              <div className="text-xs text-adu-text-secondary">{selectedServices.length} service{selectedServices.length > 1 ? "s" : ""} • {totalDuration} min</div>
+            </div>
+            <Button 
+              onClick={() => setStep("time")} 
+              className="bg-white text-adu-text-inverse px-6 py-5 text-xs uppercase tracking-widest font-semibold rounded-full"
+            >
+              Select Time
+            </Button>
+          </div>
+        </div>
+      )}
+      
+      {/* Desktop floating continue button for services step */}
+      {step === "services" && selectedServices.length > 0 && (
+        <div className="fixed bottom-8 right-8 z-20 hidden lg:block animate-in fade-in zoom-in-95">
+          <Button 
+            onClick={() => setStep("time")} 
+            className="bg-white text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold rounded-full shadow-2xl shadow-black/50 border border-white/20"
+          >
+            Continue to Time <ChevronRight className="w-4 h-4 ml-2" />
+          </Button>
+        </div>
+      )}
     </>
   )
 }

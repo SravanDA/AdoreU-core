@@ -2,9 +2,9 @@ import { eventBus } from "../../events"
 import { db } from "@/lib/db"
 import { BusinessDecisionStatus } from "@prisma/client"
 
-export function registerIntelligenceListeners(bus: typeof eventBus) {
+export function registerIntelligenceListeners() {
   // Whenever an appointment is booked, we check if it satisfies any pending decisions
-  bus.on("appointment.booked", async (event: any) => {
+  eventBus.on("appointment.booked", async (event: any) => {
     try {
       const payload = event.payload || event
       const customerId = payload.customerId || event.entityId

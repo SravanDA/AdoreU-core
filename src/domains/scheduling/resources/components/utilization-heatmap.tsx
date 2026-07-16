@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { motion } from "framer-motion"
 import { ResourceHeatmapData } from "../types/resource.types"
 import { Button } from "@/components/ui/button"
 
@@ -48,20 +49,30 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
       {/* Controls Header */}
       <div className="flex items-center justify-between p-6 border-b border-adu-border">
         <h3 className="text-body font-medium text-adu-text tracking-wide">Resource Heatmap</h3>
-        <div className="flex bg-adu-surface p-1">
-          {(["daily", "weekly", "revenue"] as const).map((m) => (
-            <Button
-              key={m}
-              onClick={() => setView(m)}
-              className={`px-4 py-1.5 text-micro uppercase tracking-widest font-semibold transition-colors ${
-                view === m 
-                  ? "bg-white text-adu-text-inverse" 
-                  : "text-adu-text-secondary hover:text-adu-text"
-              }`}
-            >
-              {m}
-            </Button>
-          ))}
+        <div className="flex bg-adu-surface p-1 rounded-full relative">
+          {(["daily", "weekly", "revenue"] as const).map((m) => {
+            const isActive = view === m;
+            return (
+              <button
+                key={m}
+                onClick={() => setView(m)}
+                className={`relative px-4 py-1.5 text-micro uppercase tracking-widest font-semibold rounded-full transition-colors ${
+                  isActive 
+                    ? "text-adu-text-inverse" 
+                    : "text-adu-text-secondary hover:text-adu-text"
+                }`}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="heatmap-active-tab"
+                    className="absolute inset-0 bg-white shadow-sm rounded-full"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <span className="relative z-10">{m}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
 

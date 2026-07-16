@@ -79,10 +79,12 @@ export function CustomerMemoryCenter({ customerId }: Props) {
           <div className="w-5 h-5 rounded-full border-2 border-adu-border border-t-white/60 animate-spin" />
         </div>
       ) : memories.length === 0 ? (
-        <div className="border border-dashed border-adu-border p-10 flex flex-col items-center justify-center text-center bg-adu-surface">
-          <Brain className="w-8 h-8 text-adu-text/10 mb-3" />
-          <p className="text-body text-adu-text-muted font-medium">No institutional memory captured.</p>
-          <p className="text-caption2 text-adu-text/30 mt-1 max-w-sm">Use the Capture Memory button to log preferences, formulas, or sensitivities.</p>
+        <div className="border border-dashed border-adu-border p-10 flex flex-col items-center justify-center text-center bg-adu-surface/30 rounded-[24px] transition-colors hover:bg-adu-surface/50">
+          <div className="w-12 h-12 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 shadow-sm">
+            <Brain className="w-5 h-5 text-adu-text/20" />
+          </div>
+          <p className="text-body font-medium text-adu-text-muted tracking-tight">No institutional memory captured</p>
+          <p className="text-caption2 text-adu-text/40 mt-1 max-w-[280px] leading-relaxed">Use the Capture Memory button to log preferences, formulas, or sensitivities.</p>
         </div>
       ) : (
         <div className="space-y-8">

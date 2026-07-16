@@ -10,6 +10,10 @@ import { ShiftsView } from "./shifts-view"
 import { TimesheetsView } from "./timesheets-view"
 import { PayRunsView } from "./pay-runs-view"
 import { ResourceTabContainer } from "@/domains/scheduling/resources/components/resource-tab-container"
+import { StockOrdersView } from "@/domains/catalog/inventory/components/stock-orders-view"
+import { StocktakesView } from "@/domains/catalog/inventory/components/stocktakes-view"
+import { SuppliersView } from "@/domains/catalog/inventory/components/suppliers-view"
+import { StaffPerformanceView } from "./staff-performance-view"
 
 const TABS = [
   { id: "members", label: "Team Members" },
@@ -20,22 +24,11 @@ const TABS = [
   { id: "stocktakes", label: "Stocktakes" },
   { id: "orders", label: "Stock Orders" },
   { id: "suppliers", label: "Suppliers" },
+  { id: "performance", label: "Performance Matrix" },
 ] as const
 
 type Tab = typeof TABS[number]["id"]
 
-import { EmptyState } from "@/components/ui/empty-state"
-
-function StubView({ title, description }: { title: string, description: string }) {
-  return (
-    <div className="py-20 px-8 max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[500px]">
-      <EmptyState
-        heading={title}
-        body={description}
-      />
-    </div>
-  )
-}
 
 export function TeamHub() {
   const searchParams = useSearchParams()
@@ -53,9 +46,10 @@ export function TeamHub() {
         {activeTab === "timesheets" && <TimesheetsView />}
         {activeTab === "pay-runs" && <PayRunsView />}
         {activeTab === "resources" && <ResourceTabContainer />}
-        {activeTab === "stocktakes" && <StubView title="Stocktakes" description="Manage your inventory counts and stock levels here." />}
-        {activeTab === "orders" && <StubView title="Stock Orders" description="Create and manage purchase orders to replenish your inventory." />}
-        {activeTab === "suppliers" && <StubView title="Suppliers" description="Manage your product suppliers and vendor relationships." />}
+        {activeTab === "stocktakes" && <StocktakesView />}
+        {activeTab === "orders" && <StockOrdersView />}
+        {activeTab === "suppliers" && <SuppliersView />}
+        {activeTab === "performance" && <StaffPerformanceView />}
       </div>
     </div>
   )

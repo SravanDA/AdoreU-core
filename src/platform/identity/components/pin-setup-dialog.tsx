@@ -48,7 +48,7 @@ export function PinSetupDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline" className="tracking-tight border-adu-border hover:bg-adu-surface-hover"> <KeyRound className="w-4 h-4 mr-2" />
+          <Button variant="outline" className="tracking-tight border-adu-border hover:bg-adu-surface-hover"> <KeyRound className="w-4 h-4" />
             Setup PIN
           </Button>
         }
@@ -95,7 +95,7 @@ export function PinSetupDialog() {
 
           <Button 
             type="submit" 
-            className="w-full hover:bg-gray-200" disabled={loading || pin.length !== 4 || confirmPin.length !== 4} > {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            className="w-full hover:bg-gray-200" disabled={loading || pin.length !== 4 || confirmPin.length !== 4} > {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             Save PIN
           </Button>
         </form>

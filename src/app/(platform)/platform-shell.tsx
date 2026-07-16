@@ -15,6 +15,8 @@ import { TransactionWorkspaceSheet } from "@/domains/revenue/components/transact
 import { PerformanceInsightsPanel } from "@/components/layout/performance-insights-panel"
 import { NotificationPanel } from "@/components/layout/notification-center"
 import { ActiveServicesFooter } from "@/components/layout/active-services-footer"
+import { QuickWalkInSheet } from "@/domains/scheduling/components/quick-walk-in-sheet"
+import { CommandPalette } from "@/components/layout/command-palette"
 import {
   WorkspaceProvider,
   type WorkspaceContextValue,
@@ -33,6 +35,7 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
   const [bookingOpen, setBookingOpen] = useState(false)
   const [blockTimeOpen, setBlockTimeOpen] = useState(false)
   const [quickSaleOpen, setQuickSaleOpen] = useState(false)
+  const [walkInOpen, setWalkInOpen] = useState(false)
   const [checkoutAppt, setCheckoutAppt] = useState<any>(null)
   const [insightsOpen, setInsightsOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -73,14 +76,10 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
       setSubNavItem(null)
       return
     }
-    if (subNavOpen && subNavItem?.id === item.id) {
-      // Toggle off if clicking same item
-      setSubNavOpen(false)
-      setSubNavItem(null)
-    } else {
-      setSubNavItem(item)
-      setSubNavOpen(true)
-    }
+    // F3 fix: always open sub-nav for items with children (no toggle-close)
+    // Users can close via the panel's chevron/close button
+    setSubNavItem(item)
+    setSubNavOpen(true)
   }
 
   function handleSubNavClose() {
@@ -91,13 +90,49 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
   useEffect(() => {
     const handleOpenQuickSale = () => setQuickSaleOpen(true)
     const handleOpenBooking = () => setBookingOpen(true)
+    const handleOpenWalkIn = () => setWalkInOpen(true)
+    const handleOpenBlockTime = () => setBlockTimeOpen(true)
     
     window.addEventListener("open-quick-sale", handleOpenQuickSale)
     window.addEventListener("open-booking", handleOpenBooking)
+    window.addEventListener("open-walk-in", handleOpenWalkIn)
+    window.addEventListener("open-block-time", handleOpenBlockTime)
+
+    // F7: Global keyboard shortcuts
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Skip if user is typing in an input
+      const tag = (e.target as HTMLElement)?.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement)?.isContentEditable) return
+
+      if (e.key === "Escape") {
+        setBookingOpen(false)
+        setBlockTimeOpen(false)
+        setQuickSaleOpen(false)
+        setWalkInOpen(false)
+        setInsightsOpen(false)
+        setNotificationsOpen(false)
+        return
+      }
+
+      // Only fire shortcuts without modifiers (no Cmd/Ctrl combos)
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+
+      switch (e.key.toLowerCase()) {
+        case "n": setBookingOpen(true); e.preventDefault(); break
+        case "s": setQuickSaleOpen(true); e.preventDefault(); break
+        case "w": setWalkInOpen(true); e.preventDefault(); break
+        case "b": setBlockTimeOpen(true); e.preventDefault(); break
+        case "/": setSearchOpen(true); e.preventDefault(); break
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
     
     return () => {
       window.removeEventListener("open-quick-sale", handleOpenQuickSale)
       window.removeEventListener("open-booking", handleOpenBooking)
+      window.removeEventListener("open-walk-in", handleOpenWalkIn)
+      window.removeEventListener("open-block-time", handleOpenBlockTime)
+      window.removeEventListener("keydown", handleKeyDown)
     }
   }, [])
 
@@ -109,6 +144,7 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onNewAppointment={() => setBookingOpen(true)}
           onBlockTime={() => setBlockTimeOpen(true)}
           onQuickSale={() => setQuickSaleOpen(true)}
+          onWalkIn={() => setWalkInOpen(true)}
           onInsightsOpen={() => setInsightsOpen(true)}
           onNotificationsOpen={() => setNotificationsOpen(true)}
           onSearchOpen={() => setSearchOpen(true)}
@@ -201,6 +237,25 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
         <NotificationPanel
           open={notificationsOpen}
           onOpenChange={setNotificationsOpen}
+        />
+
+        {/* Walk-in Quick Sheet */}
+        <QuickWalkInSheet
+          open={walkInOpen}
+          onOpenChange={setWalkInOpen}
+          onSuccess={() => {
+            setWalkInOpen(false)
+            router.refresh()
+          }}
+        />
+
+        {/* Global Command Palette / Search */}
+        <CommandPalette
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          onNewAppointment={() => { setSearchOpen(false); setBookingOpen(true) }}
+          onQuickSale={() => { setSearchOpen(false); setQuickSaleOpen(true) }}
+          onWalkIn={() => { setSearchOpen(false); setWalkInOpen(true) }}
         />
       </div>
     </WorkspaceProvider>
