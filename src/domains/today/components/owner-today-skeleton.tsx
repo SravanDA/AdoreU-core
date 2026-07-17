@@ -1,59 +1,35 @@
 "use client"
 
-import { getRegisteredWidgets } from "../registry/today-widget-registry"
+import { VitalSignsSkeleton } from "./zones/vital-signs"
+import { TheFloorSkeleton } from "./zones/the-floor"
+import { NextMoveSkeleton } from "./zones/next-move"
+import { MomentumStripSkeleton } from "./zones/momentum-strip"
 
 export function OwnerTodaySkeleton() {
-  // The skeleton shell doesn't have feature flags yet, so it just renders
-  // the loading states of all default-enabled widgets.
-  const allWidgets = getRegisteredWidgets()
-  const section1 = allWidgets.find(w => w.id === "pulse")
-  const section2 = allWidgets.find(w => w.id === "mission")
-  const section3 = allWidgets.find(w => w.id === "snapshot")
-  const section4 = allWidgets.find(w => w.id === "floor")
-  const section5 = allWidgets.find(w => w.id === "moments")
-
   return (
     <main 
-      className="w-full min-h-screen bg-adu-background pb-24 flex flex-col"
+      className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-adu-background text-adu-text font-sans antialiased"
       aria-label="Loading Today..."
     >
-      {/* Section 1: Business Hero */}
-      {section1 && (
-        <section aria-hidden="true" className="w-full">
-          <section1.loadingComponent />
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 py-6 md:px-8 md:py-10 space-y-8">
+        
+        {/* Layer 1: Glance */}
+        <section aria-hidden="true">
+          <VitalSignsSkeleton />
         </section>
-      )}
 
-      {/* Section 2: Today's Mission */}
-      {section2 && (
-        <section aria-hidden="true" className="w-full">
-          <section2.loadingComponent />
+        {/* Layer 2 & 3: Details & Execute */}
+        <section aria-hidden="true" className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <TheFloorSkeleton />
+          <NextMoveSkeleton />
         </section>
-      )}
 
-      {/* Sections 3 & 4: Business Snapshot + Live Business (Side-by-side on desktop) */}
-      {(section3 || section4) && (
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/[0.04] border-t border-b border-adu-border">
-          {section3 && (
-            <section aria-hidden="true" className="w-full pt-8">
-              <section3.loadingComponent />
-            </section>
-          )}
-          
-          {section4 && (
-            <section aria-hidden="true" className="w-full pt-8">
-              <section4.loadingComponent />
-            </section>
-          )}
-        </div>
-      )}
-
-      {/* Section 5: Opportunities */}
-      {section5 && (
-        <section aria-hidden="true" className="w-full mt-8">
-          <section5.loadingComponent />
+        {/* Momentum Strip */}
+        <section aria-hidden="true">
+          <MomentumStripSkeleton />
         </section>
-      )}
+        
+      </div>
     </main>
   )
 }

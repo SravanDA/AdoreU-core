@@ -328,6 +328,40 @@ body {
   }
 }
 
+/* ===== TODAY COCKPIT V3 SIGNATURE ANIMATIONS ===== */
+@keyframes health-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.02); opacity: 1; }
+}
+
+@keyframes urgency-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes arc-fill {
+  from { stroke-dashoffset: var(--arc-from); }
+  to { stroke-dashoffset: var(--arc-to); }
+}
+
+@keyframes ribbon-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -20; }
+}
+
+.health-breathe { animation: health-breathe 4s ease-in-out infinite; }
+.health-breathe-attention { animation: health-breathe 2.5s ease-in-out infinite; }
+.health-still { animation: none; }
+.urgency-pulse { animation: urgency-pulse 2s ease-in-out infinite; }
+.urgency-pulse-fast { animation: urgency-pulse 1.5s ease-in-out infinite; }
+.ribbon-flow { animation: ribbon-flow 2s linear infinite; }
+.arc-transition { transition: stroke-dasharray 1s var(--ease-out-quart); }
+
+@media (prefers-reduced-motion: reduce) {
+  .health-breathe, .health-breathe-attention, .urgency-pulse, .urgency-pulse-fast, .ribbon-flow { animation: none; }
+  .arc-transition { transition: none; }
+}
+
 /* ===== UTILITY CLASSES ===== */
 
 /* Glass surface — replaces ad-hoc bg-adu-surface */

@@ -11,6 +11,7 @@ import { todayPulseService } from "./today-pulse.service"
 import { todayMissionService } from "./today-mission.service"
 import { todayMomentsService } from "./today-moments.service"
 import { todayFloorService } from "./today-floor.service"
+import { todayWhisperService } from "./today-whisper.service"
 
 import type { OwnerTodayData, TodayMeta } from "../types/owner-today.types"
 
@@ -138,5 +139,9 @@ export const todayOrchestratorService = {
     const staffAvailability = await safeQuery(getStaffAvailability(workspaceId), [])
 
     return todayFloorService.compute(appointments, staffAvailability, config.timezone)
+  },
+
+  async getWhispers(workspaceId: string): Promise<string[]> {
+    return todayWhisperService.getWhispers(workspaceId)
   }
 }

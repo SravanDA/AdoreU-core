@@ -5,7 +5,7 @@ import { AlertCircle, RefreshCw } from "lucide-react"
 
 interface TodayErrorProps {
   widgetName: string
-  retry: () => void
+  retry?: () => void
 }
 
 export function TodayWidgetError({ widgetName, retry }: TodayErrorProps) {
@@ -20,15 +20,17 @@ export function TodayWidgetError({ widgetName, retry }: TodayErrorProps) {
           We couldn't reach the server. Your other modules are unaffected.
         </p>
       </div>
-      <Button 
-        variant="outline" 
-        size="sm" 
-        onClick={retry}
-        className="mt-2 bg-transparent border-adu-border hover:bg-[#222]"
-      >
-        <RefreshCw className="w-3 h-3 mr-2" />
-        Try again
-      </Button>
+      {retry && (
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={retry}
+          className="mt-2 bg-transparent border-adu-border hover:bg-[#222]"
+        >
+          <RefreshCw className="w-3 h-3 mr-2" />
+          Try again
+        </Button>
+      )}
     </div>
   )
 }

@@ -1,153 +1,105 @@
 import { Suspense } from "react"
-import { getRegisteredWidgets } from "../registry/today-widget-registry"
-import type { WidgetDefinition, WidgetId } from "../types/widget-registry.types"
-import type { TodayMeta } from "../types/owner-today.types"
-import { isZoneError } from "../types/widget-registry.types"
-
 import { todayOrchestratorService } from "../services/today-orchestrator.service"
 import { loadSession } from "@/lib/session"
+import { isZoneError } from "../types/widget-registry.types"
+import { TodayWidgetError } from "./today-error"
+
+import { VitalSigns, VitalSignsSkeleton } from "./zones/vital-signs"
+import { TheFloor, TheFloorSkeleton } from "./zones/the-floor"
+import { NextMove, NextMoveSkeleton } from "./zones/next-move"
+import { MomentumStrip, MomentumStripSkeleton } from "./zones/momentum-strip"
 
 interface OwnerTodayShellProps {
   branchId?: string
 }
 
 export async function OwnerTodayShell({ branchId }: OwnerTodayShellProps) {
-  const session = await loadSession()
-  let meta: TodayMeta
-  
-  try {
-    meta = await todayOrchestratorService.getMeta(session.workspace.id, branchId)
-  } catch (e) {
-    throw new Error("Failed to load Today configuration. Please refresh.")
-  }
-  const allWidgets = getRegisteredWidgets()
-  
-  const enabledWidgets = allWidgets.filter((widget) => {
-    const flagValue = meta.featureFlags[widget.featureFlagKey]
-    if (flagValue === undefined) return widget.defaultEnabled
-    return flagValue === true
-  })
-
-  // Group widgets into sections
-  const section1 = enabledWidgets.find(w => w.id === "pulse")
-  const section2 = enabledWidgets.find(w => w.id === "mission")
-  const section3 = enabledWidgets.find(w => w.id === "snapshot")
-  const section4 = enabledWidgets.find(w => w.id === "floor")
-  const section5 = enabledWidgets.find(w => w.id === "moments")
-
   return (
     <main 
       className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-adu-background text-adu-text font-sans antialiased"
-      aria-label="Today — Business Dashboard"
+      aria-label="Today — Operations Cockpit"
     >
-      <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 py-8 md:px-10 md:py-10 lg:px-12 space-y-6">
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 py-6 md:px-8 md:py-10 space-y-8">
         
-        {/* Row 1: Recent Sales (left ~60%) + Upcoming Appointments (right ~40%) */}
-        {(section1 || section3) && (
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-            {section1 && (
-              <div className="md:col-span-3">
-                <Suspense fallback={<section aria-label={`${section1.name} (Loading)`}><section1.loadingComponent /></section>}>
-                  <ServerWidgetResolver widget={section1} meta={meta} branchId={branchId} />
-                </Suspense>
-              </div>
-            )}
-            {section3 && (
-              <div className="md:col-span-2">
-                <Suspense fallback={<section aria-label={`${section3.name} (Loading)`}><section3.loadingComponent /></section>}>
-                  <ServerWidgetResolver widget={section3} meta={meta} branchId={branchId} />
-                </Suspense>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Row 2: Appointments Activity (left) + Today's Next Appointments (right) */}
-        {(section5 || section4) && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {section5 && (
-              <Suspense fallback={<section aria-label={`${section5.name} (Loading)`}><section5.loadingComponent /></section>}>
-                <ServerWidgetResolver widget={section5} meta={meta} branchId={branchId} />
-              </Suspense>
-            )}
-            {section4 && (
-              <Suspense fallback={<section aria-label={`${section4.name} (Loading)`}><section4.loadingComponent /></section>}>
-                <ServerWidgetResolver widget={section4} meta={meta} branchId={branchId} />
-              </Suspense>
-            )}
-          </div>
-        )}
-
-        {/* Row 3: Top Services + Top Team Member (handled by MissionZone internally) */}
-        {section2 && (
-          <Suspense fallback={<section aria-label={`${section2.name} (Loading)`}><section2.loadingComponent /></section>}>
-            <ServerWidgetResolver widget={section2} meta={meta} branchId={branchId} />
+        {/* Layer 1: Glance */}
+        <section aria-label="Vital Signs">
+          <Suspense fallback={<VitalSignsSkeleton />}>
+            <VitalSignsLoader branchId={branchId} />
           </Suspense>
-        )}
+        </section>
+
+        {/* Layer 2 & 3: Details & Execute */}
+        <section aria-label="Operational Details" className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Suspense fallback={<TheFloorSkeleton />}>
+            <TheFloorLoader branchId={branchId} />
+          </Suspense>
+
+          <Suspense fallback={<NextMoveSkeleton />}>
+            <NextMoveLoader branchId={branchId} />
+          </Suspense>
+        </section>
+
+        {/* Momentum Strip */}
+        <section aria-label="Momentum">
+          <Suspense fallback={<MomentumStripSkeleton />}>
+            <MomentumStripLoader branchId={branchId} />
+          </Suspense>
+        </section>
+        
       </div>
     </main>
   )
 }
 
-// ─── Universal Server Widget Resolver ─────────────────────────────────────────
-
-async function ServerWidgetResolver({ 
-  widget, 
-  meta, 
-  branchId 
-}: { 
-  widget: WidgetDefinition<any>; 
-  meta: TodayMeta; 
-  branchId?: string 
-}) {
-  let zoneData: any
-  
+async function VitalSignsLoader({ branchId }: { branchId?: string }) {
   const session = await loadSession()
   const workspaceId = session.workspace.id
-
-  // Map registry ID to specific Server Service
   try {
-    if (widget.id === "pulse" || widget.id === "snapshot") {
-      // Both pulse and snapshot consume the same data payload
-      zoneData = await todayOrchestratorService.getPulse(workspaceId, branchId)
-    } else if (widget.id === "mission") {
-      zoneData = await todayOrchestratorService.getMission(workspaceId, session.user.id, session.user.fullName, branchId)
-    } else if (widget.id === "moments") {
-      zoneData = await todayOrchestratorService.getMoments(workspaceId, branchId)
-    } else if (widget.id === "floor") {
-      zoneData = await todayOrchestratorService.getFloor(workspaceId, branchId)
-    }
+    const [pulse, floor, mission, whispers] = await Promise.all([
+      todayOrchestratorService.getPulse(workspaceId, branchId),
+      todayOrchestratorService.getFloor(workspaceId, branchId),
+      todayOrchestratorService.getMission(workspaceId, session.user.id, session.user.fullName, branchId),
+      todayOrchestratorService.getWhispers(workspaceId)
+    ])
+    if (isZoneError(pulse) || isZoneError(floor) || isZoneError(mission)) return <TodayWidgetError widgetName="Vital Signs" />
+    return <VitalSigns data={{ pulse, floor, mission, whispers }} />
   } catch (e) {
-    zoneData = { _error: "fetch_failed" }
+    return <TodayWidgetError widgetName="Vital Signs" />
   }
+}
 
-  // 1. Error State
-  if (isZoneError(zoneData)) {
-    return (
-      <section aria-label={`${widget.name} (Error)`}>
-        <widget.errorComponent retry={() => {}} />
-      </section>
-    )
+async function TheFloorLoader({ branchId }: { branchId?: string }) {
+  const session = await loadSession()
+  try {
+    const floor = await todayOrchestratorService.getFloor(session.workspace.id, branchId)
+    if (isZoneError(floor)) return <TodayWidgetError widgetName="The Floor" />
+    return <TheFloor data={floor} />
+  } catch (e) {
+    return <TodayWidgetError widgetName="The Floor" />
   }
+}
 
-  // 2. Empty State
-  const isEmpty = 
-    zoneData === null || 
-    zoneData === undefined || 
-    (Array.isArray(zoneData) && zoneData.length === 0)
-
-  if (isEmpty) {
-    return (
-      <section aria-label={`${widget.name} (Empty)`}>
-        <widget.emptyComponent />
-      </section>
-    )
+async function NextMoveLoader({ branchId }: { branchId?: string }) {
+  const session = await loadSession()
+  try {
+    const mission = await todayOrchestratorService.getMission(session.workspace.id, session.user.id, session.user.fullName, branchId)
+    if (isZoneError(mission)) return <TodayWidgetError widgetName="Next Move" />
+    return <NextMove data={mission} />
+  } catch (e) {
+    return <TodayWidgetError widgetName="Next Move" />
   }
+}
 
-  // 3. Loaded State
-  return (
-    <section aria-label={widget.name}>
-      <widget.component data={zoneData} phase={meta.dayPhase} />
-    </section>
-  )
+async function MomentumStripLoader({ branchId }: { branchId?: string }) {
+  const session = await loadSession()
+  try {
+    const [pulse, mission] = await Promise.all([
+      todayOrchestratorService.getPulse(session.workspace.id, branchId),
+      todayOrchestratorService.getMission(session.workspace.id, session.user.id, session.user.fullName, branchId)
+    ])
+    if (isZoneError(pulse) || isZoneError(mission)) return <TodayWidgetError widgetName="Momentum" />
+    return <MomentumStrip data={{ pulse, mission }} />
+  } catch (e) {
+    return <TodayWidgetError widgetName="Momentum" />
+  }
 }
