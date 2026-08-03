@@ -30,7 +30,7 @@ function UtilizationArc({ score }: { score: number }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.04)"
+          stroke="color-mix(in srgb, var(--foreground) 4%, transparent)"
           strokeWidth={strokeWidth}
           strokeDasharray={`${arc} ${circumference}`}
           strokeLinecap="round"
@@ -48,7 +48,7 @@ function UtilizationArc({ score }: { score: number }) {
           strokeLinecap="round"
           transform={`rotate(-225 ${size / 2} ${size / 2})`}
           style={{
-            filter: `drop-shadow(0 0 8px ${color}40)`,
+            filter: `(0 0 8px ${color}40)`,
             transition: "stroke-dasharray 1s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         />
@@ -122,7 +122,7 @@ export function CapacityMountain({ team, operations }: Props) {
 
 function StaffCallout({ label, name, metric, color }: { label: string; name: string; metric: string; color: string }) {
   return (
-    <div className="rounded-xl border border-adu-border bg-white/[0.015] p-4">
+    <div className="rounded-xl border border-adu-border bg-foreground/[0.015] p-4">
       <p className="text-[10px] text-adu-text/25 font-semibold uppercase tracking-[0.15em] mb-2">{label}</p>
       <p className="text-[16px] font-medium text-adu-text">{name}</p>
       <p className="text-[12px] font-medium mt-0.5 tabular-nums" style={{ color }}>{metric}</p>

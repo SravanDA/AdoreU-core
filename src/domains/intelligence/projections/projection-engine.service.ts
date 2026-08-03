@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import { db } from "@/lib/db"
 
 export class ProjectionEngineService {
@@ -6,13 +7,13 @@ export class ProjectionEngineService {
    * This is typically run nightly via CRON.
    */
   static async recalculateAll(workspaceId: string) {
-    console.log(`[ProjectionEngine] Starting recalculation for workspace ${workspaceId}`)
+    logger.info(`[ProjectionEngine] Starting recalculation for workspace ${workspaceId}`)
     
     await this.calculateCustomerLifecycles(workspaceId)
     await this.calculateStaffPerformances(workspaceId)
     await this.calculateBusinessHealth(workspaceId)
 
-    console.log(`[ProjectionEngine] Completed recalculation for workspace ${workspaceId}`)
+    logger.info(`[ProjectionEngine] Completed recalculation for workspace ${workspaceId}`)
   }
 
   /**

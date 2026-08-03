@@ -21,6 +21,7 @@ export interface WorkspaceMembership {
   isPrimaryOwner: boolean
   capabilities: string[]
   experienceTemplate: string
+  staffId?: string
 }
 
 export interface Workspace {
@@ -31,12 +32,18 @@ export interface Workspace {
   timezone: string
   currency: string
   logoUrl?: string | null
+  autoLockTimeout: number
 }
 
 export interface WorkspaceContextValue {
   user: WorkspaceUser
   workspace: Workspace
   membership: WorkspaceMembership
+  features: {
+    liveFloorIntelligence: boolean
+    revenuePulse: boolean
+  }
+  isLocked: boolean
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null)

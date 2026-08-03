@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import { db } from "@/lib/db"
 
 export class ExceptionDetectorService {
@@ -7,7 +8,7 @@ export class ExceptionDetectorService {
    * or is triggered by specific event listeners.
    */
   static async scanForExceptions(workspaceId: string) {
-    console.log(`[ExceptionDetector] Scanning for exceptions in workspace ${workspaceId}`)
+    logger.info(`[ExceptionDetector] Scanning for exceptions in workspace ${workspaceId}`)
     await this.detectCustomerLate(workspaceId)
     await this.detectServiceOvertime(workspaceId)
   }
@@ -50,7 +51,7 @@ export class ExceptionDetectorService {
             affectedAppointments: { connect: { id: appt.id } }
           }
         })
-        console.log(`[ExceptionDetector] Raised customer_late exception for appointment ${appt.id}`)
+        logger.info(`[ExceptionDetector] Raised customer_late exception for appointment ${appt.id}`)
       }
     }
   }
@@ -97,7 +98,7 @@ export class ExceptionDetectorService {
               ownerId: appt.primaryStaffId
             }
           })
-          console.log(`[ExceptionDetector] Raised service_overtime exception for appointment ${appt.id}`)
+          logger.info(`[ExceptionDetector] Raised service_overtime exception for appointment ${appt.id}`)
         }
       }
     }

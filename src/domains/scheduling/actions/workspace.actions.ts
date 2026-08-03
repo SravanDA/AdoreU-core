@@ -7,6 +7,7 @@ import { ActionResult, ok, fail } from "@/lib/action-result"
 
 import { loadSession } from "@/lib/session"
 import { db } from "@/lib/db"
+import { requireCapability } from "@/lib/capability"
 
 
 
@@ -15,6 +16,7 @@ import { cache } from "react"
 export const getAppointmentCoreAction = cache(async (appointmentId: string) => {
   try {
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "scheduling:appointment.view" })
     
     const appointment = await db.appointment.findUnique({
       where: {
@@ -48,6 +50,7 @@ export const getAppointmentCoreAction = cache(async (appointmentId: string) => {
 export const getCustomerHistoryAction = cache(async (customerId: string) => {
   try {
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "guest:customer.view" })
     
     const customer = await db.customer.findUnique({
       where: { id: customerId, workspaceId: session.workspace.id },
@@ -88,11 +91,10 @@ export async function getAppointmentWorkspaceContextAction(appointmentId: string
     const historyRes = await getCustomerHistoryAction(appointment.customerId)
     
     if (historyRes.success) {
-      ;(appointment.customer as any) = {
-        ...appointment.customer,
+      Object.assign(appointment.customer || {}, {
         memories: historyRes.data.memories,
         visits: historyRes.data.visits,
-      }
+      })
     }
   }
 

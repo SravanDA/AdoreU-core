@@ -11,6 +11,8 @@ const getActiveplansAction = async (id: string) => ({ success: true, data: [] })
 const getActivePackagesAction = async (id: string) => ({ success: true, data: [] });
 import { BookAppointmentSheet } from "@/domains/scheduling/components/book-appointment-sheet"
 import { TransactionWorkspaceSheet } from "@/domains/revenue/components/transaction-workspace-sheet"
+import { CustomerAssetsView } from "@/platform/assets/components/customer-assets-view"
+import { getCustomerAssetsAction } from "@/platform/assets/actions/asset.actions"
 import { Button } from "@/components/ui/button"
 import { ActionButton } from "@/components/ui/action-button"
 import { Input } from "@/components/ui/input"
@@ -28,6 +30,7 @@ import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { ConsultationSheet } from "./consultation-sheet"
 import { FormulaSheet } from "./formula-sheet"
 import { CarePlanCard } from "./care-plan-card"
+import { LoyaltyMemberCard } from "@/domains/loyalty/components/loyalty-member-card"
 
 interface Props {
   customerId: string
@@ -93,18 +96,6 @@ interface ProfileData {
   aiRelationshipSummary?: string | null
   aiNextBestAction?: string | null
   
-  // Hospitality Mocks
-  preferredName?: string
-  birthday?: string
-  anniversary?: string
-  referralStory?: string
-  networkInfluence?: string
-  favoriteBeverage?: string
-  favoriteMusic?: string
-  conversationPreference?: string
-  roomPreference?: string
-  accessibilityNeeds?: string
-  comfortNote?: string
 }
 
 type TimelineItem = {
@@ -126,6 +117,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
   const [profile, setProfile] = useState<ProfileData | null>(initialData?.profile || null)
   const [memberships, setplans] = useState<any[]>(initialData?.memberships || [])
   const [packages, setPackages] = useState<any[]>(initialData?.packages || [])
+  const [issuedAssets, setIssuedAssets] = useState<any[]>([])
   const [giftVouchers, setGiftVouchers] = useState<any[]>(initialData?.profile?.purchasedVouchers || [])
   const [timeline, setTimeline] = useState<TimelineItem[]>([])
   const [loading, setLoading] = useState(!initialData?.profile)
@@ -219,13 +211,14 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
 
   const fetchProfile = useCallback(async () => {
     setLoading(true)
-    const [result, timelineResult, mRes, pRes, oppRes, rollupRes] = await Promise.all([
+    const [result, timelineResult, mRes, pRes, oppRes, rollupRes, assetsRes] = await Promise.all([
       getCustomerProfileAction(customerId),
       getCustomerTimelineAction(customerId),
       getActiveplansAction(customerId),
       getActivePackagesAction(customerId),
       getRebookingOpportunityAction(customerId),
-      getCustomerOperationalRollupAction(customerId)
+      getCustomerOperationalRollupAction(customerId),
+      getCustomerAssetsAction(customerId)
     ])
     
     if (result.success) {
@@ -242,6 +235,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
     if (pRes.success) setPackages(pRes.data)
     if (oppRes.success) setRebookingOpp(oppRes.data)
     if (rollupRes.success) setRollup(rollupRes.data)
+    if (assetsRes.success) setIssuedAssets(assetsRes.data || [])
     
     if (timelineResult.success) {
       setTimeline(processTimeline(timelineResult.data, pRes.success ? pRes.data : [], mRes.success ? mRes.data : []))
@@ -253,6 +247,17 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
   useEffect(() => { 
     if (!initialData?.profile) fetchProfile() 
   }, [fetchProfile, initialData])
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const res = await getCustomerAssetsAction(customerId);
+      if (active && res.success) {
+        setIssuedAssets(res.data || []);
+      }
+    })();
+    return () => { active = false; };
+  }, [customerId]);
 
   async function handleAddMemory() {
     if (!memContent) return
@@ -401,7 +406,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
               <div className="flex items-center gap-4">
                 <h1 className="text-h4 md:text-h3 font-light text-adu-text tracking-tight leading-none">{profile.fullName}</h1>
                 {profile.isVip && (
-                  <span className="text-micro font-semibold text-[#D4AF37] uppercase tracking-widest px-3 py-1 border border-[#D4AF37]/30 bg-[#D4AF37]/10 rounded-full shadow-[0_0_15px_rgba(212,175,55,0.15)] flex items-center gap-1.5">
+                  <span className="text-micro font-semibold text-[#D4AF37] uppercase tracking-widest px-3 py-1 border border-[#D4AF37]/30 bg-[#D4AF37]/10 rounded-full -[0_0_15px_rgba(212,175,55,0.15)] flex items-center gap-1.5">
                     <Star className="w-3 h-3 fill-[#D4AF37]" /> VIP
                   </span>
                 )}
@@ -504,7 +509,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
             <div className="w-px h-6 bg-adu-border mx-1 hidden sm:block" />
             <Button
               onClick={() => setBookSheetOpen(true)}
-              className="h-9 px-6 rounded-full text-caption font-semibold text-adu-text-inverse bg-adu-text hover:bg-adu-text/90 transition-all flex items-center gap-2 shadow-sm"
+              className="h-9 px-6 rounded-full text-caption font-semibold text-adu-text-inverse bg-adu-text hover:bg-adu-text/90 transition-all flex items-center gap-2 "
             >
               <Calendar className="w-3.5 h-3.5" /> Book Appt
             </Button>
@@ -515,10 +520,10 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
       
       {/* THE USUAL */}
       {rollup?.theUsual?.lastService && (
-        <div className="mb-12 p-8 rounded-[24px] bg-gradient-to-r from-white/[0.04] to-transparent border border-adu-border flex flex-col md:flex-row md:items-center justify-between gap-6 backdrop-blur-md shadow-2xl relative overflow-hidden">
+        <div className="mb-12 p-8 rounded-[24px] bg-gradient-to-r from-white/[0.04] to-transparent border border-adu-border flex flex-col md:flex-row md:items-center justify-between gap-6 backdrop-blur-md  relative overflow-hidden">
            <div className="absolute top-0 right-0 w-64 h-64 bg-adu-surface rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
            <div className="flex items-center gap-6 relative z-10">
-              <div className="w-14 h-14 rounded-[16px] bg-adu-surface-hover border border-adu-border flex items-center justify-center shadow-inner">
+              <div className="w-14 h-14 rounded-[16px] bg-adu-surface-hover border border-adu-border flex items-center justify-center ">
                  <Star className="w-6 h-6 text-adu-text-secondary" />
               </div>
               <div>
@@ -534,21 +539,25 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
               </p>
               <div className="inline-flex items-center gap-2">
                  {rollup?.isNextVisitBooked 
-                    ? <><div className="w-2 h-2 rounded-full bg-adu-positive shadow-[0_0_8px_rgba(40,199,111,0.6)]" /><span className="text-body text-adu-text font-semibold">Next visit is booked</span></> 
-                    : <><div className="w-2 h-2 rounded-full bg-adu-warning shadow-[0_0_8px_rgba(255,159,67,0.6)] animate-pulse" /><span className="text-body text-adu-text font-semibold">Overdue / Not booked</span></>}
+                    ? <><div className="w-2 h-2 rounded-full bg-adu-positive -[0_0_8px_rgba(40,199,111,0.6)]" /><span className="text-body text-adu-text font-semibold">Next visit is booked</span></> 
+                    : <><div className="w-2 h-2 rounded-full bg-adu-warning -[0_0_8px_rgba(255,159,67,0.6)] animate-pulse" /><span className="text-body text-adu-text font-semibold">Overdue / Not booked</span></>}
               </div>
            </div>
         </div>
       )}
-      {/* SECTION 1 - THE STORY */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16 mt-8">
+      {/* SECTION 1 - THE STORY & LOYALTY */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16 mt-8">
         <div>
           <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6">Relationship Memories</h3>
           <CustomerMemoryCenter customerId={profile.id} />
         </div>
         <div>
           <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6">Care plan</h3>
-          <CarePlanCard plan={(profile as any).carePlans?.[0] || null} />
+          <CarePlanCard customerId={profile.id} initialPlan={(profile as any).carePlans?.[0] || null} />
+        </div>
+        <div>
+          <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6">Loyalty & Rewards</h3>
+          <LoyaltyMemberCard customerId={profile.id} />
         </div>
       </div>
 
@@ -559,7 +568,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
         </h3>
         
         {aiSummary || aiAction ? (
-          <div className="relative border border-adu-border bg-gradient-to-br from-white/[0.04] to-transparent rounded-[24px] p-10 overflow-hidden shadow-2xl backdrop-blur-md">
+          <div className="relative border border-adu-border bg-gradient-to-br from-white/[0.04] to-transparent rounded-[24px] p-10 overflow-hidden  backdrop-blur-md">
             {/* Subtle glow effect behind the card */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-[#8b7aef]/[0.05] rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
             
@@ -580,7 +589,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
                  </p>
                  <Button
                    onClick={() => setBookSheetOpen(true)}
-                   className="w-full bg-white hover:bg-gray-100 text-adu-text-inverse rounded-[20px] h-11 text-micro uppercase tracking-wider font-semibold transition-all shadow-[0_0_20px_rgba(255,255,255,0.1)]"
+                   className="w-full bg-adu-neon text-white border-transparent hover:opacity-90 text-adu-text-inverse rounded-[20px] h-11 text-micro uppercase tracking-wider font-semibold transition-all -[0_0_20px_color-mix(in srgb, var(--foreground) 10%, transparent)]"
                  >
                    Execute Action
                  </Button>
@@ -629,7 +638,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
             <ActionButton
               onClick={handleAddMemory}
               disabled={!memContent || addingMemory}
-              className="hover:bg-gray-200 text-micro uppercase tracking-wider font-semibold shadow-none transition-colors" > Add Note </ActionButton> </div> </div> {timeline.length === 0 ? ( <div className="py-24 text-center"> <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center"> <Clock className="w-6 h-6 text-adu-text/20" />
+              className="hover:opacity-90 text-micro uppercase tracking-wider font-semibold  transition-colors" > Add Note </ActionButton> </div> </div> {timeline.length === 0 ? ( <div className="py-24 text-center"> <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center"> <Clock className="w-6 h-6 text-adu-text/20" />
              </div>
              <p className="text-body font-light text-adu-text-muted tracking-wide">The story begins with the first visit.</p>
           </div>
@@ -638,12 +647,12 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
             {timeline.map((item, index) => (
               <div key={`${item.type}-${item.id}`} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                 {/* Timeline dot */}
-                <div className="flex items-center justify-center w-6 h-6 rounded-full border border-adu-border bg-adu-background shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 relative z-10 group-hover:border-adu-border0 group-hover:bg-adu-surface-hover transition-colors">
-                   <div className="w-1.5 h-1.5 rounded-full bg-adu-surface0 group-hover:bg-white transition-colors" />
+                <div className="flex items-center justify-center w-6 h-6 rounded-full border border-adu-border bg-adu-background  shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 relative z-10 group-hover:border-adu-border0 group-hover:bg-adu-surface-hover transition-colors">
+                   <div className="w-1.5 h-1.5 rounded-full bg-adu-surface0 group-hover:bg-adu-neon text-white border-transparent transition-colors" />
                 </div>
                 
                 {/* Content Card */}
-                <div className="w-[calc(100%-2.5rem)] md:w-[calc(50%-2.5rem)] p-5 rounded-[20px] bg-adu-surface border border-adu-border backdrop-blur-sm group-hover:bg-adu-surface-hover transition-colors shadow-xl">
+                <div className="w-[calc(100%-2.5rem)] md:w-[calc(50%-2.5rem)] p-5 rounded-[20px] bg-adu-surface border border-adu-border backdrop-blur-sm group-hover:bg-adu-surface-hover transition-colors ">
                   <div className="flex items-center justify-between mb-3">
                      <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest">{format(item.date, 'MMM d, yyyy')}</p>
                      <p className="text-micro font-semibold text-adu-text/20 uppercase tracking-widest">{format(item.date, 'h:mm a')}</p>
@@ -752,6 +761,13 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
             </div>
           )}
       </div>
+
+      {/* SECTION 6 - DIGITAL ASSETS */}
+      <div className="mt-20 border-t border-adu-border pt-12 mb-16">
+        <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6">Digital Assets</h3>
+        <CustomerAssetsView assets={issuedAssets} />
+      </div>
+      
       </div> {/* End container */}
       {/* Edit Profile Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -811,7 +827,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
                    onClick={() => setEditMarketingOptIn(!editMarketingOptIn)}
                    className={`w-12 h-6 rounded-full transition-colors relative ${editMarketingOptIn ? 'bg-adu-sky' : 'bg-adu-surface0'}`}
                  >
-                   <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${editMarketingOptIn ? 'left-7' : 'left-1'}`} />
+                   <span className={`absolute top-1 w-4 h-4 rounded-full bg-adu-neon text-white border-transparent transition-all ${editMarketingOptIn ? 'left-7' : 'left-1'}`} />
                  </Button>
                </div>
                
@@ -824,7 +840,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
                    onClick={() => setEditPhotoConsent(!editPhotoConsent)}
                    className={`w-12 h-6 rounded-full transition-colors relative ${editPhotoConsent ? 'bg-adu-sky' : 'bg-adu-surface0'}`}
                  >
-                   <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${editPhotoConsent ? 'left-7' : 'left-1'}`} />
+                   <span className={`absolute top-1 w-4 h-4 rounded-full bg-adu-neon text-white border-transparent transition-all ${editPhotoConsent ? 'left-7' : 'left-1'}`} />
                  </Button>
                </div>
             </div>
@@ -832,7 +848,7 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
             <ActionButton 
               onClick={handleEditSubmit} 
               disabled={savingEdit || !editName || !editPhone}
-              className="w-full font-semibold uppercase tracking-wider hover:bg-gray-200 transition-colors" > Save Changes </ActionButton> </div> </DialogContent> </Dialog> 
+              className="w-full font-semibold uppercase tracking-wider hover:opacity-90 transition-colors" > Save Changes </ActionButton> </div> </DialogContent> </Dialog> 
         <BookAppointmentSheet 
           open={bookSheetOpen} 
           onOpenChange={setBookSheetOpen} 

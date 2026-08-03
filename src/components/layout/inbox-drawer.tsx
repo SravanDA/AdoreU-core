@@ -95,7 +95,7 @@ export function InboxDrawer({ icon }: { icon?: React.ReactNode }) {
                   {s === "actions" ? `Actions (${count})` : s === "signals" ? `Signals (${count})` : `System (${count})`}
                   {segment === s && (
                     <div
-                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-white"
+                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-adu-neon text-white border-transparent"
                     />
                   )}
                 </button>
@@ -170,7 +170,7 @@ export function InboxDrawer({ icon }: { icon?: React.ReactNode }) {
                         <p className="text-body text-adu-text-secondary mb-4">{action.contextPayload.message}</p>
                       )}
                       <div className="flex items-center gap-2">
-                        <button className="flex-1 bg-white text-micro py-2 font-semibold hover:bg-gray-200 transition-colors"> {action.contextPayload?.actionLabel || "Resolve"} </button> {action.contextPayload?.secondaryAction && ( <button className="flex-1 bg-adu-surface-hover text-micro py-2 font-semibold hover:bg-adu-surface-hover transition-colors"> {action.contextPayload.secondaryAction} </button> )} <button onClick={() => dismissAction(action.id)} className="w-8 h-8 flex items-center justify-center border border-adu-border hover:bg-adu-surface-hover transition-colors" > <X className="w-3 h-3" />
+                        <button className="flex-1 bg-adu-neon text-white border-transparent text-micro py-2 font-semibold hover:opacity-90 transition-colors"> {action.contextPayload?.actionLabel || "Resolve"} </button> {action.contextPayload?.secondaryAction && ( <button className="flex-1 bg-adu-surface-hover text-micro py-2 font-semibold hover:opacity-90 transition-colors"> {action.contextPayload.secondaryAction} </button> )} <button onClick={() => dismissAction(action.id)} className="w-8 h-8 rounded-full flex items-center justify-center border border-adu-border hover:opacity-90 transition-colors" > <X className="w-3 h-3" />
                         </button>
                       </div>
                     </div>
@@ -252,7 +252,7 @@ export function InboxDrawer({ icon }: { icon?: React.ReactNode }) {
                       )}
                       <button 
                         onClick={() => dismissAction(sys.id)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 flex items-center justify-center border border-adu-border hover:bg-adu-surface-hover"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 rounded-full flex items-center justify-center border border-adu-border hover:bg-adu-surface-hover"
                       >
                         <X className="w-3 h-3" />
                       </button>

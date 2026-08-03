@@ -33,10 +33,10 @@ const ROLE_LABELS: Record<string, string> = {
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  owner: "text-adu-lavender bg-adu-lavender/5 border border-adu-lavender/20 shadow-[0_0_10px_rgba(201,202,239,0.05)]",
-  manager: "text-adu-periwinkle bg-adu-periwinkle/5 border border-adu-periwinkle/20 shadow-[0_0_10px_rgba(194,219,233,0.05)]",
-  receptionist: "text-adu-sky bg-adu-sky/5 border border-adu-sky/20 shadow-[0_0_10px_rgba(135,206,235,0.05)]",
-  professional: "text-adu-mint bg-adu-mint/5 border border-adu-mint/20 shadow-[0_0_10px_rgba(152,255,152,0.05)]",
+  owner: "text-adu-lavender bg-adu-lavender/5 border border-adu-lavender/20 -[0_0_10px_rgba(201,202,239,0.05)]",
+  manager: "text-adu-periwinkle bg-adu-periwinkle/5 border border-adu-periwinkle/20 -[0_0_10px_rgba(194,219,233,0.05)]",
+  receptionist: "text-adu-sky bg-adu-sky/5 border border-adu-sky/20 -[0_0_10px_rgba(135,206,235,0.05)]",
+  professional: "text-adu-mint bg-adu-mint/5 border border-adu-mint/20 -[0_0_10px_rgba(152,255,152,0.05)]",
 }
 
 interface TeamMember {
@@ -45,7 +45,8 @@ interface TeamMember {
   displayName: string | null
   phone: string | null
   email: string | null
-  role: string
+  roleId: string | null
+  roleLegacy: string | null
   specialization: string | null
   avatarUrl: string | null
   status: string
@@ -54,7 +55,7 @@ interface TeamMember {
 interface PendingInvite {
   id: string
   email: string
-  role: { displayName: string }
+  role: { displayName: string } | null
   expiresAt: Date | string
 }
 
@@ -110,7 +111,7 @@ export function TeamManagement() {
       m.fullName,
       m.email || "",
       m.phone || "",
-      ROLE_LABELS[m.role] || m.role,
+      m.roleLegacy ? ROLE_LABELS[m.roleLegacy] || m.roleLegacy : "Unknown",
       m.specialization || "",
       m.status
     ])
@@ -166,12 +167,12 @@ export function TeamManagement() {
       id: "role",
       header: "Permission",
       sortable: true,
-      accessorKey: "role",
+      accessorKey: "roleLegacy",
       className: "text-left",
       headerClassName: "text-left",
       cell: (row) => (
-        <span className={`text-micro font-medium px-2 py-0.5 rounded border ${ROLE_COLORS[row.role] || "text-adu-text-muted bg-adu-surface border-adu-border"}`}>
-          {ROLE_LABELS[row.role] || row.role}
+        <span className={`text-micro font-medium px-2 py-0.5 rounded border ${row.roleLegacy && ROLE_COLORS[row.roleLegacy] ? ROLE_COLORS[row.roleLegacy] : "text-adu-text-muted bg-adu-surface border-adu-border"}`}>
+          {row.roleLegacy ? ROLE_LABELS[row.roleLegacy] || row.roleLegacy : "Unknown"}
         </span>
       ),
     },
@@ -188,15 +189,12 @@ export function TeamManagement() {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button
-                onClick={(e) => e.stopPropagation()}
-                className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all"
-              />
+              <Button variant="ghost" onClick={(e) => e.stopPropagation()} className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all" />
             }
           >
             <MoreVertical className="w-4 h-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px] shadow-2xl p-1">
+          <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px]  p-1">
             <DropdownMenuItem
               onClick={(e) => { e.stopPropagation(); setEditId(row.id); }}
               className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover"
@@ -232,13 +230,13 @@ export function TeamManagement() {
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <Button className="flex items-center gap-2 text-adu-text-secondary border border-adu-border hover:bg-adu-surface-hover transition-all ! ! !" />
+                  <Button variant="ghost" className="flex items-center gap-2 text-adu-text-secondary border border-adu-border hover:bg-adu-surface-hover transition-all ! ! !" />
                 }
               >
                 Options
                 <ChevronDown className="w-4 h-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px] shadow-2xl p-1">
+              <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px]  p-1">
                 <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover">
                   <Mail className="w-4 h-4 mr-2 opacity-60" /> Invite via email
                 </DropdownMenuItem>
@@ -248,7 +246,7 @@ export function TeamManagement() {
               </DropdownMenuContent>
             </DropdownMenu>
             <Button 
-              className="hover:bg-gray-200 shadow-lg transition-transform active:scale-95" onClick={() => { setEditId(undefined); setCreateOpen(true); }} > <Plus className="w-4 h-4 mr-2" />
+              className="hover:opacity-90 rounded-xl transition-transform active:scale-95" onClick={() => { setEditId(undefined); setCreateOpen(true); }} > <Plus className="w-4 h-4 mr-2" />
               Add Team Member
             </Button>
           </div>
@@ -263,13 +261,13 @@ export function TeamManagement() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search team members..."
-              className="w-full h-10 pl-10 pr-4 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
+              className="w-full h-10 pl-10 pr-4 rounded-xl bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
         </div>
 
         {/* Data Table */}
-        <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
+        <div className="border border-adu-border bg-adu-surface rounded-xl overflow-hidden">
           <DataTable
             columns={columns}
             data={filteredMembers}
@@ -289,16 +287,15 @@ export function TeamManagement() {
           <div className="mt-6">
             <h2 className="text-sm font-semibold text-adu-text-secondary mb-3">Pending invitations</h2>
             <div className="space-y-2">
-              {invites.map(inv => (
-                <div key={inv.id} className="flex items-center justify-between px-4 py-3 border border-adu-border bg-adu-surface rounded-[16px]">
+              {invites.map(invite => (
+                <div key={invite.id} className="flex items-center justify-between px-4 py-3 border border-adu-border bg-adu-surface rounded-xl">
                   <div>
-                    <p className="text-sm text-adu-text">{inv.email}</p>
-                    <p className="text-xs text-adu-text-muted">{inv.role.displayName}</p>
+                    <div className="text-sm font-medium text-white">{invite.email}</div>
+                    <div className="text-xs text-adu-text-muted mt-1">
+                      Invited as {invite.role?.displayName || "Member"} • Expires {new Date(invite.expiresAt).toLocaleDateString()}
+                    </div>
                   </div>
-                  <Button
-                    onClick={() => revokeInvitationAction(inv.id).then(() => loadData())}
-                    className="text-xs text-adu-text-muted hover:text-adu-critical transition-colors"
-                  >
+                  <Button variant="ghost" onClick={() => revokeInvitationAction(invite.id).then(() => loadData())} className="text-xs text-adu-text-muted hover:text-adu-critical transition-colors">
                     Revoke
                   </Button>
                 </div>

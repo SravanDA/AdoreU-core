@@ -35,7 +35,7 @@ export function AIGovernanceDashboard({
 
       {/* High-Level Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-[20px] p-5 border border-adu-border shadow-sm">
+        <div className="bg-adu-neon text-white border-transparent rounded-[20px] p-5 border border-adu-border ">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-medium text-gray-600 text-sm">Daily Action Budget</h3>
             <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center">
@@ -51,7 +51,7 @@ export function AIGovernanceDashboard({
           </div>
         </div>
 
-        <div className="bg-white rounded-[20px] p-5 border border-adu-border shadow-sm">
+        <div className="bg-adu-neon text-white border-transparent rounded-[20px] p-5 border border-adu-border ">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-medium text-gray-600 text-sm">Human Acceptance Rate</h3>
             <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center">
@@ -69,7 +69,7 @@ export function AIGovernanceDashboard({
           <p className="text-xs text-gray-500 mt-2">Percentage of AI proposals approved by Team Member.</p>
         </div>
 
-        <div className="bg-white rounded-[20px] p-5 border border-adu-border shadow-sm">
+        <div className="bg-adu-neon text-white border-transparent rounded-[20px] p-5 border border-adu-border ">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-medium text-gray-600 text-sm">Execution Success Rate</h3>
             <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center">
@@ -96,7 +96,7 @@ export function AIGovernanceDashboard({
       />
 
       {/* Recent Decisions Log */}
-      <div className="bg-white rounded-[20px] shadow-sm border border-adu-border overflow-hidden">
+      <div className="bg-adu-neon text-white border-transparent rounded-[20px]  border border-adu-border overflow-hidden">
         <div className="p-6 border-b border-adu-border">
           <h2 className="text-lg font-semibold text-gray-900">Recent AI Audit Trail</h2>
           <p className="text-sm text-gray-500 mt-1">Verifiable record of every AI proposal and outcome.</p>

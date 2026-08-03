@@ -1,5 +1,7 @@
 "use client"
 
+import { logger } from "@/lib/logger"
+
 import { useState, useEffect } from "react"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
@@ -93,7 +95,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
       setExternalId(res.data.externalId || "")
       setNotes(res.data.internalNotes || "")
       setIsBookable(res.data.isBookable ?? true)
-      setRole(res.data.role || "professional")
+      setRole(res.data.roleLegacy || "professional")
       setAvatarUrl(res.data.avatarUrl || null)
       if (res.data.bookingColor) setCalendarColor(res.data.bookingColor)
     }
@@ -127,18 +129,18 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
       externalId: externalId || undefined,
       internalNotes: notes || undefined,
       isBookable,
-      role: role as any,
+      roleLegacy: role as any,
       avatarUrl: avatarUrl || undefined,
     }
 
     const cleanPayload = Object.fromEntries(Object.entries(payload).filter(([_, v]) => v !== undefined))
 
-    console.log("PAYLOAD:", cleanPayload)
+    logger.info("PAYLOAD:", cleanPayload)
     try {
       const res = isEdit 
         ? await updateTeamMemberAction(teamMemberId, cleanPayload)
         : await createTeamMemberAction(cleanPayload)
-      console.log("RESPONSE FROM SERVER ACTION:", res)
+      logger.info("RESPONSE FROM SERVER ACTION:", res)
 
       setSaving(false)
       if (res.success) {
@@ -166,7 +168,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
         <div className="flex items-center justify-between px-8 py-6 sticky top-0 bg-adu-background z-20">
           <h1 className="text-3xl font-semibold text-adu-text tracking-tight">{isEdit ? "Edit team member" : "Add team member"}</h1>
           <div className="flex items-center gap-3">
-            <Button className="hover:bg-adu-surface-hover font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Team Member"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
+            <Button variant="ghost" className="hover:bg-adu-surface-hover font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Team Member"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
           </div>
         </div>
 
@@ -175,7 +177,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
           
           {/* Left Sidebar Navigation */}
           <div className="w-[280px] shrink-0 pb-10 overflow-y-auto hide-scrollbar">
-            <div className="bg-[#18181A] rounded-[24px] border border-adu-border p-3 flex flex-col gap-6">
+            <div className="bg-adu-surface rounded-[24px] border border-adu-border p-3 flex flex-col gap-6">
               
               {/* Personal Group */}
               <div>
@@ -186,7 +188,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                     { id: "addresses", label: "Addresses" },
                     { id: "emergency", label: "Emergency contacts" }
                   ].map(item => (
-                    <Button
+                    <Button variant="ghost"
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setActiveGroup("Personal"); }}
                       className={`w-full text-left px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
@@ -208,7 +210,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                     { id: "locations", label: "Locations", badge: "1" },
                     { id: "settings", label: "Settings" }
                   ].map(item => (
-                    <Button
+                    <Button variant="ghost"
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setActiveGroup("Workspace"); }}
                       className={`w-full flex items-center justify-between px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
@@ -235,7 +237,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                     { id: "commissions", label: "Commissions" },
                     { id: "payruns", label: "Pay runs" }
                   ].map(item => (
-                    <Button
+                    <Button variant="ghost"
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setActiveGroup("Pay"); }}
                       className={`w-full text-left px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
@@ -429,7 +431,8 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                         value={notes} 
                         onChange={e => setNotes(e.target.value)} 
                         maxLength={1000}
-                        className="w-full bg-[#18181A] border border-adu-border text-subheading rounded-[20px] text-adu-text p-3 resize-none outline-none focus:border-adu-border"
+                        rows={4}
+                        className="w-full bg-adu-surface border border-adu-border text-subheading rounded-[20px] text-adu-text p-3 resize-none outline-none focus:border-adu-border"
                       />
                     </StaggerItem>
                   </StaggerContainer>

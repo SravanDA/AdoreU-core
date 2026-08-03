@@ -45,7 +45,7 @@ export function AduShimmer({ className, rounded = "lg" }: ShimmerProps) {
 export function SparklineSkeleton({
   width = 64,
   height = 24,
-  color = "rgba(255,255,255,0.08)",
+  color = "color-mix(in srgb, var(--foreground) 8%, transparent)",
 }: {
   width?: number
   height?: number

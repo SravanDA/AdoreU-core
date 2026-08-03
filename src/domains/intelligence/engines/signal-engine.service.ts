@@ -70,7 +70,27 @@ export class SignalEngineService {
   }
 
   private static async resolveSignal(workspaceId: string, customerId: string, code: string) {
-    // In a real app we'd map code to something searchable. 
-    // For now we'll just resolve everything that matches the title heuristically or we can just ignore.
+    // Map signal codes to their title patterns for lookup
+    const codeTitleMap: Record<string, string> = {
+      churn_risk: "High Churn Risk",
+      milestone_approaching: "10th Visit Approaching",
+      frequent_visitor: "High Frequency Visitor",
+    }
+
+    const title = codeTitleMap[code]
+    if (!title) return
+
+    await db.customerSignal.updateMany({
+      where: {
+        workspaceId,
+        customerId,
+        status: "open",
+        title,
+      },
+      data: {
+        status: "dismissed",
+        resolvedAt: new Date(),
+      }
+    })
   }
 }

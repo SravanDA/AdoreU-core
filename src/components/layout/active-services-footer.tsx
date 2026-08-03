@@ -63,7 +63,7 @@ export function ActiveServicesFooter() {
         
         const isFirst = index === 0
         const squareClass = isFirst 
-          ? "bg-adu-periwinkle text-adu-text-inverse shadow-sm" 
+          ? "bg-adu-periwinkle text-adu-text-inverse " 
           : "bg-adu-surface-hover text-adu-text"
 
         return (
@@ -78,11 +78,11 @@ export function ActiveServicesFooter() {
               <div className="flex items-center justify-between mb-0.5">
                 <p className="text-caption font-medium text-adu-text truncate pr-2 tracking-tight">{appt.customer?.fullName || "Walk-in"}</p>
                 {!isCheckedIn ? (
-                  <span className="text-[10px] font-medium bg-adu-positive text-adu-text-inverse px-2 py-0.5 rounded-full shadow-sm">
+                  <span className="text-[10px] font-medium bg-adu-positive text-adu-text-inverse px-2 py-0.5 rounded-full ">
                     In process
                   </span>
                 ) : (
-                  <span className="text-[10px] font-medium bg-white/[0.1] text-adu-text px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-medium bg-foreground/[0.1] text-adu-text px-2 py-0.5 rounded-full">
                     Checked in
                   </span>
                 )}

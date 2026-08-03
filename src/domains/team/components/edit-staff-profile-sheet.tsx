@@ -10,6 +10,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
 import { ImageCropUpload } from "@/components/ui/image-crop-upload"
+import { setPinAction, resetPinAction } from "../actions/staff-switch.actions"
+import { getWebAuthnRegistrationOptions, verifyWebAuthnRegistration, deleteWebAuthnCredential } from "../actions/webauthn.actions"
+import { startRegistration } from "@simplewebauthn/browser"
+import { Fingerprint, Trash2, KeyRound } from "lucide-react"
 
 interface Props {
   open: boolean
@@ -31,6 +35,78 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
     emergencyContactPhone: profile.emergencyContactPhone || "",
     internalNotes: profile.internalNotes || "",
   })
+
+  // PIN State
+  const [pinMode, setPinMode] = useState<"idle" | "entering">("idle")
+  const [newPin, setNewPin] = useState("")
+  const hasPin = !!profile.pinHash
+
+  async function handleSetPin() {
+    if (newPin.length !== 4) return toast.error("PIN must be 4 digits")
+    setLoading(true)
+    const res = await setPinAction(staffId, newPin)
+    setLoading(false)
+    if (res.success) {
+      toast.success("PIN updated successfully")
+      setPinMode("idle")
+      setNewPin("")
+      onSaved()
+    } else {
+      toast.error(res.error || "Failed to set PIN")
+    }
+  }
+
+  async function handleResetPin() {
+    if (!confirm("Are you sure you want to remove this staff member's PIN? They will not be able to log in until a new one is set.")) return
+    setLoading(true)
+    const res = await resetPinAction(staffId)
+    setLoading(false)
+    if (res.success) {
+      toast.success("PIN removed")
+      onSaved()
+    } else {
+      toast.error(res.error || "Failed to remove PIN")
+    }
+  }
+
+  async function handleRegisterPasskey() {
+    try {
+      setLoading(true)
+      const optionsRes = await getWebAuthnRegistrationOptions(staffId)
+      if (!optionsRes.success) throw new Error(optionsRes.error)
+
+      const attResp = await startRegistration(optionsRes.data as any)
+
+      const verifyRes = await verifyWebAuthnRegistration(staffId, attResp)
+      if (!verifyRes.success) throw new Error(verifyRes.error)
+
+      toast.success("Passkey registered successfully!")
+      onSaved()
+    } catch (error: any) {
+      console.error(error)
+      toast.error(error.message || "Failed to register passkey")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleDeletePasskey(id: string) {
+    if (!confirm("Remove this passkey?")) return
+    try {
+      setLoading(true)
+      const res = await deleteWebAuthnCredential(id)
+      if (res.success) {
+        toast.success("Passkey removed")
+        onSaved()
+      } else {
+        toast.error(res.error || "Failed to remove passkey")
+      }
+    } catch (error: any) {
+      toast.error(error.message || "An error occurred")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   async function handleSave() {
     setLoading(true)
@@ -55,7 +131,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
-        <div className="sm:max-w-md w-full overflow-y-auto h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
+        <div className="sm:max-w-md w-full overflow-y-auto h-full flex flex-col p-0 bg-adu-background border-l border-transparent bg-clip-padding  will-change-transform relative">
         <div className="p-8 pb-4">
           <SheetHeader>
             <SheetTitle className="text-body font-medium text-adu-text tracking-wide">Edit Professional Profile</SheetTitle>
@@ -99,6 +175,74 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
                 <p className="text-sm font-medium text-adu-text">Update Photo</p>
                 <p className="text-xs text-adu-text-muted">Changes to the photo are saved immediately.</p>
               </div>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Device Access (PIN)</h3>
+            <div className="space-y-4">
+              {pinMode === "entering" ? (
+                <div className="space-y-4 bg-adu-surface border border-adu-border p-4 rounded-[20px]">
+                  <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Enter 4-Digit PIN</Label>
+                  <div className="flex gap-4">
+                    <Input 
+                      type="password"
+                      maxLength={4}
+                      value={newPin}
+                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+                      className="bg-adu-background border-adu-border text-adu-text rounded-[20px] h-10 tracking-[0.5em] font-mono text-lg w-32"
+                      placeholder="••••"
+                    />
+                    <Button onClick={handleSetPin} disabled={newPin.length !== 4 || loading} className="rounded-[20px]">Save</Button>
+                    <Button variant="ghost" onClick={() => { setPinMode("idle"); setNewPin("") }} className="rounded-[20px]">Cancel</Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between bg-adu-surface border border-adu-border p-4 rounded-[20px]">
+                  <div>
+                    <p className="text-sm font-medium text-adu-text">{hasPin ? "PIN is active" : "No PIN set"}</p>
+                    <p className="text-xs text-adu-text-muted">Used for fast-switching on salon devices.</p>
+                  </div>
+                  <div className="flex gap-2">
+                    {hasPin && (
+                      <Button variant="outline" size="sm" onClick={handleResetPin} disabled={loading} className="rounded-[20px] border-adu-error/20 text-adu-error hover:bg-adu-error/10">
+                        Remove
+                      </Button>
+                    )}
+                    <Button variant="outline" size="sm" onClick={() => setPinMode("entering")} disabled={loading} className="rounded-[20px]">
+                      {hasPin ? "Change PIN" : "Set PIN"}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Passkeys (Biometrics)</h3>
+            <div className="space-y-4">
+              {profile.passkeys?.length > 0 && (
+                <div className="space-y-2">
+                  {profile.passkeys.map((pk: any) => (
+                    <div key={pk.id} className="flex items-center justify-between bg-adu-surface border border-adu-border p-3 rounded-[16px]">
+                      <div className="flex items-center gap-3">
+                        <Fingerprint className="w-5 h-5 text-adu-text-secondary" />
+                        <div>
+                          <p className="text-sm font-medium text-adu-text capitalize">{pk.deviceType || "Passkey"}</p>
+                          <p className="text-xs text-adu-text-muted">Added {new Date(pk.createdAt).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={() => handleDeletePasskey(pk.id)} disabled={loading} className="text-adu-text-muted hover:text-adu-error">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Button variant="outline" onClick={handleRegisterPasskey} disabled={loading} className="w-full rounded-[20px] h-12 flex items-center gap-2">
+                <KeyRound className="w-4 h-4" />
+                Register New Passkey
+              </Button>
             </div>
           </div>
 
@@ -209,8 +353,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
           </div>
 
           <div className="pt-6">
-            <Button 
-              onClick={handleSave} 
+            <Button variant="ghost" onClick={handleSave} 
               disabled={loading}
               className="w-full hover:bg-adu-surface-hover text-caption font-semibold tracking-wider uppercase !"
             >

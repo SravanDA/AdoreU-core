@@ -4,31 +4,8 @@ import { ProjectionEngineService } from "@/domains/intelligence/projections/proj
 import { SignalEngineService } from "@/domains/intelligence/engines/signal-engine.service"
 
 export function registerAppointmentListeners() {
-  eventBus.on("appointment.booked", async (payload: any) => {
-    if (payload.customerId) {
-      try {
-        const { communicationEngine } = await import("@/domains/communication/services/communication.service")
-        
-        // Fetch appointment details to get the time
-        const appt = await db.appointment.findUnique({ where: { id: payload.entityId || payload.appointmentId }})
-        if (!appt) return
-
-        const formattedTime = new Date(appt.startsAt).toLocaleString('en-US', { 
-          weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' 
-        })
-
-        await communicationEngine.dispatch({
-          workspaceId: payload.workspaceId,
-          customerId: payload.customerId,
-          channel: "whatsapp",
-          templateName: "appointment_confirmation",
-          variables: { time: formattedTime }
-        })
-      } catch (err) {
-        console.error("[BookingConfirmation Error]", err)
-      }
-    }
-  })
+  // ponytail: booking confirmation is handled by automation.listeners.ts via automationOrchestrator.handleAppointmentBooked()
+  // which also schedules reminders in the same flow. No duplicate confirmation here.
 
   eventBus.on("appointment.completed", async (payload: any) => {
     const customerId = payload.payload?.customerId;

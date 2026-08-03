@@ -1,5 +1,7 @@
 "use server"
 
+import { logger } from "@/lib/logger"
+
 import { ActionResult, ok, fail } from "@/lib/action-result"
 import { revalidatePath } from "next/cache"
 
@@ -7,7 +9,7 @@ import { loadSession } from "@/lib/session"
 import { serializeClient } from "@/lib/serialize"
 import { teamService } from "../services/team.service"
 import { staffIntelligenceService } from "../services/staff-intelligence.service"
-import { requireCapability } from "@/lib/capability"
+import { requireCapability, resolveCapability, enforceScope } from "@/lib/capability"
 import {
   createTeamMemberSchema,
   updateTeamMemberSchema,
@@ -39,8 +41,14 @@ export async function listRolesAction() {
 export async function listTeamMembersAction(filters: TeamListFilters = {}) {
   try {
     const session = await loadSession()
+    const resolution = await resolveCapability({
+      workspaceId: session.workspace.id,
+      userId: session.user.id,
+      capabilityCode: "team:members.read"
+    })
+    const scopeFilters = enforceScope(resolution, session.user.id, "id")
     const parsed = teamListFiltersSchema.parse(filters)
-    const result = await teamService.listMembers(session.workspace.id, parsed)
+    const result = await teamService.listMembers(session.workspace.id, parsed, scopeFilters)
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -54,7 +62,7 @@ export async function getTeamMemberAction(id: string) {
 
 export async function createTeamMemberAction(input: unknown) {
   try {
-    console.log("createTeamMemberAction STARTED", JSON.stringify(input));
+    logger.info("createTeamMemberAction STARTED", { input });
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:members.create" })
     const parsed = createTeamMemberSchema.parse(input)
@@ -62,7 +70,7 @@ export async function createTeamMemberAction(input: unknown) {
       ...parsed,
       email: parsed.email || undefined,
     }, session.user.id);
-    console.log("createTeamMemberAction SUCCESS");
+    logger.info("createTeamMemberAction SUCCESS");
     revalidatePath("/workspace", "layout");
     revalidatePath("/operations", "layout");
     return ok(serializeClient(result));
@@ -212,5 +220,78 @@ export async function removeStaffCertificationAction(id: string) {
     const session = await loadSession()
     await teamService.removeCertification(session.workspace.id, id)
     return ok({ id })
+  } catch (e) { return fail(e) }
+}
+
+// ─── Enterprise RBAC Actions ───────────────────────────────────────────────
+
+export async function listSystemCapabilitiesAction() {
+  try {
+    const capabilities = await db.capability.findMany({
+      orderBy: [
+        { sortOrder: "asc" },
+        { code: "asc" }
+      ]
+    })
+    return ok(serializeClient(capabilities))
+  } catch (e) { return fail(e) }
+}
+
+export async function getRoleWithCapabilitiesAction(roleId: string) {
+  try {
+    const session = await loadSession()
+    const role = await db.role.findUnique({
+      where: { id: roleId, workspaceId: session.workspace.id },
+      include: {
+        capabilities: true
+      }
+    })
+    return ok(serializeClient(role))
+  } catch (e) { return fail(e) }
+}
+
+export async function createCustomRoleAction(name: string, description?: string) {
+  try {
+    const session = await loadSession()
+    const role = await db.role.create({
+      data: {
+        workspaceId: session.workspace.id,
+        name: name.toLowerCase().replace(/\s+/g, "_"),
+        displayName: name,
+        isSystem: false
+      }
+    })
+    revalidatePath("/workspace", "layout")
+    return ok(serializeClient(role))
+  } catch (e) { return fail(e) }
+}
+
+export async function updateRoleCapabilitiesAction(roleId: string, capabilityCodes: string[]) {
+  try {
+    const session = await loadSession()
+    
+    // Security check: Verify the role belongs to the workspace
+    const role = await db.role.findUnique({
+      where: { id: roleId, workspaceId: session.workspace.id }
+    })
+    if (!role) throw new Error("Role not found")
+    if (role.name === "owner") throw new Error("Cannot modify system owner role")
+
+    // Transaction to replace all capabilities for the role
+    await db.$transaction([
+      db.roleCapability.deleteMany({
+        where: { roleId }
+      }),
+      db.roleCapability.createMany({
+        data: capabilityCodes.map(code => ({
+          roleId,
+          capabilityCode: code,
+          scope: "workspace"
+        }))
+      })
+    ])
+
+    revalidatePath("/workspace", "layout")
+    return ok({ success: true })
   } catch (e) { return fail(e) }
 }

@@ -14,6 +14,7 @@ export const createMembershipSchema = z.object({
   price: z.number().min(0, "Price cannot be negative"),
   billingCycle: z.string().min(1, "Billing cycle is required"),
   validityDays: z.number().int().min(1).optional().nullable(),
+  assetArtworkUrl: z.string().optional().nullable(),
   benefits: z.array(benefitSchema).optional(),
 })
 

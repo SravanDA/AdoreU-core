@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
 import {
@@ -94,7 +96,7 @@ export default function ProgressMetricCard({
 }: ProgressMetricCardProps) {
   const gridId = `grid-${useId().replace(/:/g, '')}`;
   const sz = SIZES[size];
-  const shell = `relative flex ${sz.minH} w-full flex-col overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_2px_10px_rgba(0,0,0,0.04)] ${className}`;
+  const shell = `relative flex ${sz.minH} w-full flex-col overflow-hidden rounded-[28px] border border-border bg-card -[0_2px_10px_rgba(0,0,0,0.04)] ${className}`;
 
   const periods = periodOptions ?? DEFAULT_PERIODS;
   const [selectedLabel, setSelectedLabel] = useState(period);
@@ -194,15 +196,16 @@ export default function ProgressMetricCard({
     );
   }
 
-  if (!hasData) {
+  // For AdoreU UX Phase 1.3: if we don't have time-series data, still show the big number, just omit the chart.
+  if (total === 0 || total === "₹0" || total === "0" || total === "0%") {
     return (
       <div className={shell}>
         <div className={`flex flex-1 flex-col ${sz.pad}`}>
           <h3 className={`${sz.title} font-semibold tracking-tight text-foreground`}>{title}</h3>
           <div className="flex flex-1 flex-col items-center justify-center gap-1 py-10 text-center">
-            <p className="text-sm font-medium text-foreground">No data yet</p>
+            <p className="text-sm font-medium text-foreground">No {title.toLowerCase()} yet today</p>
             <p className="text-xs text-muted-foreground">
-              Metrics will appear once data is available.
+              Check back later as the day progresses.
             </p>
           </div>
         </div>
@@ -213,46 +216,48 @@ export default function ProgressMetricCard({
   return (
     <div className={shell}>
       {/* Zone du graphe (à droite, derrière le contenu) */}
-      <div className="absolute inset-y-0 right-0 z-0" style={{ width: `${REGION_W}%` }}>
-        <div
-          className="absolute inset-0"
-          style={{ background: `linear-gradient(to left, ${color.stroke}1f, transparent 75%)` }}
-        />
-        <div
-          className="absolute inset-0 text-foreground/[0.13]"
-          style={{
-            WebkitMaskImage: 'linear-gradient(to right, transparent, black 55%)',
-            maskImage: 'linear-gradient(to right, transparent, black 55%)',
-          }}
-        >
-          <svg className="h-full w-full" aria-hidden>
-            <defs>
-              <pattern id={gridId} width="14" height="14" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="currentColor" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill={`url(#${gridId})`} />
-          </svg>
-        </div>
+      {hasData && (
+        <div className="absolute inset-y-0 right-0 z-0" style={{ width: `${REGION_W}%` }}>
+          <div
+            className="absolute inset-0"
+            style={{ background: `linear-gradient(to left, ${color.stroke}1f, transparent 75%)` }}
+          />
+          <div
+            className="absolute inset-0 text-foreground/[0.13]"
+            style={{
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 55%)',
+              maskImage: 'linear-gradient(to right, transparent, black 55%)',
+            }}
+          >
+            <svg className="h-full w-full" aria-hidden>
+              <defs>
+                <pattern id={gridId} width="14" height="14" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="1" fill="currentColor" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill={`url(#${gridId})`} />
+            </svg>
+          </div>
 
-        <MetricChart
-          series={chartSeries}
-          view={view}
-          defaultIndex={fallback}
-          valueFormatter={fmtFull}
-          dateFormatter={fmtDate}
-        />
-      </div>
+          <MetricChart
+            series={chartSeries}
+            view={view}
+            defaultIndex={fallback}
+            valueFormatter={fmtFull}
+            dateFormatter={fmtDate}
+          />
+        </div>
+      )}
 
       {/* Contenu principal */}
       <div className={`pointer-events-none relative z-10 flex flex-1 flex-col ${sz.pad}`}>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h3 className={`${sz.title} font-semibold tracking-tight text-foreground`}>{title}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3 pointer-events-auto">
+            <h3 className={`${sz.title} font-semibold tracking-tight text-foreground pointer-events-none whitespace-nowrap`}>{title}</h3>
             <ViewToggle value={view} onChange={setView} />
           </div>
-          <div className="flex items-center gap-3.5 text-[14px]">
-            <span className="flex items-center gap-1 font-medium" style={{ color: color.text }}>
+          <div className="flex items-center gap-3.5 text-[14px] pointer-events-auto">
+            <span className="flex items-center gap-1 font-medium pointer-events-none" style={{ color: color.text }}>
               <TrendIcon size={16} strokeWidth={2.5} />
               {displayPercent}
             </span>

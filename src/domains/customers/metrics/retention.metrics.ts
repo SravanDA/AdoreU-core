@@ -22,7 +22,8 @@ export const retentionMetrics = {
         totalCustomers,
         activeCustomers90Days,
         activeCustomers180Days,
-        vipCustomers
+        vipCustomers,
+        newCustomers90Days
       ] = await Promise.all([
         tenantDb.customer.count({ where: { workspaceId } }),
         tenantDb.customer.count({ 
@@ -33,6 +34,9 @@ export const retentionMetrics = {
         }),
         tenantDb.customer.count({ 
           where: { workspaceId, isVip: true } 
+        }),
+        tenantDb.customer.count({ 
+          where: { workspaceId, createdAt: { gte: ninetyDaysAgo } } 
         })
       ]);
 
@@ -41,6 +45,7 @@ export const retentionMetrics = {
         active90Days: activeCustomers90Days,
         active180Days: activeCustomers180Days,
         vipCount: vipCustomers,
+        newCustomers90Days,
         retentionRate90Days: totalCustomers > 0 ? (activeCustomers90Days / totalCustomers) * 100 : 0,
         retentionRate180Days: totalCustomers > 0 ? (activeCustomers180Days / totalCustomers) * 100 : 0
       };

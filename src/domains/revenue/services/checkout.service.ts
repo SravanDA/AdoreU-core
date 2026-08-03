@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import { serializeClient } from "@/lib/serialize"
 // AdoreU — Checkout Service
 
@@ -16,7 +17,7 @@ export const checkoutService = {
     workspaceId: string, 
     customerId: string | null, 
     cart: { id: string, name: string, type: string, price: number, catalogPrice?: number, quantity: number, discount?: { type: "none" | "fixed" | "percentage", value: number } }[],
-    manualDiscountType: "none" | "fixed" | "percentage" = "none",
+    manualDiscountType: "none" | "fixed" | "percentage" | "points" = "none",
     manualDiscountValue: number = 0
   ) {
     const { pricingEngine } = await import("../pricing/pricing.engine")
@@ -44,6 +45,10 @@ export const checkoutService = {
       adjustedAmount: 0,
       taxableAmount: 0,
       taxAmount: 0,
+      cgst: 0,
+      sgst: 0,
+      igst: 0,
+      cess: 0,
       taxRates: [],
       appliedAdjustments: []
     }))
@@ -51,15 +56,33 @@ export const checkoutService = {
     const proposedAdjustments: any[] = []
     
     if (manualDiscountType !== "none" && manualDiscountValue > 0) {
-      proposedAdjustments.push({
-        type: "discount",
-        source: "manual",
-        scope: "cart",
-        mode: manualDiscountType === "percentage" ? "percentage" : "fixed_amount",
-        value: manualDiscountValue,
-        reasonCode: "MANUAL_DISCOUNT",
-        appliedBy: "system"
-      })
+      let finalValue = manualDiscountValue
+      let mode = manualDiscountType === "percentage" ? "percentage" : "fixed_amount"
+      let reasonCode = "MANUAL_DISCOUNT"
+
+      if (manualDiscountType === "points" && customerId) {
+        const { LoyaltyProgramService } = await import("@/domains/loyalty/services/loyalty-program.service")
+        const { program } = await LoyaltyProgramService.getProgram(workspaceId)
+        if (program.isActive && program.redemptionRatio > 0) {
+          finalValue = manualDiscountValue / program.redemptionRatio
+          mode = "fixed_amount"
+          reasonCode = "LOYALTY_REDEMPTION"
+        } else {
+          finalValue = 0 // Cannot redeem points if program inactive
+        }
+      }
+
+      if (finalValue > 0) {
+        proposedAdjustments.push({
+          type: "discount",
+          source: manualDiscountType === "points" ? "loyalty" : "manual",
+          scope: "cart",
+          mode,
+          value: finalValue,
+          reasonCode,
+          appliedBy: "system"
+        })
+      }
     }
 
     cart.forEach(c => {
@@ -109,41 +132,73 @@ export const checkoutService = {
 
     const state = await pricingEngine.compute(initialState)
 
+    // --- ADOREU SMART CART UPSELL ENGINE ---
+    let upsellRecommendations: any[] = []
+    const settings = await db.workspaceSettings.findUnique({ where: { workspaceId } })
+    if (settings?.smartCartEnabled) {
+      // Analyze cart items to suggest products or services
+      const hasHaircut = cart.some(c => c.name.toLowerCase().includes("cut"))
+      const hasColor = cart.some(c => c.name.toLowerCase().includes("color") || c.name.toLowerCase().includes("balayage") || c.name.toLowerCase().includes("highlights"))
+      
+      if (hasColor && !cart.some(c => c.name.toLowerCase().includes("olaplex") || c.name.toLowerCase().includes("treatment"))) {
+        upsellRecommendations.push({
+          id: "upsell_treatment_1",
+          name: "Olaplex No. 4 Bond Maintenance",
+          price: 30.00,
+          type: "product",
+          reason: "Guests getting color treatments often purchase Olaplex to maintain vibrance and bond strength."
+        })
+      }
+
+      if (hasHaircut && !cart.some(c => c.type === "product")) {
+        upsellRecommendations.push({
+          id: "upsell_product_1",
+          name: "AdoreU Texturizing Spray",
+          price: 24.50,
+          type: "product",
+          reason: "Perfect for maintaining their new style at home."
+        })
+      }
+    }
+
     return {
       taxRate: state.items.length > 0 && state.items[0].taxRates.length > 0 
-        ? state.items[0].taxRates.reduce((sum, r) => sum + r.rate, 0) 
+        ? state.items[0].taxRates.reduce((sum: number, r: any) => sum + r.rate, 0) 
         : 18, 
       subtotal: state.subtotal,
-      packageSavings: state.approvedAdjustments.filter(a => a.source === 'package').reduce((s, a) => s + Number(a.computedAmount || 0), 0),
+      packageSavings: state.approvedAdjustments.filter((a: any) => a.source === 'package').reduce((s: number, a: any) => s + Number(a.computedAmount || 0), 0),
       packageRedemptions: [], // Will map from applied adjustments later
       membershipUsages: [],
-      membershipSavings: state.approvedAdjustments.filter(a => a.source === 'membership').reduce((s, a) => s + Number(a.computedAmount || 0), 0),
+      membershipSavings: state.approvedAdjustments.filter((a: any) => a.source === 'membership').reduce((s: number, a: any) => s + Number(a.computedAmount || 0), 0),
       membershipDescription: "",
       manualDiscountAmount: state.totalSavings, // Use totalSavings to reflect ALL discounts in the UI summary
       taxableAmount: state.netAmount, // Approximate for legacy UI
       taxAmount: state.totalTax,
       grandTotal: state.grandTotal,
-      itemTaxes: state.items.map(c => ({ id: c.id, taxRate: c.taxRates.reduce((s, r) => s + r.rate, 0), taxAmount: c.taxAmount })),
+      itemTaxes: state.items.map((c: any) => ({ id: c.id, taxRate: c.taxRates.reduce((s: number, r: any) => s + r.rate, 0), taxAmount: c.taxAmount })),
       inventoryConsumption: [], // Will migrate to separate inventory engine
       activeMemberships: [],
       activePackages: [],
       // New APEX-032 fields
       totalSavings: state.totalSavings,
-      pricingSessionSnapshot: state
+      pricingSessionSnapshot: state,
+      upsellRecommendations
     }
   },
 
   async createInvoiceFromAppointment(workspaceId: string, appointmentId: string | undefined, input: Omit<CreateInvoiceInput, "appointmentId">, performedBy?: string) {
     const tenantDb = getTenantDb(workspaceId)
+    const { db } = await import("@/lib/db")
     
     // Auto-resolve Walk-In customer
     let actualCustomerId = input.customerId
     if (actualCustomerId === "walk-in" || !actualCustomerId) {
-      let walkIn = await tenantDb.customer.findFirst({
+      logger.info("[DEBUG] Calling findFirst with:", { workspaceId, fullName: "Walk-In Guest" })
+      let walkIn = await db.customer.findFirst({
         where: { workspaceId, fullName: "Walk-In Guest" }
       })
       if (!walkIn) {
-        walkIn = await tenantDb.customer.create({
+        walkIn = await db.customer.create({
           data: {
             workspaceId,
             fullName: "Walk-In Guest",
@@ -171,6 +226,49 @@ export const checkoutService = {
       }
     }
 
+    // ── SERVER-SIDE PRICE VERIFICATION ──────────────────────────
+    // Never trust client-submitted unitPrice. Fetch canonical prices
+    // from the catalog and use them as the source of truth.
+    // ponytail: manual overrides are allowed (staff can discount), but
+    // the client price must never EXCEED the catalog price.
+    const verifiedItems = await Promise.all(input.items.map(async (item) => {
+      let catalogPrice: number | null = null
+
+      switch (item.itemType) {
+        case "service": {
+          const svc = await tenantDb.service.findFirst({ where: { id: item.itemId, workspaceId } })
+          if (svc) catalogPrice = Number(svc.price)
+          break
+        }
+        case "product": {
+          const prod = await tenantDb.product.findFirst({ where: { id: item.itemId, workspaceId } })
+          if (prod) catalogPrice = Number(prod.price)
+          break
+        }
+        case "membership":
+        case "package": {
+          const bp = await tenantDb.entitlementBlueprint.findFirst({ where: { id: item.itemId, workspaceId } })
+          if (bp) catalogPrice = Number(bp.price)
+          break
+        }
+        case "gift_card": {
+          // Gift cards are sold at face value chosen by the buyer — no catalog cap
+          catalogPrice = null
+          break
+        }
+      }
+
+      // If we found a catalog price and the client is trying to charge MORE, use the catalog price.
+      // If client price is LESS (discount), allow it — discounts are legitimate.
+      // If item not found in catalog, reject it.
+      if (catalogPrice !== null && item.unitPrice > catalogPrice) {
+        return { ...item, unitPrice: catalogPrice }
+      }
+      return item
+    }))
+
+    input = { ...input, items: verifiedItems }
+
     let result;
     try {
       result = await tenantDb.$transaction(async (tx) => {
@@ -178,6 +276,13 @@ export const checkoutService = {
           ...input,
           appointmentId,
         }, performedBy, tx)
+
+        if (appointmentId) {
+          await tx.appointment.update({
+            where: { id: appointmentId, workspaceId },
+            data: { status: 'checked_out' }
+          })
+        }
 
         // 4. Calculate Team Member Commissions
         await commissionEngine.calculateAndPersistCommissions(tx, workspaceId, createdInvoice, createdInvoice.items)
@@ -247,6 +352,17 @@ export const checkoutService = {
     // After transaction commits successfully, dispatch all outbox messages to BullMQ
     if (result && result.publishEvents) {
       await Promise.allSettled(result.publishEvents.map(fn => fn()))
+    }
+
+    // Award loyalty points asynchronously (non-blocking)
+    try {
+      const { LoyaltyService } = await import("../../loyalty/services/loyalty.service")
+      // Fire and forget so we don't slow down the checkout API response
+      LoyaltyService.earnPoints(workspaceId, result.createdInvoice.customerId, Number(result.createdInvoice.totalAmount), result.createdInvoice.id).catch(err => {
+        console.error("[Loyalty] Failed to earn points for invoice:", result.createdInvoice.id, err)
+      })
+    } catch (err) {
+      console.error("[Loyalty] Failed to load loyalty service", err)
     }
 
     return result.createdInvoice

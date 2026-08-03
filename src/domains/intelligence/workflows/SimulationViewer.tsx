@@ -24,21 +24,21 @@ export function SimulationViewer({ plan }: SimulationViewerProps) {
   const { metrics, actions } = plan
 
   return (
-    <div className="bg-white rounded-[24px] border border-adu-border overflow-hidden flex flex-col h-full">
+    <div className="bg-adu-neon text-white border-transparent rounded-[24px] border border-adu-border overflow-hidden flex flex-col h-full">
       <div className="bg-slate-900 text-adu-text p-4">
         <h3 className="font-semibold">{plan.title} Preview</h3>
         <p className="text-slate-400 text-xs mt-1">guest</p>
       </div>
 
       <div className="p-5 grid grid-cols-2 gap-4 bg-slate-50 border-b border-adu-border">
-        <div className="bg-white p-4 rounded-[20px] border border-adu-border flex flex-col items-center justify-center text-center">
+        <div className="bg-adu-neon text-white border-transparent p-4 rounded-[20px] border border-adu-border flex flex-col items-center justify-center text-center">
           <span className="text-xs uppercase font-semibold tracking-wider text-slate-400 mb-1">Cancelled</span>
           <span className={`text-3xl font-bold ${metrics.appointmentsCancelled > 0 ? "text-red-500" : "text-emerald-500"}`}>
             {metrics.appointmentsCancelled}
           </span>
           <span className="text-xs text-slate-500 mt-1 font-medium">Appointments Lost</span>
         </div>
-        <div className="bg-white p-4 rounded-[20px] border border-adu-border flex flex-col items-center justify-center text-center">
+        <div className="bg-adu-neon text-white border-transparent p-4 rounded-[20px] border border-adu-border flex flex-col items-center justify-center text-center">
           <span className="text-xs uppercase font-semibold tracking-wider text-slate-400 mb-1">Reassigned</span>
           <span className="text-3xl font-bold text-slate-100">{metrics.appointmentsSaved}</span>
           <span className="text-xs text-slate-500 mt-1 font-medium">Appointments Saved</span>
@@ -50,7 +50,7 @@ export function SimulationViewer({ plan }: SimulationViewerProps) {
         
         <div className="flex flex-col gap-3">
           {actions.map((action, idx) => (
-            <div key={idx} className="flex items-center justify-between p-3 bg-white rounded-[16px] border border-adu-border shadow-sm">
+            <div key={idx} className="flex items-center justify-between p-3 bg-adu-neon text-white border-transparent rounded-[16px] border border-adu-border ">
               
               <div className="flex items-center gap-3">
                 <div className={`w-2 h-2 rounded-full ${action.action === "REASSIGNED" ? "bg-indigo-500" : "bg-red-500"}`} />
@@ -81,7 +81,7 @@ export function SimulationViewer({ plan }: SimulationViewerProps) {
         </div>
       </div>
 
-      <div className="p-4 border-t border-adu-border bg-white">
+      <div className="p-4 border-t border-adu-border bg-adu-neon text-white border-transparent">
         <Button className="w-full hover:bg-slate-800 font-medium flex items-center justify-center gap-2 transition-colors"> <CheckCircle2 size={18} /> Commit plan & Dispatch SMS
         </Button>
       </div>

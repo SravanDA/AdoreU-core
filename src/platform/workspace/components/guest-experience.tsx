@@ -117,7 +117,7 @@ export function GuestExperience() {
                           }}
                           className={`w-10 h-5 rounded-full transition-colors flex items-center px-1 ${isOn ? "bg-adu-positive" : "bg-adu-surface0"}`}
                         >
-                          <div className={`w-3.5 h-3.5 rounded-full bg-white transition-transform ${isOn ? "translate-x-4.5" : "translate-x-0"}`} />
+                          <div className={`w-3.5 h-3.5 rounded-full bg-adu-neon text-white border-transparent transition-transform ${isOn ? "translate-x-4.5" : "translate-x-0"}`} />
                         </button>
                       </div>
                     )}

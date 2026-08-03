@@ -77,12 +77,12 @@ async function seedDemo() {
   await db.teamMember.upsert({
     where: { id: `staff-lily-${wId}` },
     update: {},
-    create: { id: `staff-lily-${wId}`, workspaceId: wId, fullName: STAFF_EXTRA.fullName, role: STAFF_EXTRA.role, status: "active" },
+    create: { id: `staff-lily-${wId}`, workspaceId: wId, fullName: STAFF_EXTRA.fullName, roleLegacy: STAFF_EXTRA.role as any, status: "active" },
   })
   console.log("  ✓ Added 6th staff: Lily")
 
   const allStaff = await db.teamMember.findMany({ where: { workspaceId: wId, status: "active" } })
-  const professionals = allStaff.filter(s => s.role === "professional" || s.role === "owner")
+  const professionals = allStaff.filter(s => s.roleLegacy === "professional" || s.roleLegacy === "owner")
   console.log(`  ✓ Staff count: ${professionals.length}`)
 
   // ─── Service Categories ──────────────────────────────────
@@ -326,13 +326,13 @@ async function seedDemo() {
 
   // ─── Memories for VIP customers ───────────────────────────
   const memories = [
-    { cust: 0, cat: "service", content: "Prefers organic products only. Sensitive scalp.", critical: true },
-    { cust: 0, cat: "personal", content: "Daughter's wedding in August 2026.", critical: false },
-    { cust: 1, cat: "allergy", content: "Allergic to parabens. Use paraben-free products.", critical: true },
-    { cust: 1, cat: "personal", content: "Likes chamomile tea during wait.", critical: false },
-    { cust: 2, cat: "service", content: "Natural curly hair — avoid excessive heat.", critical: true },
-    { cust: 3, cat: "behavioral", content: "Always books with Stella. Do not reassign.", critical: false },
-    { cust: 4, cat: "behavioral", content: "Tends to arrive 10-15 min late. Schedule buffer.", critical: false },
+    { cust: 0, cat: "preference", content: "Prefers organic products only. Sensitive scalp.", critical: true },
+    { cust: 0, cat: "life_event", content: "Daughter's wedding in August 2026.", critical: false },
+    { cust: 1, cat: "sensitivity", content: "Allergic to parabens. Use paraben-free products.", critical: true },
+    { cust: 1, cat: "hospitality", content: "Likes chamomile tea during wait.", critical: false },
+    { cust: 2, cat: "appearance", content: "Natural curly hair — avoid excessive heat.", critical: true },
+    { cust: 3, cat: "preference", content: "Always books with Stella. Do not reassign.", critical: false },
+    { cust: 4, cat: "preference", content: "Tends to arrive 10-15 min late. Schedule buffer.", critical: false },
   ]
 
   for (let i = 0; i < memories.length; i++) {

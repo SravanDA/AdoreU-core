@@ -165,7 +165,7 @@ export function PayRunsView() {
           </div>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-adu-text-inverse bg-white hover:bg-gray-200 transition-colors"
+            className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             New pay run
@@ -223,7 +223,7 @@ export function PayRunsView() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button onClick={() => setCreateOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-adu-border rounded-[20px] hover:bg-adu-surface-hover transition-colors">Cancel</Button>
-              <Button onClick={handleCreate} disabled={creating} className="font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50 !">
+              <Button onClick={handleCreate} disabled={creating} className="font-semibold hover:opacity-90 transition-colors disabled:opacity-50 !">
                 {creating ? "Creating..." : "Create pay run"}
               </Button>
             </div>

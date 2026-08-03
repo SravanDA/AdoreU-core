@@ -5,13 +5,14 @@ import { format } from "date-fns"
 import { CatalogDetailShell, type CatalogDetailTab } from "../shared/catalog-detail-shell"
 import { ActivityTimeline, type ActivityEvent } from "../shared/activity-timeline"
 import { AnalyticsSummaryCards } from "../shared/analytics-summary"
-import { getGiftCardAction, deactivateGiftCardAction, duplicateGiftCardAction } from "../../actions/gift-card.actions"
+import { getGiftCardAction, duplicateGiftCardAction, deactivateGiftCardAction } from "../../actions/gift-card.actions"
 import { DestructiveActionDialog } from "@/components/ui/destructive-action-dialog"
 import { Label } from "@/components/ui/label"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
-import { Loader2, Copy } from "lucide-react"
+import { Loader2, Copy, Info, CreditCard, User } from "lucide-react"
 import type { GiftCard } from "../../types/gift-card.types"
 import { Button } from "@/components/ui/button"
+import { motion } from "framer-motion"
 
 interface GiftCardDetailViewProps {
   giftCardId: string
@@ -78,67 +79,114 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
       id: "overview",
       label: "Overview",
       content: (
-        <div className="space-y-8">
-          <div className="grid grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium text-adu-text">Gift Card Details</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label className="text-adu-text-secondary mb-1 block">Card Code</Label>
-                  <div className="flex items-center gap-2">
-                    <p className="text-adu-text text-xl font-mono tracking-wider">{giftCard.code}</p>
-                    <Button onClick={handleCopyCode} className="/40 transition-colors"> <Copy className="w-4 h-4" />
-                    </Button>
+        <motion.div 
+          className="space-y-8"
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+          }}
+        >
+          <div className="flex flex-col md:flex-row gap-8">
+            <motion.div 
+              className="w-full md:w-1/3 space-y-4"
+              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+            >
+              <h3 className="text-lg font-medium text-adu-text">Card Design</h3>
+              {giftCard.assetArtworkUrl ? (
+                <div className="aspect-[860/540] w-full relative bg-adu-surface rounded-[4%]/[6.5%] overflow-hidden shadow-lg border border-adu-border/50 group">
+                  <img src={giftCard.assetArtworkUrl} alt="Gift Card" className="absolute inset-0 w-full h-full object-cover" />
+                  {/* Glossy reflection overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+                </div>
+              ) : (
+                <div className="aspect-[860/540] w-full relative bg-adu-surface/50 rounded-[4%]/[6.5%] border border-dashed border-adu-border flex items-center justify-center">
+                  <span className="text-adu-text-muted text-sm font-medium uppercase tracking-widest">No design selected</span>
+                </div>
+              )}
+            </motion.div>
+
+            <div className="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <motion.div 
+                className="space-y-4"
+                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+              >
+                <div className="flex items-center gap-2 text-adu-text">
+                  <Info className="w-5 h-5 text-adu-neon" />
+                  <h3 className="text-lg font-medium">Gift Card Details</h3>
+                </div>
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all">
+                  <div>
+                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Card Code</Label>
+                    <div className="flex items-center gap-2 bg-adu-background border border-adu-border rounded-lg p-2 group w-fit">
+                      <p className="text-adu-text text-xl font-mono tracking-wider pl-2">{giftCard.code}</p>
+                      <Button variant="ghost" size="icon" onClick={handleCopyCode} className="opacity-50 hover:opacity-100 transition-opacity h-8 w-8 rounded-md"> 
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Issued On</Label>
+                      <p className="text-adu-text text-[15px] font-medium">{format(new Date(giftCard.createdAt), "MMM d, yyyy")}</p>
+                    </div>
+                    <div>
+                      <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Expires On</Label>
+                      <p className="text-adu-text text-[15px] font-medium">
+                        {giftCard.expiresAt ? format(new Date(giftCard.expiresAt), "MMM d, yyyy") : "No expiration"}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <Label className="text-adu-text-secondary mb-1 block">Issued On</Label>
-                  <p className="text-adu-text text-base">{format(new Date(giftCard.createdAt), "MMMM d, yyyy")}</p>
+              </motion.div>
+              
+              <motion.div 
+                className="space-y-4"
+                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+              >
+                <div className="flex items-center gap-2 text-adu-text">
+                  <CreditCard className="w-5 h-5 text-adu-neon" />
+                  <h3 className="text-lg font-medium">Value & Balance</h3>
                 </div>
-                <div>
-                  <Label className="text-adu-text-secondary mb-1 block">Expires On</Label>
-                  <p className="text-adu-text text-base">
-                    {giftCard.expiresAt ? format(new Date(giftCard.expiresAt), "MMMM d, yyyy") : "No expiration"}
-                  </p>
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all h-[calc(100%-44px)] flex flex-col justify-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-400/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+                  <div className="flex items-center justify-between border-b border-adu-border/50 pb-4">
+                    <span className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">Original Value</span>
+                    <CurrencyDisplay amount={Number(giftCard.initialValue)} className="text-adu-text font-semibold text-lg" />
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">Remaining Balance</span>
+                    <CurrencyDisplay amount={Number(giftCard.remainingValue)} className="text-emerald-400 font-bold text-3xl tracking-tight [text-shadow:0_0_15px_rgba(52,211,153,0.3)]" />
+                  </div>
                 </div>
-              </div>
-            </div>
-            
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium text-adu-text">Value & Balance</h3>
-              <div className="space-y-4 bg-adu-surface border border-adu-border rounded-xl p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-adu-text-secondary">Original Value</span>
-                  <CurrencyDisplay amount={Number(giftCard.initialValue)} className="text-adu-text font-medium" />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-adu-text-secondary">Remaining Balance</span>
-                  <CurrencyDisplay amount={Number(giftCard.remainingValue)} className="text-emerald-400 font-medium text-xl" />
-                </div>
-              </div>
+              </motion.div>
             </div>
           </div>
           
           {giftCard.purchaserId && (
-            <div className="space-y-4 pt-4 border-t border-adu-border">
-              <h3 className="text-lg font-medium text-adu-text">Recipient Information</h3>
-              <div className="grid grid-cols-2 gap-8">
-                <div>
-                  <Label className="text-adu-text-secondary mb-1 block">To</Label>
-                  <p className="text-adu-text text-base">
-                  {giftCard.purchaserId && (
-                    <div className="flex justify-between items-start pt-3 border-t border-adu-border">
-                      <span className="text-adu-text-secondary">Purchaser ID</span>
-                      <span className="text-adu-text text-right max-w-[200px]">
-                        {giftCard.purchaserId}
-                      </span>
-                    </div>
-                  )}</p>
+            <motion.div 
+              className="space-y-4 pt-4 border-t border-adu-border"
+              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+            >
+              <div className="flex items-center gap-2 text-adu-text">
+                <User className="w-5 h-5 text-adu-neon" />
+                <h3 className="text-lg font-medium">Recipient Information</h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all">
+                  <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-3 block">To</Label>
+                  <div className="flex justify-between items-center bg-adu-surface0/50 rounded-lg p-3">
+                    <span className="text-adu-text-secondary text-sm">Purchaser ID</span>
+                    <span className="text-adu-text font-medium text-[15px] truncate max-w-[200px]">
+                      {giftCard.purchaserId}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       )
     },
     {
@@ -164,9 +212,13 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
         onBack={onBack}
         tabs={tabs}
         actions={{
-          onEdit: () => {}, 
+          onEdit: () => { window.location.href = `/catalog/gift-cards/${giftCardId}/edit` }, 
           onDuplicate: handleDuplicate,
-          onArchive: () => setDeleteOpen(true),
+          onArchive: async () => {
+            await deactivateGiftCardAction(giftCardId)
+            fetchGiftCard()
+          },
+          onDelete: () => setDeleteOpen(true),
         }}
       />
       

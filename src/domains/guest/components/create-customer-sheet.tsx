@@ -38,6 +38,9 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
   // Notifications
   const [acceptsMarketingEmail, setAcceptsMarketingEmail] = useState(false)
   const [acceptsMarketingSms, setAcceptsMarketingSms] = useState(false)
+  
+  // Billing
+  const [taxId, setTaxId] = useState("")
 
   const handleSave = async () => {
     if (!fullName.trim() || !phone.trim()) return
@@ -59,6 +62,7 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
       acceptsMarketingEmail,
       acceptsMarketingSms,
       source: "walk_in",
+      taxId: taxId || null,
     })
     
     setSaving(false)
@@ -70,6 +74,7 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
       setFullName("")
       setPhone("")
       setEmail("")
+      setTaxId("")
     } else {
       toast.error(res.error || "Failed to create client")
     }
@@ -78,7 +83,7 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
-        <div className="text-adu-text sm:max-w-md w-[400px] h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
+        <div className="text-adu-text sm:max-w-md w-[400px] h-full flex flex-col p-0 bg-adu-background border-l border-transparent bg-clip-padding  will-change-transform relative">
         <div className="p-6 pb-4 border-b border-adu-border">
           <SheetTitle className="text-lg font-semibold text-adu-text">Add New Client</SheetTitle>
         </div>
@@ -162,6 +167,12 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
                 </div>
                 <input type="checkbox" checked={acceptsMarketingSms} onChange={(e) => setAcceptsMarketingSms(e.target.checked)} className="h-4 w-4 rounded border-adu-border bg-adu-background/50 accent-white" />
               </div>
+              <div className="pt-4 mt-4 border-t border-adu-border">
+                <div className="space-y-1">
+                  <Label className="text-xs text-adu-text-muted">GSTIN / Tax ID (B2B)</Label>
+                  <Input value={taxId} onChange={(e) => setTaxId(e.target.value)} placeholder="e.g. 22AAAAA0000A1Z5" className="bg-adu-surface border-adu-border" />
+                </div>
+              </div>
             </TabsContent>
           </Tabs>
         </div>
@@ -170,7 +181,7 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
           <Button variant="outline" onClick={() => onOpenChange(false)} className="border-adu-border text-adu-text hover:bg-adu-surface-hover">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving || !fullName.trim() || !phone.trim()} className="hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed !">
+          <Button onClick={handleSave} disabled={saving || !fullName.trim() || !phone.trim()} className="hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed !">
             {saving ? "Saving..." : "Save Client"}
           </Button>
         </div>

@@ -7,6 +7,7 @@ export const createGiftCardSchema = z.object({
   recipientName: z.string().max(100).optional().nullable(),
   recipientEmail: z.string().email().optional().nullable().or(z.literal("")),
   message: z.string().max(500).optional().nullable(),
+  assetArtworkUrl: z.string().optional().nullable(),
 })
 
 export const updateGiftCardSchema = createGiftCardSchema.partial().extend({

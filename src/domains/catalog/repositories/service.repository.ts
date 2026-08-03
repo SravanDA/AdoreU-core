@@ -36,8 +36,9 @@ export const serviceRepository = {
   },
 
   async updateCategory(workspaceId: string, id: string, input: Partial<CreateCategoryInput>) {
-    await this.findCategoryById(workspaceId, id)
-    return db.serviceCategory.update({ where: { id }, data: input })
+    const { count } = await db.serviceCategory.updateMany({ where: { id, workspaceId }, data: input })
+    if (count === 0) throw new NotFoundError("ServiceCategory", id)
+    return db.serviceCategory.findFirst({ where: { id, workspaceId } })
   },
 
   async deleteCategory(workspaceId: string, id: string) {
@@ -65,29 +66,28 @@ export const serviceRepository = {
       }),
     }
 
-    const [services, total] = await Promise.all([
-      db.service.findMany({
-        where,
-        include: { 
-          category: true,
-          ...(filters.includeRelations && {
-            staffServices: {
-              include: {
-                staff: { select: { id: true, fullName: true, avatarUrl: true } },
-              },
+    const services = await db.service.findMany({
+      where,
+      include: { 
+        category: true,
+        ...(filters.includeRelations && {
+          staffServices: {
+            include: {
+              staff: { select: { id: true, fullName: true, avatarUrl: true } },
             },
-            serviceProducts: {
-              include: { product: true }
-            },
-            serviceResources: true,
-          })
-        },
-        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      db.service.count({ where }),
-    ])
+          },
+          serviceProducts: {
+            include: { product: true }
+          },
+          serviceResources: true,
+        })
+      },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    })
+    
+    const total = await db.service.count({ where })
 
     return { services, total, page, pageSize }
   },
@@ -130,29 +130,30 @@ export const serviceRepository = {
 
   async update(workspaceId: string, id: string, input: UpdateServiceInput) {
     await this.findById(workspaceId, id)
-    return db.service.update({
-      where: { id },
+    const { count } = await db.service.updateMany({
+      where: { id, workspaceId },
       data: {
         ...input,
         priceType: input.priceType as never,
       },
-      include: { category: true },
     })
+    if (count === 0) throw new NotFoundError("Service", id)
+    return db.service.findFirst({ where: { id, workspaceId }, include: { category: true } })
   },
 
   async deactivate(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.service.update({ where: { id }, data: { isActive: false } })
+    const { count } = await db.service.updateMany({ where: { id, workspaceId }, data: { isActive: false } })
+    if (count === 0) throw new NotFoundError("Service", id)
   },
 
   async softDelete(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.service.update({ where: { id }, data: { deletedAt: new Date(), isActive: false } })
+    const { count } = await db.service.updateMany({ where: { id, workspaceId }, data: { deletedAt: new Date(), isActive: false } })
+    if (count === 0) throw new NotFoundError("Service", id)
   },
 
   async restore(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.service.update({ where: { id }, data: { deletedAt: null, isActive: true } })
+    const { count } = await db.service.updateMany({ where: { id, workspaceId }, data: { deletedAt: null, isActive: true } })
+    if (count === 0) throw new NotFoundError("Service", id)
   },
 
   async duplicate(workspaceId: string, id: string) {
@@ -235,7 +236,7 @@ export const serviceRepository = {
     await this.findById(workspaceId, serviceId)
     // Find all professional staff
     const staff = await db.teamMember.findMany({
-      where: { workspaceId, role: "professional", status: "active", deletedAt: null }
+      where: { workspaceId, roleLegacy: "professional", status: "active", deletedAt: null }
     })
     
     if (staff.length === 0) return []
@@ -253,7 +254,7 @@ export const serviceRepository = {
 
     return db.staffService.findMany({
       where: { workspaceId, serviceId },
-      include: { staff: { select: { id: true, fullName: true, avatarUrl: true, role: true } } },
+      include: { staff: { select: { id: true, fullName: true, avatarUrl: true, roleLegacy: true } } },
     })
   },
 
@@ -264,7 +265,7 @@ export const serviceRepository = {
   async getAssignedStaff(workspaceId: string, serviceId: string) {
     return db.staffService.findMany({
       where: { workspaceId, serviceId },
-      include: { staff: { select: { id: true, fullName: true, avatarUrl: true, role: true } } },
+      include: { staff: { select: { id: true, fullName: true, avatarUrl: true, roleLegacy: true } } },
     })
   },
 

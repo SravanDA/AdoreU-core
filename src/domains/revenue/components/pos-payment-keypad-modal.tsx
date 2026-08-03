@@ -65,7 +65,7 @@ export function PosPaymentKeypadModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-gradient-to-br from-[#121212] to-[#080808] border border-adu-border text-adu-text sm:max-w-[380px] p-0 overflow-hidden hide-close-button shadow-2xl rounded-[32px] backdrop-blur-xl">
+      <DialogContent className="bg-adu-background border border-adu-border text-adu-text sm:max-w-[380px] p-0 overflow-hidden hide-close-button  rounded-[32px] backdrop-blur-xl">
         <CloseButton onClick={() => onOpenChange(false)} className="absolute top-5 right-5 z-10" />
 
         <DialogHeader className="px-8 pt-8 pb-4 border-b border-adu-border">
@@ -90,7 +90,7 @@ export function PosPaymentKeypadModal({
               <Button
                 key={i}
                 onClick={() => setInputValue(amt.toString())}
-                className="shrink-0 px-5 py-2.5 rounded-full border border-adu-border bg-adu-surface text-caption font-medium text-adu-text hover:bg-adu-surface-hover hover:text-adu-text transition-all shadow-sm active:scale-95"
+                className="shrink-0 px-5 py-2.5 rounded-full border border-adu-border bg-adu-surface text-caption font-medium text-adu-text hover:bg-adu-surface-hover hover:text-adu-text transition-all  active:scale-95"
               >
                 ₹{amt.toLocaleString(undefined, { minimumFractionDigits: amt % 1 !== 0 ? 2 : 0, maximumFractionDigits: 2 })}
               </Button>
@@ -103,7 +103,7 @@ export function PosPaymentKeypadModal({
               <Button
                 key={num}
                 onClick={() => handleKeypad(num.toString())}
-                className="h-16 rounded-[20px] bg-adu-surface border border-adu-border hover:bg-adu-surface-hover hover:border-adu-border text-2xl font-light text-adu-text transition-all active:scale-90 active:bg-adu-surface0 flex items-center justify-center shadow-sm"
+                className="h-16 rounded-[20px] bg-adu-surface border border-adu-border hover:bg-adu-surface-hover hover:border-adu-border text-2xl font-light text-adu-text transition-all active:scale-90 active:bg-adu-surface0 flex items-center justify-center "
               >
                 {num}
               </Button>
@@ -116,7 +116,7 @@ export function PosPaymentKeypadModal({
             </Button>
             <Button
               onClick={() => handleKeypad("0")}
-              className="h-16 rounded-[20px] bg-adu-surface border border-adu-border hover:bg-adu-surface-hover hover:border-adu-border text-2xl font-light text-adu-text transition-all active:scale-90 active:bg-adu-surface0 flex items-center justify-center shadow-sm"
+              className="h-16 rounded-[20px] bg-adu-surface border border-adu-border hover:bg-adu-surface-hover hover:border-adu-border text-2xl font-light text-adu-text transition-all active:scale-90 active:bg-adu-surface0 flex items-center justify-center "
             >
               0
             </Button>
@@ -131,7 +131,7 @@ export function PosPaymentKeypadModal({
           {/* Footer Info */}
           {staffName && (
             <div className="text-caption text-adu-text-secondary text-center pb-2">
-              Cash received by <span className="text-indigo-400 font-medium">· {staffName}</span>
+              Cash received by <span className="text-adu-neon font-medium">· {staffName}</span>
             </div>
           )}
 
@@ -148,7 +148,7 @@ export function PosPaymentKeypadModal({
                 }
               }}
               disabled={currentAmount <= 0}
-              className="w-full h-14 bg-white hover:bg-gray-200 text-adu-text-inverse font-semibold rounded-[20px] text-body uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50"
+              className="w-full h-14 bg-adu-neon text-white border-transparent hover:opacity-90 text-adu-text-inverse font-semibold rounded-[20px] text-body uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50"
             >
               {isComplete ? "Settle Payment" : "Add Payment"}
             </Button>

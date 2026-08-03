@@ -52,6 +52,7 @@ export type TodayAppointmentRow = {
     id: string
     name: string
     durationMinutes: number
+    price: number | null
   }[]
   workspaceId: string
 }
@@ -129,6 +130,7 @@ export const todayAppointmentRepository = {
               },
             },
             durationMinutes: true,
+            price: true,
           },
           orderBy: { sortOrder: "asc" },
         },
@@ -143,7 +145,51 @@ export const todayAppointmentRepository = {
         id: as.service.id,
         name: as.service.name,
         durationMinutes: as.durationMinutes,
+        price: as.price ? Number(as.price) : null,
       })),
     }))
   },
+
+  async getEngagementHeatmap(workspaceId: string, timezone: string) {
+    const today = new Date()
+    const startDate = new Date(today)
+    startDate.setDate(today.getDate() - 14)
+
+    const appointments = await db.appointment.findMany({
+      where: {
+        workspaceId,
+        deletedAt: null,
+        status: { notIn: ["cancelled", "no_show"] },
+        startsAt: { gte: startDate }
+      },
+      select: {
+        startsAt: true,
+        primaryStaff: { select: { id: true, fullName: true } }
+      }
+    })
+
+    // Group by staff and date
+    const staffMap = new Map<string, { staffId: string, staffName: string, days: Record<string, number> }>()
+
+    appointments.forEach(appt => {
+      if (!appt.primaryStaff) return
+      
+      const staffId = appt.primaryStaff.id
+      const staffName = appt.primaryStaff.fullName
+      // Convert to local date string YYYY-MM-DD
+      const dateStr = appt.startsAt.toISOString().split('T')[0]
+
+      if (!staffMap.has(staffId)) {
+        staffMap.set(staffId, { staffId, staffName, days: {} })
+      }
+
+      const record = staffMap.get(staffId)!
+      record.days[dateStr] = (record.days[dateStr] || 0) + 1
+    })
+
+    return Array.from(staffMap.values()).map(record => {
+      const daysArray = Object.entries(record.days).map(([date, count]) => ({ date, count }))
+      return { ...record, days: daysArray }
+    })
+  }
 }

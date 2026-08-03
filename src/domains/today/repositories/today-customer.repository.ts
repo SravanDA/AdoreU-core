@@ -103,6 +103,7 @@ export const todayCustomerRepository = {
         blueprint: {
           select: {
             name: true,
+            type: true,
           },
         },
       },
@@ -119,16 +120,42 @@ export const todayCustomerRepository = {
         return {
           customerId: r.owner.id,
           customerName: r.owner.fullName,
-          customerPhone: r.owner.phone,
+          customerPhone: r.owner.phone ?? "",
           isVip: r.owner.isVip,
           entitlementName: r.blueprint.name,
-          type: "membership", // Mocked for V1
+          type: r.blueprint.type, 
           daysUntilExpiry,
-          // Use lifetimeValue as a rough proxy when CustomersAtRisk not populated yet
-          // This is acceptable for entitlement actions (different action source)
           annualRevenue: Number(r.owner.lifetimeValue),
           sessionCount: null, // Mocked for V1
         }
       })
   },
+
+  async getClientStats(workspaceId: string) {
+    const total = await db.customer.count({
+      where: { workspaceId, deletedAt: null }
+    })
+    
+    // Using simple stats since complex aggregations on relationshipHealth are not available in all Prisma versions
+    const vip = await db.customer.count({
+      where: { workspaceId, deletedAt: null, isVip: true } // Changed relationshipHealth: 'vip' to isVip: true which is in the model
+    })
+    
+    const newClients = await db.customer.count({
+      where: { 
+        workspaceId, 
+        deletedAt: null,
+        createdAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) }
+      }
+    })
+    
+    const returning = total - newClients - vip
+
+    return {
+      total,
+      newThisMonth: newClients,
+      returning: Math.max(0, returning),
+      vip
+    }
+  }
 }

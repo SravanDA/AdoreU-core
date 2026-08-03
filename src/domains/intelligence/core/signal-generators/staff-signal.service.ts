@@ -26,7 +26,21 @@ export const staffSignalService = {
 
     // Signal: Graph-Augmented VIP Risk
     // Find staff who are on duty today
-    const onDutyStaffIds = ["mock_staff_1"]; // Mocked for this MVP example
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayEnd = new Date(todayStart);
+    todayEnd.setDate(todayEnd.getDate() + 1);
+
+    const todayAppointments = await db.appointment.findMany({
+      where: {
+        workspaceId,
+        startsAt: { gte: todayStart, lt: todayEnd }
+      },
+      select: { primaryStaffId: true },
+      distinct: ['primaryStaffId']
+    });
+
+    const onDutyStaffIds = todayAppointments.map(a => a.primaryStaffId);
     for (const staffId of onDutyStaffIds) {
       // Find VIP customers served by this staff member (1-hop traversal)
       const staffContext = await knowledgeGraphService.getEntityContext(workspaceId, "staff", staffId);

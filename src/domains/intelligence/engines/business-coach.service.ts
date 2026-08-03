@@ -5,6 +5,8 @@ import { db } from "@/lib/db"
 import { INDUSTRY_BENCHMARKS, type BusinessType } from "@/lib/benchmarks"
 import { goalProgressTrackerService } from "../core/goal-progress-tracker.service"
 import type { GoalMetric } from "../types/pipeline.types"
+import { subDays } from "date-fns"
+import { formatInTimeZone } from "date-fns-tz"
 
 export interface CoachInsight {
   id: string
@@ -45,8 +47,29 @@ export const businessCoachService = {
     const insights: CoachInsight[] = []
 
     // 1. Retention Insight
-    // TODO: In production, compute actual retention from DB. Using mocked metric for MVP logic.
-    const currentRetention = 28 // Mocked: 28%
+    // 90-day retention = customers who visited in last 90 days AND had visited before that
+    const ninetyDaysAgo = subDays(new Date(), 90)
+    const oneEightyDaysAgo = subDays(new Date(), 180)
+
+    const [returningCustomers, totalActiveCustomers] = await Promise.all([
+      db.customer.count({
+        where: {
+          workspaceId,
+          lastVisitDate: { gte: ninetyDaysAgo },
+          totalVisits: { gte: 2 },
+        }
+      }),
+      db.customer.count({
+        where: {
+          workspaceId,
+          lastVisitDate: { gte: oneEightyDaysAgo },
+        }
+      })
+    ])
+
+    const currentRetention = totalActiveCustomers > 0
+      ? Math.round((returningCustomers / totalActiveCustomers) * 100)
+      : 0
     if (currentRetention < benchmarks.retention90Day) {
       const gap = benchmarks.retention90Day - currentRetention
       // Assuming 500 customers, losing gap% of them
@@ -77,7 +100,25 @@ export const businessCoachService = {
     }
 
     // 2. Utilization Insight
-    const currentUtilization = 55 // Mocked: 55%
+    const workspaceTimezone = workspace.timezone || "Asia/Kolkata"
+    const now = new Date()
+    const todayStr = formatInTimeZone(now, workspaceTimezone, "yyyy-MM-dd")
+    const startOfDay = new Date(`${todayStr}T00:00:00`)
+    const endOfDay = new Date(`${todayStr}T23:59:59.999`)
+
+    const [totalStaff, todayAppointments] = await Promise.all([
+      db.teamMember.count({ where: { workspaceId, status: "active" } }),
+      db.appointment.findMany({
+        where: { workspaceId, startsAt: { gte: startOfDay, lte: endOfDay } },
+        select: { estimatedDurationMinutes: true }
+      })
+    ])
+
+    const availableMinutes = totalStaff * 480 // 8hr day
+    const bookedMinutes = todayAppointments.reduce((sum, a) => sum + (a.estimatedDurationMinutes ?? 60), 0)
+    const currentUtilization = availableMinutes > 0
+      ? Math.round((bookedMinutes / availableMinutes) * 100)
+      : 0
     if (currentUtilization < benchmarks.utilizationRate) {
       const utilizationGoal = Array.from(goalStates.values()).find(g => g.metric === "utilization")
       

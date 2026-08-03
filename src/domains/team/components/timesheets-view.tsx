@@ -25,7 +25,7 @@ interface TimesheetItem {
   totalMinutes: number | null
   overtimeMinutes: number
   status: string
-  teamMember: { id: string; fullName: string; avatarUrl: string | null; role: string }
+  teamMember: { id: string; fullName: string; avatarUrl: string | null; roleLegacy: string | null; roleId: string | null }
 }
 
 type TabFilter = "all" | "pending" | "approved"
@@ -82,7 +82,7 @@ export function TimesheetsView() {
           </div>
           <div>
             <p className="text-sm font-medium text-adu-text">{row.teamMember.fullName}</p>
-            <p className="text-micro text-adu-text-muted">{row.teamMember.role}</p>
+            <p className="text-micro text-adu-text-muted">{row.teamMember.roleLegacy}</p>
           </div>
         </div>
       ),

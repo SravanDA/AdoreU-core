@@ -5,18 +5,31 @@ import { getCustomerProfileAction } from "@/domains/guest/actions/customer.actio
 import { Star, AlertTriangle, Crown } from "lucide-react"
 
 export function CustomerHoverCardContent({ customerId, appointment }: { customerId: string, appointment?: any }) {
-  const [profile, setProfile] = useState<any>(null)
+  const [profile, setProfile] = useState<any>(() => {
+    if (appointment?.customer) {
+      return {
+        id: appointment.customer.id,
+        fullName: appointment.customer.fullName,
+        phone: appointment.customer.phone || "",
+        isVip: appointment.customer.isVip,
+        totalVisits: appointment.customer.totalVisits || 0,
+        memberships: appointment.customer.activeMemberships || [],
+        memories: []
+      }
+    }
+    return null
+  })
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (customerId) {
+    if (customerId && !appointment?.customer && !profile) {
       setLoading(true)
       getCustomerProfileAction(customerId).then(res => {
         if (res.success) setProfile(res.data)
         setLoading(false)
       })
     }
-  }, [customerId])
+  }, [customerId, appointment, profile])
 
   if (loading) {
     return (
@@ -32,7 +45,7 @@ export function CustomerHoverCardContent({ customerId, appointment }: { customer
   const hasNotes = profile.memories && profile.memories.filter((m: any) => ["medical", "allergy"].includes(m.category)).length > 0
 
   return (
-    <div className="w-72 bg-adu-surface border border-adu-border shadow-2xl overflow-hidden rounded-[20px] p-0">
+    <div className="w-72 bg-adu-surface border border-adu-border  overflow-hidden rounded-[20px] p-0">
       <div className="p-4 bg-adu-surface border-b border-adu-border">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-adu-background flex items-center justify-center text-body font-medium text-adu-text-secondary border border-adu-border">

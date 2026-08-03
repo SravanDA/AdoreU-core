@@ -113,31 +113,30 @@ export const customerRepository = {
       where.memberships = { some: { status: "active" } }
     }
 
-    const [customers, total] = await Promise.all([
-      db.customer.findMany({
-        where,
-        select: {
-          id: true,
-          fullName: true,
-          displayName: true,
-          phone: true,
-          email: true,
-          gender: true,
-          relationshipHealth: true,
-          isVip: true,
-          lastVisitDate: true,
-          totalVisits: true,
-          lifetimeValue: true,
-          status: true,
-          createdAt: true,
-          avatarUrl: true,
-        },
-        orderBy,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      db.customer.count({ where }),
-    ])
+    const customers = await db.customer.findMany({
+      where,
+      select: {
+        id: true,
+        fullName: true,
+        displayName: true,
+        phone: true,
+        email: true,
+        gender: true,
+        relationshipHealth: true,
+        isVip: true,
+        lastVisitDate: true,
+        totalVisits: true,
+        lifetimeValue: true,
+        status: true,
+        createdAt: true,
+        avatarUrl: true,
+      },
+      orderBy,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    })
+    
+    const total = await db.customer.count({ where })
 
     return {
       customers: customers.map(toCustomerSummary),
@@ -191,6 +190,14 @@ export const customerRepository = {
         purchasedVouchers: {
           where: { status: { in: ["purchased", "partially_redeemed"] } },
           orderBy: { createdAt: "desc" }
+        },
+        loyaltyMember: {
+          select: {
+            currentPoints: true,
+            currentTier: {
+              select: { name: true }
+            }
+          }
         }
       },
     })
@@ -256,6 +263,15 @@ export const customerRepository = {
       visitRhythmDays = Math.round(totalDays / (recent.length - 1))
     }
 
+    const entitlements = await db.customerEntitlement.findMany({
+      where: {
+        ownerId: id,
+        workspaceId,
+        status: { in: ["active"] },
+      },
+      include: { blueprint: { select: { name: true, type: true } } },
+    })
+
     return {
       customer: {
         id: customer.id,
@@ -264,8 +280,13 @@ export const customerRepository = {
         appointments: customer.appointments,
       },
       criticalMemories: customer.memories,
-      activeMemberships: [], // Mocking for now since memberships was moved to ownedEntitlements
-      activePackages: [], // Mocking for now
+      activeEntitlements: entitlements.map(e => ({
+        id: e.id,
+        name: e.blueprint.name,
+        type: e.blueprint.type,
+        status: e.status,
+        expiresAt: e.currentPeriodEnd,
+      })),
       preferredStaff,
       visitRhythmDays
     }
@@ -305,19 +326,21 @@ export const customerRepository = {
       }
     }
 
-    return db.customer.update({
-      where: { id },
+    const { count } = await db.customer.updateMany({
+      where: { id, workspaceId },
       data: { ...input, email: input.email ?? undefined },
     })
+    if (count === 0) throw new NotFoundError("Customer", id)
+    return this.findById(workspaceId, id)
   },
 
   // Soft delete (archive)
   async archive(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.customer.update({
-      where: { id },
+    const { count } = await db.customer.updateMany({
+      where: { id, workspaceId },
       data: { deletedAt: new Date(), status: "archived" },
     })
+    if (count === 0) throw new NotFoundError("Customer", id)
   },
 
   // Merge (Deduplicate)
@@ -338,8 +361,8 @@ export const customerRepository = {
       const newLtv = Number(target.lifetimeValue) + Number(source.lifetimeValue);
       const newTotalVisits = target.totalVisits + source.totalVisits;
 
-      const updatedTarget = await tx.customer.update({
-        where: { id: targetId },
+      await tx.customer.updateMany({
+        where: { id: targetId, workspaceId },
         data: {
           lifetimeValue: newLtv,
           totalVisits: newTotalVisits,
@@ -349,9 +372,11 @@ export const customerRepository = {
         }
       });
 
+      const updatedTarget = await tx.customer.findFirst({ where: { id: targetId, workspaceId } });
+
       // 3. Archive the source customer
-      await tx.customer.update({
-        where: { id: sourceId },
+      await tx.customer.updateMany({
+        where: { id: sourceId, workspaceId },
         data: { deletedAt: new Date(), status: "archived", phone: `${source.phone}_merged_${Date.now()}` } // free up phone number
       });
 
@@ -371,8 +396,8 @@ export const customerRepository = {
       isVip: boolean
     }>
   ) {
-    return db.customer.update({
-      where: { id },
+    return db.customer.updateMany({
+      where: { id, workspaceId },
       data: stats as never,
     })
   },
@@ -443,7 +468,7 @@ export const customerRepository = {
   // ─── Timeline ───────────────────────────────────────────────
 
   async getTimeline(workspaceId: string, customerId: string) {
-    const [appointments, memories, interactions] = await Promise.all([
+    const [appointments, memories, interactions, invoices] = await Promise.all([
       db.appointment.findMany({
         where: { workspaceId, customerId },
         include: {
@@ -461,9 +486,16 @@ export const customerRepository = {
         where: { workspaceId, customerId },
         orderBy: { createdAt: "desc" },
       }),
+      db.invoice.findMany({
+        where: { workspaceId, customerId },
+        include: {
+          items: true
+        },
+        orderBy: { createdAt: "desc" },
+      }),
     ])
 
-    return { appointments, memories, interactions }
+    return { appointments, memories, interactions, invoices }
   },
 
   async getOperationalRollup(workspaceId: string, customerId: string) {

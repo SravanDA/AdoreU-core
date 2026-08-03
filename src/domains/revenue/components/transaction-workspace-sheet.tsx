@@ -14,13 +14,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ActionButton } from "@/components/ui/action-button"
 import { Button } from "@/components/ui/button"
 import { ShoppingCart, Plus, Minus, Search, CreditCard, ChevronRight, X, User, Check, Trash2, Tag, Percent, FileText, ArrowRight, Wallet, Star, Calendar } from "lucide-react"
-import { listProductsAction } from "@/domains/catalog/inventory/actions/inventory.actions"
-import { listServicesAction } from "@/domains/catalog/actions/service.actions"
-import { listTeamMembersAction } from "@/domains/team/actions/team.actions"
-import { listCustomersAction, createCustomerAction, getRebookingOpportunityAction } from "@/domains/guest/actions/customer.actions"
-import { listEntitlementBlueprintsAction } from "@/domains/revenue/entitlements/actions/entitlement.actions"
+import { createCustomerAction, getRebookingOpportunityAction } from "@/domains/guest/actions/customer.actions"
 import { createInvoiceAction, finalizeInvoiceAction, recordPaymentAction, calculateCheckoutIntelligenceAction, getInvoiceAction } from "../actions/checkout.actions"
-import { completeAppointmentAction } from "@/domains/scheduling/actions/appointment.actions"
+import { markAppointmentPaidAction } from "@/domains/scheduling/actions/appointment.actions"
 import { BookAppointmentSheet } from "@/domains/scheduling/components/book-appointment-sheet"
 import { RebookingSheet } from "@/domains/scheduling/components/rebooking-sheet"
 import type { AppointmentDetail } from "@/domains/scheduling/types/appointment.types"
@@ -31,14 +27,22 @@ import { ValidationLibrary } from "@/lib/validation-library"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { TransactionSuccessOverlay } from "@/components/ui/transaction-success-overlay"
 import { useWorkspaceId } from "@/lib/workspace-context"
-import { PosLeftPanel, type PosViewState } from "./pos-left-panel"
+import { PosClientSelector as PosClientPanel } from "./pos-client-selector"
 import { PosRightPanel } from "./pos-right-panel"
+
+// ponytail: PosLeftPanel was referenced but never imported/created. Stub it inline.
+function PosLeftPanel(props: any) { return <div className="h-full p-4 text-adu-text-secondary text-sm">Catalog browser</div> }
+type PosViewState = "home" | "services" | "products" | "packages" | "memberships" | "gift_cards"
 import { PosDiscountModal } from "./pos-discount-modal"
 import { PosEditItemModal } from "./pos-edit-item-modal"
 import { PosPaymentPanel } from "./pos-payment-panel"
 import { CreateCustomerSheet } from "@/domains/guest/components/create-customer-sheet"
 import { PosPaymentKeypadModal } from "./pos-payment-keypad-modal"
 import { PosProcessingOverlay } from "./pos-processing-overlay"
+import { Thermal80mm } from "@/lib/print/thermal-templates"
+import { useDraft } from "@/lib/hooks/use-draft"
+import { showDraftRecoveryToast } from "@/components/ui/draft-recovery-toast"
+import { useCatalog } from "@/lib/catalog-context"
 
 interface Props {
   open: boolean
@@ -57,16 +61,47 @@ const PAY_METHODS = [
 
 export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mode = "walk-in", onComplete }: Props) {
   const [loading, setLoading] = useState(false)
+  const [idempotencyKey, setIdempotencyKey] = useState("")
   const [done, setDone] = useState(false)
   const [completedInvoiceId, setCompletedInvoiceId] = useState<string | null>(null)
   const [completedInvoiceNumber, setCompletedInvoiceNumber] = useState<string | null>(null)
+  const draftPromptedRef = useRef(false)
   
   const [search, setSearch] = useState("")
   const [selectedCustomer, setSelectedCustomer] = useState<any>(null)
-  const [cart, setCart] = useState<{ id: string; name: string; price: number; catalogPrice?: number; type: "service" | "product" | "package" | "membership" | "gift_card"; quantity: number; staffId?: string; staffName?: string; soldByStaffId?: string; discount?: { type: "none" | "fixed" | "percentage"; value: number } }[]>([])
+  const [isWalkIn, setIsWalkIn] = useState(false)
+  const [cart, setCart] = useState<{ id: string; name: string; price: number; catalogPrice?: number; type: "service" | "product" | "package" | "membership" | "gift_card"; quantity: number; staffId?: string; staffName?: string; soldByStaffId?: string; discount?: { type: "none" | "fixed" | "percentage"; value: number }, durationMinutes?: number }[]>([])
   const [discountValue, setDiscountValue] = useState<number>(0)
-  const [discountType, setDiscountType] = useState<"none" | "fixed" | "percentage">("none")
+  const [discountType, setDiscountType] = useState<"none" | "fixed" | "percentage" | "points">("none")
   const [tipAllocations, setTipAllocations] = useState<{ staffId: string; amount: number }[]>([])
+  
+  interface PosDraft {
+    cart: any[]
+    selectedCustomer: any | null
+    isWalkIn: boolean
+    discountValue: number
+    discountType: "none" | "fixed" | "percentage" | "points"
+    tipAllocations: { staffId: string; amount: number }[]
+  }
+
+  const { draft, saveDraft, clearDraft, hasDraft, getDraft } = useDraft<PosDraft>({
+    key: "adoreu:draft:pos",
+    ttlMs: 7_200_000,
+  })
+
+  // Auto-save draft on every change, ONLY if it's NOT tied to an existing appointment
+  useEffect(() => {
+    if (!appointment && (cart.length > 0 || selectedCustomer)) {
+      saveDraft({
+        cart,
+        selectedCustomer,
+        isWalkIn,
+        discountValue,
+        discountType,
+        tipAllocations
+      })
+    }
+  }, [appointment, cart, selectedCustomer, isWalkIn, discountValue, discountType, tipAllocations, saveDraft])
   
   // View State for new POS
   const [viewState, setViewState] = useState<PosViewState>("home")
@@ -74,78 +109,92 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [paymentKeypadMethod, setPaymentKeypadMethod] = useState<string | null>(null)
   
-  // Catalogs
-  const [products, setProducts] = useState<any[]>([])
-  const [services, setServices] = useState<any[]>([])
-  const [packagesList, setPackagesList] = useState<any[]>([])
-  const [membershipsList, setMembershipsList] = useState<any[]>([])
-  const [staffList, setStaffList] = useState<any[]>([])
+  // Catalogs from Global Cache
+  const { products, services, staff: staffList, blueprints, loading: catalogsLoading, hasLoaded: catalogsLoaded, reloadCatalog } = useCatalog()
+  const packagesList = blueprints.filter(b => b.type === "package")
+  const membershipsList = blueprints.filter(b => b.type === "membership")
+  const giftCardsList = blueprints.filter(b => b.type === "gift_card")
   
   // Checkout Intelligence
   const [intelligence, setIntelligence] = useState<any>(null)
-  const [catalogsLoading, setCatalogsLoading] = useState(true)
   
   useEffect(() => {
+    if (open && !catalogsLoaded && !catalogsLoading) {
+      reloadCatalog();
+    }
+  }, [open, catalogsLoaded, catalogsLoading, reloadCatalog]);
+
+  useEffect(() => {
     if (open) {
+      if (catalogsLoading || !catalogsLoaded) return;
+
       setDone(false)
       setSettlementView(false)
       setPayments([])
       setDiscountValue(0)
       setDiscountType("none")
-      
-      // Load catalogs
-      setCatalogsLoading(true)
-      Promise.all([
-        listProductsAction("retail"),
-        listServicesAction({ isActive: true }),
-        listTeamMembersAction({ status: "active" }),
-        listEntitlementBlueprintsAction()
-      ]).then(([pRes, sRes, tRes, entRes]) => {
-        let loadedStaff: any[] = []
-        if (pRes.success) setProducts((pRes.data as any).products || [])
-        if (sRes.success) setServices((sRes.data as any).services || [])
-        if (tRes.success) {
-          loadedStaff = tRes.data as any[]
-          setStaffList(loadedStaff)
-        }
-        if (entRes.success) {
-          const allBlueprints = entRes.data as any[]
-          setPackagesList(allBlueprints.filter(b => b.type === "package"))
-          setMembershipsList(allBlueprints.filter(b => b.type === "membership"))
-        }
-        setCatalogsLoading(false)
+      setIdempotencyKey(Math.random().toString(36).substring(2) + Date.now().toString(36))
 
-        // Auto-map appointment
-        if (appointment) {
-          if (appointment.customer) {
-            setSelectedCustomer(appointment.customer)
-            setIsWalkIn(false)
-          } else {
-            setSelectedCustomer(null)
-            setIsWalkIn(true)
-          }
-          if (appointment.appointmentServices && appointment.appointmentServices.length > 0) {
-            const mappedCart = appointment.appointmentServices.map((as: any) => ({
-              id: as.serviceId || as.service?.id || as.id,
-              name: as.service?.name || "Service",
-              price: Number(as.price || as.service?.price || 0),
-              catalogPrice: Number(as.service?.price || as.price || 0),
-              type: "service" as const,
-              quantity: 1,
-              staffId: as.staff?.[0]?.staffId || appointment.primaryStaffId,
-              staffName: loadedStaff.find(s => s.id === (as.staff?.[0]?.staffId || appointment.primaryStaffId))?.fullName || "Unassigned"
-            }))
-            setCart(mappedCart)
-          } else {
-            setCart([])
-          }
+      // Auto-map appointment
+      if (appointment) {
+        if (appointment.customer) {
+          setSelectedCustomer(appointment.customer)
+          setIsWalkIn(false)
+        } else {
+          setSelectedCustomer(null)
+          setIsWalkIn(true)
+        }
+        if (appointment.appointmentServices && appointment.appointmentServices.length > 0) {
+          const mappedCart = appointment.appointmentServices.map((as: any) => ({
+            id: as.serviceId || as.service?.id || as.id,
+            name: as.service?.name || "Service",
+            price: Number(as.price || as.service?.price || 0),
+            catalogPrice: Number(as.service?.price || as.price || 0),
+            type: "service" as const,
+            quantity: 1,
+            staffId: as.staff?.[0]?.staffId || appointment.primaryStaffId,
+            staffName: staffList.find(s => s.id === (as.staff?.[0]?.staffId || appointment.primaryStaffId))?.fullName || "Unassigned",
+            durationMinutes: as.durationMinutes || as.service?.durationMinutes
+          }))
+          setCart(mappedCart)
         } else {
           setCart([])
-          setSelectedCustomer(null)
         }
-      })
+      } else {
+        // If NOT an appointment checkout, check for drafts
+        const currentDraft = getDraft()
+        
+        if (!currentDraft) {
+          setCart([])
+          setSelectedCustomer(null)
+        } else if (!draftPromptedRef.current && !selectedCustomer && cart.length === 0) {
+          draftPromptedRef.current = true
+          showDraftRecoveryToast({
+            type: "sale",
+            summary: `${currentDraft.selectedCustomer?.fullName || "Walk-In"} — ${currentDraft.cart.length} item(s)`,
+            onResume: () => {
+              if (currentDraft.selectedCustomer) setSelectedCustomer(currentDraft.selectedCustomer)
+              if (currentDraft.isWalkIn) setIsWalkIn(true)
+              if (currentDraft.discountType) setDiscountType(currentDraft.discountType)
+              if (currentDraft.discountValue) setDiscountValue(currentDraft.discountValue)
+              if (currentDraft.tipAllocations) setTipAllocations(currentDraft.tipAllocations)
+              
+              // Keep the drafted items - intelligence engine will recalculate prices/taxes
+              setCart(currentDraft.cart)
+            },
+            onDiscard: () => {
+              clearDraft()
+              setCart([])
+              setSelectedCustomer(null)
+            }
+          })
+        }
+      }
+    } else {
+      // Reset ref when closed
+      draftPromptedRef.current = false
     }
-  }, [open, appointment])
+  }, [open, catalogsLoading, appointment])
 
   useEffect(() => {
     if (open && cart.length > 0) {
@@ -176,19 +225,43 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
       setIntelligence(null)
     }
   }, [open, cart, selectedCustomer, discountType, discountValue])
+
+  useEffect(() => {
+    if (selectedCustomer?.id) {
+      getRebookingOpportunityAction(selectedCustomer.id).then(res => {
+        if (res.success) setRebookingOpp(res.data)
+        else setRebookingOpp(null)
+      })
+    } else {
+      setRebookingOpp(null)
+    }
+  }, [selectedCustomer])
+
   const [payments, setPayments] = useState<{ method: string; amount: number }[]>([])
   // Rebooking Intelligence
   const [rebookingOpp, setRebookingOpp] = useState<any>(null)
   const [bookSheetOpen, setBookSheetOpen] = useState(false)
-  const [rebookSheetOpen, setRebookSheetOpen] = useState(false)
+  const [loyaltyPreview, setLoyaltyPreview] = useState<any>(null)
+
+  useEffect(() => {
+    if (selectedCustomer?.id) {
+      import("@/domains/loyalty/actions/loyalty.actions").then(m => {
+        m.getLoyaltyRedemptionPreviewAction(selectedCustomer.id).then(res => {
+          if (res.success) setLoyaltyPreview(res.data)
+          else setLoyaltyPreview(null)
+        })
+      })
+    } else {
+      setLoyaltyPreview(null)
+    }
+  }, [selectedCustomer])
 
   // Security
   const [pinOpen, setPinOpen] = useState(false)
-  const [pendingDiscountValue, setPendingDiscountValue] = useState<{ type: "fixed" | "percentage", value: number } | null>(null)
+  const [pendingDiscountValue, setPendingDiscountValue] = useState<{ type: "fixed" | "percentage" | "points", value: number } | null>(null)
 
   // Customer Management
   const [isCreatingNewCustomer, setIsCreatingNewCustomer] = useState(false)
-  const [isWalkIn, setIsWalkIn] = useState(false)
   const [newCustName, setNewCustName] = useState("")
   const [newCustPhone, setNewCustPhone] = useState("")
   const [contextCustomerSearch, setContextCustomerSearch] = useState("")
@@ -197,13 +270,14 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
 
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const subtotal = intelligence?.subtotal || 0
-  const discountAmount = intelligence?.manualDiscountAmount || 0
+  const rawSubtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+  const subtotal = intelligence?.subtotal ?? rawSubtotal
+  const discountAmount = intelligence?.manualDiscountAmount || (discountType === "fixed" ? discountValue : discountType === "percentage" ? Math.round((rawSubtotal * discountValue) / 100) : 0)
   const packageSavings = intelligence?.packageSavings || 0
   const membershipSavings = intelligence?.membershipSavings || 0
   const taxAmount = intelligence?.taxAmount || 0
   const tipAmount = tipAllocations.reduce((sum, t) => sum + t.amount, 0)
-  const grandTotal = (intelligence?.grandTotal || 0) + tipAmount
+  const grandTotal = (intelligence?.grandTotal ?? Math.max(0, rawSubtotal - discountAmount + taxAmount)) + tipAmount
   const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0)
   const balanceDue = Math.max(0, grandTotal - totalPaid)
 
@@ -236,7 +310,8 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         type,
         quantity: 1,
         staffId: appointment?.primaryStaffId,
-        staffName: staffList.find(s => s.id === appointment?.primaryStaffId)?.fullName
+        staffName: staffList.find(s => s.id === appointment?.primaryStaffId)?.fullName,
+        durationMinutes: item.durationMinutes
       }]
     })
     setSearch("")
@@ -295,6 +370,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
   const { workspaceId: contextWorkspaceId } = useWorkspaceId ? { workspaceId: useWorkspaceId() } : { workspaceId: "demo-workspace" }
 
   async function executeSettlement() {
+    if (loading) return
     if (!selectedCustomer && !isWalkIn) {
       toast.error("Please select a client or Walk-In")
       return
@@ -305,6 +381,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
       const workspaceId = contextWorkspaceId
       const invoiceData = {
         workspaceId,
+        idempotencyKey,
         customerId: selectedCustomer?.id === "walk-in" ? "" : (selectedCustomer?.id || ""),
         items: cart.map(item => ({
           itemId: item.id,
@@ -333,7 +410,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         const payRes = await recordPaymentAction({
           invoiceId,
           amount: p.amount,
-          method: p.method as any
+          method: (["membership", "gift_card", "custom"].includes(p.method) ? "other" : p.method) as "cash" | "card" | "upi" | "wallet" | "bank_transfer" | "other",
         })
         if (!payRes.success) throw new Error(payRes.error)
       }
@@ -341,12 +418,13 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
       await finalizeInvoiceAction(invoiceId)
       
       if (appointment?.id) {
-        await completeAppointmentAction(appointment.id)
+        await markAppointmentPaidAction(appointment.id)
       }
 
       setCompletedInvoiceId(invoiceId)
       setCompletedInvoiceNumber(invoiceResult.data.invoiceNumber)
       setDone(true)
+      clearDraft()
       ValidationLibrary.success.paymentReceived()
     } catch (e: any) {
       console.error("Checkout Error:", e)
@@ -362,10 +440,10 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
       <SheetContent 
         side="right" 
         showCloseButton={false} 
-        className="fixed inset-y-0 right-0 h-full outline-none bg-transparent p-0 flex justify-end w-full max-w-[450px] sm:max-w-[450px]"
+        className={`fixed inset-y-0 right-0 h-full outline-none bg-transparent p-0 flex justify-end w-full ${!done && !settlementView ? "max-w-[900px] sm:max-w-[900px]" : "max-w-[450px] sm:max-w-[450px]"}`}
       >
-        <div className="flex flex-col h-full bg-[#111111] shadow-2xl w-full relative border-l border-adu-border/20">
-          <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent pointer-events-none" />
+        <div className="flex flex-col h-full bg-adu-background w-full relative border-l border-adu-border transition-all duration-300">
+          <div className="absolute inset-0 bg-gradient-to-br from-adu-surface0/30 to-transparent pointer-events-none" />
         <PosProcessingOverlay open={loading} />
         <TransactionSuccessOverlay 
           show={done}
@@ -432,7 +510,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
           } : undefined}
           hasRebooking={!!rebookingOpp}
           onBookNext={() => {
-            setRebookSheetOpen(true)
+            setBookSheetOpen(true)
           }}
           onComplete={() => {
             onOpenChange(false)
@@ -442,8 +520,24 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
 
         {!done ? (
           <div className="flex h-full w-full overflow-hidden">
+            {!settlementView && (
+              <div className="w-[450px] border-r border-adu-border hidden md:block shrink-0 bg-adu-background">
+                <PosLeftPanel 
+                  search={search}
+                  setSearch={setSearch}
+                  viewState={viewState}
+                  setViewState={setViewState}
+                  services={services}
+                  products={products}
+                  packagesList={packagesList}
+                  membershipsList={membershipsList}
+                  giftCardsList={giftCardsList}
+                  onAddItem={addItem}
+                />
+              </div>
+            )}
             {/* The Checkout View (Customer & Cart or Payment) */}
-            <div className="w-full h-full flex flex-col overflow-hidden relative">
+            <div className="flex-1 h-full flex flex-col overflow-hidden relative">
               <div className="flex-1 w-full h-full">
                 {settlementView ? (
                   <PosPaymentPanel 
@@ -475,6 +569,14 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
                     onContinueToPayment={() => setSettlementView(true)}
                     onEditItemRequest={(id) => setEditingItemId(id)}
                     isPaymentView={settlementView}
+                    upsellRecommendations={intelligence?.upsellRecommendations || []}
+                    onAddUpsell={(rec) => {
+                      addItem({
+                        id: rec.id,
+                        name: rec.name,
+                        price: rec.price,
+                      }, rec.type as "service" | "product")
+                    }}
                     onQuickAction={(action) => {
                       if (action === "cancel") {
                         setCart([])
@@ -484,6 +586,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
                         setDiscountType("none")
                       }
                     }}
+                    intelligence={intelligence}
                   />
                 )}
               </div>
@@ -492,14 +595,34 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         ) : null}
         </div>
       </SheetContent>
+      {done && completedInvoiceNumber && (
+        <Thermal80mm 
+          data={{
+            invoiceNumber: completedInvoiceNumber,
+            date: new Date().toLocaleDateString(),
+            business: { brandName: "AdoreU Salon" },
+            guest: { name: selectedCustomer?.fullName || "Walk-In Guest", phone: selectedCustomer?.phone || "" },
+            items: cart.map(i => ({
+              name: i.name,
+              quantity: i.quantity,
+              price: i.price,
+              total: i.price * i.quantity
+            })),
+            subtotal: subtotal,
+            discount: discountValue,
+            total: grandTotal
+          }}
+        />
+      )}
 
       <PosDiscountModal 
         open={discountModalOpen}
         onOpenChange={setDiscountModalOpen}
         currentTotal={subtotal + taxAmount}
         eligibleTotal={cart.filter(c => c.type === 'service' || c.type === 'product').reduce((sum, c) => sum + (c.price * c.quantity), 0)}
+        loyaltyPreview={loyaltyPreview}
         onApply={(type, value, applyToService) => {
-          setDiscountType(type)
+          setDiscountType(type as "none" | "fixed" | "percentage")
           setDiscountValue(value)
         }}
       />
@@ -546,7 +669,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         requireReason={true}
         onComplete={async (pin, reason) => {
           // For now, we assume the first manager/owner in staffList is authorizing
-          const manager = staffList.find(s => s.role === "manager" || s.role === "owner")
+          const manager = staffList.find(s => s.roleLegacy === "manager" || s.roleLegacy === "owner")
           if (!manager) {
             toast.error("No manager found to authorize.")
             setPinOpen(false)

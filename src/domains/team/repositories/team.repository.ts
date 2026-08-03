@@ -17,13 +17,14 @@ const ACTIVE_MEMBER = { deletedAt: null }
 export const teamRepository = {
   // ─── Team Members ─────────────────────────────────────────
 
-  async list(workspaceId: string, filters: TeamListFilters = {}) {
-    const { search, role, status } = filters
+  async list(workspaceId: string, filters: TeamListFilters = {}, scopeFilters: Record<string, any> = {}) {
+    const { search, roleId, status } = filters
     return db.teamMember.findMany({
       where: {
         workspaceId,
         ...ACTIVE_MEMBER,
-        ...(role && { role: role as never }),
+        ...scopeFilters,
+        ...(roleId && { roleId }),
         ...(status && { status: status as never }),
         ...(search && {
           OR: [
@@ -61,7 +62,8 @@ export const teamRepository = {
         phone: input.phone ?? null,
         email: input.email || null,
         avatarUrl: input.avatarUrl || null,
-        role: input.role as never,
+        roleId: input.roleId,
+        roleLegacy: input.roleLegacy as never,
         specialization: input.specialization ?? null,
         sortOrder: input.sortOrder ?? 0,
       },
@@ -70,24 +72,27 @@ export const teamRepository = {
 
   async update(workspaceId: string, id: string, input: UpdateTeamMemberInput) {
     await this.findById(workspaceId, id)
-    return db.teamMember.update({
-      where: { id },
+    const { count } = await db.teamMember.updateMany({
+      where: { id, workspaceId },
       data: {
         ...input,
-        role: input.role as never,
+        roleId: input.roleId,
+        roleLegacy: input.roleLegacy as never,
         status: input.status as never,
         email: input.email || undefined,
         avatarUrl: input.avatarUrl !== undefined ? input.avatarUrl : undefined,
       },
     })
+    if (count === 0) throw new NotFoundError("TeamMember", id)
+    return this.findById(workspaceId, id)
   },
 
   async softDelete(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.teamMember.update({
-      where: { id },
+    const { count } = await db.teamMember.updateMany({
+      where: { id, workspaceId },
       data: { deletedAt: new Date(), status: "inactive" as never },
     })
+    if (count === 0) throw new NotFoundError("TeamMember", id)
   },
 
   // ─── Schedules ────────────────────────────────────────────

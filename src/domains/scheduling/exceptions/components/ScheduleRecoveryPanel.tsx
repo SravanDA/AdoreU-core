@@ -32,7 +32,7 @@ export function ScheduleRecoveryPanel({ exceptionId }: { exceptionId: string }) 
   }
 
   return (
-    <div className="bg-white rounded-[24px] p-5 border border-adu-border shadow-sm flex flex-col gap-4">
+    <div className="bg-adu-neon text-white border-transparent rounded-[24px] p-5 border border-adu-border  flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <div className="p-2 bg-indigo-50 text-indigo-600 rounded-[16px]">
           <CalendarX2 size={20} />
@@ -55,7 +55,7 @@ export function ScheduleRecoveryPanel({ exceptionId }: { exceptionId: string }) 
           <Button 
             onClick={handleSimulate}
             disabled={isSimulating}
-            className="mt-2 hover:bg-slate-800 font-medium transition-colors disabled:opacity-50" > {isSimulating ? "Running Tetris Engine..." : "Run Simulation"} </Button> </div> ) : ( <div className="flex flex-col gap-4"> <div className="flex items-center gap-2"> <div className="flex-1 bg-red-50 border border-red-100 p-3 rounded-[20px] flex flex-col items-center"> <span className="text-xs uppercase font-semibold tracking-wider text-red-500">Original State</span> <span className="text-lg font-semibold text-red-900 mt-1">8 Lost</span> </div> <ArrowRightLeft size={20} className="text-slate-300" />
+            className="mt-2 hover:bg-slate-800 font-medium transition-colors disabled:opacity-50" > {isSimulating ? "Optimizing Schedule..." : "Resolve Conflicts"} </Button> </div> ) : ( <div className="flex flex-col gap-4"> <div className="flex items-center gap-2"> <div className="flex-1 bg-red-50 border border-red-100 p-3 rounded-[20px] flex flex-col items-center"> <span className="text-xs uppercase font-semibold tracking-wider text-red-500">Original State</span> <span className="text-lg font-semibold text-red-900 mt-1">8 Lost</span> </div> <ArrowRightLeft size={20} className="text-slate-300" />
             <div className="flex-1 bg-green-50 border border-green-100 p-3 rounded-[20px] flex flex-col items-center">
               <span className="text-xs uppercase font-semibold tracking-wider text-green-500">Proposed State</span>
               <span className="text-lg font-semibold text-green-900 mt-1">5 Saved</span>

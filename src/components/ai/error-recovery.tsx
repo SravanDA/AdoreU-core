@@ -21,7 +21,7 @@ export function ErrorRecovery({
   onDismiss
 }: AIErrorProps) {
   return (
-    <div className="bg-adu-surface border border-adu-border rounded-[20px] p-5 shadow-sm">
+    <div className="bg-adu-surface border border-adu-border rounded-[20px] p-5 ">
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 rounded-full bg-adu-surface-hover flex items-center justify-center shrink-0">
           <AlertCircle className="w-5 h-5 text-red-400" />
@@ -43,7 +43,7 @@ export function ErrorRecovery({
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={onRetry}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-gray-200 text-adu-text-inverse text-sm font-medium rounded-[20px] transition-colors" > <RefreshCw className="w-4 h-4" />
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-adu-neon text-white border-transparent hover:opacity-90 text-adu-text-inverse text-sm font-medium rounded-[20px] transition-colors" > <RefreshCw className="w-4 h-4" />
               Retry AI Action
             </button>
             

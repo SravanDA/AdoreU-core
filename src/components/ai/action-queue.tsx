@@ -43,7 +43,7 @@ export function ActionQueue({
           <Sparkles className="w-5 h-5 text-adu-text" />
           <h2 className="text-lg font-semibold text-adu-text">{title}</h2>
         </div>
-        <div className="bg-white text-adu-text-inverse px-2.5 py-0.5 rounded-full text-xs font-semibold">
+        <div className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-2.5 py-0.5 rounded-full text-xs font-semibold">
           {actions.length} Pending
         </div>
       </div>

@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition, useRef } from "react"
 import { globalSearchAction } from "@/platform/search/actions/search.actions"
 import { Search, Loader2, Star, ShieldCheck } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 
 export function GlobalSearchBar() {
@@ -104,7 +104,7 @@ export function GlobalSearchBar() {
       </div>
 
       {open && (
-        <div className="absolute top-[calc(100%+8px)] left-0 w-full bg-adu-background border border-adu-border rounded-[24px] shadow-2xl overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-[calc(100%+8px)] left-0 w-full bg-adu-background border border-adu-border rounded-[24px]  overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
           {results.length > 0 ? (
             <div className="max-h-[400px] overflow-y-auto p-2 space-y-1 custom-scrollbar">
               {results.map((r, i) => {
@@ -121,9 +121,8 @@ export function GlobalSearchBar() {
                   >
                     {/* Avatar / Icon */}
                     <Avatar className="w-8 h-8 shrink-0">
-                      <AvatarFallback className="bg-adu-background text-xs font-medium text-adu-text">
-                        {r.title?.charAt(0)?.toUpperCase() || "?"}
-                      </AvatarFallback>
+                      <AvatarImage src={undefined} />
+                      <AvatarFallback>{r.title || "search"}</AvatarFallback>
                     </Avatar>
 
                     {/* Info */}

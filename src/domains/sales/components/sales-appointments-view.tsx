@@ -6,10 +6,13 @@ import { cn } from "@/lib/utils"
 import { listAppointmentsAction } from "@/domains/scheduling/actions/appointment.actions"
 import { format } from "date-fns"
 import { Button } from "@/components/ui/button"
+import { TransactionWorkspaceSheet } from "@/domains/revenue/components/transaction-workspace-sheet"
 
 export function SalesAppointmentsView() {
   const [data, setData] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [checkoutAppt, setCheckoutAppt] = useState<any | null>(null)
+  const [workspaceOpen, setWorkspaceOpen] = useState(false)
 
   const loadAppointments = useCallback(async () => {
     setLoading(true)
@@ -37,7 +40,8 @@ export function SalesAppointmentsView() {
           duration: duration,
           teamMember: app.primaryStaff?.fullName || "Unknown Staff",
           price: `₹${price.toFixed(2)}`,
-          status: app.status === "arrived" ? "Arrived" : app.status === "completed" ? "Completed" : "Booked"
+          status: app.status === "arrived" ? "Arrived" : app.status === "completed" ? "Completed" : "Booked",
+          rawAppointment: app
         }
       })
       setData(formatted)
@@ -59,7 +63,7 @@ export function SalesAppointmentsView() {
             <h1 className="text-h4 font-semibold text-adu-text tracking-tight">Appointments</h1>
             <p className="text-adu-text-secondary text-subheading">Search today's appointments and complete checkout.</p>
           </div>
-          <Button className="flex items-center gap-2 border border-adu-border font-button2 hover:bg-adu-surface-hover transition-colors"> Export <ChevronDown className="w-4 h-4 text-adu-text-secondary" />
+          <Button variant="ghost" className="flex items-center gap-2 border border-adu-border font-button2 hover:bg-adu-surface-hover transition-colors"> Export <ChevronDown className="w-4 h-4 text-adu-text-secondary" />
           </Button>
         </div>
 
@@ -75,7 +79,7 @@ export function SalesAppointmentsView() {
               />
             </div>
             
-            <Button className="flex items-center gap-2 border border-adu-border font-button2 hover:bg-adu-surface-hover transition-colors"> Today <Calendar className="w-4 h-4 text-adu-text-secondary" />
+            <Button variant="ghost" className="flex items-center gap-2 border border-adu-border font-button2 hover:bg-adu-surface-hover transition-colors"> Today <Calendar className="w-4 h-4 text-adu-text-secondary" />
             </Button>
           </div>
         </div>
@@ -130,7 +134,14 @@ export function SalesAppointmentsView() {
                     </td>
                     <td className="px-5 py-4 text-right border-r border-adu-border last:border-r-0">
                       {row.status !== "Completed" && (
-                        <Button className="bg-adu-zoom hover:bg-adu-zoom/80 font-button2 transition-colors flex items-center gap-1.5 ml-auto"> <CheckCircle2 className="w-3.5 h-3.5" />
+                        <Button 
+                          onClick={() => {
+                            setCheckoutAppt(row.rawAppointment || row)
+                            setWorkspaceOpen(true)
+                          }}
+                          className="bg-adu-zoom hover:bg-adu-zoom/80 font-button2 transition-colors flex items-center gap-1.5 ml-auto"
+                        > 
+                          <CheckCircle2 className="w-3.5 h-3.5" />
                           Checkout
                         </Button>
                       )}
@@ -147,6 +158,20 @@ export function SalesAppointmentsView() {
         </div>
 
       </div>
+      
+      <TransactionWorkspaceSheet 
+        open={workspaceOpen} 
+        onOpenChange={(open) => {
+          setWorkspaceOpen(open)
+          if (!open) setCheckoutAppt(null)
+        }}
+        appointment={checkoutAppt}
+        onComplete={() => {
+          setWorkspaceOpen(false)
+          setCheckoutAppt(null)
+          loadAppointments()
+        }}
+      />
     </div>
   )
 }

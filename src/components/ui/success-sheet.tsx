@@ -75,7 +75,7 @@ export function SuccessSheet({ open, onOpenChange, config }: Props) {
               config.primaryAction.onClick()
               onOpenChange(false)
             }}
-            className="w-full h-12 bg-white text-adu-text-inverse text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-adu-surface-hover transition-colors"
+            className="w-full h-12 bg-adu-neon text-white border-transparent text-adu-text-inverse text-[11px] font-semibold uppercase tracking-[0.2em] hover:opacity-90 transition-colors"
           >
             {config.primaryAction.label}
           </button>

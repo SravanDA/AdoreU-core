@@ -45,14 +45,25 @@ export const todayWorkspaceRepository = {
       (Date.now() - ws.createdAt.getTime()) / (1000 * 60 * 60 * 24 * 7)
     )
 
-    // Mock averageTicketValue until WorkspaceStats exists
-    const mockAverageTicketValue = 1500
+    const thirtyDaysAgo = new Date()
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+
+    const invoiceStats = await db.invoice.aggregate({
+      where: {
+        workspaceId,
+        status: "paid",
+        finalizedAt: { gte: thirtyDaysAgo }
+      },
+      _avg: { totalAmount: true }
+    })
+
+    const realAverageTicketValue = Number(invoiceStats._avg?.totalAmount) || 1500
 
     return {
       id: ws.id,
       timezone: ws.timezone,
       businessType: ws.type,
-      averageTicketValue: mockAverageTicketValue,
+      averageTicketValue: realAverageTicketValue,
       totalLifetimeAppointments: ws._count.appointments,
       ageWeeks,
     }

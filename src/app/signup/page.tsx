@@ -77,7 +77,7 @@ export default function SignupPage() {
             width={72} 
             height={72} 
             priority
-            className="opacity-90 mix-blend-screen drop-shadow-2xl mb-8"
+            className="opacity-90 mix-blend-screen  mb-8"
           />
           <h1 className="text-adu-text text-4xl font-medium tracking-tight leading-tight max-w-[400px]">
             Elevate your <br/>guest experience.
@@ -89,7 +89,7 @@ export default function SignupPage() {
       </div>
 
       {/* Right Panel: Interaction Form */}
-      <div className="w-full lg:w-[55%] flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 py-12 relative z-10 bg-adu-background/95 backdrop-blur-xl lg:bg-adu-background shadow-[-20px_0_40px_rgba(0,0,0,0.5)] overflow-y-auto">
+      <div className="w-full lg:w-[55%] flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 py-12 relative z-10 bg-adu-background/95 backdrop-blur-xl lg:bg-adu-background -[-20px_0_40px_rgba(0,0,0,0.5)] overflow-y-auto">
         <div 
           ref={formRef}
           className="w-full max-w-[500px] py-12"
@@ -138,7 +138,7 @@ export default function SignupPage() {
                   type="text"
                   placeholder=" "
                   required
-                  className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none shadow-inner"
+                  className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
                 />
                 <label 
                   htmlFor="signup-name" 
@@ -155,7 +155,7 @@ export default function SignupPage() {
                   type="tel"
                   placeholder=" "
                   required
-                  className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none shadow-inner"
+                  className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
                 />
                 <label 
                   htmlFor="signup-mobile" 
@@ -173,7 +173,7 @@ export default function SignupPage() {
                 type="text"
                 placeholder=" "
                 required
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none shadow-inner"
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
               />
               <label 
                 htmlFor="signup-business" 
@@ -190,7 +190,7 @@ export default function SignupPage() {
                 type="email"
                 placeholder=" "
                 required
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none shadow-inner"
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
               />
               <label 
                 htmlFor="signup-email" 
@@ -208,7 +208,7 @@ export default function SignupPage() {
                 placeholder=" "
                 required
                 minLength={8}
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none shadow-inner"
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
               />
               <label 
                 htmlFor="signup-password" 
@@ -240,7 +240,7 @@ export default function SignupPage() {
           <div className="mt-12 text-center">
             <p className="text-caption2 font-medium text-adu-text-muted">
               Already have a workspace?{" "}
-              <Link href="/login" className="text-adu-text hover:text-adu-text transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-[-2px] after:w-full after:h-px after:bg-adu-surface0 hover:after:bg-white">
+              <Link href="/login" className="text-adu-text hover:text-adu-text transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-[-2px] after:w-full after:h-px after:bg-adu-surface0 hover:after:bg-adu-neon text-white border-transparent">
                 Sign in securely
               </Link>
             </p>

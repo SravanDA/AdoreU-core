@@ -85,6 +85,40 @@ export const todayInvoiceRepository = {
     }
   },
 
+  async getLastWeekSummary(workspaceId: string, timezone: string) {
+    const now = new Date()
+    const todayStr = formatInTimeZone(now, timezone, "yyyy-MM-dd")
+    const todayStart = new Date(`${todayStr}T00:00:00`)
+
+    const sevenDaysAgo = new Date(todayStart)
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+    const sevenDaysAgoEnd = new Date(sevenDaysAgo)
+    sevenDaysAgoEnd.setHours(23, 59, 59, 999)
+
+    const [lastWeekRevenue, lastWeekAppts] = await Promise.all([
+      db.invoice.aggregate({
+        where: {
+          workspaceId,
+          deletedAt: null,
+          status: "paid",
+          finalizedAt: { gte: sevenDaysAgo, lte: sevenDaysAgoEnd },
+        },
+        _sum: { totalAmount: true },
+      }),
+      db.appointment.count({
+        where: {
+          workspaceId,
+          startsAt: { gte: sevenDaysAgo, lte: sevenDaysAgoEnd },
+        }
+      })
+    ])
+
+    return {
+      revenue: Number(lastWeekRevenue._sum?.totalAmount ?? 0),
+      appointments: lastWeekAppts,
+    }
+  },
+
   async getMissionTrends(workspaceId: string, timezone: string): Promise<MissionTrends> {
     const now = new Date()
     const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1)

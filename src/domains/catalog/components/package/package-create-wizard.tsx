@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { CatalogCreateWizard, type WizardStep } from "../shared/catalog-create-wizard"
 import { createPackageAction } from "../../actions/package.actions"
+import { listAssetTemplatesAction } from "@/platform/workspace/actions/asset-template.actions"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -22,6 +23,7 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
     description: "",
     price: 0,
     validityDays: 365,
+    assetArtworkUrl: "/assets/templates/heart-dark.png",
     benefits: [{ 
       benefitType: "service_allowance" as const, 
       value: 5, 
@@ -30,6 +32,27 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
       categoryId: undefined as string | undefined
     }]
   })
+  const [templates, setTemplates] = useState<any[]>([])
+  const [loadingTemplates, setLoadingTemplates] = useState(true)
+
+  useEffect(() => {
+    async function fetchTemplates() {
+      setLoadingTemplates(true)
+      const res = await listAssetTemplatesAction("package")
+      if (res.success && res.data && res.data.length > 0) {
+        setTemplates(res.data)
+        setFormData(prev => ({ ...prev, assetArtworkUrl: res.data[0].artworkUrl }))
+      } else {
+        setTemplates([
+          { id: "dark", name: "Midnight Black", artworkUrl: "/assets/templates/heart-dark.png" },
+          { id: "light", name: "Pristine White", artworkUrl: "/assets/templates/heart-light.png" },
+          { id: "purple", name: "Royal Purple", artworkUrl: "/assets/templates/heart-purple.png" }
+        ])
+      }
+      setLoadingTemplates(false)
+    }
+    fetchTemplates()
+  }, [])
 
   const handleComplete = async () => {
     setIsSubmitting(true)
@@ -222,6 +245,37 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
       )
     },
     {
+      id: "design",
+      title: "Card Design",
+      description: "Select the digital asset template for this package.",
+      isValid: !!formData.assetArtworkUrl,
+      content: (
+        <div className="space-y-6">
+          <Label className="text-adu-text">Select a Template</Label>
+          {loadingTemplates ? (
+            <div className="text-sm text-adu-text-secondary">Loading templates...</div>
+          ) : (
+            <div className="grid grid-cols-3 gap-6">
+              {templates.map(template => (
+                <div 
+                  key={template.id} 
+                  className="flex flex-col gap-3 cursor-pointer group"
+                  onClick={() => setFormData({ ...formData, assetArtworkUrl: template.artworkUrl })}
+                >
+                  <div className={`aspect-[860/540] w-full relative rounded-[4%]/[6.5%] overflow-hidden border-2 transition-all duration-300 ${formData.assetArtworkUrl === template.artworkUrl ? 'border-adu-primary shadow-lg scale-105' : 'border-adu-border/50 opacity-80 group-hover:opacity-100 group-hover:border-adu-border'}`}>
+                    <img src={template.artworkUrl} alt={template.name} className="absolute inset-0 w-full h-full object-cover" />
+                  </div>
+                  <div className="px-1 text-center">
+                    <p className={`text-sm font-medium truncate transition-colors ${formData.assetArtworkUrl === template.artworkUrl ? 'text-adu-primary' : 'text-adu-text-secondary group-hover:text-adu-text'}`}>{template.name}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    },
+    {
       id: "review",
       title: "Review",
       description: "Review your package before saving.",
@@ -238,9 +292,15 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
               {formData.benefits.reduce((sum, b) => sum + b.value, 0)}
             </span>
           </div>
-          <div className="flex justify-between pb-2">
+          <div className="flex justify-between border-b border-adu-border pb-4">
             <span className="text-adu-text-secondary">Price</span>
             <span className="text-adu-text font-medium">${formData.price.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between pb-2">
+            <span className="text-adu-text-secondary">Card Design</span>
+            <span className="text-adu-text font-medium">
+              {templates.find(t => t.artworkUrl === formData.assetArtworkUrl)?.name || 'Custom Design'}
+            </span>
           </div>
         </div>
       )
@@ -249,7 +309,7 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
 
   return (
     <CatalogCreateWizard
-      title="Create New Package"
+      title="Setup Package Template"
       steps={steps}
       onComplete={handleComplete}
       onCancel={onCancel}

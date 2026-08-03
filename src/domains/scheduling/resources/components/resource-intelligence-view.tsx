@@ -58,7 +58,7 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
                       {isActive && (
                         <motion.div
                           layoutId="resource-intel-tab"
-                          className="absolute inset-0 bg-white shadow-sm rounded-full"
+                          className="absolute inset-0 bg-adu-neon text-white border-transparent  rounded-full"
                           transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                         />
                       )}
@@ -70,7 +70,7 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
 
               <Button
                 onClick={() => setCreateOpen(true)}
-                className="bg-white text-adu-text-inverse hover:bg-gray-200 rounded-full h-10 px-6 text-micro uppercase tracking-wider font-semibold transition-colors shadow-none"
+                className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 rounded-full h-10 px-6 text-micro uppercase tracking-wider font-semibold transition-colors "
               >
                 + Create Resource
               </Button>

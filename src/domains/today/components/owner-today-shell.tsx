@@ -4,102 +4,187 @@ import { loadSession } from "@/lib/session"
 import { isZoneError } from "../types/widget-registry.types"
 import { TodayWidgetError } from "./today-error"
 
-import { VitalSigns, VitalSignsSkeleton } from "./zones/vital-signs"
-import { TheFloor, TheFloorSkeleton } from "./zones/the-floor"
-import { NextMove, NextMoveSkeleton } from "./zones/next-move"
-import { MomentumStrip, MomentumStripSkeleton } from "./zones/momentum-strip"
+import { LiveFloor, LiveFloorSkeleton } from "./zones/live-floor"
+import { ClientsWidget, ClientsWidgetSkeleton } from "./zones/clients-widget"
+import { ScheduleWidget, ScheduleWidgetSkeleton } from "./zones/schedule-widget"
+import { BookingEngagementWidget, BookingEngagementWidgetSkeleton } from "./zones/booking-engagement-widget"
+import { PerformanceChartWidget, PerformanceChartWidgetSkeleton } from "./zones/performance-chart-widget"
+import { WeeklyAutopsyWidget } from "./zones/weekly-autopsy-widget"
+import ProgressMetricCard from "@/components/ui/progress-metric-card"
+import { Users, IndianRupee, Clock, UserCheck } from "lucide-react"
 
 interface OwnerTodayShellProps {
   branchId?: string
 }
 
 export async function OwnerTodayShell({ branchId }: OwnerTodayShellProps) {
+  const session = await loadSession()
+
   return (
     <main 
-      className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-adu-background text-adu-text font-sans antialiased"
+      className="relative w-full bg-adu-background text-adu-text font-sans antialiased pb-20"
       aria-label="Today — Operations Cockpit"
     >
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 py-6 md:px-8 md:py-10 space-y-8">
+      <div className="w-full max-w-[1600px] mx-auto px-4 py-6 md:px-8 lg:py-8 space-y-6">
         
-        {/* Layer 1: Glance */}
-        <section aria-label="Vital Signs">
-          <Suspense fallback={<VitalSignsSkeleton />}>
-            <VitalSignsLoader branchId={branchId} />
-          </Suspense>
-        </section>
+        {/* Header */}
+        <div className="mb-10">
+          <h1 className="text-3xl font-medium tracking-tight text-adu-text mb-1.5">
+            Good morning, {session.user.fullName.split(' ')[0]}.
+          </h1>
+          <p className="text-body text-adu-text-secondary">Here is your operations cockpit for today.</p>
+        </div>
 
-        {/* Layer 2 & 3: Details & Execute */}
-        <section aria-label="Operational Details" className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Suspense fallback={<TheFloorSkeleton />}>
+        {/* Revenue Pulse Autopsy - Top Row Full Width (if enabled and is Monday) */}
+        {session.features.revenuePulse && new Date().getDay() === 1 && (
+          <div className="mb-6">
+            <WeeklyAutopsyWidget />
+          </div>
+        )}
+
+        {/* Dashboard Grid */}
+        <Suspense fallback={<DashboardGridSkeleton />}>
+          <DashboardGridLoader branchId={branchId} />
+        </Suspense>
+
+        {/* The Floor */}
+        <div className="mt-16">
+          <h2 className="text-2xl font-medium tracking-tight text-adu-text mb-6">The Floor</h2>
+          <Suspense fallback={<LiveFloorSkeleton />}>
             <TheFloorLoader branchId={branchId} />
           </Suspense>
-
-          <Suspense fallback={<NextMoveSkeleton />}>
-            <NextMoveLoader branchId={branchId} />
-          </Suspense>
-        </section>
-
-        {/* Momentum Strip */}
-        <section aria-label="Momentum">
-          <Suspense fallback={<MomentumStripSkeleton />}>
-            <MomentumStripLoader branchId={branchId} />
-          </Suspense>
-        </section>
+        </div>
         
       </div>
     </main>
   )
 }
 
-async function VitalSignsLoader({ branchId }: { branchId?: string }) {
+function DashboardGridSkeleton() {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-max w-full">
+      <div className="lg:col-span-2 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Placeholder skeleton for the 4 metric cards */}
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="min-h-[140px] w-full rounded-xl border border-border bg-card animate-pulse" />
+        ))}
+      </div>
+      <div className="col-span-1">
+        <PerformanceChartWidgetSkeleton />
+      </div>
+      <div className="col-span-1">
+        <ScheduleWidgetSkeleton className="h-full min-h-[420px]" />
+      </div>
+      <div className="col-span-1">
+        <BookingEngagementWidgetSkeleton />
+      </div>
+      <div className="col-span-1">
+        <ClientsWidgetSkeleton className="h-full min-h-[380px]" />
+      </div>
+    </div>
+  )
+}
+
+async function DashboardGridLoader({ branchId }: { branchId?: string }) {
   const session = await loadSession()
   const workspaceId = session.workspace.id
-  try {
-    const [pulse, floor, mission, whispers] = await Promise.all([
-      todayOrchestratorService.getPulse(workspaceId, branchId),
-      todayOrchestratorService.getFloor(workspaceId, branchId),
-      todayOrchestratorService.getMission(workspaceId, session.user.id, session.user.fullName, branchId),
-      todayOrchestratorService.getWhispers(workspaceId)
-    ])
-    if (isZoneError(pulse) || isZoneError(floor) || isZoneError(mission)) return <TodayWidgetError widgetName="Vital Signs" />
-    return <VitalSigns data={{ pulse, floor, mission, whispers }} />
-  } catch (e) {
-    return <TodayWidgetError widgetName="Vital Signs" />
-  }
+
+  const [stats, pulse, heatmap] = await Promise.all([
+    todayOrchestratorService.getClientStats(workspaceId).catch(() => null),
+    todayOrchestratorService.getPulse(workspaceId, branchId).catch(() => null),
+    todayOrchestratorService.getEngagementHeatmap(workspaceId, branchId).catch(() => null),
+  ])
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-max w-full">
+      
+      {/* Row 1: High-Level KPIs */}
+      <div className="lg:col-span-2 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        {pulse && !isZoneError(pulse) ? (
+          <>
+            <ProgressMetricCard
+              title="Revenue"
+              total={`₹${pulse.revenueEarned.toLocaleString('en-IN')}`}
+              trend={pulse.trends && pulse.trends.revenueChange >= 0 ? "up" : "down"}
+              percent={`${Math.abs(pulse.trends?.revenueChange ?? 0).toFixed(1)}%`}
+              showStats={false}
+              size="sm"
+            />
+            <ProgressMetricCard
+              title="Appointments"
+              total={pulse.scheduleTotal.toString()}
+              trend={pulse.trends && pulse.trends.appointmentsChange >= 0 ? "up" : "down"}
+              percent={`${Math.abs(pulse.trends?.appointmentsChange ?? 0).toFixed(1)}%`}
+              showStats={false}
+              size="sm"
+            />
+            <ProgressMetricCard
+              title="Served Rate"
+              total={`${pulse.scheduleTotal > 0 ? Math.round((pulse.scheduleServed / pulse.scheduleTotal) * 100) : 0}%`}
+              percent="0%"
+              showStats={false}
+              size="sm"
+            />
+            <ProgressMetricCard
+              title="Show Rate"
+              total={`${pulse.scheduleTotal > 0 ? Math.round((pulse.scheduleServed / pulse.scheduleTotal) * 100) : 100}%`}
+              percent="0%"
+              showStats={false}
+              size="sm"
+            />
+          </>
+        ) : (
+          <div className="col-span-4">
+            <TodayWidgetError widgetName="Stats" />
+          </div>
+        )}
+      </div>
+
+      {/* Row 2: Performance Chart & Schedule */}
+      <div className="col-span-1">
+        {pulse && !isZoneError(pulse) ? (
+          <PerformanceChartWidget data={pulse.hourlyPerformance} />
+        ) : (
+          <TodayWidgetError widgetName="Performance Chart" />
+        )}
+      </div>
+      <div className="col-span-1">
+        {pulse && !isZoneError(pulse) ? (
+          <ScheduleWidget upcoming={pulse.upcoming} className="min-h-[420px] h-full" />
+        ) : (
+          <TodayWidgetError widgetName="Schedule" />
+        )}
+      </div>
+
+      {/* Row 3: Audience & Engagement */}
+      <div className="col-span-1">
+        {heatmap ? (
+          <BookingEngagementWidget data={heatmap} />
+        ) : (
+          <TodayWidgetError widgetName="Engagement" />
+        )}
+      </div>
+      <div className="col-span-1">
+        {stats ? <ClientsWidget data={stats} className="h-full min-h-[380px]" /> : <TodayWidgetError widgetName="Clients" />}
+      </div>
+
+    </div>
+  )
 }
 
 async function TheFloorLoader({ branchId }: { branchId?: string }) {
   const session = await loadSession()
   try {
-    const floor = await todayOrchestratorService.getFloor(session.workspace.id, branchId)
+    const [floor, pulse] = await Promise.all([
+      todayOrchestratorService.getFloor(session.workspace.id, branchId),
+      todayOrchestratorService.getPulse(session.workspace.id, branchId)
+    ])
+    
     if (isZoneError(floor)) return <TodayWidgetError widgetName="The Floor" />
-    return <TheFloor data={floor} />
+    
+    const revenue = !isZoneError(pulse) ? pulse.revenueEarned : 0
+    return <LiveFloor data={floor} revenue={revenue} />
   } catch (e) {
     return <TodayWidgetError widgetName="The Floor" />
-  }
-}
-
-async function NextMoveLoader({ branchId }: { branchId?: string }) {
-  const session = await loadSession()
-  try {
-    const mission = await todayOrchestratorService.getMission(session.workspace.id, session.user.id, session.user.fullName, branchId)
-    if (isZoneError(mission)) return <TodayWidgetError widgetName="Next Move" />
-    return <NextMove data={mission} />
-  } catch (e) {
-    return <TodayWidgetError widgetName="Next Move" />
-  }
-}
-
-async function MomentumStripLoader({ branchId }: { branchId?: string }) {
-  const session = await loadSession()
-  try {
-    const [pulse, mission] = await Promise.all([
-      todayOrchestratorService.getPulse(session.workspace.id, branchId),
-      todayOrchestratorService.getMission(session.workspace.id, session.user.id, session.user.fullName, branchId)
-    ])
-    if (isZoneError(pulse) || isZoneError(mission)) return <TodayWidgetError widgetName="Momentum" />
-    return <MomentumStrip data={{ pulse, mission }} />
-  } catch (e) {
-    return <TodayWidgetError widgetName="Momentum" />
   }
 }

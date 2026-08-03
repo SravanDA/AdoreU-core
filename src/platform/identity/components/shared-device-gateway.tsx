@@ -11,7 +11,7 @@ interface TeamMember {
   id: string
   fullName: string
   avatarUrl: string | null
-  role: string
+  roleLegacy: string
 }
 
 export function SharedDeviceGateway() {
@@ -51,9 +51,9 @@ export function SharedDeviceGateway() {
 
     if (result.success) {
       toast.success(`Welcome back, ${selectedMember.fullName.split(' ')[0]}!`)
-      // Normally, this would redirect to /today and inject the user session context
+      // Normally, this would redirect to /calendar and inject the user session context
       setTimeout(() => {
-        window.location.href = "/today"
+        window.location.href = "/calendar"
       }, 500)
     } else {
       toast.error(result.error || "Incorrect PIN. Please try again.")
@@ -73,7 +73,7 @@ export function SharedDeviceGateway() {
 
   if (!selectedMember) {
     return (
-      <div className="min-h-screen bg-adu-background text-adu-text flex flex-col items-center justify-center p-8">
+      <div className="min-h-screen bg-black/20 backdrop-blur-3xl text-adu-text flex flex-col items-center justify-center p-8">
         <h1 className="text-3xl font-serif font-light tracking-tight mb-2">Welcome to AdoreU</h1>
         <p className="text-adu-text-muted mb-12">Select your profile to unlock</p>
         
@@ -84,7 +84,7 @@ export function SharedDeviceGateway() {
               onClick={() => setSelectedMember(member)}
               className="flex flex-col items-center cursor-pointer group"
             >
-              <div className="relative w-24 h-24 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden mb-4 group-hover:border-adu-border group-hover:bg-adu-surface-hover transition-all shadow-[0_0_15px_rgba(255,255,255,0.05)] group-hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+              <div className="relative w-24 h-24 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden mb-4 group-hover:border-adu-border group-hover:bg-adu-surface-hover transition-all -[0_0_15px_color-mix(in srgb, var(--foreground) 5%, transparent)] group-hover:-[0_0_20px_color-mix(in srgb, var(--foreground) 10%, transparent)]">
                 {member.avatarUrl ? (
                   <Image src={member.avatarUrl} alt={member.fullName} fill className="object-cover" />
                 ) : (
@@ -97,7 +97,7 @@ export function SharedDeviceGateway() {
                 {member.fullName}
               </p>
               <p className="text-[10px] uppercase tracking-widest text-adu-text-muted mt-1">
-                {member.role}
+                {member.roleLegacy}
               </p>
             </div>
           ))}
@@ -107,7 +107,7 @@ export function SharedDeviceGateway() {
   }
 
   return (
-    <div className="min-h-screen bg-adu-background text-adu-text flex flex-col items-center justify-center p-8 relative">
+    <div className="min-h-screen bg-black/20 backdrop-blur-3xl text-adu-text flex flex-col items-center justify-center p-8 relative">
       <button 
         onClick={() => { setSelectedMember(null); setPin(""); }}
         className="absolute top-8 left-8 flex items-center text-sm uppercase tracking-widest font-semibold text-adu-text-muted hover:text-adu-text transition-colors"
@@ -135,7 +135,7 @@ export function SharedDeviceGateway() {
           {[0, 1, 2, 3].map(i => (
             <div 
               key={i} 
-              className={`w-4 h-4 rounded-full transition-all duration-300 ${pin.length > i ? "bg-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "bg-adu-surface0"}`}
+              className={`w-4 h-4 rounded-full transition-all duration-300 ${pin.length > i ? "bg-adu-neon text-white border-transparent scale-110 -[0_0_10px_color-mix(in srgb, var(--foreground) 80%, transparent)]" : "bg-adu-surface0"}`}
             />
           ))}
         </div>

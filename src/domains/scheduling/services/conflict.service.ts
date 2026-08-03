@@ -1,9 +1,10 @@
 import { appointmentRepository } from "../repositories/appointment.repository"
 import { AppointmentDetail } from "../types/appointment.types"
-import { format } from "date-fns"
+import { format, startOfDay } from "date-fns"
+import { waitlistService } from "./waitlist.service"
 
 export interface ConflictItem {
-  type: "late" | "double_booking" | "resource"
+  type: "late" | "double_booking" | "resource" | "gap_fill"
   impact: string
   suggestedAction: string
   ref: any
@@ -11,15 +12,15 @@ export interface ConflictItem {
 
 export const conflictService = {
   async getDailyConflicts(workspaceId: string, date: Date): Promise<ConflictItem[]> {
-    const startOfDay = new Date(date)
-    startOfDay.setHours(0, 0, 0, 0)
+    const startOfTargetDay = new Date(date)
+    startOfTargetDay.setHours(0, 0, 0, 0)
     
     const endOfDay = new Date(date)
     endOfDay.setHours(23, 59, 59, 999)
 
     // Get all appointments for the day
     const appointments = await appointmentRepository.list(workspaceId, {
-      from: startOfDay,
+      from: startOfTargetDay,
       to: endOfDay
     })
 
@@ -72,8 +73,36 @@ export const conflictService = {
       }
     }
 
+    // Check 3: Gap Fill Opportunities (Cancelled appointments matching Waitlist)
+    const cancelledAppointments = appointments.filter(a => a.status === "cancelled")
+    for (const a of cancelledAppointments) {
+      const duration = a.estimatedDurationMinutes || 30
+      
+      const matches = await waitlistService.findMatches(workspaceId, {
+        date: startOfDay(new Date(a.startsAt)),
+        staffId: a.primaryStaffId,
+        serviceId: a.appointmentServices?.[0]?.serviceId,
+        timeStr: format(new Date(a.startsAt), "HH:mm")
+      })
+
+      if (matches && matches.length > 0) {
+        // Find the best match (or just use the first one)
+        const match = matches[0]
+        conflicts.push({
+          type: "gap_fill",
+          impact: `Gap Fill Opportunity: ${duration}m opening with ${a.primaryStaff?.fullName} matches waitlist request from ${match.customer?.fullName}.`,
+          suggestedAction: "Fulfill",
+          ref: { appointment: a, waitlistEntry: match }
+        })
+      }
+    }
+
     // Deduplicate conflicts by ref.id to avoid multiple double-booking alerts for the same appointment cluster
-    const uniqueConflicts = Array.from(new Map(conflicts.map(c => [c.ref.id, c])).values())
+    // For gap_fill, ref is an object with appointment and waitlistEntry, so we use appointment.id
+    const uniqueConflicts = Array.from(new Map(conflicts.map(c => [
+      c.type === "gap_fill" ? c.ref.appointment.id : c.ref.id, 
+      c
+    ])).values())
 
     return uniqueConflicts
   }

@@ -34,7 +34,7 @@ export function ResourceBottleneckBanner({ title, description, revenueRecovery }
             <span className="text-body1 font-medium text-adu-text">${revenueRecovery.toLocaleString()} / mo</span>
           </div>
         )}
-        <Button className="hover:bg-gray-200 transition-colors text-micro uppercase tracking-wider font-semibold !">
+        <Button className="hover:opacity-90 transition-colors text-micro uppercase tracking-wider font-semibold !">
           View Analysis
         </Button>
       </div>

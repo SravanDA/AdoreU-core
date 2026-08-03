@@ -161,13 +161,13 @@ export async function getPerformanceInsights(period: "yesterday" | "today" | "we
     // Sales by channel (group by source field or default to "Offline")
     const channelMap = new Map<string, number>()
     invoices.forEach(inv => {
-      const channel = (inv as any).source || "Offline"
+      const channel = inv.source || "Offline"
       channelMap.set(channel, (channelMap.get(channel) || 0) + Number(inv.totalAmount))
     })
 
     const prevChannelMap = new Map<string, number>()
     prevInvoices.forEach(inv => {
-      const channel = (inv as any).source || "Offline"
+      const channel = inv.source || "Offline"
       prevChannelMap.set(channel, (prevChannelMap.get(channel) || 0) + Number(inv.totalAmount))
     })
 

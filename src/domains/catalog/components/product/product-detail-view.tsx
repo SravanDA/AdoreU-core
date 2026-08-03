@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { CatalogDetailShell, type CatalogDetailTab } from "../shared/catalog-detail-shell"
 import { ActivityTimeline, type ActivityEvent } from "../shared/activity-timeline"
 import { AnalyticsSummaryCards } from "../shared/analytics-summary"
-import { getProductAction, deleteProductAction, duplicateProductAction } from "../../actions/product.actions"
+import { getProductAction, deleteProductAction, duplicateProductAction, deactivateProductAction } from "../../actions/product.actions"
 import { DestructiveActionDialog } from "@/components/ui/destructive-action-dialog"
 import { Label } from "@/components/ui/label"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
@@ -191,9 +191,12 @@ export function ProductDetailView({ productId, onBack }: ProductDetailViewProps)
         onBack={onBack}
         tabs={tabs}
         actions={{
-          onEdit: () => {}, 
+          onEdit: () => { window.location.href = `/catalog/products/${productId}/edit` }, 
           onDuplicate: handleDuplicate,
-          onArchive: () => {}, // TODO
+          onArchive: async () => {
+            await deactivateProductAction(productId)
+            fetchProduct()
+          },
           onDelete: () => setDeleteOpen(true),
         }}
       />

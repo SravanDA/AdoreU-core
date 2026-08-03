@@ -1,5 +1,7 @@
 'use client';
 
+import { logger } from "@/lib/logger"
+
 import React, { useState } from 'react';
 import { AdoreRole } from '../services/experience-mode.controller';
 
@@ -17,7 +19,7 @@ export const RoleSimulatorWidget: React.FC = () => {
   return (
     <div className="fixed bottom-6 left-6 z-[9999]">
       {isOpen ? (
-        <div className="bg-slate-900 rounded-[24px] p-4 shadow-2xl border border-adu-border w-64 animate-in slide-in-from-bottom-5">
+        <div className="bg-slate-900 rounded-[24px] p-4  border border-adu-border w-64 animate-in slide-in-from-bottom-5">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest">Pilot Simulator</h3>
             <button onClick={() => setIsOpen(false)} className="text-slate-500 hover:text-adu-text">✕</button>
@@ -29,12 +31,12 @@ export const RoleSimulatorWidget: React.FC = () => {
                 onClick={() => {
                   setActiveRole(role.id);
                   // In a real implementation, this would update a global context or cookie
-                  console.log(`[SIMULATOR] Switched to ${role.id}`);
+                  logger.info(`[SIMULATOR] Switched to ${role.id}`);
                   // alert(`Switched to ${role.label} Mode`);
                 }}
                 className={`w-full flex items-center justify-between p-3 rounded-[20px] transition-colors ${
                   activeRole === role.id 
-                    ? 'bg-emerald-500 text-emerald-950 font-semibold shadow-sm' 
+                    ? 'bg-emerald-500 text-emerald-950 font-semibold ' 
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
@@ -53,7 +55,7 @@ export const RoleSimulatorWidget: React.FC = () => {
       ) : (
         <button 
           onClick={() => setIsOpen(true)}
-          className="bg-slate-900 text-adu-text rounded-full p-4 shadow-xl border border-adu-border hover:bg-slate-800 transition-colors flex items-center gap-2 group"
+          className="bg-slate-900 text-adu-text rounded-full p-4  border border-adu-border hover:bg-slate-800 transition-colors flex items-center gap-2 group"
         >
           <span className="text-xl">🎭</span>
           <span className="text-xs font-semibold uppercase tracking-widest w-0 overflow-hidden group-hover:w-24 transition-all duration-300 whitespace-nowrap">

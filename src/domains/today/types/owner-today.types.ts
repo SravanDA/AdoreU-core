@@ -64,6 +64,15 @@ export interface PulseData {
     service: string
     detail: string
   }[]
+  trends?: {
+    revenueChange: number
+    appointmentsChange: number
+  }
+  hourlyPerformance?: {
+    time: string
+    revenue: number
+    bookings: number
+  }[]
 }
 
 export type OperationalStatus = "healthy" | "attention" | "at_risk"
@@ -346,6 +355,8 @@ export interface FloorAppointment {
   elapsedMinutes?: number
   /** estimatedDurationMinutes from the appointment */
   totalMinutes?: number
+  /** E.g. "Running 8 min over", "Finishes in ~12 min", "In service · 23 min" */
+  statusNarrative?: string
 }
 
 export interface FloorWaiting {

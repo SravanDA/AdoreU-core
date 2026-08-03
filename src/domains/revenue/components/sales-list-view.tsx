@@ -172,14 +172,14 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
           </div>
           {/* Actions */}
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover" onClick={handleDownload}>
+            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover rounded-xl" onClick={handleDownload}>
               <Download className="w-4 h-4 mr-2" />
               Download
             </Button>
-            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-[#F87171]" onClick={() => setWorkspaceOpen(true)}>
+            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-[#F87171] rounded-xl" onClick={() => setWorkspaceOpen(true)}>
               Refund
             </Button>
-            <Button onClick={() => setWorkspaceOpen(true)}>
+            <Button className="rounded-xl" onClick={() => setWorkspaceOpen(true)}>
               New Sale
             </Button>
           </div>
@@ -202,7 +202,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search sales..."
-              className="w-full h-10 pl-11 pr-4 rounded-[12px] bg-transparent border border-adu-border text-body text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
+              className="w-full h-10 pl-11 pr-4 rounded-xl bg-transparent border border-adu-border text-body text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
 
@@ -210,7 +210,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <select
               value={filters.status || "all"}
               onChange={(e) => setFilters(f => ({ ...f, status: e.target.value }))}
-              className="h-10 pl-5 pr-10 rounded-[12px] bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
+              className="h-10 pl-5 pr-10 rounded-xl bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
             >
               <option value="all">All statuses</option>
               <option value="paid">Completed</option>
@@ -225,7 +225,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <select
               value={filters.staffId || ""}
               onChange={(e) => setFilters(f => ({ ...f, staffId: e.target.value || undefined }))}
-              className="h-10 pl-5 pr-10 rounded-[12px] bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
+              className="h-10 pl-5 pr-10 rounded-xl bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
             >
               <option value="">All staff</option>
               {staffOptions.map(s => (
@@ -235,7 +235,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted pointer-events-none" />
           </div>
 
-          <div className="flex items-center gap-2 bg-transparent border border-adu-border rounded-[12px] h-10 px-2" style={{ colorScheme: 'dark' }}>
+          <div className="flex items-center gap-2 bg-transparent border border-adu-border rounded-xl h-10 px-2" style={{ colorScheme: 'dark' }}>
             <input
               type="date"
               value={filters.startDate || ""}
@@ -253,7 +253,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
         </div>
 
         {/* Data Table */}
-        <div className="bg-transparent border border-adu-border rounded-[24px] overflow-hidden p-2">
+        <div className="bg-transparent border border-adu-border rounded-xl overflow-hidden p-2">
           <DataTable
             columns={columns}
             data={items}
@@ -301,7 +301,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
 
 function SummaryCard({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="bg-transparent border border-adu-border p-6 rounded-[24px]">
+    <div className="bg-transparent border border-adu-border p-6 rounded-xl">
       <p className="text-micro font-semibold uppercase tracking-widest text-adu-text-secondary mb-3">{label}</p>
       {value}
     </div>

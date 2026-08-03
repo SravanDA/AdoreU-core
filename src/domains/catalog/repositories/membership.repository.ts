@@ -57,6 +57,7 @@ export const membershipRepository = {
         price: input.price,
         billingCycle: input.billingCycle,
         validityDays: input.validityDays ?? null,
+        assetArtworkUrl: input.assetArtworkUrl ?? null,
         benefits: {
           create: input.benefits?.map(b => ({
             benefitType: b.benefitType,
@@ -72,42 +73,50 @@ export const membershipRepository = {
   },
 
   async update(workspaceId: string, id: string, input: UpdateMembershipInput) {
-    await this.findById(workspaceId, id)
+    const existing = await this.findById(workspaceId, id)
     return db.$transaction(async (tx) => {
       // If benefits provided, wipe and recreate
       if (input.benefits) {
         await tx.entitlementBlueprintBenefit.deleteMany({ where: { blueprintId: id } })
       }
       
-      return tx.entitlementBlueprint.update({
-        where: { id },
+      await tx.entitlementBlueprint.updateMany({
+        where: { id, workspaceId },
         data: {
           name: input.name,
           description: input.description,
           price: input.price,
           billingCycle: input.billingCycle,
           validityDays: input.validityDays !== undefined ? input.validityDays : undefined,
+          assetArtworkUrl: input.assetArtworkUrl !== undefined ? input.assetArtworkUrl : undefined,
           isActive: input.isActive,
-          ...(input.benefits && {
-            benefits: {
-              create: input.benefits.map(b => ({
-                benefitType: b.benefitType,
-                value: b.value,
-                maxUsesPerCycle: b.maxUsesPerCycle ?? null,
-                serviceId: b.serviceId ?? null,
-                categoryId: b.categoryId ?? null,
-              }))
-            }
-          })
         },
+      })
+
+      // Recreate benefits if provided
+      if (input.benefits) {
+        await tx.entitlementBlueprintBenefit.createMany({
+          data: input.benefits.map(b => ({
+            blueprintId: id,
+            benefitType: b.benefitType,
+            value: b.value,
+            maxUsesPerCycle: b.maxUsesPerCycle ?? null,
+            serviceId: b.serviceId ?? null,
+            categoryId: b.categoryId ?? null,
+          }))
+        })
+      }
+
+      return tx.entitlementBlueprint.findFirst({
+        where: { id, workspaceId },
         include: { benefits: true }
       })
     })
   },
 
   async deactivate(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.entitlementBlueprint.update({ where: { id }, data: { isActive: false } })
+    const { count } = await db.entitlementBlueprint.updateMany({ where: { id, workspaceId }, data: { isActive: false } })
+    if (count === 0) throw new NotFoundError("Membership", id)
   },
 
   async duplicate(workspaceId: string, id: string) {
@@ -121,6 +130,7 @@ export const membershipRepository = {
         price: original.price,
         billingCycle: original.billingCycle,
         validityDays: original.validityDays,
+        assetArtworkUrl: original.assetArtworkUrl,
         isActive: false,
         benefits: {
           create: original.benefits.map(b => ({

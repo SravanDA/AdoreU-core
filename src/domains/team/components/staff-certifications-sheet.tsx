@@ -138,8 +138,7 @@ export function StaffCertificationsSheet({ open, onOpenChange, staffId, certific
                   />
                 </div>
               </div>
-              <Button 
-                type="submit" 
+              <Button variant="ghost" type="submit" 
                 disabled={isSubmitting || !formData.name}
                 className="w-full hover:bg-adu-surface-hover mt-4 !"
               >

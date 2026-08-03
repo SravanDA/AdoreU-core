@@ -115,7 +115,7 @@ async function benchmarkBusinessPage() {
 
     // Capacity + Operational + Service Intelligence (remaining services)
     await Promise.all([
-      db.teamMember.findMany({ where: { workspaceId, status: "active", role: { in: ["professional", "owner"] } }, select: { id: true, fullName: true } }),
+      db.teamMember.findMany({ where: { workspaceId, status: "active", roleLegacy: { in: ["professional", "owner"] } }, select: { id: true, fullName: true } }),
       db.appointment.findMany({ where: { workspaceId, startsAt: { gte: sevenDaysAgo }, status: { notIn: ["cancelled", "no_show"] } }, select: { startsAt: true, endsAt: true, primaryStaffId: true, estimatedDurationMinutes: true } }),
       db.appointment.findMany({ where: { workspaceId, startsAt: { gte: thirtyDaysAgo }, deletedAt: null }, select: { status: true, startsAt: true, checkedInAt: true, serviceStartedAt: true } }),
       db.appointment.count({ where: { workspaceId, status: { in: ["service_complete", "checkout_pending", "checked_out", "closed"] }, startsAt: { gte: thirtyDaysAgo }, customer: { appointments: { some: { startsAt: { gt: now }, status: { notIn: ["cancelled", "no_show"] } } } } } }),
@@ -145,7 +145,7 @@ async function benchmarkBusinessPage() {
       db.appointment.count({ where: { workspaceId, status: "cancelled", startsAt: { gte: thirtyDaysAgo } } }),
       db.appointment.count({ where: { workspaceId, startsAt: { gte: thirtyDaysAgo }, deletedAt: null } }),
       db.appointment.groupBy({ by: ["primaryStaffId"], where: { workspaceId, status: { in: ["closed", "checked_out", "checkout_pending", "service_complete", "processing", "checked_in", "in_service"] }, startsAt: { gte: sevenDaysAgo } }, _count: { id: true }, _sum: { estimatedDurationMinutes: true } }),
-      db.teamMember.findMany({ where: { workspaceId, status: "active", role: { in: ["professional", "owner"] } }, select: { id: true, fullName: true } }),
+      db.teamMember.findMany({ where: { workspaceId, status: "active", roleLegacy: { in: ["professional", "owner"] } }, select: { id: true, fullName: true } }),
       db.healthSnapshot.findFirst({ where: { workspaceId, type: "business" }, orderBy: { snapshotAt: "desc" } }),
     ])
     const wave3Time = performance.now() - wave3Start

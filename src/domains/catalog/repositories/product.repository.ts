@@ -72,21 +72,22 @@ export const productRepository = {
 
   async update(workspaceId: string, id: string, input: UpdateProductInput) {
     await this.findById(workspaceId, id)
-    return db.product.update({
-      where: { id },
+    const { count } = await db.product.updateMany({
+      where: { id, workspaceId },
       data: input,
-      include: { category: true }
     })
+    if (count === 0) throw new NotFoundError("Product", id)
+    return db.product.findFirst({ where: { id, workspaceId }, include: { category: true } })
   },
 
   async deactivate(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.product.update({ where: { id }, data: { isActive: false } })
+    const { count } = await db.product.updateMany({ where: { id, workspaceId }, data: { isActive: false } })
+    if (count === 0) throw new NotFoundError("Product", id)
   },
 
   async softDelete(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.product.update({ where: { id }, data: { deletedAt: new Date(), isActive: false } })
+    const { count } = await db.product.updateMany({ where: { id, workspaceId }, data: { deletedAt: new Date(), isActive: false } })
+    if (count === 0) throw new NotFoundError("Product", id)
   },
 
   async duplicate(workspaceId: string, id: string) {

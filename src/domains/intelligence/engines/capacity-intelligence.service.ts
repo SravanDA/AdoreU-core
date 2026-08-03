@@ -20,7 +20,7 @@ export const capacityIntelligenceService = {
 
     // 1. Get all active professionals with their IDs
     const staff = await db.teamMember.findMany({
-      where: { workspaceId, status: "active", role: { in: ["professional", "owner"] } },
+      where: { workspaceId, status: "active", roleLegacy: { in: ["professional", "owner"] } },
       select: { id: true, fullName: true },
     })
 

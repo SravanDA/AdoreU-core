@@ -1,5 +1,7 @@
 "use server"
 
+import { logger } from "@/lib/logger"
+
 import { ActionResult, ok, fail } from "@/lib/action-result"
 import { formatError } from "@/lib/errors"
 
@@ -101,7 +103,7 @@ export async function globalSearchAction(query: string): Promise<ActionResult<Se
     ])
     
     const duration = performance.now() - startTime
-    console.log(`[PERFORMANCE] Global Search for "${query}" completed in ${duration.toFixed(2)}ms`)
+    logger.info(`[PERFORMANCE] Global Search for "${query}" completed in ${duration.toFixed(2)}ms`)
 
     // Format Customers
     for (const c of customers) {

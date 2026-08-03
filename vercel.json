@@ -15,6 +15,14 @@
     {
       "path": "/api/cron/projections",
       "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/experiment-evaluation",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/intelligence-briefs",
+      "schedule": "30 7 * * *"
     }
   ]
 }

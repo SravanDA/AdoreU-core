@@ -152,7 +152,7 @@ export function GiftVoucherView() {
           </Button>
           <Button
             onClick={() => setCreateOpen(!createOpen)}
-            className="flex items-center gap-2 px-4 py-2 text-micro font-semibold text-adu-text-inverse bg-white hover:bg-adu-surface-hover transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-micro font-semibold text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Issue Voucher
@@ -202,8 +202,7 @@ export function GiftVoucherView() {
                   onKeyDown={e => e.key === "Enter" && handleLookup()}
                   className="flex-1 max-w-sm h-10 px-4 bg-adu-surface border border-adu-border text-caption text-adu-text placeholder:text-adu-text-muted focus:border-adu-border focus:outline-none font-mono uppercase tracking-wider"
                 />
-                <Button
-                  onClick={handleLookup}
+                <Button variant="ghost" onClick={handleLookup}
                   disabled={lookupLoading}
                   className="text-micro font-semibold hover:bg-adu-surface-hover transition-colors" > {lookupLoading ? "Looking up..." : "Check"} </Button> </div> {lookupResult && ( <div className="mt-4 bg-adu-surface border border-adu-border p-5" > <div className="flex items-center justify-between mb-3"> <div className="flex items-center gap-3"> <span className="text-caption font-mono tracking-wider">{lookupResult.code}</span> <VoucherStatusBadge status={lookupResult.status} />
                     </div>
@@ -284,8 +283,7 @@ export function GiftVoucherView() {
                 </div>
               </div>
               <div className="flex items-center gap-3 mt-4">
-                <Button
-                  onClick={handleCreate}
+                <Button variant="ghost" onClick={handleCreate}
                   disabled={creating || !newValue || isNaN(Number(newValue))}
                   className="text-micro font-semibold hover:bg-adu-surface-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed" > {creating ? "Creating..." : "Issue Voucher"} </Button> <Button onClick={() => setCreateOpen(false)} className="px-4 py-2 text-micro text-adu-text-muted transition-colors" > Cancel </Button> </div> </div> </div> )} </> {/* Filters */} <div className="flex items-center gap-3 mb-4"> <div className="relative flex-1 max-w-sm"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
           <input
@@ -333,7 +331,7 @@ export function GiftVoucherView() {
             <p className="text-caption text-adu-text-muted mt-1">Issue your first voucher to get started</p>
             <Button
               onClick={() => setCreateOpen(true)}
-              className="mt-4 px-4 py-2 text-micro font-semibold text-adu-text-inverse bg-white hover:bg-adu-surface-hover transition-colors"
+              className="mt-4 px-4 py-2 text-micro font-semibold text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
             >
               Issue Voucher
             </Button>

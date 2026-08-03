@@ -5,9 +5,9 @@ import { loadSession } from "@/lib/session"
 import type { BusinessDecision } from "../types/business.types"
 import { revalidatePath } from "next/cache"
 import { BusinessDecisionStatus } from "@prisma/client"
-import { withAuth } from "@/lib/action-guards"
+import { withAuth, withCapability } from "@/lib/action-guards"
 
-export const executeDecisionAction = withAuth(async (session, decision: BusinessDecision) => {
+export const executeDecisionAction = withCapability("intelligence:decision.edit", async (session, decision: BusinessDecision) => {
   const workspace = session.workspace
 
   // 1. Create or update the BusinessDecisionRecord in the database
@@ -39,7 +39,7 @@ export const executeDecisionAction = withAuth(async (session, decision: Business
   return { recordId: record.id, result: executorResult }
 })
 
-export const dismissDecisionAction = withAuth(async (session, decision: BusinessDecision) => {
+export const dismissDecisionAction = withCapability("intelligence:decision.edit", async (session, decision: BusinessDecision) => {
   const workspace = session.workspace
 
   // 1. Snooze for 7 days
@@ -61,7 +61,7 @@ export const dismissDecisionAction = withAuth(async (session, decision: Business
   revalidatePath("/business")
 })
 
-export const confirmIntentAction = withAuth(async (session, interactionId: string, actionId?: string) => {
+export const confirmIntentAction = withCapability("intelligence:decision.edit", async (session, interactionId: string, actionId?: string) => {
   const workspace = session.workspace
   const { communicationEngine } = await import("@/domains/communication/services/communication.service")
   

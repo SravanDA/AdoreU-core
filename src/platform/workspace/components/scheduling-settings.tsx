@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ActionButton } from "@/components/ui/action-button"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
+import { BusinessHoursSettings } from "./business-hours-settings"
 
 export function SchedulingSettings() {
   const [loading, setLoading] = useState(false)
@@ -25,7 +26,7 @@ export function SchedulingSettings() {
           <h2 className="text-3xl font-light text-adu-text mb-2 tracking-tight">Scheduling</h2>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Configure your calendar intervals, online booking availability, and scheduling rules.</p>
         </div>
-        <ActionButton onClick={handleSave} className={`bg-white text-adu-text-inverse hover:bg-adu-surface-hover ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+        <ActionButton onClick={handleSave} className={`bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
           {loading ? "Saving..." : "Save Settings"}
         </ActionButton>
       </div>
@@ -54,6 +55,8 @@ export function SchedulingSettings() {
           </div>
         </div>
       </div>
+
+      <BusinessHoursSettings />
     </div>
   )
 }

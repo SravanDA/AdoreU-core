@@ -29,6 +29,7 @@ export interface CreatePackageInput {
     serviceId?: string
     categoryId?: string
   }>
+  assetArtworkUrl?: string
 }
 
 export interface UpdatePackageInput extends Partial<CreatePackageInput> {

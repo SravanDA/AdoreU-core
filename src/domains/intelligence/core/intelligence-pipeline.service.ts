@@ -49,7 +49,7 @@ export const intelligencePipelineService = {
     // 2a. Load workspace for real profile data
     const workspace = await db.workspace.findUnique({
       where: { id: workspaceId },
-      select: { type: true, status: true }
+      select: { type: true, status: true, setupProfile: true }
     });
 
     const context: IntelligenceContext = {
@@ -61,11 +61,11 @@ export const intelligencePipelineService = {
         utilization: legacyContext.team.utilization
       },
       profile: {
-        // Uses workspace type from DB; detailed profile fields will use WorkspaceSetupProfile when implemented
-        businessType: ((workspace?.type as string) || "salon") as "salon" | "spa" | "clinic" | "barbershop" | "studio" | "other",
-        pricingTier: "mid",        // TODO: read from WorkspaceSetupProfile.pricingTier when populated
-        maturityStage: "growing",  // TODO: read from WorkspaceSetupProfile.maturityStage when populated
-        monthlyRevenueTarget: 100000, // TODO: read from WorkspaceSetupProfile.monthlyRevenueTarget when populated
+        businessType: ((workspace?.setupProfile?.businessType || workspace?.type) as string || "salon") as "salon" | "spa" | "clinic" | "barbershop" | "studio" | "other",
+        pricingTier: "mid",
+        maturityStage: (workspace?.setupProfile?.maturity as "startup" | "growing" | "established" | "scaling") || "growing",
+        monthlyRevenueTarget: legacyContext.revenue?.mtd ? legacyContext.revenue.mtd * 1.5 : 10000, // 50% growth target over MTD
+
         workingDays: [1, 2, 3, 4, 5, 6]
       },
       temporal: {

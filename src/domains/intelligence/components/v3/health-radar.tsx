@@ -72,7 +72,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
                 cy={cy}
                 r={(pct / 100) * maxR}
                 fill="none"
-                stroke="rgba(255,255,255,0.04)"
+                stroke="color-mix(in srgb, var(--foreground) 4%, transparent)"
                 strokeWidth={1}
               />
             ))}
@@ -87,7 +87,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
                   y1={cy}
                   x2={end.x}
                   y2={end.y}
-                  stroke="rgba(255,255,255,0.06)"
+                  stroke="color-mix(in srgb, var(--foreground) 6%, transparent)"
                   strokeWidth={1}
                 />
               )
@@ -96,8 +96,8 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
             {/* Previous Polygon */}
             <polygon
               points={previousPoly}
-              fill="rgba(255,255,255,0.03)"
-              stroke="rgba(255,255,255,0.12)"
+              fill="color-mix(in srgb, var(--foreground) 3%, transparent)"
+              stroke="color-mix(in srgb, var(--foreground) 12%, transparent)"
               strokeWidth={1}
               strokeDasharray="4 3"
             />
@@ -109,7 +109,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
               stroke="#4ADE80"
               strokeWidth={1.5}
               style={{
-                filter: "drop-shadow(0 0 6px rgba(74,222,128,0.15))",
+                filter: "(0 0 6px rgba(74,222,128,0.15))",
                 transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
               }}
             />
@@ -134,7 +134,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
                     strokeWidth={1}
                     className="cursor-pointer transition-all duration-200"
                     onClick={() => setSelectedAxis(isSelected ? null : i)}
-                    style={{ filter: isSelected ? "drop-shadow(0 0 6px rgba(74,222,128,0.4))" : "none" }}
+                    style={{ filter: isSelected ? "(0 0 6px rgba(74,222,128,0.4))" : "none" }}
                   />
                   {/* Label */}
                   <text
@@ -142,7 +142,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
                     y={y}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fill={isSelected ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.3)"}
+                    fill={isSelected ? "color-mix(in srgb, var(--foreground) 80%, transparent)" : "color-mix(in srgb, var(--foreground) 30%, transparent)"}
                     fontSize={10}
                     fontWeight={600}
                     className="cursor-pointer select-none uppercase"
@@ -184,7 +184,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
 
 function AxisDetail({ dim }: { dim: BusinessFitnessDimension }) {
   const delta = dim.currentScore - dim.previousScore
-  const deltaColor = delta > 0 ? "#4ADE80" : delta < 0 ? "#F87171" : "rgba(255,255,255,0.4)"
+  const deltaColor = delta > 0 ? "#4ADE80" : delta < 0 ? "#F87171" : "color-mix(in srgb, var(--foreground) 40%, transparent)"
   const deltaLabel = delta > 0 ? `+${delta}` : `${delta}`
 
   return (

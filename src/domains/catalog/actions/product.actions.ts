@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { serializeClient } from "@/lib/serialize"
 import { ActionResult, ok, fail } from "@/lib/action-result"
 import { loadSession } from "@/lib/session"
@@ -29,7 +30,9 @@ export async function createProductAction(input: unknown) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.create" })
     const parsed = createProductSchema.parse(input)
-    return ok(serializeClient(await productService.createProduct(session.workspace.id, parsed as any, session.user.id)))
+    const result = await productService.createProduct(session.workspace.id, parsed as any, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -38,7 +41,9 @@ export async function updateProductAction(id: string, input: unknown) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.edit" })
     const parsed = updateProductSchema.parse(input)
-    return ok(serializeClient(await productService.updateProduct(session.workspace.id, id, parsed as any, session.user.id)))
+    const result = await productService.updateProduct(session.workspace.id, id, parsed as any, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -47,6 +52,7 @@ export async function deactivateProductAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.delete" })
     await productService.deactivateProduct(session.workspace.id, id, session.user.id)
+    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -56,6 +62,7 @@ export async function deleteProductAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.delete" })
     await productService.deleteProduct(session.workspace.id, id, session.user.id)
+    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -64,7 +71,9 @@ export async function duplicateProductAction(id: string) {
   try {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.create" })
-    return ok(serializeClient(await productService.duplicateProduct(session.workspace.id, id, session.user.id)))
+    const result = await productService.duplicateProduct(session.workspace.id, id, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -72,7 +81,9 @@ export async function bulkArchiveProductsAction(ids: string[]) {
   try {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.edit" })
-    return ok(serializeClient(await productService.bulkArchiveProducts(session.workspace.id, ids, session.user.id)))
+    const result = await productService.bulkArchiveProducts(session.workspace.id, ids, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -80,7 +91,9 @@ export async function bulkDeleteProductsAction(ids: string[]) {
   try {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.delete" })
-    return ok(serializeClient(await productService.bulkDeleteProducts(session.workspace.id, ids, session.user.id)))
+    const result = await productService.bulkDeleteProducts(session.workspace.id, ids, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 

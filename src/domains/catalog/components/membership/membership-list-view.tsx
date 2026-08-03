@@ -18,6 +18,7 @@ import {
 } from "../../actions/membership.actions"
 import { MembershipCreateWizard } from "./membership-create-wizard"
 import { MembershipDetailView } from "./membership-detail-view"
+import { MembershipAnalytics } from "@/domains/loyalty/components/membership-analytics"
 import { DestructiveActionDialog } from "@/components/ui/destructive-action-dialog"
 import type { Membership } from "../../types/membership.types"
 

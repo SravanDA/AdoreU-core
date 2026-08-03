@@ -80,7 +80,7 @@ export function CustomerMemoryCenter({ customerId }: Props) {
         </div>
       ) : memories.length === 0 ? (
         <div className="border border-dashed border-adu-border p-10 flex flex-col items-center justify-center text-center bg-adu-surface/30 rounded-[24px] transition-colors hover:bg-adu-surface/50">
-          <div className="w-12 h-12 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 ">
             <Brain className="w-5 h-5 text-adu-text/20" />
           </div>
           <p className="text-body font-medium text-adu-text-muted tracking-tight">No institutional memory captured</p>

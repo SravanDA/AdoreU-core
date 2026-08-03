@@ -26,7 +26,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-[20px]! bg-popover p-1 text-popover-foreground",
+        "flex size-full flex-col overflow-hidden rounded-[12px]! bg-adu-surface border border-adu-border/60 shadow-xl p-1 text-adu-text",
         className
       )}
       {...props}
@@ -56,7 +56,7 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "overflow-hidden rounded-[20px]! p-0",
+          "overflow-hidden rounded-[12px]! p-0",
           className
         )}
         showCloseButton={showCloseButton}
@@ -75,7 +75,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-8! rounded-[20px]! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2">
+      <InputGroup className="h-8! rounded-[8px]! border-input/30 bg-input/30 ! *:data-[slot=input-group-addon]:pl-2">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
@@ -159,7 +159,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-default items-center gap-2 rounded-[20px] px-2 py-1.5 text-[13px] font-medium tracking-wide outline-hidden select-none in-data-[slot=dialog-content]:rounded-[20px]! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-selected:*:[svg]:text-foreground",
+        "group/command-item relative flex cursor-default items-center gap-2 rounded-[8px] px-2 py-1.5 text-[13px] font-medium tracking-wide outline-hidden select-none in-data-[slot=dialog-content]:rounded-[8px]! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-adu-surface-hover data-selected:text-adu-text [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-selected:*:[svg]:text-adu-text",
         className
       )}
       {...props}

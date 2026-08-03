@@ -70,12 +70,12 @@ export function ReportToolbar({
       <div className="flex flex-wrap items-center gap-1.5">
         {/* Date Picker */}
         <Select value={datePreset} onValueChange={(val: any) => handleDatePresetChange(val)}>
-          <SelectTrigger className="h-9 px-3 rounded-md bg-transparent hover:bg-white/5 border-none text-white text-[13px] font-medium transition-colors focus:ring-0">
-            <CalendarIcon className="w-4 h-4 mr-2 text-white/50" />
+          <SelectTrigger className="h-9 px-3 rounded-md bg-transparent hover:bg-foreground/5 border-none text-foreground text-[13px] font-medium transition-colors focus:ring-0">
+            <CalendarIcon className="w-4 h-4 mr-2 text-foreground/50" />
             <span>{PRESET_LABELS[datePreset] || "Select Date"}</span>
             <ChevronDown className="w-4 h-4 ml-2 opacity-50" />
           </SelectTrigger>
-          <SelectContent className="bg-[#111111] border-[#ffffff10] text-white">
+          <SelectContent className="bg-[#111111] border-[#ffffff10] text-foreground">
             <SelectItem value="today">Today</SelectItem>
             <SelectItem value="yesterday">Yesterday</SelectItem>
             <SelectItem value="this_week">This Week</SelectItem>
@@ -91,7 +91,7 @@ export function ReportToolbar({
             value={filters.itemType || 'all'} 
             onValueChange={(val) => onFilterChange({ ...filters, itemType: val as any })}
           >
-            <SelectTrigger className="h-9 px-3 rounded-md bg-transparent hover:bg-white/5 border-none text-white text-[13px] font-medium transition-colors focus:ring-0">
+            <SelectTrigger className="h-9 px-3 rounded-md bg-transparent hover:bg-foreground/5 border-none text-foreground text-[13px] font-medium transition-colors focus:ring-0">
               <span>
                 {filters.itemType === 'all' ? 'All Items' : 
                  filters.itemType === 'service' ? 'Services' :
@@ -101,7 +101,7 @@ export function ReportToolbar({
               </span>
               <ChevronDown className="w-4 h-4 ml-2 opacity-50" />
             </SelectTrigger>
-            <SelectContent className="bg-[#111111] border-[#ffffff10] text-white">
+            <SelectContent className="bg-[#111111] border-[#ffffff10] text-foreground">
               <SelectItem value="all">All Items</SelectItem>
               <SelectItem value="service">Services</SelectItem>
               <SelectItem value="product">Products</SelectItem>
@@ -116,11 +116,11 @@ export function ReportToolbar({
             value={filters.metric || 'revenue'} 
             onValueChange={(val) => onFilterChange({ ...filters, metric: val as any })}
           >
-            <SelectTrigger className="h-9 px-3 rounded-md bg-transparent hover:bg-white/5 border-none text-white text-[13px] font-medium transition-colors focus:ring-0">
+            <SelectTrigger className="h-9 px-3 rounded-md bg-transparent hover:bg-foreground/5 border-none text-foreground text-[13px] font-medium transition-colors focus:ring-0">
               <span className="capitalize">{filters.metric || 'Revenue'}</span>
               <ChevronDown className="w-4 h-4 ml-2 opacity-50" />
             </SelectTrigger>
-            <SelectContent className="bg-[#111111] border-[#ffffff10] text-white">
+            <SelectContent className="bg-[#111111] border-[#ffffff10] text-foreground">
               <SelectItem value="revenue">By Revenue</SelectItem>
               <SelectItem value="appointments">By Appointments</SelectItem>
             </SelectContent>
@@ -141,24 +141,24 @@ export function ReportToolbar({
       <div className="flex items-center gap-1.5">
         <Button 
           variant="ghost" 
-          className="h-9 rounded-md px-3 bg-transparent hover:bg-white/5 text-white border-none text-[13px]" 
+          className="h-9 rounded-md px-3 bg-transparent hover:bg-foreground/5 text-foreground border-none text-[13px]" 
           onClick={onToggleChart}
         >
-          <BarChart2 className="w-[14px] h-[14px] mr-2 text-white/50" />
+          <BarChart2 className="w-[14px] h-[14px] mr-2 text-foreground/50" />
           <span className="hidden sm:inline">{showChart ? 'Hide Chart' : 'Show Chart'}</span>
         </Button>
         <Button 
           variant="ghost" 
-          className="h-9 rounded-md px-3 bg-transparent hover:bg-white/5 text-white border-none text-[13px]" 
+          className="h-9 rounded-md px-3 bg-transparent hover:bg-foreground/5 text-foreground border-none text-[13px]" 
           onClick={onDownload}
         >
-          <Download className="w-[14px] h-[14px] mr-2 text-white/50" />
+          <Download className="w-[14px] h-[14px] mr-2 text-foreground/50" />
           <span className="hidden sm:inline">Export</span>
         </Button>
-        <div className="w-[1px] h-4 bg-white/10 mx-2" />
+        <div className="w-[1px] h-4 bg-foreground/10 mx-2" />
         <Button 
           variant="ghost" 
-          className="h-9 rounded-md px-3 bg-transparent hover:bg-white/5 text-white border-none text-[13px] transition-colors" 
+          className="h-9 rounded-md px-3 bg-transparent hover:bg-foreground/5 text-foreground border-none text-[13px] transition-colors" 
           onClick={onOpenAI}
         >
           <Sparkles className="w-[14px] h-[14px] mr-2 text-purple-400" />

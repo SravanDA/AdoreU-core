@@ -124,7 +124,7 @@ export function StocktakesView() {
           <h2 className="text-2xl font-semibold tracking-tight text-adu-text">Stocktakes</h2>
           <p className="text-sm text-adu-text-secondary mt-1">Audit your inventory counts to maintain accurate stock levels.</p>
         </div>
-        <Button onClick={handleStartStocktake} disabled={isStarting} className="bg-white text-adu-text-inverse hover:bg-gray-200">
+        <Button onClick={handleStartStocktake} disabled={isStarting} className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90">
           <Plus className="w-4 h-4 mr-2" />
           {inProgressAudit ? "Continue Stocktake" : "Start Stocktake"}
         </Button>
@@ -139,7 +139,7 @@ export function StocktakesView() {
               <p className="text-sm text-adu-text-secondary">You have an active stocktake started on {format(new Date(inProgressAudit.startedAt), "MMM d, yyyy")}.</p>
             </div>
           </div>
-          <Button size="sm" onClick={() => setViewingId(inProgressAudit.id)} className="bg-blue-500 text-white hover:bg-blue-600">
+          <Button size="sm" onClick={() => setViewingId(inProgressAudit.id)} className="bg-blue-500 text-foreground hover:bg-blue-600">
             Continue Counting
           </Button>
         </div>

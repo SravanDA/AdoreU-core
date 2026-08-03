@@ -232,7 +232,7 @@ export function BusinessProfile() {
               <div className="grid grid-cols-2 gap-4">
                 {['showLogo', 'showAddress', 'showGst', 'showQr', 'showStaffName', 'showNotes', 'showSignature'].map((pref) => (
                   <label key={pref} className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-4 h-4 rounded-[16px] border flex items-center justify-center transition-colors ${data.invoiceSettings?.receiptPreferences?.[pref as keyof typeof data.invoiceSettings.receiptPreferences] ? 'bg-white border-white' : 'border-adu-border group-hover:border-adu-border'}`}>
+                    <div className={`w-4 h-4 rounded-[16px] border flex items-center justify-center transition-colors ${data.invoiceSettings?.receiptPreferences?.[pref as keyof typeof data.invoiceSettings.receiptPreferences] ? 'bg-adu-neon text-white border-transparent border-foreground' : 'border-adu-border group-hover:border-adu-border'}`}>
                       {data.invoiceSettings?.receiptPreferences?.[pref as keyof typeof data.invoiceSettings.receiptPreferences] && <CheckCircle2 className="w-3 h-3 text-adu-text-inverse" />}
                     </div>
                     <span className="text-[13px] text-adu-text group-hover:text-adu-text transition-colors">{pref.replace('show', 'Show ').replace(/([A-Z])/g, ' $1').trim()}</span>
@@ -266,7 +266,7 @@ export function BusinessProfile() {
           <ActionButton 
             onClick={handleSave}
             disabled={saving || !data.brandName}
-            className="hover:bg-gray-200 disabled:opacity-50 uppercase tracking-wider font-semibold transition-colors !"
+            className="hover:opacity-90 disabled:opacity-50 uppercase tracking-wider font-semibold transition-colors !"
           >
             {saving ? "Saving..." : "Save Changes"}
           </ActionButton>

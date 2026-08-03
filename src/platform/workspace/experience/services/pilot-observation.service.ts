@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 export interface PilotEvent {
   userId: string;
   role: string;
@@ -20,11 +21,11 @@ export class PilotObservationService {
     };
 
     // Console logging for developer visibility during pilot prep
-    console.log(`[PILOT_TELEMETRY] ${fullEvent.eventType} | Role: ${fullEvent.role} | Context: ${fullEvent.context}`);
+    logger.info(`[PILOT_TELEMETRY] ${fullEvent.eventType} | Role: ${fullEvent.role} | Context: ${fullEvent.context}`);
     if (fullEvent.durationMs) {
-      console.log(`  -> Duration: ${fullEvent.durationMs}ms`);
+      logger.info(`  -> Duration: ${fullEvent.durationMs}ms`);
     }
-    console.log(`  -> Metadata:`, fullEvent.metadata);
+    logger.info(`  -> Metadata:`, fullEvent.metadata);
 
     try {
       const { db } = await import("@/lib/db");

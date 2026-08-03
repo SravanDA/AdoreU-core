@@ -38,7 +38,7 @@ function HealthRingSVG({ score, color, glow }: { score: number; color: string; g
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.04)"
+          stroke="color-mix(in srgb, var(--foreground) 4%, transparent)"
           strokeWidth={strokeWidth}
         />
         {/* Progress */}
@@ -52,7 +52,7 @@ function HealthRingSVG({ score, color, glow }: { score: number; color: string; g
           strokeDasharray={`${progress} ${circumference}`}
           strokeLinecap="round"
           style={{
-            filter: `drop-shadow(${glow})`,
+            filter: `(${glow})`,
             transition: "stroke-dasharray 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         />

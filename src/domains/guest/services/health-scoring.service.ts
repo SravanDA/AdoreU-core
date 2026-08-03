@@ -5,6 +5,13 @@ export const healthScoringService = {
   async evaluateCustomer(workspaceId: string, customerId: string) {
     const customer = await db.customer.findUnique({
       where: { id: customerId },
+      include: {
+        ownedEntitlements: {
+          where: { status: { in: ["active"] } },
+          select: { id: true },
+          take: 1,
+        }
+      }
     })
 
     if (!customer || customer.workspaceId !== workspaceId) {
@@ -38,11 +45,7 @@ export const healthScoringService = {
     }
 
     // 3. Commitment
-    let commitmentScore = 0
-    // Mocking commitment score check since memberships/packages were replaced by ownedEntitlements
-    if ((customer as any).ownedEntitlements && (customer as any).ownedEntitlements?.length > 0) {
-      commitmentScore += 15
-    }
+    const commitmentScore = customer.ownedEntitlements && customer.ownedEntitlements.length > 0 ? 15 : 0
 
     // 4. LTV
     let ltvScore = 0

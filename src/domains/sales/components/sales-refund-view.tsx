@@ -21,7 +21,7 @@ function Checkbox({ checked, onCheckedChange }: { checked: boolean, onCheckedCha
         checked ? "bg-adu-primary text-primary-foreground" : "bg-transparent"
       )}
     >
-      {checked && <CheckCircle2 className="h-4 w-4 text-white" />}
+      {checked && <CheckCircle2 className="h-4 w-4 text-foreground" />}
     </button>
   )
 }

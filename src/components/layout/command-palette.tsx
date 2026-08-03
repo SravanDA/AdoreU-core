@@ -70,7 +70,7 @@ const QUICK_ACTIONS: SearchResult[] = [
 
 const NAV_PAGES: SearchResult[] = [
   { id: "nav-calendar", type: "page", title: "Calendar", subtitle: "View schedule", icon: <Calendar className="w-4 h-4" />, href: "/calendar" },
-  { id: "nav-customers", type: "page", title: "Customers", subtitle: "Client list", icon: <User className="w-4 h-4" />, href: "/customers" },
+  { id: "nav-customers", type: "page", title: "Guests", subtitle: "Profiles & Relationship History", icon: <User className="w-4 h-4" />, href: "/customers" },
   { id: "nav-sales", type: "page", title: "Sales", subtitle: "Transactions", icon: <Tag className="w-4 h-4" />, href: "/sales" },
   { id: "nav-catalog", type: "page", title: "Catalog", subtitle: "Services & products", icon: <Scissors className="w-4 h-4" />, href: "/catalog" },
   { id: "nav-operations", type: "page", title: "Operations", subtitle: "Team & inventory", icon: <Clock className="w-4 h-4" />, href: "/operations" },
@@ -141,24 +141,62 @@ export function CommandPalette({
     debounceRef.current = setTimeout(async () => {
       setSearching(true)
 
+      let searchTerm = query
+      let intent = "search"
+      const qLower = query.toLowerCase()
+      
+      if (qLower.startsWith("checkout ")) {
+        searchTerm = query.substring(9)
+        intent = "checkout"
+      } else if (qLower.startsWith("book ")) {
+        searchTerm = query.substring(5)
+        intent = "book"
+      }
+
       // Search clients
-      const cRes = await listCustomersAction({ search: query })
+      const cRes = await listCustomersAction({ search: searchTerm })
       if (cRes.success) {
         const customerData = (cRes.data as any)?.customers || (cRes.data as any) || []
         const arr = Array.isArray(customerData) ? customerData : []
-        setClients(
-          arr.slice(0, 5).map((c: any) => ({
-            id: `client-${c.id}`,
-            type: "client" as const,
-            title: c.fullName || c.name || "Unknown",
-            subtitle: c.phone || c.email || "",
-            icon: <User className="w-4 h-4" />,
-            href: `/customers?client=${c.id}`,
-          }))
-        )
+        
+        if (intent === "checkout") {
+          setClients(
+            arr.slice(0, 5).map((c: any) => ({
+              id: `action-checkout-${c.id}`,
+              type: "action" as const,
+              title: `Checkout ${c.fullName || c.name}`,
+              subtitle: "Quick POS",
+              icon: <ShoppingBag className="w-4 h-4 text-adu-periwinkle" />,
+              href: `/calendar?action=checkout&client_id=${c.id}`,
+            }))
+          )
+        } else if (intent === "book") {
+          setClients(
+            arr.slice(0, 5).map((c: any) => ({
+              id: `action-book-${c.id}`,
+              type: "action" as const,
+              title: `Book appointment for ${c.fullName || c.name}`,
+              subtitle: "Quick book",
+              icon: <Calendar className="w-4 h-4 text-adu-periwinkle" />,
+              href: `/calendar?action=book&client_id=${c.id}`,
+            }))
+          )
+        } else {
+          setClients(
+            arr.slice(0, 5).map((c: any) => ({
+              id: `client-${c.id}`,
+              type: "client" as const,
+              title: c.fullName || c.name || "Unknown",
+              subtitle: c.phone || c.email || "",
+              icon: <User className="w-4 h-4" />,
+              href: `/customers?client=${c.id}`,
+            }))
+          )
+        }
       }
 
-      // Search today's appointments by client name
+      // Search today's appointments by client name (only if normal search)
+      if (intent === "search") {
       const today = new Date()
       const aRes = await listAppointmentsAction({ date: today })
       if (aRes.success) {
@@ -185,6 +223,10 @@ export function CommandPalette({
             href: `/calendar`,
           }))
         )
+      }
+
+      } else {
+        setAppointments([])
       }
 
       setSearching(false)
@@ -254,7 +296,7 @@ export function CommandPalette({
       />
 
       {/* Palette */}
-      <div className="relative w-full max-w-[560px] mx-4 bg-adu-background border border-adu-border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+      <div className="relative w-full max-w-[560px] mx-4 bg-adu-background border border-adu-border rounded-2xl  overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
         {/* Search input */}
         <div className="flex items-center gap-3 px-4 h-14 border-b border-adu-border">
           <Search className="w-5 h-5 text-adu-text-muted shrink-0" />
@@ -267,7 +309,7 @@ export function CommandPalette({
               setSelectedIndex(0)
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Search clients, appointments, or type a command..."
+            placeholder="Search guests, visits, or type a command..."
             className="flex-1 bg-transparent text-adu-text text-body1 placeholder:text-adu-text-muted outline-none"
           />
           <kbd className="hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-adu-surface text-adu-text-muted text-[10px] font-mono">

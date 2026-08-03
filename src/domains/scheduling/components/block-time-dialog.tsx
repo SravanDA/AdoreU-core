@@ -28,7 +28,7 @@ interface Props {
 interface StaffMember {
   id: string
   fullName: string
-  role: string
+  roleLegacy: string
 }
 
 const DURATION_OPTIONS = [
@@ -67,7 +67,7 @@ export function BlockTimeDialog({ open, onOpenChange, onBlocked, prefilledStaffI
       listTeamMembersAction({ status: "active" }).then((result) => {
         if (result.success) {
           const members = (result.data as StaffMember[]).filter(
-            (m) => m.role === "professional" || m.role === "owner"
+            (m) => m.roleLegacy === "professional" || m.roleLegacy === "owner"
           )
           setStaff(members)
 
@@ -112,7 +112,7 @@ export function BlockTimeDialog({ open, onOpenChange, onBlocked, prefilledStaffI
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-adu-background border border-adu-border sm:max-w-md p-0 overflow-hidden shadow-2xl rounded-2xl gap-0">
+      <DialogContent className="bg-adu-background border border-adu-border sm:max-w-md p-0 overflow-hidden  rounded-2xl gap-0">
         <DialogHeader className="px-6 py-5 border-b border-adu-border">
           <DialogTitle className="text-xl font-semibold text-adu-text tracking-tight">Block Time</DialogTitle>
           <DialogDescription className="text-sm text-adu-text-secondary mt-1.5">
@@ -133,7 +133,7 @@ export function BlockTimeDialog({ open, onOpenChange, onBlocked, prefilledStaffI
                   </SelectValue>
                 </div>
               </SelectTrigger>
-              <SelectContent className="bg-adu-surface border-adu-border rounded-xl shadow-xl">
+              <SelectContent className="bg-adu-surface border-adu-border rounded-xl ">
                 {staff.map((s) => (
                   <SelectItem key={s.id} value={s.id} className="text-adu-text hover:bg-adu-surface-hover focus:bg-adu-surface-hover py-2.5">
                     {s.fullName}
@@ -184,7 +184,7 @@ export function BlockTimeDialog({ open, onOpenChange, onBlocked, prefilledStaffI
                     <SelectValue />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="bg-adu-surface border-adu-border rounded-xl shadow-xl">
+                <SelectContent className="bg-adu-surface border-adu-border rounded-xl ">
                   {DURATION_OPTIONS.map((o) => (
                     <SelectItem key={o.value} value={o.value} className="text-adu-text hover:bg-adu-surface-hover focus:bg-adu-surface-hover py-2.5">
                       {o.label}
@@ -209,7 +209,7 @@ export function BlockTimeDialog({ open, onOpenChange, onBlocked, prefilledStaffI
                     type="button"
                     className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border ${
                       isActive 
-                        ? "bg-blue-600/10 border-blue-600 text-blue-500 shadow-[0_0_10px_rgba(0,106,254,0.1)]" 
+                        ? "bg-blue-600/10 border-blue-600 text-blue-500 -[0_0_10px_rgba(0,106,254,0.1)]" 
                         : "bg-adu-surface border-adu-border text-adu-text-secondary hover:border-adu-border hover:text-adu-text hover:bg-adu-surface-hover"
                     }`}
                   >
@@ -242,7 +242,7 @@ export function BlockTimeDialog({ open, onOpenChange, onBlocked, prefilledStaffI
           <ActionButton
             onClick={handleBlock}
             disabled={!staffId || submitting}
-            className="w-full bg-blue-600 text-adu-text hover:bg-blue-700 active:scale-[0.98] transition-all font-semibold shadow-[0_4px_14px_0_rgba(0,106,254,0.39)] disabled:opacity-50 disabled:shadow-none"
+            className="w-full bg-blue-600 text-adu-text hover:bg-blue-700 active:scale-[0.98] transition-all font-semibold -[0_4px_14px_0_rgba(0,106,254,0.39)] disabled:opacity-50 disabled:"
           >
             {submitting ? "Blocking..." : "Block Time"}
           </ActionButton>

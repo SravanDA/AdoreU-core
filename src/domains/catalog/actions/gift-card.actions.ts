@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { serializeClient } from "@/lib/serialize"
 import { ActionResult, ok, fail } from "@/lib/action-result"
 import { loadSession } from "@/lib/session"
@@ -29,7 +30,9 @@ export async function createGiftCardAction(input: unknown) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.create" })
     const parsed = createGiftCardSchema.parse(input)
-    return ok(serializeClient(await giftCardService.createGiftCard(session.workspace.id, parsed as any, session.user.id)))
+    const result = await giftCardService.createGiftCard(session.workspace.id, parsed as any, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -38,7 +41,9 @@ export async function updateGiftCardAction(id: string, input: unknown) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.edit" })
     const parsed = updateGiftCardSchema.parse(input)
-    return ok(serializeClient(await giftCardService.updateGiftCard(session.workspace.id, id, parsed as any, session.user.id)))
+    const result = await giftCardService.updateGiftCard(session.workspace.id, id, parsed as any, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -47,6 +52,7 @@ export async function deactivateGiftCardAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.delete" })
     await giftCardService.deactivateGiftCard(session.workspace.id, id, session.user.id)
+    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -55,7 +61,9 @@ export async function duplicateGiftCardAction(id: string) {
   try {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.create" })
-    return ok(serializeClient(await giftCardService.duplicateGiftCard(session.workspace.id, id, session.user.id)))
+    const result = await giftCardService.duplicateGiftCard(session.workspace.id, id, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -63,7 +71,9 @@ export async function bulkArchiveGiftCardsAction(ids: string[]) {
   try {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.edit" })
-    return ok(serializeClient(await giftCardService.bulkArchiveGiftCards(session.workspace.id, ids, session.user.id)))
+    const result = await giftCardService.bulkArchiveGiftCards(session.workspace.id, ids, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 

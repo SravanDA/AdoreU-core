@@ -27,7 +27,7 @@ import {
   BrainCircuit,
 } from "lucide-react"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import {
   Tooltip,
   TooltipTrigger,
@@ -86,14 +86,15 @@ const NAV_SECTIONS: NavSection[] = [
       },
       {
         id: "customers",
-        label: "Customers",
-        href: "/customers",
+        label: "Guests",
+        href: "/customers?tab=list",
         icon: Smile,
         showFor: ["owner_experience", "manager_experience", "reception_experience", "professional_experience"],
         subItems: [
-          { id: "list", label: "Client List", href: "/customers?tab=list", section: "Customers" },
-          { id: "reviews", label: "Reviews", href: "/customers?tab=reviews", section: "Customers" },
-          { id: "forms", label: "Forms", href: "/customers?tab=forms", section: "Customers" },
+          { id: "list", label: "Guest Roster", href: "/customers?tab=list", section: "Guests" },
+          { id: "galaxy", label: "Relationship Map", href: "/customers?tab=galaxy", section: "Guests" },
+          { id: "reviews", label: "Reviews", href: "/customers?tab=reviews", section: "Guests" },
+          { id: "forms", label: "Forms", href: "/customers?tab=forms", section: "Guests" },
         ],
       },
       {
@@ -142,6 +143,7 @@ const NAV_SECTIONS: NavSection[] = [
           { id: "shifts", label: "Shifts", href: "/operations?tab=shifts", section: "Team" },
           { id: "timesheets", label: "Timesheets", href: "/operations?tab=timesheets", section: "Team" },
           { id: "pay-runs", label: "Pay Runs", href: "/operations?tab=pay-runs", section: "Team" },
+          { id: "performance", label: "Performance Matrix", href: "/operations?tab=performance", section: "Team" },
           { id: "resources", label: "Resources", href: "/operations?tab=resources", section: "Facilities" },
           { id: "stocktakes", label: "Stocktakes", href: "/operations?tab=stocktakes", section: "Inventory" },
           { id: "stock-orders", label: "Stock orders", href: "/operations?tab=orders", section: "Inventory" },
@@ -161,6 +163,7 @@ const NAV_SECTIONS: NavSection[] = [
         showFor: ["owner_experience", "manager_experience"],
         subItems: [
           { id: "campaigns", label: "Campaigns", href: "/growth?tab=campaigns", section: "Marketing" },
+          { id: "audiences", label: "Audiences", href: "/marketing/audiences", section: "Marketing" },
           { id: "automations", label: "Automations", href: "/growth?tab=automations", section: "Marketing" },
           { id: "broadcasts", label: "Broadcasts", href: "/growth?tab=broadcasts", section: "Marketing" },
         ],
@@ -185,8 +188,11 @@ const NAV_SECTIONS: NavSection[] = [
         showFor: ["owner_experience", "manager_experience"],
         subItems: [
           { id: "sales", label: "Sales Report", href: "/insights?tab=sales", section: "Analytics" },
-          { id: "staff", label: "Staff Report", href: "/insights?tab=staff", section: "Analytics" },
-          { id: "customer", label: "Customer Report", href: "/insights?tab=customer", section: "Analytics" },
+          { id: "staff", label: "Team Performance", href: "/insights?tab=staff", section: "Analytics" },
+          { id: "customer", label: "Guest Retention Report", href: "/insights?tab=customer", section: "Analytics" },
+          { id: "retention", label: "Retention & Health", href: "/insights?tab=retention", section: "Analytics" },
+          { id: "forecast", label: "Forecast & Projections", href: "/insights?tab=forecast", section: "Analytics" },
+          { id: "utilization", label: "Waitlist & Utilization", href: "/insights?tab=utilization", section: "Analytics" },
         ],
       }
     ]
@@ -268,7 +274,7 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
   return (
     <TooltipProvider>
       <aside
-        className="flex flex-col h-full w-[80px] shrink-0 border-r border-adu-border bg-adu-background z-50 relative"
+        className="flex flex-col h-full w-[80px] shrink-0 border-r border-sidebar-border bg-sidebar z-50 relative"
         role="navigation"
         aria-label="Main navigation"
       >
@@ -289,22 +295,22 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                       {active && (
                         <motion.div
                           layoutId="sidebar-active-tab"
-                          className="absolute inset-0 bg-white/[0.10] rounded-[16px]"
+                          className="absolute inset-0 bg-adu-neon rounded-[14px]"
                           transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                         />
                       )}
                       <Icon
                         className={cn(
                           "w-6 h-6 transition-colors relative z-10",
-                          active ? "text-adu-text" : "text-adu-text-secondary group-hover/icon:text-adu-text"
+                          active ? "text-white" : "text-sidebar-foreground/55 group-hover/icon:text-sidebar-foreground"
                         )}
                       />
                     </div>
                   )
 
                   const linkClass = cn(
-                    "relative flex items-center justify-center w-12 h-12 rounded-[16px] transition-all duration-200 group/icon outline-none bg-transparent",
-                    !active && "hover:bg-adu-surface-hover"
+                    "relative flex items-center justify-center w-12 h-12 rounded-[14px] transition-all duration-200 group/icon outline-none bg-transparent",
+                    !active && "hover:bg-sidebar-accent"
                   )
 
                   return (
@@ -339,7 +345,8 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                       <TooltipContent
                         side="right"
                         sideOffset={12}
-                        className="bg-adu-background text-adu-text text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]"
+                        className="bg-sidebar !text-white text-caption1 py-1.5 px-3 border border-sidebar-border  rounded-[14px]"
+                        style={{ color: "white" }}
                       >
                         {item.label}
                       </TooltipContent>
@@ -351,55 +358,51 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
           ))}
         </nav>
 
-        {/* Bottom Section: Help + User Avatar */}
-        <div className="flex flex-col items-center gap-2 py-3 shrink-0 border-t border-adu-border">
-          {/* Help Icon — Fresha has this at the very bottom */}
-          <Tooltip>
-            <TooltipTrigger render={
-              <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-adu-surface-hover transition-all text-adu-text-secondary hover:text-adu-text">
-                <HelpCircle className="w-[24px] h-[24px]" strokeWidth={1.75} />
-              </button>
-            } />
-            <TooltipContent side="right" sideOffset={12} className="bg-adu-background text-adu-text text-caption1 py-1.5 px-3 border-none shadow-xl rounded-[14px]">Help</TooltipContent>
-          </Tooltip>
+        {/* Bottom Section: User Avatar */}
+        <div className="flex items-center justify-center h-[60px] w-full shrink-0 border-t border-sidebar-border">
           {/* User Avatar with Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-adu-surface-hover transition-all" />
+                <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-sidebar-accent transition-all" />
               }
             >
               <Avatar className="w-8 h-8">
-                <AvatarImage src={user?.avatarUrl} alt={user?.fullName} />
-                <AvatarFallback className="bg-adu-surface text-caption1 text-adu-text-secondary">
-                  {initials}
-                </AvatarFallback>
+                <AvatarImage src={user?.avatarUrl || undefined} />
+                <AvatarFallback>{user?.fullName || "user"}</AvatarFallback>
               </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               side="right"
               align="end"
               sideOffset={8}
-              className="w-56 bg-adu-background border border-adu-border text-adu-text rounded-[24px] shadow-2xl p-0"
+              className="w-56 bg-sidebar border border-sidebar-border text-sidebar-foreground rounded-[24px]  p-0"
             >
-              <div className="px-4 py-3 border-b border-adu-border">
-                <p className="text-subtitle2 text-adu-text truncate">{user?.fullName}</p>
-                <p className="text-caption2 text-adu-text-muted truncate mt-0.5">{workspace?.name}</p>
+              <div className="px-4 py-3 border-b border-sidebar-border">
+                <p className="text-subtitle2 text-sidebar-foreground truncate">{user?.fullName}</p>
+                <p className="text-caption2 text-sidebar-foreground/55 truncate mt-0.5">{workspace?.name}</p>
               </div>
               <div className="py-1">
                 <DropdownMenuItem
                   onClick={() => router.push("/settings")}
-                  className="px-4 py-2.5 text-body2 text-adu-text/55 hover:text-adu-text focus:text-adu-text focus:bg-adu-surface-hover cursor-pointer rounded-[14px]"
+                  className="px-4 py-2.5 text-body2 text-sidebar-foreground/60 hover:text-sidebar-foreground focus:text-sidebar-foreground focus:bg-sidebar-accent cursor-pointer rounded-[14px]"
                 >
                   <Settings className="w-4 h-4 mr-3 opacity-60" />
                   Settings
                 </DropdownMenuItem>
               </div>
-              <DropdownMenuSeparator className="bg-adu-surface-hover m-0" />
+              <DropdownMenuSeparator className="bg-sidebar-accent m-0" />
               <div className="py-1">
                 <DropdownMenuItem
+                  onClick={() => router.push("/settings?tab=help")}
+                  className="px-4 py-2.5 text-body2 text-sidebar-foreground/60 hover:text-sidebar-foreground focus:text-sidebar-foreground focus:bg-sidebar-accent cursor-pointer rounded-[14px]"
+                >
+                  <HelpCircle className="w-4 h-4 mr-3 opacity-60" />
+                  Help & Support
+                </DropdownMenuItem>
+                <DropdownMenuItem
                   onClick={onSignOut}
-                  className="px-4 py-2.5 text-body2 text-adu-text/55 hover:text-adu-text focus:text-adu-text focus:bg-adu-surface-hover cursor-pointer rounded-[14px]"
+                  className="px-4 py-2.5 text-body2 text-sidebar-foreground/60 hover:text-sidebar-foreground focus:text-sidebar-foreground focus:bg-sidebar-accent cursor-pointer rounded-[14px]"
                 >
                   <LogOut className="w-4 h-4 mr-3 opacity-60" />
                   Sign out

@@ -72,7 +72,7 @@ export function FeedbackClient({ appointmentId, customerName }: { appointmentId:
           <Button
             onClick={handleSubmit}
             disabled={submitting}
-            className="w-full font-semibold uppercase tracking-wider text-caption2 hover:bg-gray-200 transition-colors disabled:opacity-50 !"
+            className="w-full font-semibold uppercase tracking-wider text-caption2 hover:opacity-90 transition-colors disabled:opacity-50 !"
           >
             {submitting ? "Submitting..." : "Submit Feedback"}
           </Button>

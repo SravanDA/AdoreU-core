@@ -1,4 +1,5 @@
 import { db } from "@/lib/db"
+import { Prisma } from "@prisma/client"
 
 export const commissionEngine = {
   /**
@@ -22,7 +23,7 @@ export const commissionEngine = {
 
     const today = new Date()
 
-    // Fetch all active commission rules for these Team Member members
+    // Fetch all active commission rules for these Team Members
     const rules = await tx.staffCommissionRule.findMany({
       where: {
         workspaceId,
@@ -34,6 +35,38 @@ export const commissionEngine = {
         ]
       }
     })
+
+    // Fetch product consumptions for backbar deductions if appointment exists
+    let productConsumptions: any[] = []
+    if (invoice.appointmentId) {
+      productConsumptions = await tx.productConsumption.findMany({
+        where: {
+          workspaceId,
+          execution: { appointmentId: invoice.appointmentId }
+        },
+        include: { execution: true }
+      })
+    }
+
+    // Fetch PayRun to calculate sliding scale revenue thresholds
+    // Assuming monthly pay runs starting on 1st of month for sliding scale calculation
+    const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1)
+    
+    // We need to calculate how much revenue each staff member has generated this month
+    // to determine their sliding scale tier.
+    const staffRevenueThisMonth = new Map<string, number>()
+    for (const staffId of staffIds) {
+      const ledgers = await tx.commissionLedger.findMany({
+        where: {
+          workspaceId,
+          staffId,
+          createdAt: { gte: currentMonthStart }
+        },
+        select: { netCommissionableAmount: true } // use net as revenue basis
+      })
+      const totalRev = ledgers.reduce((acc: number, l: any) => acc + Number(l.netCommissionableAmount || 0), 0)
+      staffRevenueThisMonth.set(staffId, totalRev)
+    }
 
     // Prepare to fetch categories to match rules
     const serviceIds = items.filter(i => i.itemType === "service").map(i => i.itemId)
@@ -65,13 +98,41 @@ export const commissionEngine = {
       if (!applicableRule) continue
 
       let commissionAmount = 0
-      const taxableBase = Math.max(0, Number(item.totalPrice) - Number(item.taxAmount)) // Calculate commission on pre-tax amount? Usually yes. Let's use totalPrice for now as it's common.
       const baseAmount = Number(item.totalPrice) // We use totalPrice (post-discount) as base
+      let deductionAmount = 0
+
+      // Deduct Backbar Cost if enabled and item is a service
+      if (applicableRule.deductBackbarCost && item.itemType === "service") {
+        const itemConsumptions = productConsumptions.filter((pc: any) => 
+          pc.execution.serviceId === item.itemId && 
+          pc.execution.staffId === item.soldByStaffId
+        )
+        deductionAmount = itemConsumptions.reduce((acc: number, pc: any) => 
+          acc + (Number(pc.quantityConsumed) * Number(pc.unitCostSnapshot)), 0)
+      }
+
+      const netCommissionableAmount = Math.max(0, baseAmount - deductionAmount)
+
+      // Determine applicable rate (check sliding scales first)
+      let currentRate = Number(applicableRule.rate)
+      
+      if (applicableRule.slidingScaleTiers && Array.isArray(applicableRule.slidingScaleTiers) && applicableRule.slidingScaleTiers.length > 0) {
+        const staffRevenue = staffRevenueThisMonth.get(item.soldByStaffId) || 0
+        const tiers = applicableRule.slidingScaleTiers as { threshold: number, rate: number }[]
+        // Sort ascending by threshold
+        tiers.sort((a, b) => a.threshold - b.threshold)
+        
+        for (const tier of tiers) {
+          if (staffRevenue >= tier.threshold) {
+            currentRate = tier.rate
+          }
+        }
+      }
 
       if (applicableRule.commissionType === "percentage") {
-        commissionAmount = (baseAmount * Number(applicableRule.rate)) / 100
+        commissionAmount = (netCommissionableAmount * currentRate) / 100
       } else if (applicableRule.commissionType === "fixed") {
-        commissionAmount = Number(applicableRule.rate) * item.quantity
+        commissionAmount = currentRate * item.quantity // fixed is per quantity, no deductions apply really
       }
 
       if (commissionAmount > 0) {
@@ -81,7 +142,9 @@ export const commissionEngine = {
           invoiceId: invoice.id,
           invoiceItemId: item.id,
           amount: commissionAmount,
-          status: "draft",
+          deductionAmount: deductionAmount,
+          netCommissionableAmount: netCommissionableAmount,
+          status: "pending",
         })
       }
     }

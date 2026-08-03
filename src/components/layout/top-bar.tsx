@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Search, BarChart3, Bell, MessageSquare, ChevronRight, Settings, Plus, Calendar, Clock, ShoppingBag, UserPlus } from "lucide-react"
+import { Search, BarChart3, Bell, MessageSquare, ChevronRight, Settings, Plus, Calendar, Clock, ShoppingBag, UserPlus, Lock } from "lucide-react"
 import { InboxDrawer } from "@/components/layout/inbox-drawer"
 import {
   DropdownMenu,
@@ -44,12 +44,18 @@ export function TopBar({
       .join("")
       .toUpperCase()
       .slice(0, 2) || "AU"
+      
+  const handleManualLock = () => {
+    // Fire a custom event that platform-shell will catch and handle
+    const event = new KeyboardEvent('keydown', { key: 'l' })
+    window.dispatchEvent(event)
+  }
 
   return (
     <header className="flex items-center h-[60px] shrink-0 border-b border-adu-border bg-adu-background">
       {/* Left: Logo */}
-      <div className="w-[80px] h-full flex items-center justify-center border-r border-adu-border shrink-0">
-        <Link href="/today" className="flex items-center justify-center h-full group">
+      <div className="w-[80px] h-full flex items-center justify-center shrink-0">
+        <Link href="/calendar" className="flex items-center justify-center h-full group">
           <span className="text-base font-semibold tracking-tight text-adu-text opacity-90 group-hover:opacity-100 transition-opacity">
             AdoreU
           </span>
@@ -66,7 +72,7 @@ export function TopBar({
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label="Quick Actions"
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-white hover:bg-gray-200 text-adu-text-inverse transition-colors border-none outline-none cursor-pointer"
+            className="flex items-center justify-center w-8 h-8 rounded-full bg-adu-neon text-white border-transparent hover:opacity-90 text-adu-text-inverse transition-colors border-none outline-none cursor-pointer"
           >
             <Plus className="w-5 h-5" />
           </DropdownMenuTrigger>
@@ -130,9 +136,22 @@ export function TopBar({
           </div>
         </div>
 
-        {/* User Avatar */}
-        <div className="w-[32px] h-[32px] rounded-full bg-adu-surface0 border border-adu-border text-adu-text flex items-center justify-center text-caption1 transition-all hover:bg-adu-surface-hover hover:scale-105 active:scale-95">
-          {initials}
+        {/* User Avatar & Lock */}
+        <div className="flex items-center gap-3">
+          <button
+            aria-label="Lock screen"
+            onClick={handleManualLock}
+            className="transition-all hover:scale-105 active:scale-95 text-adu-text-muted hover:text-adu-text"
+            title="Lock screen (L)"
+          >
+            <Lock className="w-4 h-4" strokeWidth={1.5} />
+          </button>
+          
+          <div className="w-[32px] h-[32px] rounded-full bg-adu-surface0 border border-adu-border text-adu-text flex items-center justify-center text-caption1 transition-all hover:bg-adu-surface-hover hover:scale-105 active:scale-95 cursor-pointer" title={`Active: ${workspace?.user?.fullName || "Owner"}`}>
+            {workspace?.user?.avatarUrl ? (
+              <img src={workspace.user.avatarUrl} alt="" className="w-full h-full rounded-full object-cover" />
+            ) : initials}
+          </div>
         </div>
       </div>
     </header>

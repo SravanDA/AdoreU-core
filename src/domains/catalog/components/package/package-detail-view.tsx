@@ -4,11 +4,12 @@ import { useState, useEffect, useCallback } from "react"
 import { CatalogDetailShell, type CatalogDetailTab } from "../shared/catalog-detail-shell"
 import { ActivityTimeline, type ActivityEvent } from "../shared/activity-timeline"
 import { AnalyticsSummaryCards } from "../shared/analytics-summary"
-import { getPackageAction, deactivatePackageAction, duplicatePackageAction } from "../../actions/package.actions"
+import { getPackageAction, duplicatePackageAction, deactivatePackageAction } from "../../actions/package.actions"
 import { DestructiveActionDialog } from "@/components/ui/destructive-action-dialog"
 import { Label } from "@/components/ui/label"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
-import { Loader2 } from "lucide-react"
+import { Loader2, Info, CreditCard, Sparkles } from "lucide-react"
+import { motion } from "framer-motion"
 import type { Package } from "../../types/package.types"
 
 interface PackageDetailViewProps {
@@ -65,65 +66,117 @@ export function PackageDetailView({ packageId, onBack }: PackageDetailViewProps)
       id: "overview",
       label: "Overview",
       content: (
-        <div className="space-y-8">
-          <div className="grid grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium text-adu-text">Basic Information</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label className="text-adu-text-secondary mb-1 block">Package Name</Label>
-                  <p className="text-adu-text text-base">{pkg.name}</p>
+        <motion.div 
+          className="space-y-8"
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+          }}
+        >
+          <div className="flex flex-col md:flex-row gap-8">
+            <motion.div 
+              className="w-full md:w-1/3 space-y-4"
+              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+            >
+              <h3 className="text-lg font-medium text-adu-text">Card Design</h3>
+              {pkg.assetArtworkUrl ? (
+                <div className="aspect-[860/540] w-full relative bg-adu-surface rounded-[4%]/[6.5%] overflow-hidden shadow-lg border border-adu-border/50 group">
+                  <img src={pkg.assetArtworkUrl} alt="Package Card" className="absolute inset-0 w-full h-full object-cover" />
+                  {/* Glossy reflection overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
                 </div>
-                <div>
-                  <Label className="text-adu-text-secondary mb-1 block">Description</Label>
-                  <p className="text-adu-text text-base">{pkg.description || "No description provided."}</p>
+              ) : (
+                <div className="aspect-[860/540] w-full relative bg-adu-surface/50 rounded-[4%]/[6.5%] border border-dashed border-adu-border flex items-center justify-center">
+                  <span className="text-adu-text-muted text-sm font-medium uppercase tracking-widest">No design selected</span>
                 </div>
-              </div>
-            </div>
-            
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium text-adu-text">Pricing & Validity</h3>
-              <div className="space-y-4 bg-adu-surface border border-adu-border rounded-xl p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-adu-text-secondary">Validity</span>
-                  <span className="text-adu-text font-medium">{pkg.validityDays ? `${pkg.validityDays} days` : "No expiry"}</span>
+              )}
+            </motion.div>
+
+            <div className="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <motion.div 
+                className="space-y-4"
+                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+              >
+                <div className="flex items-center gap-2 text-adu-text">
+                  <Info className="w-5 h-5 text-adu-neon" />
+                  <h3 className="text-lg font-medium">Basic Information</h3>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-adu-text-secondary">Price</span>
-                  <CurrencyDisplay amount={Number(pkg.price)} className="text-adu-text font-medium text-lg" />
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all">
+                  <div>
+                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Package Name</Label>
+                    <p className="text-adu-text text-base font-medium">{pkg.name}</p>
+                  </div>
+                  <div>
+                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Description</Label>
+                    <p className="text-adu-text text-[15px] leading-relaxed">{pkg.description || "No description provided."}</p>
+                  </div>
                 </div>
-              </div>
+              </motion.div>
+              
+              <motion.div 
+                className="space-y-4"
+                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+              >
+                <div className="flex items-center gap-2 text-adu-text">
+                  <CreditCard className="w-5 h-5 text-adu-neon" />
+                  <h3 className="text-lg font-medium">Pricing & Validity</h3>
+                </div>
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all h-[calc(100%-44px)]">
+                  <div>
+                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Validity</Label>
+                    <span className="inline-flex items-center text-[13px] font-semibold bg-adu-surface0 text-adu-text px-3 py-1 rounded-full">
+                      {pkg.validityDays ? `${pkg.validityDays} days` : "No expiry"}
+                    </span>
+                  </div>
+                  <div>
+                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Price</Label>
+                    <CurrencyDisplay amount={Number(pkg.price)} className="text-adu-text font-semibold text-2xl tracking-tight" />
+                  </div>
+                </div>
+              </motion.div>
             </div>
           </div>
           
-          <div className="space-y-4 pt-4 border-t border-adu-border">
-            <h3 className="text-lg font-medium text-adu-text">Included Sessions</h3>
+          <motion.div 
+            className="space-y-4 pt-4 border-t border-adu-border"
+            variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+          >
+            <div className="flex items-center gap-2 text-adu-text">
+              <Sparkles className="w-5 h-5 text-adu-neon" />
+              <h3 className="text-lg font-medium">Included Sessions</h3>
+            </div>
+            
             {pkg.benefits.length === 0 ? (
-              <p className="text-adu-text-secondary">No sessions defined.</p>
+              <div className="bg-adu-surface/50 border border-adu-border border-dashed rounded-[20px] p-8 text-center">
+                <p className="text-adu-text-secondary text-[15px]">No sessions defined for this package.</p>
+              </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {pkg.benefits.map((benefit) => (
-                  <div key={benefit.id} className="bg-adu-surface border border-adu-border rounded-lg p-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-adu-text-secondary capitalize text-sm">Service Allowance</span>
+                  <div key={benefit.id} className="bg-adu-surface border border-adu-border rounded-2xl p-5 shadow-sm hover:border-adu-text-muted/30 transition-colors relative overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-1 h-full bg-adu-neon opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="flex justify-between items-start mb-3">
+                      <span className="text-adu-text-secondary capitalize text-sm font-medium">Service Allowance</span>
                       {benefit.categoryId ? (
-                        <span className="text-micro uppercase tracking-wider bg-adu-surface0 text-adu-text px-2 py-0.5 rounded-full">Specific Category</span>
+                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-adu-surface0 text-adu-text px-2 py-1 rounded-full">Category</span>
                       ) : benefit.serviceId ? (
-                        <span className="text-micro uppercase tracking-wider bg-adu-surface0 text-adu-text px-2 py-0.5 rounded-full">Specific Service</span>
+                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-adu-surface0 text-adu-text px-2 py-1 rounded-full">Service</span>
                       ) : (
-                        <span className="text-micro uppercase tracking-wider bg-adu-surface text-adu-text-secondary px-2 py-0.5 rounded-full">All Services</span>
+                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-adu-surface0/50 text-adu-text-secondary px-2 py-1 rounded-full">All Services</span>
                       )}
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-adu-text font-medium text-xl">{Number(benefit.value)}</span>
-                      <span className="text-adu-text-secondary text-sm">sessions included</span>
+                      <span className="text-adu-text font-semibold text-xl tracking-tight">{Number(benefit.value)}</span>
+                      <span className="text-adu-text-secondary text-[13px] font-medium">sessions included</span>
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )
     },
     {
@@ -167,9 +220,13 @@ export function PackageDetailView({ packageId, onBack }: PackageDetailViewProps)
         onBack={onBack}
         tabs={tabs}
         actions={{
-          onEdit: () => {}, 
+          onEdit: () => { window.location.href = `/catalog/packages/${packageId}/edit` }, 
           onDuplicate: handleDuplicate,
-          onArchive: () => setDeleteOpen(true),
+          onArchive: async () => {
+            await deactivatePackageAction(packageId)
+            fetchPackage()
+          },
+          onDelete: () => setDeleteOpen(true),
         }}
       />
       

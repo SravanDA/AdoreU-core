@@ -1,26 +1,36 @@
 "use server"
 
 import { serializeClient } from "@/lib/serialize"
-
-
+import { ok, fail } from "@/lib/action-result"
 import { db } from "@/lib/db"
 import { loadSession } from "@/lib/session"
+import { requireCapability } from "@/lib/capability"
+import { z } from "zod"
 
-export async function createFormulaAction(data: {
-  customerId: string
-  notes?: string
-  components: { inventoryItemId: string; quantity: number; unit: string }[]
-}) {
+const createFormulaSchema = z.object({
+  customerId: z.string().min(1),
+  notes: z.string().optional(),
+  components: z.array(z.object({
+    inventoryItemId: z.string().min(1),
+    quantity: z.number().min(0.01),
+    unit: z.string().min(1)
+  }))
+})
+
+export async function createFormulaAction(data: any) {
   try {
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "guest:formula.create" })
+
+    const parsed = createFormulaSchema.parse(data)
 
     const formula = await db.formula.create({
       data: {
         workspaceId: session.workspace.id,
-        customerId: data.customerId,
-        notes: data.notes,
+        customerId: parsed.customerId,
+        notes: parsed.notes,
         components: {
-          create: data.components.map(c => ({
+          create: parsed.components.map(c => ({
             inventoryItemId: c.inventoryItemId,
             quantity: c.quantity,
             unit: c.unit
@@ -30,16 +40,16 @@ export async function createFormulaAction(data: {
       include: { components: true }
     })
 
-    return { success: true, data: formula }
+    return ok(serializeClient(formula))
   } catch (error: any) {
-    console.error("[CreateFormula] Error:", error)
-    return { success: false, error: error.message || "Failed to create formula" }
+    return fail(error)
   }
 }
 
 export async function getCustomerFormulasAction(customerId: string) {
   try {
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "guest:formula.view" })
     
     const formulas = await db.formula.findMany({
       where: { workspaceId: session.workspace.id, customerId },
@@ -51,9 +61,8 @@ export async function getCustomerFormulasAction(customerId: string) {
       orderBy: { createdAt: "desc" }
     })
 
-    // Serialize decimal values
-    return { success: true, data: serializeClient(formulas) }
+    return ok(serializeClient(formulas))
   } catch (error: any) {
-    return { success: false, error: error.message || "Failed to get formulas" }
+    return fail(error)
   }
 }

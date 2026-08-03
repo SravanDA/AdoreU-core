@@ -18,11 +18,11 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
   // 0-20% -> white/10, 20-40% -> white/20, 40-60% -> white/35, 60-80% -> white/50, 80-100% -> white/80
   const getOpacityClass = (util: number) => {
     if (util === 0) return "bg-adu-surface"
-    if (util <= 20) return "bg-white/[0.10]"
-    if (util <= 40) return "bg-white/[0.20]"
-    if (util <= 60) return "bg-white/[0.35]"
-    if (util <= 80) return "bg-white/[0.50]"
-    return "bg-white/[0.80]"
+    if (util <= 20) return "bg-foreground/[0.10]"
+    if (util <= 40) return "bg-foreground/[0.20]"
+    if (util <= 60) return "bg-foreground/[0.35]"
+    if (util <= 80) return "bg-foreground/[0.50]"
+    return "bg-foreground/[0.80]"
   }
 
   // Generate headers based on view
@@ -65,7 +65,7 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
                 {isActive && (
                   <motion.div
                     layoutId="heatmap-active-tab"
-                    className="absolute inset-0 bg-white shadow-sm rounded-full"
+                    className="absolute inset-0 bg-adu-neon text-white border-transparent  rounded-full"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
@@ -169,11 +169,11 @@ export function UtilizationHeatmap({ data }: HeatmapProps) {
           <span className="text-micro uppercase tracking-widest font-semibold text-adu-text-muted">Utilization</span>
           <div className="flex items-center gap-4">
             {[
-              { label: "0-20%", class: "bg-white/[0.10]" },
-              { label: "20-40%", class: "bg-white/[0.20]" },
-              { label: "40-60%", class: "bg-white/[0.35]" },
-              { label: "60-80%", class: "bg-white/[0.50]" },
-              { label: "80-100%", class: "bg-white/[0.80]" }
+              { label: "0-20%", class: "bg-foreground/[0.10]" },
+              { label: "20-40%", class: "bg-foreground/[0.20]" },
+              { label: "40-60%", class: "bg-foreground/[0.35]" },
+              { label: "60-80%", class: "bg-foreground/[0.50]" },
+              { label: "80-100%", class: "bg-foreground/[0.80]" }
             ].map(l => (
               <div key={l.label} className="flex items-center gap-2">
                 <div className={`w-3 h-3 ${l.class}`} />

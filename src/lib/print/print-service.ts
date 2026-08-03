@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import React from 'react';
 import { pdf } from '@react-pdf/renderer';
 import { A4LuxuryInvoice, InvoiceData } from './pdf-templates';
@@ -77,7 +78,7 @@ export class PrintService {
   static async emailPdf(data: InvoiceData, email: string) {
     // In a real application, this would send the InvoiceData to an API endpoint
     // which generates the PDF server-side and attaches it to an email via SendGrid/AWS SES.
-    console.log(`[Email Service] Sending Invoice ${data.invoiceNumber} to ${email}`);
+    logger.info(`[Email Service] Sending Invoice ${data.invoiceNumber} to ${email}`);
     // Mock success
     return true;
   }

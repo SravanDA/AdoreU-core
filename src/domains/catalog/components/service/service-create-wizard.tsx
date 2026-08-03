@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
 
 interface ServiceCreateWizardProps {
   onComplete: () => void
@@ -22,7 +23,9 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
     description: "",
     durationMinutes: 60,
     price: 0,
-    priceType: "fixed"
+    priceType: "fixed",
+    depositRequired: false,
+    depositAmount: 0
   })
 
   useEffect(() => {
@@ -92,8 +95,8 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
     {
       id: "pricing",
       title: "Pricing & Duration",
-      description: "Set the cost and time required for this service.",
-      isValid: formData.price >= 0 && formData.durationMinutes >= 5,
+      description: "Set the cost, time required, and deposit for this service.",
+      isValid: formData.price >= 0 && formData.durationMinutes >= 5 && (!formData.depositRequired || (formData.depositAmount > 0 && formData.depositAmount <= formData.price)),
       content: (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-6">
@@ -139,6 +142,38 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
               />
             </div>
           </div>
+          
+          <div className="border border-adu-border rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <Label className="text-adu-text text-base">Booking Deposit</Label>
+                <p className="text-adu-text-secondary text-sm">Require guests to pay a deposit to confirm their booking.</p>
+              </div>
+              <Switch 
+                checked={formData.depositRequired} 
+                onCheckedChange={(val) => setFormData({ ...formData, depositRequired: val })} 
+              />
+            </div>
+            
+            {formData.depositRequired && (
+              <div className="space-y-2 pt-4 border-t border-adu-border">
+                <Label className="text-adu-text">Deposit Amount</Label>
+                <Input 
+                  type="number"
+                  value={formData.depositAmount}
+                  onChange={(e) => setFormData({ ...formData, depositAmount: Number(e.target.value) })}
+                  className="bg-adu-surface border-adu-border text-adu-text max-w-[200px]"
+                  min={0}
+                  max={formData.price}
+                  step={0.01}
+                />
+                <p className="text-adu-text-muted text-sm italic">Guests must pay this amount to confirm their booking.</p>
+                {formData.depositAmount > formData.price && (
+                  <p className="text-red-500 text-sm mt-1">Deposit cannot exceed service price.</p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )
     },
@@ -174,7 +209,7 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
 
   return (
     <CatalogCreateWizard
-      title="Create New Service"
+      title="Setup Service Template"
       steps={steps}
       onComplete={handleComplete}
       onCancel={onCancel}

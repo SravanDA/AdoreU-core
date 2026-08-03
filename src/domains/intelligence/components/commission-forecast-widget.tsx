@@ -16,7 +16,7 @@ interface ForecastWidgetProps {
 
 export function CommissionForecastWidget({ data }: ForecastWidgetProps) {
   return (
-    <Card className="col-span-1 shadow-sm border-gray-100 bg-gradient-to-br from-indigo-50/50 to-white">
+    <Card className="col-span-1  border-gray-100 bg-gradient-to-br from-indigo-50/50 to-white">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-medium text-indigo-900">Commission Forecast (30 Days)</CardTitle>

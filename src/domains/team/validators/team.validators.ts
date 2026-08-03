@@ -5,7 +5,8 @@ export const createTeamMemberSchema = z.object({
   displayName: z.string().max(50).optional(),
   phone: z.string().min(10).max(15).regex(/^[+\d\s\-()]+$/).optional(),
   email: z.string().email("Invalid email").optional().or(z.literal("")),
-  role: z.enum(["owner", "manager", "receptionist", "professional"]),
+  roleId: z.string().optional(),
+  roleLegacy: z.enum(["owner", "manager", "receptionist", "professional"]).optional(),
   title: z.string().max(100).optional(),
   specialization: z.string().max(100).optional(),
   avatarUrl: z.string().url().optional().nullable(),
@@ -25,7 +26,8 @@ export const updateTeamMemberSchema = z.object({
   displayName: z.string().max(50).optional().nullable(),
   phone: z.string().min(10).max(15).regex(/^[+\d\s\-()]+$/).optional().nullable(),
   email: z.string().email().optional().nullable().or(z.literal("")),
-  role: z.enum(["owner", "manager", "receptionist", "professional"]).optional(),
+  roleId: z.string().optional().nullable(),
+  roleLegacy: z.enum(["owner", "manager", "receptionist", "professional"]).optional().nullable(),
   title: z.string().max(100).optional().nullable(),
   specialization: z.string().max(100).optional().nullable(),
   avatarUrl: z.string().url().optional().nullable(),
@@ -66,7 +68,7 @@ export const createCommissionRuleSchema = z.object({
 
 export const teamListFiltersSchema = z.object({
   search: z.string().optional(),
-  role: z.enum(["owner", "manager", "receptionist", "professional"]).optional(),
+  roleId: z.string().optional(),
   status: z.enum(["active", "inactive", "on_leave"]).optional(),
 })
 

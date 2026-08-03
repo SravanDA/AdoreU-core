@@ -1,5 +1,7 @@
 "use client"
 
+import { logger } from "@/lib/logger"
+
 import React, { useState } from "react"
 import { CheckCircle, XCircle, ShieldAlert } from "lucide-react"
 
@@ -42,14 +44,14 @@ export function ApprovalQueuePanel() {
 
   const handleBatchApprove = () => {
     // In a real app, this would trigger the PIN entry NumPad overlay
-    console.log("Triggering PIN entry for:", Array.from(selectedIds))
+    logger.info("Triggering PIN entry for:", { ids: Array.from(selectedIds) })
     alert(`Enter PIN to approve ${selectedIds.size} requests`)
   }
 
   if (approvals.length === 0) return null
 
   return (
-    <div className="bg-slate-900 text-adu-text rounded-[24px] p-5 shadow-lg border border-adu-border">
+    <div className="bg-slate-900 text-adu-text rounded-[24px] p-5  border border-adu-border">
       <div className="flex items-center gap-2 mb-4">
         <ShieldAlert size={20} className="text-amber-400" />
         <h2 className="font-semibold text-lg">Pending Approvals ({approvals.length})</h2>

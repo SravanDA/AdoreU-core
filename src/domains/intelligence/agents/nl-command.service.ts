@@ -16,17 +16,27 @@ Return JSON only: { "intent": "...", "parameters": { ... } }`,
       user: command
     }
 
-    // Mock LLM parsing for MVP
-    // const llmResponse = await LLMGatewayService.generateCompletion(workspaceId, "nl_command", prompt)
+    let parsedIntent;
     
-    // Hardcoded parsed intent for MVP based on common structure
-    const parsedIntent = {
-      intent: "BOOK_APPOINTMENT",
-      parameters: {
-        customerName: "Sarah",
-        serviceName: "haircut",
-        staffName: "Stella",
-        date: "next Tuesday"
+    if (process.env.GEMINI_API_KEY) {
+      const llmResponse = await LLMGatewayService.generateCompletion(workspaceId, "nl_command", prompt);
+      try {
+        parsedIntent = JSON.parse(llmResponse);
+      } catch (e) {
+        console.warn("Failed to parse LLM response for nl_command, falling back to mock", e);
+      }
+    }
+
+    if (!parsedIntent || !parsedIntent.intent) {
+      // Hardcoded parsed intent for MVP based on common structure
+      parsedIntent = {
+        intent: "BOOK_APPOINTMENT",
+        parameters: {
+          customerName: "Sarah",
+          serviceName: "haircut",
+          staffName: "Stella",
+          date: "next Tuesday"
+        }
       }
     }
 

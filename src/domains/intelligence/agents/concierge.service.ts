@@ -15,6 +15,10 @@ export class AIConciergeService {
           orderBy: { startsAt: 'asc' },
           take: 1
         },
+        ownedEntitlements: {
+          where: { status: 'active' },
+          include: { blueprint: true }
+        }
       }
     })
 
@@ -30,7 +34,7 @@ If they ask to book, inform them you can help them book.`,
       user: message,
       context: {
         nextAppointment: (customer as any).appointments[0] || null,
-        activeMemberships: [] // Mocking memberships as it was removed from schema
+        activeMemberships: customer.ownedEntitlements.map(e => e.blueprint.name)
       }
     }
 

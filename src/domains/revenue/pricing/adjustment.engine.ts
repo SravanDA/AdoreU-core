@@ -1,4 +1,5 @@
 import { CartItemContext, PricingSessionContext } from "./types"
+import { Prisma } from "@prisma/client"
 
 export const adjustmentEngine = {
   /**
@@ -91,7 +92,7 @@ export const adjustmentEngine = {
         }
       }
 
-      adj.computedAmount = adjustmentComputedValue as any // Prisma Decimal compatibility in types
+      adj.computedAmount = new Prisma.Decimal(adjustmentComputedValue)
       
       if (adj.stackingGroup && adj.isExclusive) {
         appliedExclusiveGroups.add(adj.stackingGroup)

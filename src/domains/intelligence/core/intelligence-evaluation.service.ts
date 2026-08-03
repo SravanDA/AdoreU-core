@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import { healthScoringService } from "@/domains/guest/services/health-scoring.service"
 import { db } from "@/lib/db"
 
@@ -8,7 +9,7 @@ export const IntelligenceEvaluationService = {
    */
   async handleCustomerEvent(workspaceId: string, customerId: string) {
     try {
-      console.log(`[IntelligenceEvaluation] Evaluating customer ${customerId}`);
+      logger.info(`[IntelligenceEvaluation] Evaluating customer ${customerId}`);
       // Evaluate and automatically persist the updated CustomerHealthScore
       await healthScoringService.evaluateCustomer(workspaceId, customerId);
     } catch (error) {
@@ -28,7 +29,7 @@ export const IntelligenceEvaluationService = {
       if (!invoice || !invoice.customerId) {
         return;
       }
-      console.log(`[IntelligenceEvaluation] Evaluating customer ${invoice.customerId} due to invoice ${invoiceId}`);
+      logger.info(`[IntelligenceEvaluation] Evaluating customer ${invoice.customerId} due to invoice ${invoiceId}`);
       await healthScoringService.evaluateCustomer(workspaceId, invoice.customerId);
     } catch (error) {
       console.error(`[IntelligenceEvaluation] Failed to handle invoice ${invoiceId}:`, error);

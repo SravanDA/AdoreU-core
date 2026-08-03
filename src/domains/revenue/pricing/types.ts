@@ -33,6 +33,10 @@ export interface CartItemContext {
   adjustedAmount: number          // Set in Stage 8
   taxableAmount: number           // Set in Stage 9
   taxAmount: number               // Set in Stage 10
+  cgst: number                    // Set in Stage 10
+  sgst: number                    // Set in Stage 10
+  igst: number                    // Set in Stage 10
+  cess: number                    // Set in Stage 10
   taxRates: { name: string; rate: number; amount: number }[]
   
   // Back-references for rendering

@@ -14,18 +14,21 @@ export interface PosDiscountModalProps {
   onOpenChange: (open: boolean) => void
   currentTotal: number
   eligibleTotal: number
-  onApply: (type: "fixed" | "percentage", value: number, applyToServiceCharges: boolean) => void
+  loyaltyPreview?: { isEligible: boolean; pointsAvailable: number; maxDiscountValue: number } | null
+  onApply: (type: "fixed" | "percentage" | "points", value: number, applyToServiceCharges: boolean) => void
 }
 
-export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTotal, onApply }: PosDiscountModalProps) {
-  const [type, setType] = useState<"fixed" | "percentage">("percentage")
+export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTotal, loyaltyPreview, onApply }: PosDiscountModalProps) {
+  const [type, setType] = useState<"fixed" | "percentage" | "points">("percentage")
   const [value, setValue] = useState("0")
   const [applyToServiceCharges, setApplyToServiceCharges] = useState(false)
 
   const numValue = parseFloat(value) || 0
-  const discountAmount = type === "percentage" ? (eligibleTotal * numValue) / 100 : numValue
+  const discountAmount = type === "percentage" ? (eligibleTotal * numValue) / 100 
+    : type === "points" && loyaltyPreview ? numValue * (loyaltyPreview.maxDiscountValue / loyaltyPreview.pointsAvailable)
+    : numValue
   const newTotal = Math.max(0, currentTotal - discountAmount)
-  const isInvalid = discountAmount > eligibleTotal
+  const isInvalid = discountAmount > eligibleTotal || (type === "points" && numValue > (loyaltyPreview?.pointsAvailable || 0))
 
   const handleApply = () => {
     if (isInvalid) return;
@@ -54,7 +57,7 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
               <div className="flex items-center gap-3">
                 <div className="relative flex-1">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 text-adu-text-secondary">
-                    {type === "percentage" ? "%" : "₹"}
+                    {type === "percentage" ? "%" : type === "points" ? "pts" : "₹"}
                   </div>
                   <Input 
                     type="number"
@@ -68,7 +71,7 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
                     onClick={() => setType("fixed")}
                     className={cn(
                       "flex items-center justify-center w-12 h-full rounded transition-colors text-body",
-                      type === "fixed" ? "bg-white/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
+                      type === "fixed" ? "bg-foreground/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
                     )}
                   >
                     ₹
@@ -77,11 +80,23 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
                     onClick={() => setType("percentage")}
                     className={cn(
                       "flex items-center justify-center w-12 h-full rounded transition-colors text-body",
-                      type === "percentage" ? "bg-white/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
+                      type === "percentage" ? "bg-foreground/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
                     )}
                   >
                     %
                   </Button>
+                  {loyaltyPreview?.isEligible && (
+                    <Button
+                      onClick={() => setType("points")}
+                      className={cn(
+                        "flex items-center justify-center w-12 h-full rounded transition-colors text-body",
+                        type === "points" ? "bg-foreground/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
+                      )}
+                      title="Points"
+                    >
+                      ✨
+                    </Button>
+                  )}
                 </div>
               </div>
               {isInvalid && (
@@ -118,7 +133,7 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
           <Button 
             onClick={handleApply}
             disabled={isInvalid || discountAmount <= 0}
-            className="font-semibold text-body hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed !"
+            className="font-semibold text-body hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed !"
           >
             Add
           </Button>

@@ -25,7 +25,7 @@ export const membershipService = {
       entityId: membership.id,
       timestamp: new Date(),
       performedBy,
-      payload: { name: membership.name, price: Number(membership.price) },
+      payload: { name: membership.name, price: Number(membership.price), artworkUrl: membership.assetArtworkUrl },
     })
 
     return membership
@@ -41,7 +41,7 @@ export const membershipService = {
       entityId: id,
       timestamp: new Date(),
       performedBy,
-      payload: { fields: Object.keys(input) },
+      payload: { fields: Object.keys(input), artworkUrl: membership?.assetArtworkUrl },
     })
 
     return membership

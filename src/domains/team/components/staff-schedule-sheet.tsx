@@ -107,7 +107,7 @@ export function StaffScheduleSheet({ open, onOpenChange, staffId, onUpdate }: Pr
                         className={`w-10 h-5 rounded-full relative transition-colors ${!isOff ? "bg-adu-positive" : "bg-adu-surface0"}`}
                       >
                         <span 
-                          className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${!isOff ? "translate-x-5" : "translate-x-0"}`} 
+                          className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-adu-neon text-white border-transparent transition-transform ${!isOff ? "translate-x-5" : "translate-x-0"}`} 
                         />
                       </Button>
                     </div>

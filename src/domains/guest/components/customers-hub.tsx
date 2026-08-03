@@ -4,9 +4,11 @@ import { useSearchParams } from "next/navigation"
 import { CustomerListView } from "./customer-list-view"
 import { CustomerReviewsView } from "./customer-reviews-view"
 import { CustomerFormsView } from "./customer-forms-view"
+import { ClientGalaxy } from "./client-galaxy"
 
 const TABS = [
   { id: "list", label: "Client List" },
+  { id: "galaxy", label: "Client Map" },
   { id: "reviews", label: "Reviews" },
   { id: "forms", label: "Forms" },
 ] as const
@@ -22,7 +24,8 @@ export function CustomersHub() {
   return (
     <div className="w-full h-full flex flex-col bg-adu-background">
       {/* Content Area */}
-      <div key={activeTab} className="flex-1 overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-300 min-h-0">
+      <div key={activeTab} className={`flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-2 duration-300 ${activeTab === "galaxy" ? "overflow-hidden" : "overflow-y-auto"}`}>
+        {activeTab === "galaxy" && <ClientGalaxy />}
         {activeTab === "list" && <CustomerListView />}
         {activeTab === "reviews" && <CustomerReviewsView />}
         {activeTab === "forms" && <CustomerFormsView />}

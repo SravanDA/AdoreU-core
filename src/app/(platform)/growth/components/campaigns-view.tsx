@@ -24,10 +24,10 @@ export function CampaignsView() {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-light text-adu-text mb-2 tracking-tight">Campaigns</h1>
+          <h1 className="text-3xl font-semibold text-adu-text mb-2 tracking-tight">Campaigns</h1>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Manage your marketing initiatives, track performance, and drive revenue.</p>
         </div>
-        <ActionButton className="text-adu-text-inverse hover:bg-adu-surface-hover">
+        <ActionButton className="text-adu-text-inverse hover:bg-adu-surface-hover rounded-xl">
           <Plus className="w-4 h-4 mr-2" />
           New Campaign
         </ActionButton>
@@ -36,7 +36,7 @@ export function CampaignsView() {
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {METRICS.map(metric => (
-          <Card key={metric.label} className="bg-adu-surface border-adu-border rounded-[20px]">
+          <Card key={metric.label} className="bg-adu-surface border-adu-border rounded-xl">
             <CardContent className="p-6 flex flex-col gap-4">
               <div className="flex justify-between items-start">
                 <div className="p-2 bg-adu-surface rounded-full">
@@ -54,7 +54,7 @@ export function CampaignsView() {
       </div>
 
       {/* Campaigns List */}
-      <div className="bg-adu-surface border border-adu-border rounded-[20px] overflow-hidden">
+      <div className="bg-adu-surface border border-adu-border rounded-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-adu-border flex justify-between items-center">
           <h3 className="text-[15px] font-medium text-adu-text">All Campaigns</h3>
           <button className="text-[13px] text-adu-text-secondary hover:text-adu-text transition-colors flex items-center gap-1">

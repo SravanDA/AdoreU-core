@@ -21,7 +21,7 @@ export const ledgerService = {
   /**
    * Posts a new Journal Entry. Enforces Double-Entry balancing (Sum of Debits == Sum of Credits).
    */
-  async postJournalEntry(workspaceId: string, input: JournalEntryInput, performedBy: string) {
+  async postJournalEntry(workspaceId: string, input: JournalEntryInput, performedBy: string, tx: any = db) {
     // 1. Validate Balance
     let totalDebits = 0
     let totalCredits = 0
@@ -43,7 +43,7 @@ export const ledgerService = {
     }
 
     // 2. Post to DB
-    const entry = await db.journalEntry.create({
+    const entry = await tx.journalEntry.create({
       data: {
         workspaceId,
         date: input.date,
@@ -52,7 +52,7 @@ export const ledgerService = {
         referenceType: input.referenceType,
         createdBy: performedBy,
         lines: {
-          create: input.lines.map(l => ({
+          create: input.lines.map((l: any) => ({
             accountId: l.accountId,
             isDebit: l.isDebit,
             amount: new Prisma.Decimal(l.amount)
@@ -65,6 +65,8 @@ export const ledgerService = {
     })
 
     // 3. Emit Domain Event
+    // If inside a transaction, the event will publish immediately.
+    // In a stricter system, outbox pattern should be used here.
     await publishEvent({
       type: EventTypes.FINANCIAL_LEDGER_POSTED,
       workspaceId,

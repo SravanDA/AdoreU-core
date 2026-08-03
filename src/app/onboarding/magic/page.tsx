@@ -78,7 +78,7 @@ export default async function MagicMomentPage() {
 
         <Link 
           href="/today"
-          className="block w-full text-center py-4 text-micro uppercase tracking-widest font-semibold text-adu-background bg-white hover:bg-adu-surface-hover transition-colors"
+          className="block w-full text-center py-4 text-micro uppercase tracking-widest font-semibold text-adu-background bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
         >
           Enter AdoreU
         </Link>

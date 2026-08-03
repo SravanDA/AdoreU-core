@@ -4,6 +4,7 @@ import { ReactNode, useState, useEffect } from "react"
 
 import { ChevronRight, ChevronLeft, X, Save } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 
 export interface WizardStep {
@@ -57,37 +58,17 @@ export function CatalogCreateWizard({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-adu-background/80 backdrop-blur-sm">
-      <div
-       
-       
-       
-        className="w-full max-w-4xl h-[85vh] bg-[#141414] border border-adu-border rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+    <Sheet open={true} onOpenChange={(val) => !val && onCancel()}>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-8 py-5 border-b border-adu-border shrink-0 bg-adu-surface">
-          <div>
-            <h2 className="text-xl font-medium text-adu-text">{title}</h2>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-caption1 text-adu-text-secondary">
-                Step {currentStepIndex + 1} of {steps.length}: {currentStep.title}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            {saveDraft && (
-              <Button variant="ghost" size="sm" onClick={saveDraft} className="/60 hover:"> <Save className="w-4 h-4" />
-                Save Draft
-              </Button>
-            )}
-            <Button onClick={onCancel} className="/60 transition-colors"> <X className="w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex h-full bg-adu-background border-l border-adu-border shadow-2xl w-full max-w-[900px]">
+          
           {/* Sidebar Steps */}
-          <div className="w-64 border-r border-adu-border bg-adu-surface/50 p-6 shrink-0 hidden md:block">
+          <div className="w-[280px] border-r border-adu-border bg-adu-background/50 p-8 shrink-0 hidden md:block">
+            <h2 className="text-xl font-bold text-adu-text mb-8">{title}</h2>
             <div className="space-y-6">
               {steps.map((step, index) => {
                 const isPast = index < currentStepIndex
@@ -98,9 +79,9 @@ export function CatalogCreateWizard({
                     <div className="flex flex-col items-center mt-1">
                       <div
                         className={cn(
-                          "w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium transition-colors",
+                          "w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors",
                           isCurrent
-                            ? "bg-adu-zoom text-adu-text"
+                            ? "bg-adu-zoom text-adu-background"
                             : isPast
                             ? "bg-adu-surface0 text-adu-text"
                             : "bg-adu-surface text-adu-text-muted border border-adu-border"
@@ -112,7 +93,7 @@ export function CatalogCreateWizard({
                         <div
                           className={cn(
                             "w-px h-10 mt-2 transition-colors",
-                            isPast ? "bg-adu-surface0" : "bg-adu-surface"
+                            isPast ? "bg-adu-zoom/50" : "bg-adu-border"
                           )}
                         />
                       )}
@@ -133,36 +114,53 @@ export function CatalogCreateWizard({
             </div>
           </div>
 
-          {/* Form Content */}
-          <div className="flex-1 flex flex-col min-w-0 bg-[#141414]">
-            <div className="flex-1 overflow-y-auto p-8">
+          {/* Form Content Area */}
+          <div className="flex-1 flex flex-col min-w-0 bg-adu-surface">
+            {/* Header / Top actions */}
+            <div className="flex items-center justify-between px-8 py-5 border-b border-adu-border shrink-0 bg-adu-surface/80 backdrop-blur-md sticky top-0 z-10">
+              <div className="flex items-center gap-2">
+                <span className="text-caption1 text-adu-text-secondary uppercase tracking-wider font-semibold">
+                  Step {currentStepIndex + 1} of {steps.length}
+                </span>
+              </div>
+              <div className="flex items-center gap-4">
+                {saveDraft && (
+                  <Button variant="ghost" size="sm" onClick={saveDraft} className="text-adu-text-secondary hover:text-adu-text"> 
+                    <Save className="w-4 h-4 mr-2" />
+                    Save Draft
+                  </Button>
+                )}
+                <button 
+                  onClick={onCancel} 
+                  className="w-10 h-10 rounded-full border border-adu-border flex items-center justify-center hover:bg-adu-surface-hover transition-colors shrink-0 text-adu-text"
+                > 
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-10">
               <div className="max-w-2xl mx-auto">
-                <h3 className="text-2xl font-medium text-adu-text mb-2">{currentStep.title}</h3>
+                <h3 className="text-3xl font-bold text-adu-text mb-2 tracking-tight">{currentStep.title}</h3>
                 {currentStep.description && (
-                  <p className="text-body2 text-adu-text-secondary mb-8">{currentStep.description}</p>
+                  <p className="text-lg text-adu-text-secondary mb-10">{currentStep.description}</p>
                 )}
                 
-                <>
-                  <div
-                    key={currentStep.id}
-                   
-                   
-                   
-                   
-                  >
-                    {currentStep.content}
-                  </div>
-                </>
+                <div key={currentStep.id} className="animate-in fade-in slide-in-from-right-4 duration-500">
+                  {currentStep.content}
+                </div>
               </div>
             </div>
 
             {/* Footer Actions */}
-            <div className="p-6 border-t border-adu-border flex items-center justify-between bg-adu-surface shrink-0">
+            <div className="p-6 border-t border-adu-border flex items-center justify-between bg-adu-surface/90 backdrop-blur-md shrink-0">
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={handleBack}
                 disabled={currentStepIndex === 0 || isSubmitting}
-                className="/80 hover:" > <ChevronLeft className="w-4 h-4" />
+                className="h-12 px-6 rounded-xl border-adu-border hover:bg-adu-surface-hover text-adu-text" 
+              > 
+                <ChevronLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
               
@@ -171,13 +169,25 @@ export function CatalogCreateWizard({
                   variant="default"
                   onClick={onComplete}
                   disabled={!currentStep.isValid || isSubmitting}
-                  className="bg-adu-zoom hover:bg-adu-zoom/90" > Complete Creation </Button> ) : ( <Button variant="default" onClick={handleNext} disabled={!currentStep.isValid} className="hover:bg-adu-surface-hover" > Continue <ChevronRight className="w-4 h-4" />
+                  className="h-12 px-8 rounded-xl bg-adu-zoom hover:bg-adu-zoom/90 text-adu-background font-medium shadow-[0_0_20px_rgba(255,255,255,0.15)] transition-all hover:scale-[1.02]" 
+                > 
+                  Complete Setup 
+                </Button> 
+              ) : ( 
+                <Button 
+                  variant="default" 
+                  onClick={handleNext} 
+                  disabled={!currentStep.isValid} 
+                  className="h-12 px-8 rounded-xl bg-adu-text hover:bg-adu-text/90 text-adu-background font-medium" 
+                > 
+                  Continue 
+                  <ChevronRight className="w-4 h-4 ml-2" />
                 </Button>
               )}
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   )
 }

@@ -27,7 +27,7 @@ const QUADRANT_CONFIG = {
   quick_wins: { label: "Quick Wins", sublabel: "High ROI · Low Effort", color: "#4ADE80", bg: "rgba(74,222,128,0.04)" },
   big_bets:   { label: "Big Bets",   sublabel: "High ROI · High Effort", color: "#3B82F6", bg: "rgba(59,130,246,0.03)" },
   easy_fills: { label: "Easy Fills", sublabel: "Low ROI · Quick",        color: "#FBBF24", bg: "rgba(251,191,36,0.03)" },
-  skip:       { label: "Later",      sublabel: "Low ROI · High Effort",  color: "rgba(255,255,255,0.2)", bg: "rgba(255,255,255,0.01)" },
+  skip:       { label: "Later",      sublabel: "Low ROI · High Effort",  color: "color-mix(in srgb, var(--foreground) 20%, transparent)", bg: "color-mix(in srgb, var(--foreground) 1%, transparent)" },
 } as const
 
 export function OpportunityMatrix({ opportunities }: Props) {

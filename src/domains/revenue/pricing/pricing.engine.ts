@@ -1,4 +1,5 @@
 import { PricingSessionContext } from "./types"
+import { PricingAdjustment } from "@prisma/client"
 import { adjustmentEngine } from "./adjustment.engine"
 import { taxEngine } from "./tax.engine"
 import { policyEngine } from "./policy.engine"
@@ -61,7 +62,7 @@ export const pricingEngine = {
     // Process Approvals (block pending adjustments)
     for (const adj of allAdjustments) {
       if (adj.status === "approved" || adj.status === "applied") {
-        context.approvedAdjustments.push(adj as any)
+        context.approvedAdjustments.push(adj as PricingAdjustment)
       } else if (adj.status === "pending_approval") {
         context.pendingApprovals.push(adj)
         await approvalEngine.requestApproval(context, adj)

@@ -54,7 +54,7 @@ export function ExceptionCard({ exception, onActionClick, reducedMotion = false 
     ? "bg-red-50 border-red-200" 
     : isWarning 
       ? "bg-amber-50 border-amber-200" 
-      : "bg-white border-adu-border"
+      : "bg-adu-neon text-white border-transparent border-adu-border"
 
   const textClass = isCritical ? "text-red-900" : isWarning ? "text-amber-900" : "text-slate-900"
   
@@ -62,7 +62,7 @@ export function ExceptionCard({ exception, onActionClick, reducedMotion = false 
   const pulseClass = isCritical && !reducedMotion ? "animate-pulse border-red-400" : ""
 
   return (
-    <div className={`p-5 rounded-[24px] border ${bgClass} ${textClass} ${pulseClass} shadow-sm transition-all flex flex-col gap-3 relative overflow-hidden group cursor-pointer hover:shadow-md`}
+    <div className={`p-5 rounded-[24px] border ${bgClass} ${textClass} ${pulseClass}  transition-all flex flex-col gap-3 relative overflow-hidden group cursor-pointer hover:`}
          onClick={() => onActionClick(exception.id)}>
       
       {/* Top Row: Icon, Title, and SLA */}

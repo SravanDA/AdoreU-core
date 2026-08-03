@@ -18,7 +18,8 @@ export const todayPulseService = {
   async compute(
     appointments: TodayAppointmentRow[],
     invoices: TodayInvoiceSummary,
-    config: TodayWorkspaceConfig
+    config: TodayWorkspaceConfig,
+    lastWeek?: { revenue: number; appointments: number }
   ): Promise<PulseData> {
     const { status, statusReason } = computeOperationalHealth(appointments)
 
@@ -33,6 +34,31 @@ export const todayPulseService = {
 
     const nextGap = findNextGap(appointments, config.timezone)
     const now = new Date()
+
+    const hourlyPerformanceMap = new Map<number, { bookings: number, revenue: number }>()
+    for (let i = 8; i <= 20; i++) {
+      hourlyPerformanceMap.set(i, { bookings: 0, revenue: 0 })
+    }
+
+    appointments.forEach(a => {
+      const hour = a.startsAt.getHours()
+      if (hourlyPerformanceMap.has(hour)) {
+        const current = hourlyPerformanceMap.get(hour)!
+        current.bookings += 1
+        const apptRev = a.services?.reduce((sum, s) => sum + Number(s.price || 0), 0) || 0
+        current.revenue += apptRev
+      }
+    })
+
+    const hourlyPerformance = Array.from(hourlyPerformanceMap.entries()).map(([hour, stats]) => {
+      const period = hour >= 12 ? 'pm' : 'am'
+      const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour)
+      return {
+        time: `${displayHour}${period}`,
+        bookings: stats.bookings,
+        revenue: stats.revenue
+      }
+    })
 
     const upcoming = appointments
       .filter(a => a.startsAt > now && a.status !== "cancelled" && a.status !== "checked_out")
@@ -53,6 +79,11 @@ export const todayPulseService = {
       scheduleTotal,
       nextGap,
       upcoming,
+      trends: lastWeek ? {
+        revenueChange: lastWeek.revenue > 0 ? ((invoices.earnedRevenue - lastWeek.revenue) / lastWeek.revenue) * 100 : 0,
+        appointmentsChange: lastWeek.appointments > 0 ? ((scheduleTotal - lastWeek.appointments) / lastWeek.appointments) * 100 : 0,
+      } : undefined,
+      hourlyPerformance
     }
   },
 }

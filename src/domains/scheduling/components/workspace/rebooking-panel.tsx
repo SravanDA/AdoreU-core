@@ -41,7 +41,7 @@ export function RebookingPanel({ appointment }: Props) {
           </p>
         </div>
         
-        <Button className="bg-adu-periwinkle hover:bg-adu-periwinkle/90 text-adu-background text-caption2 font-semibold transition-colors shadow-[0_0_15px_rgba(180,197,255,0.15)]">
+        <Button className="bg-adu-periwinkle hover:bg-adu-periwinkle/90 text-adu-background text-caption2 font-semibold transition-colors -[0_0_15px_rgba(180,197,255,0.15)]">
           Book Next Visit
         </Button>
       </div>

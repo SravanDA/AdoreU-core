@@ -46,7 +46,7 @@ export function ConversationalEmptyState({
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="flex items-center justify-center h-10 px-5 rounded-full text-[13px] font-semibold bg-white hover:bg-gray-200 transition-colors !"
+          className="flex items-center justify-center h-10 px-5 rounded-full text-[13px] font-semibold bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors !"
         >
           {actionLabel}
         </button>

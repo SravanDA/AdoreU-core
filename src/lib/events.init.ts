@@ -6,6 +6,7 @@ import { registerCheckoutEventListeners } from "@/domains/revenue/services/check
 import { setupIntelligenceEvents } from "@/domains/intelligence/core/intelligence-events.service"
 import { initOutcomeEvaluator } from "@/domains/intelligence/core/outcome-evaluator.service"
 import { registerAllDomainListeners } from "@/lib/events/listeners"
+import { registerAssetEventHandlers } from "@/platform/assets/events/asset-event-handlers"
 import { logger } from "@/lib/logger"
 
 let isRegistered = false
@@ -34,6 +35,10 @@ export function initEventListeners() {
   }
 
   initOutcomeEvaluator()
+  
+  // Register Asset Engine listeners
+  registerAssetEventHandlers()
+  
   isRegistered = true
 
   logger.info("[EventBus] Event listeners registered successfully")

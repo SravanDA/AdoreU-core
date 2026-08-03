@@ -1,5 +1,7 @@
 "use client"
 
+import { logger } from "@/lib/logger"
+
 import { useState, useEffect } from "react"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
@@ -11,6 +13,7 @@ import { toast } from "sonner"
 import { User, Pen } from "lucide-react"
 import { StaggerContainer, StaggerItem } from "@/components/ui/stagger-list"
 import { CloseButton } from "@/components/ui/close-button"
+import { errors, success } from "@/lib/experience-language"
 
 interface Props {
   open: boolean
@@ -44,6 +47,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
   const [additionalEmail, setAdditionalEmail] = useState("")
   const [additionalPhone, setAdditionalPhone] = useState("")
   const [tags, setTags] = useState<string[]>([])
+  const [taxId, setTaxId] = useState("")
 
   useEffect(() => {
     if (open && customerId) {
@@ -65,6 +69,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
       setTags([])
       setBdayDay("")
       setBdayYear("")
+      setTaxId("")
     }
   }, [open, customerId])
 
@@ -104,6 +109,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
       setSource(res.data.source || "walk_in")
       setReferredBy(res.data.referredById || "")
       setTags(res.data.tags || [])
+      setTaxId(res.data.taxId || "")
       
       if (res.data.dateOfBirth) {
         const date = new Date(res.data.dateOfBirth)
@@ -135,7 +141,8 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
       occupation: occupation || undefined,
       additionalEmail: additionalEmail || undefined,
       additionalPhone: additionalPhone ? `${phonePrefix} ${additionalPhone}` : undefined,
-      tags
+      tags,
+      taxId: taxId || undefined
     }
     // ensure fullPhone is valid
     if (fullPhone && fullPhone.trim().length > 3) {
@@ -144,27 +151,27 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
 
     const cleanPayload = Object.fromEntries(Object.entries(payload).filter(([_, v]) => v !== undefined))
 
-    console.log("PAYLOAD:", cleanPayload)
+    logger.info("PAYLOAD:", cleanPayload)
     try {
       const res = isEdit 
         ? await updateCustomerAction(customerId!, cleanPayload)
         : await createCustomerAction(cleanPayload)
         
-      console.log("RESPONSE:", res)
+      logger.info("RESPONSE:", res)
       setSaving(false)
       if (res.success) {
-        toast.success(`Client ${isEdit ? "updated" : "added"} successfully`)
+        toast.success(isEdit ? success.generic.saved : success.guest.guestCreated)
         onSuccess?.()
         onOpenChange(false)
       } else {
         console.error("SAVE ERROR:", res.error)
-        const errorMessage = typeof res.error === 'string' ? res.error : (res.error as any)?.message || "Something went wrong";
+        const errorMessage = typeof res.error === 'string' ? res.error : (res.error as any)?.message || errors.generic.default;
         toast.error(errorMessage)
       }
     } catch (e: any) {
       console.error("UNHANDLED ERROR:", e)
       setSaving(false)
-      toast.error(e.message || "Failed to save customer")
+      toast.error(errors.generic.default)
     }
   }
 
@@ -177,7 +184,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
         <div className="flex items-center justify-between px-8 py-6 sticky top-0 bg-adu-background z-20">
           <h1 className="text-3xl font-semibold text-adu-text tracking-tight">{isEdit ? "Edit client" : "Add a new client"}</h1>
           <div className="flex items-center gap-3">
-            <Button className="hover:bg-gray-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim() || !phone.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Customer"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
+            <Button className="hover:opacity-90 font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim() || !phone.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Customer"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
           </div>
         </div>
 
@@ -375,6 +382,17 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                     </StaggerItem>
                   </StaggerContainer>
 
+                  {/* B2B Settings */}
+                  <div className="mt-12 mb-8">
+                    <h2 className="text-xl font-semibold text-adu-text mb-1">Billing & B2B</h2>
+                    <p className="text-body text-gray-400 mb-6">Manage tax and business billing details</p>
+                    <StaggerContainer className="grid grid-cols-2 gap-x-6 gap-y-6">
+                      <StaggerItem className="space-y-2">
+                        <Label className="text-caption font-medium text-adu-text">GSTIN / Tax ID</Label>
+                        <Input value={taxId} onChange={e => setTaxId(e.target.value)} placeholder="e.g. 22AAAAA0000A1Z5" />
+                      </StaggerItem>
+                    </StaggerContainer>
+                  </div>
                 </div>
 
               </div>

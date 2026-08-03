@@ -119,7 +119,7 @@ export function RebookingSheet({
         </SheetTrigger>
       )}
       <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
-        <div className="w-full sm:max-w-md h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
+        <div className="w-full sm:max-w-md h-full flex flex-col p-0 bg-adu-background border-l border-transparent bg-clip-padding  will-change-transform relative">
         <div className="flex-1 overflow-y-auto">
           <SheetHeader className="p-6 border-b border-adu-border space-y-4">
             <div className="flex items-center justify-between">
@@ -180,7 +180,7 @@ export function RebookingSheet({
                       onClick={() => setSelectedSlot(slot)}
                       className={`w-full flex items-center justify-between p-4 rounded-[20px] border transition-all duration-200 ${
                         selectedSlot?.id === slot.id
-                          ? "bg-adu-surface0 border-adu-border text-adu-text shadow-[0_0_20px_rgba(255,255,255,0.05)]"
+                          ? "bg-adu-surface0 border-adu-border text-adu-text -[0_0_20px_color-mix(in srgb, var(--foreground) 5%, transparent)]"
                           : "bg-transparent border-adu-border text-adu-text-secondary hover:bg-adu-surface-hover hover:border-adu-border"
                       }`}
                     >
@@ -191,14 +191,14 @@ export function RebookingSheet({
                       <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
                         selectedSlot?.id === slot.id ? "border-adu-border0 bg-adu-surface0" : "border-adu-border"
                       }`}>
-                        {selectedSlot?.id === slot.id && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
+                        {selectedSlot?.id === slot.id && <div className="w-2.5 h-2.5 rounded-full bg-adu-neon text-white border-transparent" />}
                       </div>
                     </Button>
                   )) : <p className="text-sm text-adu-text-secondary text-center py-4">No available slots found.</p>}
                 </div>
               </div>
 
-              <Button className="w-full flex items-center justify-between border border-adu-border /70 hover:bg-adu-surface-hover transition-colors"> <span className="text-sm">Explore entire calendar</span> <ChevronRight className="w-4 h-4 opacity-50" />
+              <Button variant="ghost" className="w-full flex items-center justify-between border border-adu-border /70 hover:bg-adu-surface-hover transition-colors"> <span className="text-sm">Explore entire calendar</span> <ChevronRight className="w-4 h-4 opacity-50" />
               </Button>
             </div>
           )}
@@ -214,8 +214,7 @@ export function RebookingSheet({
               >
                 Decline
               </Button>
-              <Button 
-                onClick={handleConfirm}
+              <Button variant="ghost" onClick={handleConfirm}
                 disabled={!selectedSlot || loading}
                 className="flex-1 hover:bg-adu-surface-hover disabled:opacity-50 !"
               >

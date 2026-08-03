@@ -24,12 +24,12 @@ export function PosCartItem({ id, name, price, duration, staffName, quantity = 1
 
   return (
     <div 
-      className="relative flex items-center justify-between py-4 group cursor-pointer hover:bg-white/5 px-2 -mx-2 rounded-xl transition-colors text-left"
+      className="relative flex items-center justify-between py-4 group cursor-pointer hover:bg-foreground/5 px-2 -mx-2 rounded-xl transition-colors text-left"
       onClick={onClick}
     >
       <div className="flex items-start gap-4 flex-1 pr-4">
         <div className="flex flex-col mt-0.5">
-          <span className="text-[15px] font-medium text-white tracking-wide">{name} {quantity > 1 ? <span className="text-gray-400 text-[13px] ml-1">x{quantity}</span> : ""}</span>
+          <span className="text-[15px] font-medium text-foreground tracking-wide">{name} {quantity > 1 ? <span className="text-gray-400 text-[13px] ml-1">x{quantity}</span> : ""}</span>
           {(duration || staffName) && (
             <span className="text-[11px] text-gray-500 font-medium tracking-wider uppercase mt-1">
               {duration}{duration && staffName ? " • " : ""}{staffName}
@@ -39,7 +39,7 @@ export function PosCartItem({ id, name, price, duration, staffName, quantity = 1
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-[15px] font-medium text-white group-hover:opacity-0 transition-opacity">
+        <span className="text-[15px] font-medium text-foreground group-hover:opacity-0 transition-opacity">
           <CurrencyDisplay amount={price} />
         </span>
         <div className="absolute right-5 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">

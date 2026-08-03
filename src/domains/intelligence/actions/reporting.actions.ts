@@ -1,7 +1,7 @@
 "use server"
 
 import { ActionResult, ok, fail } from "@/lib/action-result"
-import { ReportFilters, ReportResult, SalesRow, StaffRow, ServiceRow } from "../types/reporting.types"
+import { ReportFilters, ReportResult, SalesRow, StaffRow, ServiceRow, RetentionRow, ForecastRow, UtilizationRow } from "../types/reporting.types"
 import { ReportingService } from "../services/reporting.service"
 import { LLMGatewayService } from "../agents/llm-gateway.service"
 import { loadSession } from "@/lib/session"
@@ -33,6 +33,39 @@ export async function getServiceReportAction(filters: ReportFilters): Promise<Ac
     const session = await loadSession()
     const workspaceId = session.workspace.id
     const result = await ReportingService.servicePerformance(workspaceId, filters)
+    return ok(result)
+  } catch (error) {
+    return fail(error)
+  }
+}
+
+export async function getRetentionReportAction(filters: ReportFilters): Promise<ActionResult<ReportResult<RetentionRow>>> {
+  try {
+    const session = await loadSession()
+    const workspaceId = session.workspace.id
+    const result = await ReportingService.retentionSummary(workspaceId, filters)
+    return ok(result)
+  } catch (error) {
+    return fail(error)
+  }
+}
+
+export async function getForecastReportAction(filters: ReportFilters): Promise<ActionResult<ReportResult<ForecastRow>>> {
+  try {
+    const session = await loadSession()
+    const workspaceId = session.workspace.id
+    const result = await ReportingService.forecastSummary(workspaceId, filters)
+    return ok(result)
+  } catch (error) {
+    return fail(error)
+  }
+}
+
+export async function getUtilizationReportAction(filters: ReportFilters): Promise<ActionResult<ReportResult<UtilizationRow>>> {
+  try {
+    const session = await loadSession()
+    const workspaceId = session.workspace.id
+    const result = await ReportingService.utilizationSummary(workspaceId, filters)
     return ok(result)
   } catch (error) {
     return fail(error)

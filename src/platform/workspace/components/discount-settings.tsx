@@ -76,7 +76,7 @@ export function DiscountSettings() {
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Configure global discounts and pricing rules available during checkout.</p>
         </div>
         {!isCreating && (
-          <ActionButton onClick={() => setIsCreating(true)} className="bg-white text-adu-text-inverse hover:bg-adu-surface-hover">
+          <ActionButton onClick={() => setIsCreating(true)} className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90">
             Create Policy
           </ActionButton>
         )}

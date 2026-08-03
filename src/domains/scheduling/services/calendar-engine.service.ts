@@ -15,7 +15,7 @@ export const scheduleEngine = {
    */
   computeVisualLayout<T extends { id: string, startsAt: Date | string | null, endsAt?: Date | string | null, primaryStaffId: string }>(appointments: T[], viewMode: "day" | "week", weekStaffId?: string): (T & { overlapCount: number, overlapIndex: number })[] {
     // Sort appointments chronologically first to ensure consistent stacking order
-    const sorted = [...appointments].sort((a, b) => new Date(a.startsAt as any).getTime() - new Date(b.startsAt as any).getTime())
+    const sorted = [...appointments].sort((a, b) => new Date(a.startsAt || 0).getTime() - new Date(b.startsAt || 0).getTime())
     
     return sorted.map((appt) => {
       let overlapCount = 1
@@ -25,8 +25,8 @@ export const scheduleEngine = {
         // Find overlapping appointments for the exact same Team Member member on the same day
         const overlaps = sorted.filter(a => {
           return a.primaryStaffId === appt.primaryStaffId && 
-                 new Date(a.startsAt as any) < new Date((appt.endsAt || appt.startsAt) as any) &&
-                 new Date((a.endsAt || a.startsAt) as any) > new Date(appt.startsAt as any)
+                 new Date(a.startsAt || 0) < new Date((appt.endsAt || appt.startsAt) || 0) &&
+                 new Date((a.endsAt || a.startsAt) || 0) > new Date(appt.startsAt || 0)
         })
         overlapCount = Math.max(1, overlaps.length)
         overlapIndex = overlaps.findIndex(a => a.id === appt.id)
@@ -37,15 +37,15 @@ export const scheduleEngine = {
           overlapIndex = Math.min(2, overlapIndex)
         }
       } else if (viewMode === "week") {
-        const apptDateStr = new Date(appt.startsAt as any).toISOString().split('T')[0]
+        const apptDateStr = new Date(appt.startsAt || 0).toISOString().split('T')[0]
         
         if (weekStaffId === "all") {
           // If viewing "all Team Member" in week view, overlapping logic applies across the entire day
           const overlaps = sorted.filter(a => {
-            const aDateStr = new Date(a.startsAt as any).toISOString().split('T')[0]
+            const aDateStr = new Date(a.startsAt || 0).toISOString().split('T')[0]
             return aDateStr === apptDateStr && 
-                   new Date(a.startsAt as any) < new Date((appt.endsAt || appt.startsAt) as any) &&
-                   new Date((a.endsAt || a.startsAt) as any) > new Date(appt.startsAt as any)
+                   new Date(a.startsAt || 0) < new Date((appt.endsAt || appt.startsAt) || 0) &&
+                   new Date((a.endsAt || a.startsAt) || 0) > new Date(appt.startsAt || 0)
           })
           overlapCount = Math.max(1, overlaps.length)
           overlapIndex = overlaps.findIndex(a => a.id === appt.id)

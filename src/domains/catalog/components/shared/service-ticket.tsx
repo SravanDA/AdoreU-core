@@ -42,7 +42,7 @@ export function ServiceTicket({
      
       onClick={onClick}
       className={cn(
-        "relative flex flex-col w-full text-left transition-all outline-none rounded-2xl overflow-hidden shadow-lg",
+        "relative flex flex-col w-full text-left transition-all outline-none rounded-2xl overflow-hidden ",
         selected ? "ring-2 ring-white ring-offset-2 ring-offset-black" : "hover:brightness-110",
         className
       )}

@@ -44,3 +44,9 @@ export const toggleExtensionSchema = z.object({
   extensionId: z.string(),
   enabled: z.boolean(),
 })
+
+export const workspacePreferencesSchema = z.object({
+  autoLockTimeout: z.number().int().min(1).max(1440),
+})
+
+export type WorkspacePreferencesInput = z.infer<typeof workspacePreferencesSchema>

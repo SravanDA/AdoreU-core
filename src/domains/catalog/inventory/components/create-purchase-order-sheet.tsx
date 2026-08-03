@@ -270,7 +270,7 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="text-adu-text hover:bg-adu-surface-hover">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving || items.length === 0} className="bg-[#006AFE] text-white hover:bg-[#0059D6] border-none shadow-sm font-semibold rounded-[20px] px-6">
+          <Button onClick={handleSave} disabled={saving || items.length === 0} className="bg-adu-neon text-foreground hover:bg-adu-neon-muted hover:text-white border-none  font-semibold rounded-[20px] px-6">
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Save as Draft
           </Button>

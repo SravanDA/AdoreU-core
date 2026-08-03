@@ -139,7 +139,7 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
                   stroke="#4ADE80"
                   strokeWidth={1.5}
                   strokeLinecap="round"
-                  style={{ filter: "drop-shadow(0 0 4px rgba(74,222,128,0.2))" }}
+                  style={{ filter: "(0 0 4px rgba(74,222,128,0.2))" }}
                 />
               </>
             )}

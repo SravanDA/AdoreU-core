@@ -21,7 +21,7 @@ export const RelationshipHeader: React.FC = () => {
       <div className="relative mb-4">
         <div className="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center text-adu-text text-3xl font-light">{guest.initials}</div>
         {guest.isVip && (
-          <div className="absolute -bottom-2 -right-2 bg-amber-500 text-adu-text text-xs font-semibold px-2 py-1 rounded-[20px] border-2 border-white shadow-sm">
+          <div className="absolute -bottom-2 -right-2 bg-amber-500 text-adu-text text-xs font-semibold px-2 py-1 rounded-[20px] border-2 border-foreground ">
             VIP
           </div>
         )}

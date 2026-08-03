@@ -127,7 +127,7 @@ export function StockOrdersView() {
           <h2 className="text-2xl font-semibold tracking-tight text-adu-text">Stock Orders</h2>
           <p className="text-sm text-adu-text-secondary mt-1">Manage purchase orders and track incoming inventory.</p>
         </div>
-        <Button onClick={() => setIsCreateOpen(true)} className="bg-white text-adu-text-inverse hover:bg-gray-200">
+        <Button onClick={() => setIsCreateOpen(true)} className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90">
           <Plus className="w-4 h-4 mr-2" />
           New Order
         </Button>
@@ -151,7 +151,7 @@ export function StockOrdersView() {
               {isActive && (
                 <motion.div
                   layoutId="stock-orders-active-tab"
-                  className="absolute inset-0 bg-white shadow-sm rounded-full"
+                  className="absolute inset-0 bg-adu-neon text-white border-transparent  rounded-full"
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}

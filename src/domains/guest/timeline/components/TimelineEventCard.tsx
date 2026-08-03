@@ -56,8 +56,8 @@ export const TimelineEventCard: React.FC<{ event: DomainEvent; isThreaded?: bool
         onClick={() => setExpanded(!expanded)}
         className={`flex-1 rounded-[20px] p-4 border transition-colors cursor-pointer ${
           event.severity === 'critical' ? 'bg-red-50/50 border-red-100 hover:border-red-200' :
-          event.isRelationshipMoment ? 'bg-indigo-50/30 border-indigo-100 hover:border-indigo-200 shadow-sm' :
-          'bg-white border-adu-border hover:border-adu-border'
+          event.isRelationshipMoment ? 'bg-indigo-50/30 border-indigo-100 hover:border-indigo-200 ' :
+          'bg-adu-neon text-white border-transparent border-adu-border hover:border-adu-border'
         }`}
       >
         <div className="flex justify-between items-baseline mb-1">

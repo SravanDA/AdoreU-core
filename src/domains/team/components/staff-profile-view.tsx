@@ -149,7 +149,7 @@ export function StaffProfileView({ staffId }: Props) {
                 )}
               </div>
               <div className="flex items-center gap-2 mb-6">
-                <p className="text-subheading font-light text-adu-text-secondary">{profile.role} · {profile.specialization || "General"}</p>
+                <p className="text-subheading font-light text-adu-text-secondary">{profile.roleLegacy} · {profile.specialization || "General"}</p>
                 {profile.joiningDate && (
                   <>
                     <span className="text-adu-text/20">•</span>

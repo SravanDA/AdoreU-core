@@ -1,45 +1,33 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
 import { StatusBadge } from "@/components/ui/status-badge"
-import { format, subDays } from "date-fns"
+import { format } from "date-fns"
 import { FileText, Send, CheckCircle2, Clock, AlertCircle, MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { EmptyState } from "@/components/ui/empty-state"
-
-const MOCK_FORMS = [
-  {
-    id: "f1",
-    clientName: "Jane Doe",
-    formType: "Laser Hair Removal Consent",
-    status: "completed",
-    sentAt: subDays(new Date(), 2),
-    completedAt: subDays(new Date(), 1),
-  },
-  {
-    id: "f2",
-    clientName: "Alice Smith",
-    formType: "First-Time Client Intake",
-    status: "pending",
-    sentAt: subDays(new Date(), 1),
-    completedAt: null,
-  },
-  {
-    id: "f3",
-    clientName: "John Wayne",
-    formType: "Chemical Peel Consent",
-    status: "overdue",
-    sentAt: subDays(new Date(), 7),
-    completedAt: null,
-  }
-]
+import { listAllConsultationsAction } from "../actions/consultation.actions"
+import { toast } from "sonner"
 
 export function CustomerFormsView() {
-  const [loading, setLoading] = useState(false) // Fake loading
+  const [forms, setForms] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const columns: DataTableColumn<typeof MOCK_FORMS[0]>[] = [
+  useEffect(() => {
+    async function load() {
+      const res = await listAllConsultationsAction()
+      if (res.success) {
+        setForms(res.data)
+      } else {
+        toast.error("Failed to load forms")
+      }
+      setLoading(false)
+    }
+    load()
+  }, [])
+
+  const columns: DataTableColumn<any>[] = [
     {
       id: "formType",
       header: "Form Template",
@@ -49,7 +37,7 @@ export function CustomerFormsView() {
           <div className="w-8 h-8 rounded-full bg-adu-surface0 flex items-center justify-center">
             <FileText className="w-4 h-4 text-adu-text-secondary" />
           </div>
-          <span className="text-adu-text font-medium">{row.formType}</span>
+          <span className="text-adu-text font-medium">{row.template?.name || "General Intake"}</span>
         </div>
       )
     },
@@ -57,7 +45,7 @@ export function CustomerFormsView() {
       id: "clientName",
       header: "Client",
       accessorKey: "clientName",
-      cell: (row) => <span className="text-adu-text">{row.clientName}</span>
+      cell: (row) => <span className="text-adu-text">{row.customer?.fullName}</span>
     },
     {
       id: "status",
@@ -67,17 +55,17 @@ export function CustomerFormsView() {
         if (row.status === "completed") {
           return <StatusBadge status="active" label="Completed" />
         }
-        if (row.status === "overdue") {
+        if (row.status === "expired" || row.status === "archived") {
           return <StatusBadge status="pending" label="Overdue" />
         }
-        return <StatusBadge status="inactive" label="Pending" />
+        return <StatusBadge status="inactive" label={row.status === "draft" ? "Pending" : "In Progress"} />
       }
     },
     {
       id: "sentAt",
       header: "Sent",
-      accessorKey: "sentAt",
-      cell: (row) => <span className="text-adu-text-secondary text-sm">{format(row.sentAt, "MMM d, yyyy")}</span>
+      accessorKey: "createdAt",
+      cell: (row) => <span className="text-adu-text-secondary text-sm">{format(new Date(row.createdAt), "MMM d, yyyy")}</span>
     },
     {
       id: "actions",
@@ -128,7 +116,7 @@ export function CustomerFormsView() {
         <div className="flex-1 overflow-auto">
           <DataTable
             columns={columns}
-            data={MOCK_FORMS}
+            data={forms}
             loading={loading}
             keyAccessor={(row) => row.id}
           />

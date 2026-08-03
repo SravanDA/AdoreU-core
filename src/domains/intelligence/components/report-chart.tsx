@@ -28,7 +28,7 @@ export function ReportChart({ data, type }: ReportChartProps) {
       const displayVal = isCurrency ? formatCurrency(val) : formatNumber(val)
       
       return (
-        <div className="bg-adu-surface border border-adu-border p-3 rounded-lg shadow-xl">
+        <div className="bg-adu-surface border border-adu-border p-3 rounded-lg ">
           <p className="text-adu-text-secondary text-xs mb-1">{label}</p>
           <p className="text-adu-text font-semibold text-lg">{displayVal}</p>
         </div>

@@ -1,12 +1,13 @@
 "use client"
 
-import { ChevronRight, CreditCard, Banknote, Smartphone, Wallet, SplitSquareHorizontal, CircleEllipsis } from "lucide-react"
+import { ChevronRight, CreditCard, Banknote, Smartphone, Wallet, SplitSquareHorizontal, CircleEllipsis, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export const PAYMENT_METHODS = [
   { key: "cash", label: "Cash", icon: Banknote, color: "text-green-500" },
   { key: "card", label: "Card", icon: CreditCard, color: "text-blue-500" },
   { key: "upi", label: "UPI", icon: Smartphone, color: "text-purple-500" },
+  { key: "link", label: "Send Link", icon: MessageCircle, color: "text-[#25D366]" },
   { key: "wallet", label: "Wallet", icon: Wallet, color: "text-yellow-500" },
   { key: "split", label: "Split payment", icon: SplitSquareHorizontal, color: "text-adu-text-secondary" },
   { key: "other", label: "Other", icon: CircleEllipsis, color: "text-indigo-400" },

@@ -26,14 +26,14 @@ interface ShiftItem {
   breakMinutes: number
   shiftType: string
   status: string
-  teamMember: { id: string; fullName: string; avatarUrl: string | null; role: string }
+  teamMember: { id: string; fullName: string; avatarUrl: string | null; roleLegacy: string | null; roleId: string | null }
 }
 
 interface StaffMember {
   id: string
   fullName: string
   avatarUrl: string | null
-  role: string
+  roleLegacy: string
 }
 
 export function ShiftsView() {
@@ -127,7 +127,7 @@ export function ShiftsView() {
             </div>
             <Button
               onClick={() => { setAddOpen(true); setFormDate(format(new Date(), "yyyy-MM-dd")); }}
-              className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-adu-text-inverse bg-white hover:bg-gray-200 transition-colors"
+              className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add shift
@@ -176,7 +176,7 @@ export function ShiftsView() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-adu-text truncate">{member.fullName}</p>
-                    <p className="text-micro text-adu-text-muted">{member.role}</p>
+                    <p className="text-micro text-adu-text-muted">{member.roleLegacy}</p>
                   </div>
                 </div>
                 {days.map(day => {
@@ -245,7 +245,7 @@ export function ShiftsView() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button onClick={() => setAddOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-adu-border rounded-[20px] hover:bg-adu-surface-hover transition-colors">Cancel</Button>
-              <Button onClick={handleCreate} disabled={creating || !formStaff || !formDate} className="font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50"> {creating ? "Adding..." : "Add shift"} </Button> </div> </div> </DialogContent> </Dialog> <DestructiveActionDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}
+              <Button onClick={handleCreate} disabled={creating || !formStaff || !formDate} className="font-semibold hover:opacity-90 transition-colors disabled:opacity-50"> {creating ? "Adding..." : "Add shift"} </Button> </div> </div> </DialogContent> </Dialog> <DestructiveActionDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}
         onConfirm={handleDelete}
         title="Delete shift"
         impact="This shift will be permanently removed."

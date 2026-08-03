@@ -32,7 +32,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-adu-background/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -56,9 +56,8 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         // Base UI waits for CSS transitions to unmount. 
-        // We supply a duration-300 so it gives Framer Motion exactly 300ms to exit.
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[28px] bg-adu-background border border-adu-border p-6 text-[14px] font-medium tracking-wide text-adu-text outline-none sm:max-w-sm",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[16px] bg-adu-surface border border-adu-border/60 shadow-2xl p-6 text-body font-medium tracking-wide text-adu-text outline-none  sm:max-w-sm will-change-transform",
           className
         )}
         {...props}
@@ -97,7 +96,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-6 -mb-6 flex flex-col-reverse gap-2 rounded-b-[28px] border-t border-adu-border bg-adu-surface p-6 sm:flex-row sm:justify-end mt-4",
+        "-mx-6 -mb-6 flex flex-col-reverse gap-2 rounded-b-[16px] border-t border-adu-border/60 bg-adu-surface-hover p-6 sm:flex-row sm:justify-end mt-4",
         className
       )}
       {...props}

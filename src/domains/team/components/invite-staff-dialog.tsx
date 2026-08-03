@@ -63,7 +63,7 @@ export function InviteStaffDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="bg-transparent border border-adu-border hover:bg-adu-surface-hover transition-colors shadow-none mt-4"> + Invite Professional </Button>}
+          <Button variant="outline" className="bg-transparent border border-adu-border hover:bg-adu-surface-hover transition-colors text-adu-text mt-4"> + Invite Professional </Button>}
       />
       <DialogContent className="sm:max-w-[425px] bg-adu-background border border-adu-border text-adu-text rounded-[20px] p-8">
         <DialogHeader>
@@ -104,7 +104,7 @@ export function InviteStaffDialog() {
 
           <Button 
             type="submit" 
-            className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors shadow-none" disabled={loading} > {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            className="w-full hover:opacity-90 text-caption2 uppercase tracking-wider font-semibold transition-colors " disabled={loading} > {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             Send Invitation
           </Button>
         </form>

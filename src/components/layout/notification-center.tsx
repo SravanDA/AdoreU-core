@@ -118,7 +118,7 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                 )}
               >
                 {isActive && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-white rounded-r-full" />
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-adu-neon text-white border-transparent rounded-r-full" />
                 )}
                 <Icon className="w-5 h-5" />
                 <span className="text-[10px] font-medium tracking-wide">
@@ -147,7 +147,7 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="bg-adu-background border border-adu-border text-adu-text rounded-[16px] shadow-2xl p-1"
+                  className="bg-adu-background border border-adu-border text-adu-text rounded-[16px]  p-1"
                 >
                   <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-adu-surface-hover">
                     Mark all as read
@@ -223,10 +223,10 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                   <Bell className="w-7 h-7 text-adu-text-muted" />
                 </div>
                 <p className="text-base font-semibold text-adu-text mb-1">
-                  No notifications yet
+                  All quiet on the floor.
                 </p>
                 <p className="text-sm text-adu-text-muted text-center max-w-[200px]">
-                  You do not have any notifications yet.
+                  We'll notify you here when guests arrive, visits update, or approvals require attention.
                 </p>
               </div>
             )}

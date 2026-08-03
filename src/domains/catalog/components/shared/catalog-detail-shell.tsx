@@ -53,7 +53,8 @@ export function CatalogDetailShell({
       {/* Header */}
       <div className="px-8 py-6 border-b border-adu-border shrink-0 sticky top-0 bg-adu-background z-20">
         <div className="flex items-center gap-4 mb-4">
-          <Button onClick={onBack} className="/60 transition-colors"> <ChevronLeft className="w-5 h-5" />
+          <Button variant="ghost" onClick={onBack} className="w-10 h-10 p-0 rounded-full hover:bg-adu-surface-hover transition-colors"> 
+            <ChevronLeft className="w-5 h-5" />
           </Button>
           <div className="flex items-center gap-3 flex-1">
             <h1 className="text-2xl font-medium text-adu-text">{title}</h1>
@@ -102,9 +103,10 @@ export function CatalogDetailShell({
           {tabs.map((tab) => (
             <Button
               key={tab.id}
+              variant="ghost"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "relative pb-3 text-body2 font-medium transition-colors outline-none",
+                "relative pb-3 text-body2 font-medium transition-colors outline-none hover:bg-transparent px-2 h-auto rounded-none",
                 activeTab === tab.id ? "text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
               )}
             >
@@ -112,7 +114,7 @@ export function CatalogDetailShell({
               {activeTab === tab.id && (
                 <motion.div
                   layoutId="catalog-detail-tab"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-t-full"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-adu-text rounded-t-full"
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
@@ -122,7 +124,7 @@ export function CatalogDetailShell({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto bg-[#141414]">
+      <div className="flex-1 overflow-y-auto bg-adu-background">
         <>
           <div
             key={activeTab}

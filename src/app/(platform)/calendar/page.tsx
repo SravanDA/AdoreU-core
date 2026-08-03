@@ -13,6 +13,7 @@ export default async function SchedulePage() {
   const dataRes = await getSchedulePageDataAction({ from, to })
   
   if (!dataRes.success) {
+    console.error("[CalendarPage] Error:", dataRes.error)
     throw new Error(dataRes.error) // Let error boundary handle it
   }
 

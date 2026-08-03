@@ -31,7 +31,7 @@ export function ReportSummaryCards({ metrics }: ReportSummaryCardsProps) {
             <div className="flex items-center gap-2 text-adu-text-secondary/60 mb-2">
               <span className="text-[11px] font-bold tracking-[0.15em] uppercase">{metric.label}</span>
             </div>
-            <div className="text-[40px] leading-none font-medium tracking-[-0.03em] text-white">
+            <div className="text-[40px] leading-none font-medium tracking-[-0.03em] text-foreground">
               {displayValue}
             </div>
           </div>

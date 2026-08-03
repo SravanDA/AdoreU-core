@@ -108,7 +108,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className={cn("w-full border border-adu-border bg-adu-surface rounded-[24px] overflow-hidden", className)}>
+    <div className={cn("w-full border border-adu-border bg-adu-surface rounded-xl overflow-hidden", className)}>
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
@@ -245,7 +245,7 @@ export function DataTable<T>({
             <button
               onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
               disabled={currentPage === 0}
-              className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-8 h-8 flex items-center justify-center rounded-xl text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -255,7 +255,7 @@ export function DataTable<T>({
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={currentPage >= totalPages - 1}
-              className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-8 h-8 flex items-center justify-center rounded-xl text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

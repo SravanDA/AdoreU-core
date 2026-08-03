@@ -122,7 +122,7 @@ export const refundService = {
           invoiceId,
           workspaceId,
           status: "completed",
-          amount: { equals: itemsToRefund.reduce((sum, i) => sum + i.refundAmount, 0) as any },
+          amount: { equals: itemsToRefund.reduce((sum, i) => sum + i.refundAmount, 0) },
         }
       })
       if (existingPartialRefund) return existingPartialRefund // Already refunded — silent success
@@ -206,7 +206,7 @@ export const refundService = {
           taxAmount: newTaxAmount,
           subtotal: newSubtotal,
           amountPaid: newAmountPaid,
-          status: newStatus as any
+          status: newStatus
         }
       })
 

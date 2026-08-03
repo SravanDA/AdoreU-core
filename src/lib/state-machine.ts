@@ -10,7 +10,7 @@ export interface StateMachineConfig<S extends string, Ctx = any> {
 }
 
 export class StateMachine<S extends string, Ctx = any> {
-  constructor(private config: StateMachineConfig<S, Ctx>) {}
+  constructor(public config: StateMachineConfig<S, Ctx>) {}
 
   validate(from: S, to: S, ctx?: Ctx): { valid: boolean; reason?: string } {
     const availableTransitions = this.config.transitions[from];

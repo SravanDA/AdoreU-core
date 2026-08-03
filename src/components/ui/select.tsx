@@ -44,7 +44,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-[12px] border border-adu-border bg-adu-surface py-2 px-4 text-[14px] font-medium tracking-wide whitespace-nowrap transition-colors outline-none select-none focus-visible:border-adu-border focus-visible:ring-1 focus-visible:ring-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-adu-text/30 h-11 data-[size=sm]:h-8 data-[size=sm]:px-3 data-[size=sm]:rounded-[8px] data-[size=sm]:text-[13px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 hover:bg-adu-surface-hover [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-fit items-center justify-between gap-1.5 rounded-[10px] border border-adu-border/60 bg-adu-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)] py-2 px-3 text-[14px] font-medium tracking-wide whitespace-nowrap transition-colors outline-none select-none focus-visible:border-adu-border focus-visible:ring-1 focus-visible:ring-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-adu-text/30 h-11 data-[size=sm]:h-8 data-[size=sm]:px-3 data-[size=sm]:rounded-[8px] data-[size=sm]:text-[13px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 hover:bg-adu-surface-hover [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -90,7 +90,7 @@ function SelectContent({
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[24px] bg-adu-background border border-adu-border text-adu-text data-[align-trigger=true]:animate-none",
+            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[12px] bg-adu-surface p-1 border border-adu-border/60 shadow-xl text-adu-text data-[align-trigger=true]:animate-none",
             className
           )}
           {...props}
@@ -127,7 +127,7 @@ function SelectItem({
       data-slot="select-item"
       render={<div />}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-[16px] py-1.5 pr-8 pl-1.5 text-[13px] font-medium tracking-wide outline-hidden select-none focus:bg-adu-surface-hover focus:text-adu-text data-[state=checked]:bg-adu-surface-hover data-[state=checked]:text-adu-text data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-2 rounded-[8px] py-2 pr-8 pl-2.5 text-[13px] font-medium tracking-wide outline-hidden select-none focus:bg-adu-surface-hover focus:text-adu-text data-[state=checked]:bg-adu-surface-hover data-[state=checked]:text-adu-text data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}

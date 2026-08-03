@@ -6,7 +6,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { Users, DollarSign, Clock, CheckCircle, Search, ChevronDown, X } from "lucide-react"
+import { Users, DollarSign, Clock, CheckCircle, Search, ChevronDown, X, Download } from "lucide-react"
 
 import { format, subDays, startOfMonth } from "date-fns"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
@@ -19,6 +19,7 @@ import {
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { exportToCsv } from "@/domains/intelligence/utils/csv-export"
 
 type DatePreset = "7days" | "30days" | "month" | "all"
 
@@ -75,6 +76,35 @@ export function CommissionView() {
     }
   }
 
+  function handleExportCsv() {
+    if (view === "staff") {
+      exportToCsv(
+        staffSummaries.map(s => ({
+          "Staff": s.staffName,
+          "Services": s.serviceCount,
+          "Products": s.productCount,
+          "Total Earned": s.totalEarned,
+          "Pending Payout": s.pendingAmount,
+          "Paid Out": s.paidAmount
+        })),
+        `Commission-Summary-${format(new Date(), "yyyy-MM-dd")}`
+      )
+    } else {
+      exportToCsv(
+        entries.map(e => ({
+          "Date": format(new Date(e.createdAt), "yyyy-MM-dd"),
+          "Staff": e.staffName,
+          "Item": e.itemName || "",
+          "Invoice": e.invoiceNumber || "",
+          "Status": e.status,
+          "Amount": e.amount
+        })),
+        `Commission-Entries-${format(new Date(), "yyyy-MM-dd")}`
+      )
+    }
+    toast.success("CSV Downloaded")
+  }
+
   return (
     <div className="flex-1 flex flex-col min-h-0 px-4 md:px-12 py-8">
       {/* Header */}
@@ -129,24 +159,34 @@ export function CommissionView() {
           ))}
         </div>
 
-        <div className="flex items-center gap-0 bg-adu-surface border border-adu-border">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0 bg-adu-surface border border-adu-border">
+            <Button
+              onClick={() => { setView("staff"); setSelectedStaff(null) }}
+              className={cn(
+                "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+                view === "staff" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
+              )}
+            >
+              By staff
+            </Button>
+            <Button
+              onClick={() => setView("entries")}
+              className={cn(
+                "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+                view === "entries" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
+              )}
+            >
+              All Entries
+            </Button>
+          </div>
           <Button
-            onClick={() => { setView("staff"); setSelectedStaff(null) }}
-            className={cn(
-              "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
-              view === "staff" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
-            )}
+            variant="outline"
+            onClick={handleExportCsv}
+            className="flex items-center gap-2"
           >
-            By staff
-          </Button>
-          <Button
-            onClick={() => setView("entries")}
-            className={cn(
-              "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
-              view === "entries" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
-            )}
-          >
-            All Entries
+            <Download className="w-4 h-4" />
+            <span className="text-micro font-semibold uppercase tracking-widest">Export CSV</span>
           </Button>
         </div>
       </div>

@@ -1,0 +1,13 @@
+src/domains/revenue/components/quick-checkout-sheet.tsx(45,44): error TS2339: Property 'price' does not exist on type '{ id: string; name: string; }'.
+src/platform/workspace/components/integrations-settings.tsx(315,13): error TS2339: Property 'ok' does not exist on type '{ success: false; error: string; } | { success: true; data: { id: string; status: string; createdAt: Date; updatedAt: Date; workspaceId: string; config: JsonValue; appId: string; installedBy: string; }[]; }'.
+  Property 'ok' does not exist on type '{ success: false; error: string; }'.
+src/platform/workspace/components/integrations-settings.tsx(315,23): error TS2339: Property 'value' does not exist on type '{ success: false; error: string; } | { success: true; data: { id: string; status: string; createdAt: Date; updatedAt: Date; workspaceId: string; config: JsonValue; appId: string; installedBy: string; }[]; }'.
+  Property 'value' does not exist on type '{ success: false; error: string; }'.
+src/platform/workspace/components/integrations-settings.tsx(318,11): error TS2339: Property 'value' does not exist on type '{ success: false; error: string; } | { success: true; data: { id: string; status: string; createdAt: Date; updatedAt: Date; workspaceId: string; config: JsonValue; appId: string; installedBy: string; }[]; }'.
+  Property 'value' does not exist on type '{ success: false; error: string; }'.
+src/platform/workspace/components/integrations-settings.tsx(354,13): error TS2339: Property 'ok' does not exist on type '{ success: false; error: string; } | { success: true; data: { id: string; status: string; createdAt: Date; updatedAt: Date; workspaceId: string; config: JsonValue; appId: string; installedBy: string; }; }'.
+  Property 'ok' does not exist on type '{ success: false; error: string; }'.
+src/platform/workspace/components/integrations-settings.tsx(357,46): error TS2339: Property 'error' does not exist on type '{ success: false; error: string; } | { success: true; data: { id: string; status: string; createdAt: Date; updatedAt: Date; workspaceId: string; config: JsonValue; appId: string; installedBy: string; }; }'.
+  Property 'error' does not exist on type '{ success: true; data: { id: string; status: string; createdAt: Date; updatedAt: Date; workspaceId: string; config: JsonValue; appId: string; installedBy: string; }; }'.
+src/platform/workspace/components/integrations-settings.tsx(364,13): error TS2339: Property 'ok' does not exist on type '{ success: false; error: string; } | { success: true; data: { id: string; status: string; createdAt: Date; updatedAt: Date; workspaceId: string; config: JsonValue; appId: string; installedBy: string; }; }'.
+  Property 'ok' does not exist on type '{ success: false; error: string; }'.

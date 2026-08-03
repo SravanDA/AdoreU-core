@@ -9,8 +9,7 @@ export class GuestContextService {
       memories,
       activeVisit,
       journeys,
-      memberships,
-      packages,
+      entitlements,
       signals,
       recentAppointments,
       debtLedger
@@ -20,8 +19,10 @@ export class GuestContextService {
       db.relationshipMemory.findMany({ where: { workspaceId, customerId, isActive: true }, orderBy: { importance: 'desc' } }),
       db.visit.findFirst({ where: { workspaceId, customerId, visitDate: { gte: new Date(new Date().setHours(0,0,0,0)) } } }),
       db.customerJourney.findMany({ where: { workspaceId, customerId, status: 'active' }, include: { steps: true } }),
-      Promise.resolve([]), // db.customerMembership.findMany({ where: { workspaceId, customerId, status: 'active' } }),
-      Promise.resolve([]), // db.customerPackage.findMany({ where: { workspaceId, customerId, status: 'active' } }),
+      db.customerEntitlement.findMany({
+        where: { workspaceId, ownerId: customerId, status: { in: ['active'] } },
+        include: { blueprint: true }
+      }),
       db.customerSignal.findMany({ where: { workspaceId, customerId, resolvedAt: null } }),
       db.appointment.findMany({ 
         where: { workspaceId, customerId, status: 'completed' }, 
@@ -68,8 +69,8 @@ export class GuestContextService {
         preferredStaff: customer.preferredStaff
       },
       activeEngagements: {
-        memberships,
-        packages,
+        memberships: entitlements.filter((e: any) => e.blueprint?.type === 'membership'),
+        packages: entitlements.filter((e: any) => e.blueprint?.type === 'package'),
         journeys,
         carePlans: [] // Placeholder
       },

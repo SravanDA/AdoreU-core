@@ -17,6 +17,7 @@ if (process.env.SENTRY_DSN) {
 
 // Ensure all handlers are loaded and registered into the eventBus Map
 import './lib/events.init';
+import { schedulerWorker } from './lib/queue/scheduler-worker';
 
 const worker = new Worker(
   EVENT_QUEUE_NAME,
@@ -26,37 +27,10 @@ const worker = new Worker(
 
     console.log(`[Worker] Processing event: ${eventType} (${job.id})`);
 
-    // 1. Persist the event to the DomainEvent table (if not already handled previously)
-    try {
-      // If the event was emitted via outbox pattern, job.id is the DomainEvent ID
-      let exists = false;
-      if (job.id && job.id.startsWith("c")) {
-        const existing = await db.domainEvent.findUnique({ where: { id: job.id } });
-        if (existing) exists = true;
-      }
-      
-      if (!exists) {
-        await db.domainEvent.create({
-          data: {
-            id: job.id && job.id.startsWith("c") ? job.id : undefined, // Optional idempotency
-            type: payload.type,
-            workspaceId: payload.workspaceId,
-            entityType: payload.entityType,
-            entityId: payload.entityId,
-            actorType: "user",
-            actorId: payload.performedBy,
-            payload: payload.payload as any,
-            occurredAt: payload.timestamp ? new Date(payload.timestamp) : new Date(),
-          }
-        });
-        console.log(`[Worker] Persisted event to DB: ${eventType}`);
-      } else {
-        console.log(`[Worker] Event already in DB (Outbox pattern): ${eventType}`);
-      }
-    } catch (error) {
-      console.error(`[Worker] Failed to persist event ${eventType}:`, error);
-      // We don't throw here to avoid failing the job if it was a duplicate PK issue
-    }
+    // 1. Event persistence is handled by publishEvent() in events.ts (source of truth).
+    // ponytail: the worker previously duplicated this write, creating 2 rows per event.
+    // The worker's job is strictly to dispatch to registered handlers.
+
 
     // 2. Dispatch to registered handlers — use allSettled so one failure doesn't block others
     const handlers = eventBus.getHandlers(eventType);
@@ -138,6 +112,7 @@ logger.info('[Worker] BullMQ worker started for domain-events');
 const shutdown = async () => {
   console.log('[Worker] Shutting down worker...');
   await worker.close();
+  await schedulerWorker.close();
   await redis.quit();
   process.exit(0);
 };

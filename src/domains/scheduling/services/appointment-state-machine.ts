@@ -6,19 +6,16 @@ export type AppointmentStatus =
   | "confirmed"
   | "checked_in"
   | "in_service"
-  | "processing"
   | "service_complete"
-  | "checkout_pending"
-  | "checked_out"
   | "completed"
   | "cancelled"
   | "no_show"
 
 export interface AppointmentContext {
   appointmentId: string;
-  depositRequired: boolean;
-  depositPaid: boolean;
-  // Other context details that guards might need
+  depositRequired?: boolean;
+  depositPaid?: boolean;
+  startsAt?: Date;
 }
 
 export const appointmentStateMachine = new StateMachine<AppointmentStatus, AppointmentContext>({
@@ -34,53 +31,85 @@ export const appointmentStateMachine = new StateMachine<AppointmentStatus, Appoi
       { to: "confirmed" },
       { to: "checked_in" },
       { to: "in_service" },
-      { to: "completed" },
+      { to: "service_complete" },
       { to: "cancelled" },
-      { to: "no_show" }
+      { 
+        to: "no_show",
+        guard: (ctx) => {
+          if (!ctx?.startsAt) return true; // allow if no context provided (legacy)
+          return new Date() >= ctx.startsAt ? true : "Cannot mark no-show before appointment starts";
+        }
+      }
     ],
     "confirmed": [
-      { to: "booked" },
       { to: "checked_in" },
       { to: "in_service" },
-      { to: "completed" },
+      { to: "service_complete" },
       { to: "cancelled" },
-      { to: "no_show" }
+      { 
+        to: "no_show",
+        guard: (ctx) => {
+          if (!ctx?.startsAt) return true;
+          return new Date() >= ctx.startsAt ? true : "Cannot mark no-show before appointment starts";
+        }
+      }
     ],
     "checked_in": [
-      { to: "booked" },
-      { to: "confirmed" },
       { to: "in_service" },
-      { to: "completed" },
-      { to: "cancelled" },
-      { to: "no_show" }
+      { to: "service_complete" },
+      { to: "cancelled" } // Can still cancel if they walk out before service starts
     ],
     "in_service": [
-      { to: "booked" },
-      { to: "confirmed" },
-      { to: "checked_in" },
-      { to: "processing" },
-      { to: "service_complete" },
-      { to: "completed" },
-      { to: "cancelled" }
-    ],
-    "processing": [
-      { to: "in_service" },
-      { to: "service_complete" },
-      { to: "completed" }
+      { to: "service_complete" }
     ],
     "service_complete": [
-      { to: "checkout_pending" },
       { to: "completed" }
-    ],
-    "checkout_pending": [
-      { to: "checked_out" },
-      { to: "completed" }
-    ],
-    "checked_out": [
-      { to: ["completed"] as AppointmentStatus[] }
     ],
     "completed": [],
     "cancelled": [],
     "no_show": []
   }
 })
+
+// UI Helper: Get valid next statuses for a given state
+export function getValidTransitions(currentStatus: AppointmentStatus, ctx?: AppointmentContext): AppointmentStatus[] {
+  const transitions = appointmentStateMachine.config.transitions[currentStatus] || [];
+  return transitions
+    .filter((t) => {
+      if (t.guard && ctx) {
+        const guardResult = t.guard(ctx);
+        return guardResult === true;
+      }
+      return true;
+    })
+    .map((t) => t.to as AppointmentStatus)
+    .flat();
+}
+
+// When a user jumps states (e.g., booked → checkout), synthesize missing timestamps
+export function collapseToState(
+  currentStatus: AppointmentStatus,
+  targetStatus: AppointmentStatus,
+  appointment: { startsAt: Date }
+): { synthesized: { checkedInAt?: Date; serviceStartedAt?: Date }; lifecycleSource: "staff" | "auto_collapsed" } {
+  const synthesized: { checkedInAt?: Date; serviceStartedAt?: Date } = {}
+  let lifecycleSource: "staff" | "auto_collapsed" = "staff"
+
+  const beforeCheckedIn = ["pending_deposit", "booked", "confirmed"].includes(currentStatus)
+  const beforeInService = beforeCheckedIn || currentStatus === "checked_in"
+
+  // If jumping to in_service or beyond from before checked_in
+  if (beforeCheckedIn && ["in_service", "service_complete", "completed"].includes(targetStatus)) {
+    synthesized.checkedInAt = appointment.startsAt
+    lifecycleSource = "auto_collapsed"
+  }
+
+  // If jumping to service_complete or beyond from before in_service
+  if (beforeInService && ["service_complete", "completed"].includes(targetStatus)) {
+    synthesized.serviceStartedAt = new Date(appointment.startsAt.getTime() + 5 * 60000) // +5 mins
+    lifecycleSource = "auto_collapsed"
+  }
+
+  return { synthesized, lifecycleSource }
+}
+

@@ -5,6 +5,7 @@ import { ActionResult, ok, fail } from "@/lib/action-result"
 import { db } from "@/lib/db"
 import { TimelineStreamService } from "@/domains/guest/timeline/services/timeline-stream.service"
 import { AppointmentType } from "@prisma/client"
+import { appointmentRepository } from "../repositories/appointment.repository"
 
 export async function getPublicWorkspaceDetailsAction(slug: string) {
   try {
@@ -222,34 +223,20 @@ export async function createPublicAppointmentAction(input: {
     }
     const end = new Date(start.getTime() + totalDuration * 60000)
 
-    // 4. Create Appointment with all services
-    const appointment = await db.appointment.create({
-      data: {
-        workspaceId: input.workspaceId,
-        customerId: customer.id,
-        primaryStaffId: input.staffId,
-        type: AppointmentType.scheduled,
-        status: "booked",
-        startsAt: start,
-        endsAt: end,
-        estimatedDurationMinutes: totalDuration,
-        notes: input.notes || null,
-        source: "online",
-        createdBy: "system_public",
-        appointmentServices: {
-          create: services.map((service, i) => ({
-            workspaceId: input.workspaceId,
-            serviceId: service.id,
-            durationMinutes: service.durationMinutes,
-            price: service.price,
-            sortOrder: i,
-            staff: {
-              create: [{ staffId: input.staffId }]
-            }
-          }))
-        }
-      }
-    })
+    const appointment = await appointmentRepository.book(input.workspaceId, {
+      customerId: customer.id,
+      primaryStaffId: input.staffId,
+      startsAt: start,
+      type: AppointmentType.scheduled,
+      notes: input.notes,
+      source: "online",
+      services: services.map((service, i) => ({
+        serviceId: service.id,
+        staffId: input.staffId,
+        price: Number(service.price),
+        durationMinutes: service.durationMinutes
+      }))
+    }, "system_public", false)
 
     // 5. Fire Domain Event
     const serviceNames = services.map(s => s.name).join(", ")

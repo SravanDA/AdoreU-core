@@ -163,7 +163,8 @@ export async function signUp(formData: FormData) {
         workspaceId: workspace.id,
         userId: user.id,
         fullName,
-        role: "owner",
+        roleLegacy: "owner",
+        roleId: ownerRole.id,
         status: "active",
       },
     })
@@ -201,6 +202,38 @@ export async function signUp(formData: FormData) {
         completionPercentage: 20,
       },
     })
+
+    // 10. Seed default Tax Categories and Rates for India GST
+    const serviceTax = await db.taxCategory.create({
+      data: {
+        workspaceId: workspace.id,
+        name: "Beauty Services (5% GST)",
+        isDefault: true,
+        isTaxInclusive: true, // Common in salons
+        rates: {
+          create: [
+            { name: "CGST", percentage: 2.5 },
+            { name: "SGST", percentage: 2.5 },
+          ]
+        }
+      }
+    })
+
+    const productTax = await db.taxCategory.create({
+      data: {
+        workspaceId: workspace.id,
+        name: "Retail Products (18% GST)",
+        isDefault: false,
+        isTaxInclusive: true,
+        rates: {
+          create: [
+            { name: "CGST", percentage: 9 },
+            { name: "SGST", percentage: 9 },
+          ]
+        }
+      }
+    })
+
   } catch (dbError) {
     console.error("[SignUp] Database error:", dbError)
     return { error: "Failed to set up workspace. Please try again." }
@@ -277,7 +310,8 @@ export async function signIn(formData: FormData) {
             workspaceId: puzzlesWorkspace.id,
             userId: staffUser.id,
             fullName: "Staff Member",
-            role: "professional",
+            roleLegacy: "professional",
+            roleId: profRole!.id,
             status: "active"
           }
         })
@@ -310,11 +344,12 @@ export async function signIn(formData: FormData) {
 
   revalidatePath("/", "layout")
   
+  // We're redirecting to calendar as the default landing page per request.
   if (email === "dev@salon.com") {
-    redirect("/owner/today")
+    redirect("/calendar")
   }
   
-  redirect("/today")
+  redirect("/calendar")
 }
 
 export async function signOut() {

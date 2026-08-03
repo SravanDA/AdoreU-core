@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import { db } from "@/lib/db"
 
 export interface CostRecord {
@@ -15,7 +16,7 @@ export class AICostAccountingService {
    */
   static async recordCost(record: CostRecord) {
     // For MVP we just log it. A full implementation would persist to DB
-    console.log(`[AICostAccounting] Workspace ${record.workspaceId} spent $${record.apiCost} on ${record.feature} (${record.computeMs}ms)`)
+    logger.info(`[AICostAccounting] Workspace ${record.workspaceId} spent $${record.apiCost} on ${record.feature} (${record.computeMs}ms)`)
 
     // Emulate DB persistence
     // await db.aICostLog.create({ ... })

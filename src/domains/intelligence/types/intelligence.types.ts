@@ -30,4 +30,5 @@ export interface IntelligenceOverview {
   priorityType: "opportunity" | "signal" | "none"
   opportunities: Opportunity[]
   signals: Signal[]
+  hourlyPerformance?: Array<{ time: string, bookings: number, revenue?: number }>
 }

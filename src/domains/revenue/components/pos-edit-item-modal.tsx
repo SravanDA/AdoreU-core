@@ -79,7 +79,7 @@ export function PosEditItemModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-adu-background border-adu-border text-adu-text sm:max-w-md p-0 overflow-hidden hide-close-button shadow-2xl">
+      <DialogContent className="bg-adu-background border-adu-border text-adu-text sm:max-w-md p-0 overflow-hidden hide-close-button ">
         <CloseButton onClick={() => onOpenChange(false)} className="absolute top-5 right-5 z-10" />
 
         <DialogHeader className="px-6 pt-6 pb-4">
@@ -128,13 +128,13 @@ export function PosEditItemModal({
               <div className="flex p-0.5 bg-adu-surface border border-adu-border rounded-[20px]">
                 <Button 
                   onClick={() => setDiscountType("percentage")}
-                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "percentage" ? "bg-white text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"}`}
+                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "percentage" ? "bg-adu-neon text-white border-transparent text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"}`}
                 >
                   %
                 </Button>
                 <Button 
                   onClick={() => setDiscountType("fixed")}
-                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "fixed" ? "bg-white text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"}`}
+                  className={`px-4 h-10 rounded-full text-caption font-medium transition-colors ${discountType === "fixed" ? "bg-adu-neon text-white border-transparent text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"}`}
                 >
                   ₹
                 </Button>
@@ -186,7 +186,7 @@ export function PosEditItemModal({
               </Button>
               <Button 
                 onClick={handleApply}
-                className="hover:bg-gray-200 font-semibold text-subheading !"
+                className="hover:opacity-90 font-semibold text-subheading !"
               >
                 Apply
               </Button>

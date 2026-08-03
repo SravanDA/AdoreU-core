@@ -13,7 +13,7 @@ export function registerPackageListeners() {
 
       // Notify owner or managers
       const staffToNotify = await db.teamMember.findMany({
-        where: { workspaceId: payload.workspaceId, role: "owner" }
+        where: { workspaceId: payload.workspaceId, roleLegacy: "owner" }
       })
       
       for (const staff of staffToNotify) {
@@ -45,7 +45,7 @@ export function registerPackageListeners() {
 
       // Notify owner or managers
       const staffToNotify = await db.teamMember.findMany({
-        where: { workspaceId: payload.workspaceId, role: "owner" }
+        where: { workspaceId: payload.workspaceId, roleLegacy: "owner" }
       })
       
       for (const staff of staffToNotify) {

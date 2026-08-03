@@ -42,14 +42,17 @@ const rules: DecisionRule[] = [
     triggerPattern: ["LOW_UTILIZATION_TODAY", "REVENUE_BEHIND_PACE"],
     contextFilter: (ctx) => ctx.temporal.hourOfDay < 15, // Only if there's enough day left
     evaluate: (signals, context, goals) => {
-      // Calculate impact based on unbooked minutes
+      // Calculate dynamic impact based on real context metrics
       const unbookedMins = context.operations.capacity.totalMinutes - context.operations.capacity.bookedMinutes;
-      const avgValuePerMin = 2.5; // Heuristic
+      // Real yield per minute = MTD revenue / (days elapsed * daily capacity)
+      const daysElapsed = Math.max(1, new Date().getDate());
+      const dailyCapacityMins = Math.max(1, context.operations.capacity.totalMinutes);
+      const avgValuePerMin = context.revenue.mtd / (daysElapsed * dailyCapacityMins);
       const estimatedImpact = unbookedMins * avgValuePerMin;
 
       return {
         urgency: "immediate",
-        estimatedBusinessImpact: estimatedImpact,
+        estimatedBusinessImpact: estimatedImpact > 0 ? estimatedImpact : 100, // Fallback if metrics are 0
         effortMinutes: 5,
         confidence: 85,
         intent: "LaunchFlashCampaign",
@@ -80,9 +83,13 @@ const rules: DecisionRule[] = [
     category: "operations",
     triggerPattern: ["OUT_OF_STOCK_WARNING"],
     evaluate: (signals) => {
+      const oosSignal = signals.find(s => s.code === "OUT_OF_STOCK_WARNING");
+      const outOfStockItems = oosSignal?.metrics?.outOfStockItems || 1;
+      const estimatedImpact = Number(outOfStockItems) * 150; // Assume ~$150 average lost revenue per out of stock item
+
       return {
         urgency: "immediate",
-        estimatedBusinessImpact: 5000, // Fixed heuristic for lost sales
+        estimatedBusinessImpact: estimatedImpact,
         effortMinutes: 5,
         confidence: 100,
         intent: "CreatePurchaseOrder",

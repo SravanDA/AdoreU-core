@@ -24,6 +24,7 @@ export interface CreateMembershipInput {
   price: number
   billingCycle: string // "monthly", "yearly"
   validityDays?: number
+  assetArtworkUrl?: string
   benefits?: Array<{
     benefitType: "service_allowance" | "discount" | "wallet_credit"
     value: number

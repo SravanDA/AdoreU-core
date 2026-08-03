@@ -70,7 +70,7 @@ export function PinEntryDialog({ open, onOpenChange, title = "Manager Approval",
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="w-4 h-4 flex items-center justify-center">
               <div 
-                className={`w-3 h-3 rounded-full transition-all duration-200 ${pin.length > i ? "bg-white scale-110" : "bg-adu-surface0"}`}
+                className={`w-3 h-3 rounded-full transition-all duration-200 ${pin.length > i ? "bg-adu-neon text-white border-transparent scale-110" : "bg-adu-surface0"}`}
               />
             </div>
           ))}

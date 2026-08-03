@@ -34,12 +34,12 @@ export function CatalogListShell({
       {/* Header */}
       <div className="flex items-center justify-between px-8 py-6 border-b border-adu-border shrink-0">
         <div>
-          <h1 className="text-xl font-medium text-adu-text">{title}</h1>
+          <h1 className="text-xl font-semibold text-adu-text">{title}</h1>
           {description && <p className="text-body2 text-adu-text-secondary mt-1">{description}</p>}
         </div>
         <div className="flex items-center gap-3">
           {actions}
-          <Button variant="default" onClick={onAdd} className="gap-2"> <Plus className="w-4 h-4" />
+          <Button variant="default" onClick={onAdd} className="gap-2 rounded-xl"> <Plus className="w-4 h-4" />
             {addLabel}
           </Button>
         </div>
@@ -53,7 +53,7 @@ export function CatalogListShell({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search..."
-            className="pl-9 bg-transparent border-adu-border text-adu-text placeholder:text-adu-text-muted w-full rounded-full"
+            className="pl-9 bg-transparent border-adu-border text-adu-text placeholder:text-adu-text-muted w-full rounded-xl"
           />
         </div>
         <div className="flex items-center gap-3">

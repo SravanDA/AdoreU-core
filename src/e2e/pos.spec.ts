@@ -14,7 +14,7 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     await expect(quickActionsBtn).toBeVisible({ timeout: 15000 })
     await quickActionsBtn.click()
 
-    const newSaleBtn = page.getByRole('menuitem', { name: /Quick sale/i })
+    const newSaleBtn = page.getByRole('menuitem', { name: /Retail Sale/i })
     await expect(newSaleBtn).toBeVisible({ timeout: 10000 })
     await newSaleBtn.click()
 

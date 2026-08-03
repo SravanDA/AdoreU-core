@@ -1,5 +1,7 @@
 "use client"
 
+import { logger } from "@/lib/logger"
+
 import React, { useState, useEffect, useCallback } from "react"
 import { ExceptionCard, ExceptionData } from "./ExceptionCard"
 import { AlertTriangle, TrendingDown, Users, Plus } from "lucide-react"
@@ -46,7 +48,7 @@ export function ExceptionsToday() {
     <div className="flex flex-col h-screen bg-slate-50 relative pb-20">
       
       {/* Team Status Header (Zone 1) */}
-      <header className="bg-white border-b border-adu-border p-4 sticky top-0 z-10">
+      <header className="bg-adu-neon text-white border-transparent border-b border-adu-border p-4 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Today's Exceptions</h1>
@@ -83,7 +85,7 @@ export function ExceptionsToday() {
               <ExceptionCard 
                 key={exc.id} 
                 exception={exc} 
-                onActionClick={(id) => console.log("Mitigate", id)} 
+                onActionClick={(id) => logger.info("Mitigate", { id })} 
               />
             ))}
           </div>
@@ -93,7 +95,7 @@ export function ExceptionsToday() {
 
       {/* Quick Raise FAB Menu (Zone 3) */}
       <div className="fixed bottom-6 right-6 flex flex-col gap-3 items-end">
-        <Button className="shadow-xl hover:scale-105 transition-transform flex items-center justify-center"> <Plus size={24} />
+        <Button className=" hover:scale-105 transition-transform flex items-center justify-center"> <Plus size={24} />
         </Button>
       </div>
 

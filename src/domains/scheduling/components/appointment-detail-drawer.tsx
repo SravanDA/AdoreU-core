@@ -16,10 +16,12 @@ import {
   updateAppointmentServicesAction,
   validateAppointmentChangesAction
 } from "../actions/appointment.actions"
+import { generateExpressBookingLinkAction } from "../actions/express-booking.actions"
 import { getCustomerProfileAction } from "@/domains/guest/actions/customer.actions"
 import { listServicesAction } from "@/domains/catalog/actions/service.actions"
 import { getAppointmentMediaAction, uploadSessionMediaAction } from "../actions/media.actions"
 import { listTeamMembersAction } from "@/domains/team/actions/team.actions"
+import { listResourcesAction } from "../actions/resource.actions"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -47,14 +49,18 @@ interface Props {
   onReschedule?: (appointment: AppointmentDetail) => void
 }
 
-const STATUS_CONFIG: Record<string, { dot: string; label: string; next?: { label: string; color: string; bg: string; action: string } }> = {
-  booked: { dot: "bg-adu-sky", label: "Booked", next: { label: "Check In", color: "text-adu-text", bg: "bg-adu-mint", action: "checkin" } },
-  confirmed: { dot: "bg-adu-periwinkle", label: "Confirmed", next: { label: "Check In", color: "text-adu-text", bg: "bg-adu-mint", action: "checkin" } },
-  checked_in: { dot: "bg-adu-mint", label: "Checked In", next: { label: "Start Service", color: "text-adu-text", bg: "bg-adu-lavender", action: "start" } },
-  in_service: { dot: "bg-adu-lavender", label: "In Service", next: { label: "Complete", color: "text-adu-text", bg: "bg-adu-positive", action: "complete" } },
-  completed: { dot: "bg-adu-positive", label: "Done", next: { label: "Checkout & Pay", color: "text-adu-text-inverse", bg: "bg-adu-positive", action: "checkout" } },
-  cancelled: { dot: "bg-adu-critical", label: "Cancelled" },
-  no_show: { dot: "bg-adu-warning", label: "No Show" },
+const STATUS_CONFIG: Record<string, { dot: string; label: string; }> = {
+  booked: { dot: "bg-sky-400", label: "Booked" },
+  confirmed: { dot: "bg-blue-500", label: "Confirmed" },
+  checked_in: { dot: "bg-amber-500", label: "Arrived" },
+  arrived: { dot: "bg-amber-500", label: "Arrived" },
+  in_service: { dot: "bg-emerald-500", label: "Started" },
+  started: { dot: "bg-emerald-500", label: "Started" },
+  service_complete: { dot: "bg-violet-400", label: "Done" },
+  checkout_pending: { dot: "bg-violet-400", label: "Done" },
+  completed: { dot: "bg-violet-500", label: "Paid" },
+  cancelled: { dot: "bg-rose-400", label: "Cancelled" },
+  no_show: { dot: "bg-slate-400", label: "No Show" },
 }
 
 export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpdate, onCheckout, onRebook, onReschedule }: Props) {
@@ -65,11 +71,15 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [noShowOpen, setNoShowOpen] = useState(false)
+  const [noteOpen, setNoteOpen] = useState(false)
   
   // Add Service State
   const [isAddingService, setIsAddingService] = useState(false)
   const [draftServices, setDraftServices] = useState<SelectedService[]>([])
   const [isSavingServices, setIsSavingServices] = useState(false)
+  
+  // Receipt Mode State
+  const [isReceiptMode, setIsReceiptMode] = useState(false)
   
   // Note Form
   const [newNote, setNewNote] = useState("")
@@ -95,6 +105,8 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
   const [serviceCatalog, setServiceCatalog] = useState<any[]>([])
   const [media, setMedia] = useState<any[]>([])
   const [uploadingMedia, setUploadingMedia] = useState(false)
+  const [resourceList, setResourceList] = useState<any[]>([])
+  const [editResourceId, setEditResourceId] = useState<string | null>(null)
   
   const config = appointment ? (STATUS_CONFIG[appointment.status] || STATUS_CONFIG.booked) : STATUS_CONFIG.booked
   const services = appointment ? appointment.appointmentServices || [] : []
@@ -103,8 +115,10 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
   useEffect(() => {
     if (open) {
       setTab("overview")
+      setIsReceiptMode(false)
       listTeamMembersAction({}).then(res => res.success && res.data && setStaffList(res.data))
       listServicesAction({}).then(res => res.success && res.data && setServiceCatalog(res.data.services || []))
+      listResourcesAction().then(res => res.success && res.data && setResourceList(Array.isArray(res.data) ? res.data : []))
     }
   }, [open])
 
@@ -122,7 +136,7 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
   useEffect(() => {
     if (open && appointment) {
       getAppointmentMediaAction(appointment.id).then(res => {
-        if (res.success && res.data) setMedia(res.data as any[])
+        if (res.success && res.data) setMedia(res.data as unknown as Record<string, unknown>[])
       })
     }
   }, [open, appointment])
@@ -135,6 +149,7 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
       setEditStaffId(appointment.primaryStaffId)
       setEditDuration(appointment.estimatedDurationMinutes.toString())
       setEditServices(appointment.appointmentServices.map(s => ({ ...s, id: s.serviceId })))
+      setEditResourceId(appointment.resourceId || null)
     }
   }, [appointment])
 
@@ -194,12 +209,13 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
       const updateRes = await updateAppointmentAction(appointment.id, {
         startsAt: newStartsAt,
         primaryStaffId: editStaffId,
+        resourceId: editResourceId,
         estimatedDurationMinutes: Number(editDuration),
         overrideConflict: true // We already validated in the frontend
       })
       
       if (!updateRes.success) {
-        throw new Error((updateRes as any).error || "Failed to update appointment")
+        throw new Error((updateRes as { error?: string }).error || "Failed to update appointment")
       }
       
       await updateAppointmentServicesAction(appointment.id, mappedServices, true)
@@ -225,7 +241,7 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="w-full sm:max-w-[760px] flex flex-row gap-0 h-full outline-none bg-adu-background p-0"
+        className={`w-full sm:max-w-[760px] flex flex-row gap-0 h-full outline-none bg-adu-background p-0 transition-all duration-300`}
       >
         {acting ? (
           <div className="w-full h-full flex flex-col items-center justify-center bg-adu-background">
@@ -268,11 +284,27 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
               </Button>
             </div>
           </div>
+        ) : isReceiptMode || appointment.status === "completed" ? (
+          <>
+            <ClientDetailPanel customer={appointment.customer} isReceiptMode={true} />
+            <ServiceDetailPanel 
+              appointment={appointment}
+              resource={appointment.resource}
+              resources={resourceList}
+              selectedResourceId={editResourceId}
+              onSelectResource={setEditResourceId}
+              onClose={() => onOpenChange(false)}
+              isReceiptMode={true}
+              onCheckout={() => {}}
+              onAction={() => {}}
+              onAddService={() => {}}
+            />
+          </>
         ) : isAddingService ? (
             <ServiceSelectionPanel 
               services={serviceCatalog}
               selectedServices={draftServices}
-              selectedCustomer={appointment.customer as any}
+              selectedCustomer={appointment.customer as unknown as { id: string; fullName: string; phone: string; email?: string; isVip: boolean; avatarUrl?: string; relationshipHealth: string }}
               baseStartTime={new Date(appointment.startsAt)}
               onAddService={(svc) => {
                 setDraftServices(prev => [
@@ -302,34 +334,20 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
                   staffId: s.staffId,
                   sortOrder: idx
                 }))
-                const res = await updateAppointmentServicesAction(appointment.id, input as any)
+                const res = await updateAppointmentServicesAction(appointment.id, input)
                 setIsSavingServices(false)
                 if (res.success) {
                   toast.success("Services updated")
                   setIsAddingService(false)
-                  onUpdate((res as any).data?.appointment || (res as any).data)
+                  const r = res as { data?: { appointment?: unknown } | unknown };
+                  onUpdate(r.data && typeof r.data === 'object' && 'appointment' in r.data ? r.data.appointment : r.data)
                 } else {
-                  toast.error((res as any).error?.message || "Failed to update services")
+                  toast.error((res as { error?: { message?: string } }).error?.message || "Failed to update services")
                 }
               }}
-              onCheckout={async () => {
-                setIsSavingServices(true)
-                const input = draftServices.map((s, idx) => ({
-                  serviceId: s.serviceId,
-                  durationMinutes: s.durationMinutes,
-                  price: Number(s.price),
-                  staffId: s.staffId,
-                  sortOrder: idx
-                }))
-                const res = await updateAppointmentServicesAction(appointment.id, input as any)
-                setIsSavingServices(false)
-                if (res.success) {
-                  setIsAddingService(false)
-                  const updatedAppt = (res as any).data?.appointment || (res as any).data
-                  onUpdate(updatedAppt)
-                  if (onCheckout) onCheckout(updatedAppt)
-                } else {
-                  toast.error((res as any).error?.message || "Failed to update services")
+              onCheckout={() => {
+                if (onCheckout) {
+                  onCheckout(appointment)
                 }
               }}
             />
@@ -338,10 +356,15 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
               <ClientDetailPanel customer={appointment.customer} />
               <ServiceDetailPanel 
                 appointment={appointment}
+                resource={appointment.resource}
+                resources={resourceList}
+                selectedResourceId={editResourceId}
+                onSelectResource={setEditResourceId}
                 onClose={() => onOpenChange(false)}
               onCheckout={() => {
-                onOpenChange(false)
-                if (onCheckout) onCheckout(appointment)
+                if (onCheckout) {
+                  onCheckout(appointment)
+                }
               }}
               onAction={(action) => {
                 if (action === "reschedule") {
@@ -356,28 +379,32 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
                 if (action === "no-show") setNoShowOpen(true)
                 
                 // Pending Features
-                if (action === "note") toast.info("Notes feature coming soon.")
-                if (action === "form") toast.info("Forms feature coming soon.")
-                if (action === "activity") toast.info("Activity log coming soon.")
-                if (action === "repeat") toast.info("Recurring appointments coming soon.")
-                if (action === "group") toast.info("Group appointments coming soon.")
-                if (action === "checkin") handleAction(() => checkInAppointmentAction(appointment.id))
-                if (action === "start") handleAction(() => startServiceAction(appointment.id))
+                if (action === "note") setNoteOpen(true)
+                
+                if (action === "express-booking") {
+                  handleAction(async () => {
+                    const res = await generateExpressBookingLinkAction(appointment.id)
+                    if (res.success && res.data) {
+                      toast.success("Express Booking link generated!", {
+                        action: {
+                          label: "Open Link",
+                          onClick: () => window.open(res.data.link, "_blank")
+                        }
+                      })
+                      // Also copy to clipboard
+                      navigator.clipboard.writeText(window.location.origin + res.data.link)
+                    }
+                    return res
+                  })
+                }
+
                 // Status dropdown actions
                 if (action.startsWith("status:")) {
                   const newStatus = action.replace("status:", "")
                   
-                  // Handle complete specifically due to handoff
+                  // Handle manual completed selection
                   if (newStatus === "completed") {
-                    handleAction(async () => {
-                      const res = await completeAppointmentAction(appointment.id)
-                      if (res.success) {
-                        onOpenChange(false)
-                        const updatedAppt = res.data?.appointment ? res.data.appointment : res.data
-                        if (onCheckout) onCheckout({ ...appointment, ...updatedAppt, status: "completed" })
-                      }
-                      return res
-                    })
+                    toast.warning("Status will automatically change to Paid once checkout and payment are completed.", { duration: 7000 })
                     return
                   }
                   
@@ -385,26 +412,10 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
                   if (newStatus === "cancelled") { setCancelOpen(true); return }
                   if (newStatus === "no_show") { setNoShowOpen(true); return }
 
-                  // All other status overrides (booked, confirmed, checked_in, in_service)
+                  // All other status overrides
                   handleAction(() => updateAppointmentStatusAction(appointment.id, newStatus))
                 }
                 
-                // Complete actions (bottom button)
-                if (action === "complete") {
-                  handleAction(async () => {
-                    const res = await completeAppointmentAction(appointment.id)
-                    if (res.success) {
-                      // Seamlessly proceed to checkout on success
-                      onOpenChange(false)
-                      const updatedAppt = res.data?.appointment ? res.data.appointment : res.data
-                      if (onCheckout) {
-                        onCheckout({ ...appointment, ...updatedAppt, status: "completed" })
-                      }
-                    }
-                    return res
-                  })
-                }
-
                 if (action === "status:cancelled") setCancelOpen(true)
                 if (action === "status:no_show") setNoShowOpen(true)
               }}
@@ -427,7 +438,7 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
                 
                 // Fetch catalog if empty
                 if (serviceCatalog.length === 0) {
-                  listServicesAction({}).then(res => res.success && res.data && setServiceCatalog(res.data as any))
+                  listServicesAction({}).then(res => res.success && res.data && setServiceCatalog(res.data as unknown as Record<string, unknown>[])!)
                 }
               }}
             />
@@ -460,6 +471,44 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
           handleAction(() => noShowAppointmentAction(appointment.id))
         }}
       />
+      
+      {noteOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-adu-background p-6 rounded-2xl w-full max-w-md  border border-adu-border mx-4">
+            <h2 className="text-xl font-semibold mb-4 text-adu-text">Add Note</h2>
+            <textarea
+              className="w-full min-h-[120px] p-3 rounded-xl border border-adu-border bg-adu-surface focus:outline-none focus:ring-1 focus:ring-adu-primary mb-4 text-adu-text"
+              placeholder="Type your note here..."
+              value={newNote}
+              onChange={(e) => setNewNote(e.target.value)}
+            />
+            <div className="flex justify-end gap-3">
+              <Button variant="outline" onClick={() => { setNoteOpen(false); setNewNote("") }} disabled={addingNote}>Cancel</Button>
+              <Button
+                disabled={addingNote || !newNote.trim()}
+                onClick={async () => {
+                  setAddingNote(true)
+                  const res = await addServiceNoteAction(appointment.id, newNote)
+                  setAddingNote(false)
+                  if (res.success) {
+                    toast.success("Note added")
+                    setNoteOpen(false)
+                    setNewNote("")
+                    const rd = res.data as { appointment?: unknown } | unknown;
+                    const updatedAppt = rd && typeof rd === 'object' && 'appointment' in rd ? (rd as { appointment: unknown }).appointment : rd;
+                    onUpdate(updatedAppt)
+                  } else {
+                    toast.error((res as { error?: { message?: string } }).error?.message || "Failed to add note")
+                  }
+                }}
+              >
+                {addingNote ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Save Note
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </Sheet>
   )
 }
@@ -467,7 +516,7 @@ export function AppointmentDetailDrawer({ open, onOpenChange, appointment, onUpd
 function TimelineItem({ label, time }: { label: string; time: string | Date }) {
   return (
     <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-      <div className="flex items-center justify-center w-3 h-3 rounded-full border-2 border-adu-background bg-adu-surface0 text-slate-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2" />
+      <div className="flex items-center justify-center w-3 h-3 rounded-full border-2 border-adu-background bg-adu-surface0 text-slate-500  shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2" />
       <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-adu-surface p-3 rounded-[20px] border border-adu-border">
         <div className="flex items-center justify-between">
           <span className="text-caption text-adu-text font-medium">{label}</span>

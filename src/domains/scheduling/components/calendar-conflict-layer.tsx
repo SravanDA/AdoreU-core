@@ -34,7 +34,7 @@ export function ScheduleConflictLayer({ conflicts, onResolve }: ScheduleConflict
         </div>
       </div>
       <div className="flex gap-2">
-        <Button onClick={() => onResolve(conflicts[0].ref)} className="h-10 text-caption2 font-semibold uppercase tracking-wider bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 rounded-[20px] px-6 shadow-none">
+        <Button onClick={() => onResolve(conflicts[0].ref)} className="h-10 text-caption2 font-semibold uppercase tracking-wider bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 rounded-[20px] px-6 ">
           {conflicts[0].suggestedAction}
         </Button>
       </div>

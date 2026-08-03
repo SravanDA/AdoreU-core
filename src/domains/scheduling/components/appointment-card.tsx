@@ -4,7 +4,7 @@
 // Hierarchy: Customer → Service → Time → Status
 // Includes Rapid Action Layer and Schedule Intelligence.
 
-import { useState, memo } from "react"
+import { useState, useRef, memo } from "react"
 import { format } from "date-fns"
 import {
   CheckCircle2, Play, Check, Move, UserPlus, CreditCard, Repeat, Star, Crown, AlertTriangle, Clock, Sparkles, MoreVertical, Zap
@@ -19,55 +19,54 @@ import type { AppointmentDetail } from "../types/appointment.types"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { CustomerHoverCardContent } from "@/domains/guest/components/customer-hover-card"
+import { LiveTimer } from "./live-timer"
+import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 
-export const STATUS_ACCENT: Record<string, string> = {
-  booked: "border-l-adu-zoom text-adu-text",
-  confirmed: "border-l-adu-fluff text-adu-text",
-  checked_in: "border-l-adu-meeting text-adu-text",
-  in_service: "border-l-adu-poison text-adu-text",
-  completed: "border-l-adu-busy text-adu-text",
-  cancelled: "border-l-adu-giraffe text-adu-text",
-  no_show: "border-l-white/50 text-adu-text",
-}
+// Unified Status Color System (AdoreU UX Overhaul Phase 1.1)
+// Flow: Booked(unconfirmed) → Confirmed(solid) → Checked In(left-bar) → In Service(pulse) → Completed(muted)
 
-export const STATUS_BG: Record<string, string> = {
-  booked: "bg-adu-zoom/15 group-hover:bg-adu-zoom/25",
-  confirmed: "bg-adu-fluff/15 group-hover:bg-adu-fluff/25",
-  checked_in: "bg-adu-meeting/15 group-hover:bg-adu-meeting/25",
-  in_service: "bg-adu-poison/15 group-hover:bg-adu-poison/25",
-  completed: "bg-adu-busy/15 group-hover:bg-adu-busy/25",
-  cancelled: "bg-adu-giraffe/15 group-hover:bg-adu-giraffe/25",
-  no_show: "bg-adu-surface0 group-hover:bg-adu-surface-hover",
-}
+const STAFF_COLORS = [
+  { base: "bg-sky-500 text-white", light: "bg-sky-100 text-sky-900 border-sky-300", accent: "bg-sky-500" },
+  { base: "bg-violet-500 text-white", light: "bg-violet-100 text-violet-900 border-violet-300", accent: "bg-violet-500" },
+  { base: "bg-pink-500 text-white", light: "bg-pink-100 text-pink-900 border-pink-300", accent: "bg-pink-500" },
+  { base: "bg-emerald-500 text-white", light: "bg-emerald-100 text-emerald-900 border-emerald-300", accent: "bg-emerald-500" },
+  { base: "bg-amber-500 text-white", light: "bg-amber-100 text-amber-900 border-amber-300", accent: "bg-amber-500" },
+  { base: "bg-rose-500 text-white", light: "bg-rose-100 text-rose-900 border-rose-300", accent: "bg-rose-500" },
+  { base: "bg-indigo-500 text-white", light: "bg-indigo-100 text-indigo-900 border-indigo-300", accent: "bg-indigo-500" },
+  { base: "bg-teal-500 text-white", light: "bg-teal-100 text-teal-900 border-teal-300", accent: "bg-teal-500" },
+]
 
-export const STATUS_DOT: Record<string, string> = {
-  booked: "bg-adu-zoom",
-  confirmed: "bg-adu-fluff",
-  checked_in: "bg-adu-meeting",
-  in_service: "bg-adu-poison",
-  completed: "bg-adu-busy",
-  cancelled: "bg-adu-giraffe",
-  no_show: "bg-adu-surface0",
+function getStaffColor(staffId?: string) {
+  if (!staffId) return STAFF_COLORS[0]
+  let hash = 0
+  for (let i = 0; i < staffId.length; i++) {
+    hash = staffId.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  return STAFF_COLORS[Math.abs(hash) % STAFF_COLORS.length]
 }
 
 export const STATUS_LABEL: Record<string, string> = {
-  booked: "Booked",
+  booked: "Unconfirmed",
+  pending_deposit: "Awaiting Deposit",
   confirmed: "Confirmed",
   checked_in: "Checked In",
   in_service: "In Service",
-  completed: "Checkout",
-  checkout_pending: "Checkout",
+  service_complete: "Service Done",
+  completed: "Paid",
+  checkout_pending: "Service Done",
   cancelled: "Cancelled",
   no_show: "No Show",
 }
 
 export const PRIMARY_ACTION: Record<string, { label: string; color: string; bg: string }> = {
-  booked: { label: "Check In", color: "text-adu-meeting", bg: "bg-adu-meeting/10 hover:bg-adu-meeting/20 border border-adu-meeting/20" },
-  confirmed: { label: "Check In", color: "text-adu-meeting", bg: "bg-adu-meeting/10 hover:bg-adu-meeting/20 border border-adu-meeting/20" },
-  checked_in: { label: "Start", color: "text-adu-poison", bg: "bg-adu-poison/10 hover:bg-adu-poison/20 border border-adu-poison/20" },
-  in_service: { label: "Done", color: "text-adu-busy", bg: "bg-adu-busy/10 hover:bg-adu-busy/20 border border-adu-busy/20" },
-  completed: { label: "Checkout", color: "text-adu-zoom", bg: "bg-adu-zoom/10 hover:bg-adu-zoom/20 border border-adu-zoom/20" },
-  checkout_pending: { label: "Checkout", color: "text-adu-zoom", bg: "bg-adu-zoom/10 hover:bg-adu-zoom/20 border border-adu-zoom/20" },
+  booked: { label: "Check In", color: "text-amber-600", bg: "bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20" },
+  pending_deposit: { label: "Deposit Paid", color: "text-amber-600", bg: "bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20" },
+  confirmed: { label: "Check In", color: "text-amber-600", bg: "bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20" },
+  checked_in: { label: "Start", color: "text-emerald-600", bg: "bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20" },
+  in_service: { label: "Done", color: "text-teal-600", bg: "bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/20" },
+  service_complete: { label: "Checkout", color: "text-violet-600", bg: "bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20" },
+  checkout_pending: { label: "Checkout", color: "text-violet-600", bg: "bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20" },
 }
 
 interface Props {
@@ -78,41 +77,135 @@ interface Props {
   onCustomerClick?: (id: string) => void
   onResizeStart?: (e: React.PointerEvent, appointment: AppointmentDetail) => void
   cardHeight?: number
+  hasConflict?: boolean
+  hasLiveFloor?: boolean
+  subServices?: any[]
+  customStartTime?: Date
+  customEndTime?: Date
 }
 
-export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelect, onCustomerClick, onResizeStart, cardHeight = 60 }: Props) {
+export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelect, onCustomerClick, onResizeStart, cardHeight = 60, hasConflict = false, hasLiveFloor = false, subServices, customStartTime, customEndTime }: Props) {
   const [acting, setActing] = useState(false)
-  const accent = STATUS_ACCENT[appointment.status] || STATUS_ACCENT.booked
-  const bgAccent = STATUS_BG[appointment.status] || STATUS_BG.booked
-  const dot = STATUS_DOT[appointment.status] || STATUS_DOT.booked
-  const label = STATUS_LABEL[appointment.status] || "Booked"
+  
+  const staffColor = getStaffColor(appointment.primaryStaff?.id)
+  
+  // Apply Status Color Rules (AdoreU UX Overhaul Phase 1.1)
+  let cardStyles = staffColor.base
+  let cardBorders = ""
+  let isNoShow = false
+  
+  switch (appointment.status) {
+    case "booked":
+    case "pending_deposit":
+      cardStyles = staffColor.light
+      cardBorders = `border border-dashed ${staffColor.light.split(" ").find(c => c.startsWith("border-"))}`
+      break
+    case "confirmed":
+      cardStyles = staffColor.base
+      break
+    case "checked_in":
+    case "service_complete":
+    case "checkout_pending":
+      cardStyles = staffColor.base
+      cardBorders = "border-l-[3px] border-l-white"
+      break
+    case "in_service":
+      cardStyles = staffColor.base
+      cardBorders = "animate-pulse"
+      break
+    case "completed":
+      cardStyles = `${staffColor.base} opacity-70`
+      cardBorders = `border-l-4 border-l-violet-500`
+      break
+    case "no_show":
+      cardStyles = "bg-slate-50 text-slate-500 border-l-4 border-l-slate-400 opacity-80"
+      isNoShow = true
+      break
+    case "cancelled":
+      cardStyles = "bg-rose-50 text-rose-500 border-l-4 border-l-rose-400 opacity-80 line-through"
+      break
+  }
+  
+  // Swipe mechanics
+  const [swipeOffset, setSwipeOffset] = useState(0)
+  const [isSwiping, setIsSwiping] = useState(false)
+  const [swipeFlash, setSwipeFlash] = useState<string | null>(null)
+  const swipeStartX = useRef<number | null>(null)
+  
+  function handlePointerDown(e: React.PointerEvent) {
+    if (appointment.type === "blocked" || appointment.status === "completed" || appointment.status === "cancelled" || appointment.status === "no_show") return
+    swipeStartX.current = e.clientX
+    setIsSwiping(true)
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  function handlePointerMove(e: React.PointerEvent) {
+    if (!isSwiping || swipeStartX.current === null) return
+    const delta = e.clientX - swipeStartX.current
+    if (delta > 0 && delta < 100) {
+      setSwipeOffset(delta)
+    }
+  }
+
+  function handlePointerUp(e: React.PointerEvent) {
+    if (!isSwiping) return
+    setIsSwiping(false)
+    e.currentTarget.releasePointerCapture(e.pointerId)
+    
+    if (swipeOffset > 80) {
+      // Trigger action
+      setSwipeOffset(0)
+      handlePrimaryAction(e as unknown as React.MouseEvent)
+      
+      // Flash colors based on what the NEXT state is
+      const flashColor = 
+        appointment.status === "booked" || appointment.status === "confirmed" ? "bg-amber-400" :
+        appointment.status === "checked_in" ? "bg-emerald-400" :
+        appointment.status === "in_service" ? "bg-teal-400" :
+        "bg-violet-400"
+      
+      setSwipeFlash(flashColor)
+      setTimeout(() => setSwipeFlash(null), 400)
+    } else {
+      setSwipeOffset(0)
+    }
+    swipeStartX.current = null
+  }
+
   const primary = PRIMARY_ACTION[appointment.status]
 
   const isShort = cardHeight < 48
   const isTall = cardHeight > 80
 
-  const startTime = format(new Date(appointment.startsAt), "h:mm")
-  const endTime = appointment.endsAt ? format(new Date(appointment.endsAt), "h:mm a") : ""
-  const timeRange = endTime ? `${startTime} – ${endTime}` : format(new Date(appointment.startsAt), "h:mm a")
-  const services = appointment.appointmentServices?.map((s) => s.service.name).join(", ") || ""
+  const startTimeObj = customStartTime || new Date(appointment.startsAt)
+  const startTime = format(startTimeObj, "h:mm")
+  const endTimeObj = customEndTime || (appointment.endsAt ? new Date(appointment.endsAt) : null)
+  const endTime = endTimeObj ? format(endTimeObj, "h:mm a") : ""
+  const timeRange = endTime ? `${startTime} – ${endTime}` : format(startTimeObj, "h:mm a")
+  
+  const targetServices = subServices || appointment.appointmentServices || []
+  const services = targetServices.map((s: any) => s.service?.name).join(", ") || ""
 
   // Intelligence
   const isVip = appointment.customer?.isVip
-  const isFirstVisit = false // mocked for now
+  const isFirstVisit = appointment.customer ? appointment.customer.totalVisits === 0 : false
   const hasMembership = appointment.customer?.activeMemberships && appointment.customer.activeMemberships.length > 0
   const isCriticalHealth = appointment.customer?.relationshipHealth === "critical"
   const isLate = (appointment.status === "booked" || appointment.status === "confirmed") && new Date(appointment.startsAt) < new Date()
-  
-  // Note: For real conflict detection, we'd need schedule context. For now, we mock it.
-  const hasConflict = false
 
-  async function handleAction(action: () => Promise<unknown>, e: React.MouseEvent) {
+  async function handleAction(action: () => Promise<any>, e: React.MouseEvent) {
     e.stopPropagation()
     if (acting) return
     setActing(true)
     try {
-      await action()
-      onUpdate()
+      const res = await action()
+      if (res && !res.success) {
+        toast.error(res.error || "Action failed")
+      } else {
+        onUpdate()
+      }
+    } catch (err: any) {
+      toast.error(err.message || "An unexpected error occurred")
     } finally {
       setActing(false)
     }
@@ -122,6 +215,9 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
     e.stopPropagation()
     if (acting) return
     switch (appointment.status) {
+      case "pending_deposit":
+        if (onCheckout) onCheckout(appointment)
+        return
       case "booked":
       case "confirmed":
         return handleAction(() => checkInAppointmentAction(appointment.id), e)
@@ -129,9 +225,13 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
         return handleAction(() => startServiceAction(appointment.id), e)
       case "in_service":
         return handleAction(() => completeAppointmentAction(appointment.id), e)
-      case "completed":
+      case "service_complete":
       case "checkout_pending":
         if (onCheckout) onCheckout(appointment)
+        return
+      case "completed":
+        // Read-only — no action, just open detail view
+        if (onSelect) onSelect(appointment)
         return
     }
   }
@@ -149,21 +249,23 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
           tabIndex={0}
           onClick={handleClick}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick() }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           data-id={appointment.id}
+          style={{ transform: `translateX(${swipeOffset}px)` }}
           className={`
-            w-full h-full rounded-[12px] bg-[#1a1a1a]
-            ${appointment.type !== "blocked" ? `border-l-[4px] ${accent}` : ""}
-            transition-colors cursor-pointer text-left overflow-hidden
-            relative group outline-none shadow-md border border-adu-border
+            w-full h-full rounded-[6px]
+            ${swipeFlash ? swipeFlash : appointment.type !== "blocked" ? `${cardStyles} ${cardBorders}` : "bg-adu-surface border border-adu-border"}
+            transition-all ${isSwiping ? "duration-0" : "duration-300"} cursor-pointer text-left overflow-hidden
+            relative group outline-none
           `}
         >
-      {appointment.type !== "blocked" && (
-        <div className={`absolute inset-0 pointer-events-none transition-colors ${bgAccent}`} />
-      )}
 
       {appointment.type === "blocked" ? (
-        <div className="w-full h-full px-3 py-2 flex flex-col justify-start items-start relative z-10" style={{ backgroundColor: "rgba(255, 255, 255, 0.03)" }}>
-          <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "repeating-linear-gradient(-45deg, rgba(255,255,255,0.08), rgba(255,255,255,0.08) 2px, transparent 2px, transparent 10px)" }} />
+        <div className="w-full h-full px-3 py-2 flex flex-col justify-start items-start relative z-10" style={{ backgroundColor: "color-mix(in srgb, var(--foreground) 3%, transparent)" }}>
+          <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "repeating-linear-gradient(-45deg, color-mix(in srgb, var(--foreground) 8%, transparent), color-mix(in srgb, var(--foreground) 8%, transparent) 2px, transparent 2px, transparent 10px)" }} />
           <div className="relative z-10 flex flex-col items-start text-left w-full gap-0.5">
             <span className="text-caption font-medium text-adu-text mb-0.5 leading-tight">Block</span>
             {!isShort && (
@@ -177,108 +279,94 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
       ) : (
         <div className="px-3 py-2 h-full flex flex-col justify-start min-w-0 overflow-hidden relative z-10">
           {isShort ? (
-            <div className="flex items-center gap-2 h-full min-w-0 w-full">
-              <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <div 
-                  className="flex items-center gap-1.5 cursor-pointer max-w-full"
-                  onClick={(e) => { if (onCustomerClick && appointment.customer) { e.preventDefault(); e.stopPropagation(); onCustomerClick(appointment.customer.id); } }}
+            <div className="flex items-center gap-2 h-full min-w-0 w-full text-[11px] leading-tight">
+              <span className="font-medium opacity-80 shrink-0">{startTime}</span>
+              <div className="flex items-center gap-1 flex-1 min-w-0">
+                <span 
+                  className={`font-semibold truncate ${appointment.customer ? "hover:underline cursor-pointer" : ""} ${isNoShow ? "line-through opacity-70" : ""}`}
+                  onClick={(e) => {
+                    if (appointment.customer && onCustomerClick) {
+                      e.stopPropagation();
+                      onCustomerClick(appointment.customer.id);
+                    }
+                  }}
                 >
-                  {appointment.customer?.avatarUrl && (
-                    <Avatar className="w-4 h-4 border border-adu-border shrink-0">
-                      <AvatarImage src={appointment.customer.avatarUrl} />
-                      <AvatarFallback className="bg-adu-surface0 text-[8px] text-adu-text">
-                        {appointment.customer.fullName.substring(0, 1)}
-                      </AvatarFallback>
-                    </Avatar>
-                  )}
-                  <span className="text-caption2 font-medium text-adu-text hover:text-adu-periwinkle truncate">
-                    {appointment.customer?.fullName}
-                  </span>
-                </div>
+                  {appointment.customer?.fullName || "Walk-In"}
+                </span>
               </div>
-              <div className="flex items-center gap-1 opacity-60 shrink-0">
-                {isVip && <Star className="w-2.5 h-2.5 text-adu-rose fill-current" />}
-                {isCriticalHealth && <AlertTriangle className="w-2.5 h-2.5 text-adu-warning" />}
-                {isLate && <Clock className="w-2.5 h-2.5 text-adu-critical" />}
+              <div className="flex items-center gap-1 opacity-80 shrink-0">
+                {isVip && <Star className="w-2.5 h-2.5 fill-current" />}
+                {isCriticalHealth && <AlertTriangle className="w-2.5 h-2.5" />}
+                {isLate && <Clock className="w-2.5 h-2.5" />}
               </div>
-              <span className="text-micro text-adu-text-muted shrink-0">{startTime}</span>
             </div>
           ) : (
             <>
-              {/* Who & Badges */}
+              {/* Time Range */}
+              <span className="text-[11px] font-medium opacity-80 mb-0.5 min-w-0 w-full block truncate">
+                {timeRange}
+              </span>
+              
+              {/* Customer Name */}
               <div className="flex items-center gap-1.5 mb-0.5 min-w-0 w-full">
-                <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                  <div 
-                    className="flex items-center gap-1.5 cursor-pointer max-w-full"
-                    onClick={(e) => { if (onCustomerClick && appointment.customer) { e.preventDefault(); e.stopPropagation(); onCustomerClick(appointment.customer.id); } }}
-                  >
-                    {appointment.customer?.avatarUrl && (
-                      <Avatar className="w-5 h-5 border border-adu-border shrink-0">
-                        <AvatarImage src={appointment.customer.avatarUrl} />
-                        <AvatarFallback className="bg-adu-surface0 text-[8px] text-adu-text">
-                          {appointment.customer.fullName.substring(0, 1)}
-                        </AvatarFallback>
-                      </Avatar>
-                    )}
-                    <span className="text-body font-semibold text-adu-text hover:text-adu-periwinkle truncate leading-tight">
-                      {appointment.customer?.fullName}
-                    </span>
-                  </div>
-                </div>
+                <span 
+                  className={`text-sm font-semibold truncate leading-tight ${appointment.customer ? "hover:underline cursor-pointer" : ""} ${isNoShow ? "line-through opacity-70" : ""}`}
+                  onClick={(e) => {
+                    if (appointment.customer && onCustomerClick) {
+                      e.stopPropagation();
+                      onCustomerClick(appointment.customer.id);
+                    }
+                  }}
+                >
+                  {appointment.customer?.fullName || "Walk-In"}
+                </span>
                 
-                <div className="flex items-center gap-1 shrink-0">
-                  {isVip && <span title="VIP" className="text-[8px] font-semibold text-adu-rose bg-adu-rose/10 px-1.5 py-px rounded-[12px] tracking-wider">VIP</span>}
-                  {hasMembership && <span title="Member"><Crown className="w-3 h-3 text-adu-periwinkle opacity-80" /></span>}
-                  {isFirstVisit && <span title="First Visit"><Sparkles className="w-3 h-3 text-adu-sky opacity-80" /></span>}
-                  {isCriticalHealth && <span title="At Risk"><AlertTriangle className="w-3 h-3 text-adu-warning opacity-80" /></span>}
-                  {isLate && <span title="Late Arrival"><Clock className="w-3 h-3 text-adu-critical opacity-80" /></span>}
-                  {hasConflict && <span title="Conflict"><AlertTriangle className="w-3 h-3 text-adu-warning opacity-80" /></span>}
+                <div className="flex items-center gap-1 shrink-0 opacity-80">
+                  {appointment.status === "pending_deposit" && <span title="Awaiting Deposit"><AlertTriangle className="w-2.5 h-2.5 text-amber-600" /></span>}
+                  {isVip && <Star className="w-2.5 h-2.5 fill-current" />}
+                  {isCriticalHealth && <AlertTriangle className="w-2.5 h-2.5" />}
+                  {isLate && <Clock className="w-2.5 h-2.5" />}
                 </div>
               </div>
 
-              {/* What & Who is responsible */}
+              {/* Service Name */}
               {services && (
-                <p className="text-caption2 text-adu-text truncate leading-tight font-medium min-w-0 w-full">
-                  {services} {isTall && appointment.primaryStaff && <span className="text-adu-text-secondary font-normal">· {appointment.primaryStaff.fullName.split(" ")[0]}</span>}
+                <p className="text-xs truncate leading-tight opacity-90 min-w-0 w-full">
+                  {services}
                 </p>
               )}
               
               {/* Resource indicator */}
               {appointment.resource && (
-                <p className="text-micro text-adu-text-muted mt-0.5 truncate min-w-0 w-full">
+                <p className="text-[10px] opacity-70 mt-0.5 truncate min-w-0 w-full">
                   Resource: {appointment.resource.name}
                 </p>
               )}
-              
-              <div className="flex gap-1 mt-1.5 flex-wrap">
-                {isVip && (
-                  <span className="bg-adu-periwinkle/10 text-adu-periwinkle text-micro font-semibold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
-                    VIP
-                  </span>
-                )}
-                {hasMembership && (
-                  <span className="bg-adu-sky/10 text-adu-sky text-micro font-semibold px-1.5 py-0.5 rounded-sm uppercase tracking-wider flex items-center gap-1">
-                    <Crown className="w-2.5 h-2.5" />
-                    Member
-                  </span>
-                )}
-                {isCriticalHealth && (
-                  <span className="bg-adu-critical/10 text-adu-critical text-micro font-semibold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
-                    At Risk
-                  </span>
-                )}
-              </div>
-
-              {/* Bottom Row: Time & Status */}
-              <div className="flex items-center gap-1.5 mt-auto pt-1 opacity-60 group-hover:opacity-100 transition-opacity min-w-0 w-full">
-                <span className="text-micro text-adu-text-muted shrink-0 font-medium transition-colors group-hover:text-adu-text-secondary">{timeRange}</span>
-                <span className="flex-1 min-w-0" />
-                
-                <div className="flex items-center" title={label}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${dot} shrink-0`} />
-                </div>
-              </div>
             </>
+          )}
+
+          {/* Smart Action Button */}
+          {hasLiveFloor && primary && appointment.status !== "completed" && (appointment.type as string) !== "blocked" && (
+            <button
+              onClick={handlePrimaryAction}
+              disabled={acting}
+              className={cn(
+                "mt-auto text-[11px] font-semibold px-2 py-0.5 rounded-full transition-colors truncate self-start border",
+                appointment.status === 'booked' || appointment.status === 'pending_deposit'
+                  ? "bg-black/5 hover:bg-black/10 text-current border-black/10"
+                  : "bg-white/20 hover:bg-white/30 text-white border-white/20",
+                acting && "opacity-50"
+              )}
+            >
+              {acting ? "..." : primary.label}
+            </button>
+          )}
+
+          {/* Live Timer */}
+          {hasLiveFloor && appointment.status === "in_service" && appointment.serviceStartedAt && (
+            <div className="absolute top-2 right-2">
+              <LiveTimer startedAt={appointment.serviceStartedAt} />
+            </div>
           )}
 
           {acting && (
@@ -293,7 +381,7 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
       )}
         </TooltipTrigger>
         {appointment.type !== "blocked" && appointment.customer && (
-          <TooltipContent side="right" align="start" className="p-0 border-0 bg-transparent shadow-none z-50">
+          <TooltipContent side="right" align="start" className="p-0 border-0 bg-transparent  z-50">
             <CustomerHoverCardContent customerId={appointment.customer.id} appointment={appointment} />
           </TooltipContent>
         )}
@@ -311,6 +399,8 @@ export const AppointmentCard = memo(AppointmentCardBase, (prev, next) => {
     prev.appointment.startsAt === next.appointment.startsAt &&
     prev.appointment.endsAt === next.appointment.endsAt &&
     prev.appointment.primaryStaff?.id === next.appointment.primaryStaff?.id &&
-    prev.cardHeight === next.cardHeight
+    prev.cardHeight === next.cardHeight &&
+    prev.hasConflict === next.hasConflict &&
+    prev.hasLiveFloor === next.hasLiveFloor
   )
 })

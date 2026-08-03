@@ -11,7 +11,8 @@ import { registerAuthListeners } from "./auth.listeners"
 import { registerInboxListeners } from "./inbox.listeners"
 import { registerNotificationListeners } from "./notification.listeners"
 import { registerAutomationListeners } from "./automation.listeners"
-
+import { registerSchedulingAuditListeners } from "./scheduling-audit.listeners"
+import { registerRevenueListeners } from "./revenue.listeners"
 export function registerAllDomainListeners() {
   registerGuestListeners()
   registerAppointmentListeners()
@@ -26,4 +27,6 @@ export function registerAllDomainListeners() {
   registerAutomationListeners()
   registerIntelligenceListeners()
   registerAiListeners()
+  registerSchedulingAuditListeners()
+  registerRevenueListeners()
 }

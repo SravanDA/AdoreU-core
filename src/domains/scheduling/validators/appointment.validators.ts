@@ -17,12 +17,18 @@ export const bookAppointmentSchema = z.object({
   services: z.array(appointmentServiceItemSchema).default([]),
   durationMinutes: z.number().int().optional(),
   overrideConflict: z.boolean().optional().default(false),
+  seriesId: z.string().optional(),
 }).refine((data) => {
   if (data.type !== "blocked" && data.services.length === 0) {
     return false;
   }
   return true;
 }, { message: "At least one service is required", path: ["services"] });
+
+export const bookSeriesSchema = bookAppointmentSchema.extend({
+  frequency: z.enum(["weekly", "biweekly", "monthly"]),
+  recurrenceCount: z.number().int().min(1).max(52),
+})
 
 export const rescheduleSchema = z.object({
   startsAt: z.coerce.date(),
@@ -63,4 +69,11 @@ export const validateIntegritySchema = z.object({
     staffId: z.string()
   })),
   excludeAppointmentId: z.string().optional()
+})
+
+export const bookGroupSchema = z.object({
+  name: z.string().optional(),
+  primaryCustomerId: z.string().optional(),
+  checkoutType: z.enum(["split", "combined"]).default("split"),
+  appointments: z.array(bookAppointmentSchema).min(1, "At least one appointment is required"),
 })

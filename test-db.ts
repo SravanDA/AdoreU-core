@@ -1,10 +1,10 @@
-import { db } from "./src/lib/db"
-async function run() {
-  try {
-    const res = await db.user.findFirst()
-    console.log(res)
-  } catch (e) {
-    console.error(e)
-  }
+import { db } from "./src/lib/db";
+import { getPremiumFeaturesAction } from "./src/platform/workspace/actions/premium.actions";
+
+async function main() {
+  console.log("Checking workspace settings schema...");
+  const settings = await db.workspaceSettings.findFirst();
+  console.log("Settings found:", settings);
 }
-run()
+
+main().catch(console.error);

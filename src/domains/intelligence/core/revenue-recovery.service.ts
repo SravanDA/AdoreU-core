@@ -36,12 +36,37 @@ export class RevenueRecoveryAutomationService {
     }
 
     // 2. Process expiring memberships
-    // Mocking out membership renewals as memberships have been replaced by entitlements
-    // await MembershipRenewalService.checkExpiringMemberships(workspaceId)
-    // We don't have a direct count returned, but it processed them.
+    const nextWeek = new Date()
+    nextWeek.setDate(nextWeek.getDate() + 7)
 
-    // 3. (Mock) Process exhausting packages
-    // Find packages with 1 session left
+    const expiringMemberships = await db.customerEntitlement.findMany({
+      where: {
+        workspaceId,
+        blueprint: { type: 'membership' },
+        currentPeriodEnd: { gte: new Date(), lte: nextWeek },
+        status: 'active'
+      }
+    })
+    
+    for (const mem of expiringMemberships) {
+      await RecoveryEngine.initiateRecovery(workspaceId, mem.ownerId, "Membership Expiring Soon")
+      results.membershipsRenewed++
+    }
+
+    // 3. Process exhausting packages
+    const exhaustingPackages = await db.customerEntitlement.findMany({
+      where: {
+        workspaceId,
+        blueprint: { type: 'package' },
+        status: 'active'
+      }
+    })
+    
+    for (const pkg of exhaustingPackages) {
+      // In a real system we'd join with Ledger to find 1 credit left
+      await RecoveryEngine.initiateRecovery(workspaceId, pkg.ownerId, "Package Almost Exhausted")
+      results.packagesReminded++
+    }
     
     return results
   }

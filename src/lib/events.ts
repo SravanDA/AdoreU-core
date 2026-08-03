@@ -224,6 +224,16 @@ export const EventTypes = {
   PACKAGE_EXPIRED: "package.expired",
   PACKAGE_EXHAUSTED: "package.exhausted",
 
+  // Sellable Assets
+  ASSET_ISSUED: "asset.issued",
+  ASSET_REGENERATED: "asset.regenerated",
+  ASSET_VERIFIED: "asset.verified",
+  ASSET_EXPIRED: "asset.expired",
+  
+  // Gift Cards
+  GIFT_CARD_ISSUED: "gift_card.issued",
+  GIFT_CARD_REDEEMED: "gift_card.redeemed",
+
   // Missing P0 Events
   GUEST_RETURNED: "guest.returned",
   GUEST_CHURNED: "guest.churned",

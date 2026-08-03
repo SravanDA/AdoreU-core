@@ -28,7 +28,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
-      className={cn("fixed inset-0 z-50 bg-adu-background/60 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm", className)}
+      className={cn("fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm", className)}
       {...props}
     />
   )
@@ -61,7 +61,7 @@ const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
         y: isOpen ? "0%" : offset.y, 
         opacity: 1 
       }}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ type: "spring", stiffness: 400, damping: 40 }}
     />
   )
 })
@@ -86,11 +86,11 @@ function SheetContent({
         // Base UI waits for CSS transitions to unmount. 
         // We supply a duration-300 so it gives Framer Motion exactly 300ms to exit.
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-adu-background bg-clip-padding text-[14px] font-medium tracking-wide text-adu-text border-none shadow-none",
-          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-[28px]",
-          "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:rounded-r-[28px]",
-          "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:rounded-l-[28px]",
-          "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:rounded-b-[28px]",
+          "fixed z-50 flex flex-col gap-4 bg-adu-surface bg-clip-padding text-body font-medium tracking-wide text-adu-text border border-adu-border/60 shadow-2xl outline-none focus:outline-none focus:ring-0 will-change-transform",
+          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-[16px]",
+          "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:rounded-r-[16px]",
+          "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:rounded-l-[16px]",
+          "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:rounded-b-[16px]",
           className
         )}
         render={<MotionPopup />}

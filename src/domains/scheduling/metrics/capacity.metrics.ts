@@ -45,7 +45,7 @@ export const capacityMetrics = {
           },
         }),
         tenantDb.teamMember.count({
-          where: { status: "active", role: { in: ["professional", "owner"] } }
+          where: { status: "active", roleLegacy: { in: ["professional", "owner"] } }
         })
       ]);
 

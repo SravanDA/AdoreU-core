@@ -23,6 +23,7 @@ export interface CreateGiftCardInput {
   recipientName?: string
   recipientEmail?: string
   message?: string
+  assetArtworkUrl?: string
 }
 
 export interface UpdateGiftCardInput extends Partial<CreateGiftCardInput> {

@@ -17,7 +17,7 @@ export function registerNotificationListeners() {
         const managers = await db.teamMember.findMany({
           where: { 
             workspaceId: payload.workspaceId,
-            role: "owner"
+            roleLegacy: "owner"
           }
         })
         

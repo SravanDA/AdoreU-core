@@ -31,25 +31,34 @@ export const opportunityEngine = {
     for (const rawAppt of appointments) {
       const appt = rawAppt as any;
       // 1. Membership Opportunity
-      // Mocking check since memberships was removed
-      if (appt.customer && (!appt.customer.ownedEntitlements || appt.customer.ownedEntitlements.length === 0)) {
-        const totalValue = appt.appointmentServices.reduce((sum: number, s: any) => sum + Number(s.service.price), 0)
-        if (totalValue > 3000) { // Example threshold
-          opportunities.push({
-            type: "membership_upsell",
-            customerId: appt.customerId,
-            appointmentId: appt.id,
-            description: `Guest spending $${await formatCurrencyServer(totalValue.toLocaleString("en-IN"))} today. Prime candidate for Elite Membership.`
-          })
-          
-          await eventBus.emit("OPPORTUNITY_DETECTED", {
-            type: "OPPORTUNITY_DETECTED",
-            workspaceId,
-            entityType: "customer",
-            entityId: appt.customerId,
-            timestamp: new Date(),
-            payload: { type: "membership_upsell", value: totalValue }
-          })
+      if (appt.customer) {
+        // Query active entitlements for this customer
+        const activeEntitlements = await db.customerEntitlement.count({
+          where: {
+            ownerId: appt.customerId,
+            status: "active"
+          }
+        });
+
+        if (activeEntitlements === 0) {
+          const totalValue = appt.appointmentServices.reduce((sum: number, s: any) => sum + Number(s.service.price), 0)
+          if (totalValue > 3000) { // Example threshold
+            opportunities.push({
+              type: "membership_upsell",
+              customerId: appt.customerId,
+              appointmentId: appt.id,
+              description: `Guest spending $${await formatCurrencyServer(totalValue.toLocaleString("en-IN"))} today. Prime candidate for Elite Membership.`
+            })
+            
+            await eventBus.emit("OPPORTUNITY_DETECTED", {
+              type: "OPPORTUNITY_DETECTED",
+              workspaceId,
+              entityType: "customer",
+              entityId: appt.customerId,
+              timestamp: new Date(),
+              payload: { type: "membership_upsell", value: totalValue }
+            })
+          }
         }
       }
 

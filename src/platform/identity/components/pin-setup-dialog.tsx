@@ -95,7 +95,7 @@ export function PinSetupDialog() {
 
           <Button 
             type="submit" 
-            className="w-full hover:bg-gray-200" disabled={loading || pin.length !== 4 || confirmPin.length !== 4} > {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+            className="w-full hover:opacity-90" disabled={loading || pin.length !== 4 || confirmPin.length !== 4} > {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             Save PIN
           </Button>
         </form>

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 // AdoreU — Experiment Engine
 // Track B: Manages A/B testing infrastructure for continuous optimization
 
@@ -121,7 +122,7 @@ export const experimentEngineService = {
         })
 
         concludedCount++
-        console.log(`[Experiment Engine] Concluded experiment ${exp.id}. Winner: ${winnerVariant.label}`)
+        logger.info(`[Experiment Engine] Concluded experiment ${exp.id}. Winner: ${winnerVariant.label}`)
       }
     }
 

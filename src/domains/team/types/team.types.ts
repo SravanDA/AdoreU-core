@@ -23,7 +23,8 @@ export interface TeamMemberSummary {
   phone: string | null
   email: string | null
   avatarUrl: string | null
-  role: TeamMemberRole
+  roleId: string | null
+  roleLegacy: TeamMemberRole | null
   specialization: string | null
   status: TeamMemberStatus
   sortOrder: number
@@ -39,7 +40,8 @@ export interface CreateTeamMemberInput {
   displayName?: string
   phone?: string
   email?: string
-  role: TeamMemberRole
+  roleId?: string
+  roleLegacy?: TeamMemberRole
   specialization?: string
   avatarUrl?: string | null
   sortOrder?: number
@@ -58,7 +60,8 @@ export interface UpdateTeamMemberInput {
   displayName?: string | null
   phone?: string | null
   email?: string | null
-  role?: TeamMemberRole
+  roleId?: string | null
+  roleLegacy?: TeamMemberRole | null
   specialization?: string | null
   avatarUrl?: string | null
   status?: TeamMemberStatus
@@ -97,7 +100,7 @@ export interface CreateCommissionRuleInput {
 
 export interface TeamListFilters {
   search?: string
-  role?: TeamMemberRole
+  roleId?: string
   status?: TeamMemberStatus
 }
 

@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button"
 import { getInvoiceAction } from "../actions/checkout.actions"
 import { Printer, RefreshCcw, Tag } from "lucide-react"
 import { format } from "date-fns"
+import { Thermal80mm } from "@/lib/print/thermal-templates"
+import { ThermalRenderer } from "@/lib/print/print-service"
+import { RequirePermission } from "@/lib/permissions"
 
 interface Props {
   open: boolean
@@ -36,7 +39,7 @@ export function InvoiceDetailDrawer({ open, onOpenChange, invoiceId }: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
-        <div className="w-[450px] h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
+        <div className="w-[450px] h-full flex flex-col p-0 bg-adu-background border-l border-transparent bg-clip-padding  will-change-transform relative">
         {!invoice || loading ? (
           <div className="p-6">Loading invoice details...</div>
         ) : (
@@ -52,15 +55,17 @@ export function InvoiceDetailDrawer({ open, onOpenChange, invoiceId }: Props) {
                 <StatusBadge status={invoice.status} />
               </div>
               <div className="flex gap-2 mt-6">
-                <Button variant="outline" size="sm" className="flex-1">
+                <Button variant="outline" size="sm" className="flex-1" onClick={() => ThermalRenderer.printReceipt()}>
                   <Printer className="w-4 h-4 mr-2" />
                   Print
                 </Button>
                 {invoice.status === "paid" && (
-                  <Button variant="outline" size="sm" className="flex-1 hover:text-[#F87171] hover:bg-[#F87171]/10 border-adu-border">
-                    <RefreshCcw className="w-4 h-4 mr-2" />
-                    Refund
-                  </Button>
+                  <RequirePermission code="billing:billing_controls.bill_edit">
+                    <Button variant="outline" size="sm" className="flex-1 hover:text-[#F87171] hover:bg-[#F87171]/10 border-adu-border">
+                      <RefreshCcw className="w-4 h-4 mr-2" />
+                      Refund
+                    </Button>
+                  </RequirePermission>
                 )}
               </div>
             </SheetHeader>
@@ -133,6 +138,26 @@ export function InvoiceDetailDrawer({ open, onOpenChange, invoiceId }: Props) {
                 </div>
               )}
             </div>
+            
+            {invoice && (
+              <Thermal80mm 
+                data={{
+                  invoiceNumber: invoice.invoiceNumber,
+                  date: new Date(invoice.createdAt).toLocaleDateString(),
+                  business: { brandName: "AdoreU Salon" },
+                  guest: { name: invoice.customer?.fullName || "Walk-In Guest", phone: invoice.customer?.phone || "" },
+                  items: invoice.items?.map((i: any) => ({
+                    name: i.itemName,
+                    quantity: i.quantity,
+                    price: Number(i.unitPrice),
+                    total: Number(i.totalPrice)
+                  })) || [],
+                  subtotal: Number(invoice.subtotal),
+                  discount: Number(invoice.discountAmount),
+                  total: Number(invoice.totalAmount)
+                }}
+              />
+            )}
           </>
         )}
         </div>

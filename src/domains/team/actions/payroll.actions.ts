@@ -6,13 +6,17 @@
 import { db as prisma } from "@/lib/db"
 import { loadSession } from "@/lib/session"
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, format } from "date-fns"
+import { requireCapability } from "@/lib/capability"
+import { ok, fail } from "@/lib/action-result"
+import { serializeClient } from "@/lib/serialize"
+import { z } from "zod"
 
 // ─── SHIFTS ─────────────────────────────────────────
 
 export async function listShiftsAction(filters: { startDate?: string; endDate?: string; staffId?: string }) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:shift.view" })
 
     const where: any = { workspaceId: session.workspace.id }
     if (filters.staffId) where.teamMemberId = filters.staffId
@@ -24,56 +28,61 @@ export async function listShiftsAction(filters: { startDate?: string; endDate?: 
 
     const shifts = await prisma.shift.findMany({
       where,
-      include: { teamMember: { select: { id: true, fullName: true, avatarUrl: true, role: true } } },
+      include: { teamMember: { select: { id: true, fullName: true, avatarUrl: true, roleId: true, roleLegacy: true } } },
       orderBy: [{ date: "asc" }, { startTime: "asc" }],
     })
-    return { success: true, data: shifts }
+    return ok(serializeClient(shifts))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
-export async function createShiftAction(data: {
-  teamMemberId: string
-  date: string
-  startTime: string
-  endTime: string
-  breakMinutes?: number
-  shiftType?: string
-  notes?: string
-}) {
+const createShiftSchema = z.object({
+  teamMemberId: z.string().min(1),
+  date: z.string().min(1),
+  startTime: z.string().min(1),
+  endTime: z.string().min(1),
+  breakMinutes: z.number().optional(),
+  shiftType: z.string().optional(),
+  notes: z.string().optional()
+})
+
+export async function createShiftAction(data: any) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:shift.edit" })
+
+    const parsed = createShiftSchema.parse(data)
 
     const shift = await prisma.shift.create({
       data: {
         workspaceId: session.workspace.id,
-        teamMemberId: data.teamMemberId,
-        date: new Date(data.date),
-        startTime: new Date(`${data.date}T${data.startTime}`),
-        endTime: new Date(`${data.date}T${data.endTime}`),
-        breakMinutes: data.breakMinutes || 0,
-        shiftType: data.shiftType || "regular",
-        notes: data.notes,
+        teamMemberId: parsed.teamMemberId,
+        date: new Date(parsed.date),
+        startTime: new Date(`${parsed.date}T${parsed.startTime}`),
+        endTime: new Date(`${parsed.date}T${parsed.endTime}`),
+        breakMinutes: parsed.breakMinutes || 0,
+        shiftType: parsed.shiftType || "regular",
+        notes: parsed.notes,
+        
       },
     })
-    return { success: true, data: shift }
+    return ok(serializeClient(shift))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
 export async function deleteShiftAction(id: string) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:shift.delete" })
     const shift = await prisma.shift.findFirst({ where: { id, workspaceId: session.workspace.id } })
-    if (!shift) return { success: false, error: "Shift not found" }
+    if (!shift) return fail(new Error("Shift not found"))
     await prisma.shift.delete({ where: { id } })
-    return { success: true }
+    return ok(true)
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
@@ -82,7 +91,7 @@ export async function deleteShiftAction(id: string) {
 export async function listTimesheetsAction(filters: { startDate?: string; endDate?: string; staffId?: string; status?: string }) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:timesheet.view" })
 
     const where: any = { workspaceId: session.workspace.id }
     if (filters.staffId) where.teamMemberId = filters.staffId
@@ -95,19 +104,19 @@ export async function listTimesheetsAction(filters: { startDate?: string; endDat
 
     const timesheets = await prisma.timesheet.findMany({
       where,
-      include: { teamMember: { select: { id: true, fullName: true, avatarUrl: true, role: true } } },
+      include: { teamMember: { select: { id: true, fullName: true, avatarUrl: true, roleId: true, roleLegacy: true } } },
       orderBy: [{ date: "desc" }, { clockIn: "desc" }],
     })
-    return { success: true, data: timesheets }
+    return ok(serializeClient(timesheets))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
 export async function clockInAction(teamMemberId: string) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:timesheet.edit" })
 
     const today = new Date()
     today.setHours(0, 0, 0, 0)
@@ -115,7 +124,7 @@ export async function clockInAction(teamMemberId: string) {
     const existing = await prisma.timesheet.findFirst({
       where: { workspaceId: session.workspace.id, teamMemberId, date: today, clockOut: null },
     })
-    if (existing) return { success: false, error: "Already clocked in" }
+    if (existing) return fail(new Error("Already clocked in"))
 
     const ts = await prisma.timesheet.create({
       data: {
@@ -125,21 +134,21 @@ export async function clockInAction(teamMemberId: string) {
         clockIn: new Date(),
       },
     })
-    return { success: true, data: ts }
+    return ok(serializeClient(ts))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
 export async function clockOutAction(timesheetId: string) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:timesheet.edit" })
 
     const ts = await prisma.timesheet.findFirst({
       where: { id: timesheetId, workspaceId: session.workspace.id },
     })
-    if (!ts || !ts.clockIn) return { success: false, error: "Invalid timesheet" }
+    if (!ts || !ts.clockIn) return fail(new Error("Invalid timesheet"))
 
     const clockOut = new Date()
     const totalMinutes = Math.round((clockOut.getTime() - ts.clockIn.getTime()) / 60000) - ts.breakMinutes
@@ -148,23 +157,23 @@ export async function clockOutAction(timesheetId: string) {
       where: { id: timesheetId },
       data: { clockOut, totalMinutes, status: "pending" },
     })
-    return { success: true, data: updated }
+    return ok(serializeClient(updated))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
 export async function approveTimesheetAction(id: string) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:timesheet.approve" })
     const updated = await prisma.timesheet.update({
       where: { id, workspaceId: session.workspace.id },
       data: { status: "approved", approvedBy: session.user.id },
     })
-    return { success: true, data: updated }
+    return ok(serializeClient(updated))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
@@ -173,30 +182,37 @@ export async function approveTimesheetAction(id: string) {
 export async function listPayRunsAction() {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "revenue:payroll.view" })
 
     const payRuns = await prisma.payRun.findMany({
       where: { workspaceId: session.workspace.id },
       include: { _count: { select: { lineItems: true } } },
       orderBy: { periodStart: "desc" },
     })
-    return { success: true, data: payRuns }
+    return ok(serializeClient(payRuns))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
-export async function createPayRunAction(data: { periodStart: string; periodEnd: string }) {
+const createPayRunSchema = z.object({
+  periodStart: z.string().min(1),
+  periodEnd: z.string().min(1)
+})
+
+export async function createPayRunAction(data: any) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "revenue:payroll.edit" })
+    
+    const parsed = createPayRunSchema.parse(data)
 
     // Get all staff with approved timesheets in the period
     const timesheets = await prisma.timesheet.findMany({
       where: {
         workspaceId: session.workspace.id,
         status: "approved",
-        date: { gte: new Date(data.periodStart), lte: new Date(data.periodEnd) },
+        date: { gte: new Date(parsed.periodStart), lte: new Date(parsed.periodEnd) },
       },
       include: { teamMember: true },
     })
@@ -215,7 +231,7 @@ export async function createPayRunAction(data: { periodStart: string; periodEnd:
       where: {
         workspaceId: session.workspace.id,
         status: "pending",
-        createdAt: { gte: new Date(data.periodStart), lte: new Date(data.periodEnd) },
+        createdAt: { gte: new Date(parsed.periodStart), lte: new Date(parsed.periodEnd) },
       },
     })
 
@@ -232,7 +248,7 @@ export async function createPayRunAction(data: { periodStart: string; periodEnd:
       where: {
         workspaceId: session.workspace.id,
         invoice: {
-          createdAt: { gte: new Date(data.periodStart), lte: new Date(data.periodEnd) },
+          createdAt: { gte: new Date(parsed.periodStart), lte: new Date(parsed.periodEnd) },
         },
       },
     })
@@ -250,8 +266,8 @@ export async function createPayRunAction(data: { periodStart: string; periodEnd:
     const payRun = await prisma.payRun.create({
       data: {
         workspaceId: session.workspace.id,
-        periodStart: new Date(data.periodStart),
-        periodEnd: new Date(data.periodEnd),
+        periodStart: new Date(parsed.periodStart),
+        periodEnd: new Date(parsed.periodEnd),
         status: "draft",
         lineItems: {
           create: Array.from(staffMap.entries()).map(([staffId, info]) => {
@@ -282,30 +298,30 @@ export async function createPayRunAction(data: { periodStart: string; periodEnd:
       include: { lineItems: { include: { teamMember: { select: { id: true, fullName: true } } } } },
     })
 
-    return { success: true, data: payRun }
+    return ok(serializeClient(payRun))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
 export async function approvePayRunAction(id: string) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "revenue:payroll.approve" })
     const updated = await prisma.payRun.update({
       where: { id, workspaceId: session.workspace.id },
       data: { status: "approved", approvedBy: session.user.id },
     })
-    return { success: true, data: updated }
+    return ok(serializeClient(updated))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }
 
 export async function markPayRunPaidAction(id: string) {
   try {
     const session = await loadSession()
-    if (!session) return { success: false, error: "Unauthorized" }
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "revenue:payroll.approve" })
     
     // Run all state transitions in a transaction to prevent double payments
     const updated = await prisma.$transaction(async (tx) => {
@@ -343,8 +359,8 @@ export async function markPayRunPaidAction(id: string) {
       return pr
     })
 
-    return { success: true, data: updated }
+    return ok(serializeClient(updated))
   } catch (e: any) {
-    return { success: false, error: e.message }
+    return fail(new Error(e.message))
   }
 }

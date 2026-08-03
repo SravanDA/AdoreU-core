@@ -46,11 +46,23 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-[13px] font-medium tracking-wide text-muted-foreground group-data-[size=sm]/avatar:text-[11px] uppercase tracking-widest",
+        "flex size-full items-center justify-center rounded-full bg-muted overflow-hidden relative",
         className
       )}
       {...props}
-    />
+    >
+      <img 
+        src={`https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/${
+          ["blue", "purple", "red", "orange"][
+            (typeof props.children === 'string' ? props.children : 'default')
+              .split('')
+              .reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0) % 4
+          ]
+        }.jpg`} 
+        alt="Fallback Avatar"
+        className="absolute inset-0 size-full object-cover"
+      />
+    </AvatarPrimitive.Fallback>
   )
 }
 

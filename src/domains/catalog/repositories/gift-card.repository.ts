@@ -53,6 +53,7 @@ export const giftCardRepository = {
         initialValue: input.originalValue,
         remainingValue: input.originalValue,
         expiresAt: input.expiresAt,
+        assetArtworkUrl: input.assetArtworkUrl,
         status: "purchased", // Status enum
       },
     })
@@ -60,19 +61,21 @@ export const giftCardRepository = {
 
   async update(workspaceId: string, id: string, input: UpdateGiftCardInput) {
     await this.findById(workspaceId, id)
-    return db.giftVoucher.update({
-      where: { id },
+    const { count } = await db.giftVoucher.updateMany({
+      where: { id, workspaceId },
       data: {
         code: input.code,
         expiresAt: input.expiresAt !== undefined ? input.expiresAt : undefined,
         ...(input.isActive === false && { status: "expired" }), // Map inactive to expired
       },
     })
+    if (count === 0) throw new NotFoundError("GiftCard", id)
+    return this.findById(workspaceId, id)
   },
 
   async deactivate(workspaceId: string, id: string) {
-    await this.findById(workspaceId, id)
-    return db.giftVoucher.update({ where: { id }, data: { status: "expired" } })
+    const { count } = await db.giftVoucher.updateMany({ where: { id, workspaceId }, data: { status: "expired" } })
+    if (count === 0) throw new NotFoundError("GiftCard", id)
   },
 
   async duplicate(workspaceId: string, id: string) {

@@ -16,6 +16,7 @@ export const createPackageSchema = z.object({
   price: z.number().min(0, "Price cannot be negative"),
   validityDays: z.number().int().min(1).optional().nullable(),
   benefits: z.array(packageBenefitSchema).min(1, "Must have at least 1 benefit"),
+  assetArtworkUrl: z.string().optional().nullable(),
 })
 
 export const updatePackageSchema = createPackageSchema.partial().extend({

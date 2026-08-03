@@ -47,7 +47,7 @@ export class DemoGeneratorService {
           id: st.id,
           workspaceId,
           fullName: st.name,
-          role: "professional",
+          roleLegacy: "professional",
           status: "active"
         }
       });

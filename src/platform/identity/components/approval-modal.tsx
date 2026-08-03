@@ -14,12 +14,13 @@ import { listTeamMembersAction } from "@/domains/team/actions/team.actions"
 import { toast } from "sonner"
 import { Lock, Loader2 } from "lucide-react"
 import { ValidationLibrary } from "@/lib/validation-library"
+import { errors } from "@/lib/experience-language"
 
 interface Approver {
   id: string
   fullName: string
   avatarUrl: string | null
-  role: string
+  roleLegacy: string
 }
 
 interface ApprovalModalProps {
@@ -66,7 +67,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
     try {
       result = await grantApprovalAction(action, selectedApprover.id, pin)
     } catch (e) {
-      toast.error("Network error occurred")
+      toast.error(errors.connectivity.interrupted)
       return
     } finally {
       setLoading(false)
@@ -102,7 +103,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
           <DialogHeader className="mb-8">
             <DialogTitle className="font-serif text-2xl font-normal text-center">Approval Required</DialogTitle>
             <p className="text-adu-text-muted text-center text-sm mt-2">
-              Action <span className="font-mono text-xs bg-adu-surface0 px-1 rounded">{action}</span> requires manager approval.
+              <span className="font-medium text-adu-text">{action.split('.').map(s => s.replace(/_/g, ' ')).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' — ')}</span> requires manager approval.
             </p>
           </DialogHeader>
 
@@ -145,7 +146,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
                 {[0, 1, 2, 3].map(i => (
                   <div 
                     key={i} 
-                    className={`w-3 h-3 rounded-full transition-all duration-300 ${pin.length > i ? "bg-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "bg-adu-surface0"}`}
+                    className={`w-3 h-3 rounded-full transition-all duration-300 ${pin.length > i ? "bg-adu-neon text-white border-transparent scale-110 -[0_0_10px_color-mix(in srgb, var(--foreground) 80%, transparent)]" : "bg-adu-surface0"}`}
                   />
                 ))}
               </div>

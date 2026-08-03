@@ -12,7 +12,7 @@ export async function proxy(request: NextRequest) {
   if (process.env.DEV_BYPASS_AUTH === "true") {
     const hasMockSession = request.cookies.has("adoreu_mock_auth_id")
     const isAuthRoute = request.nextUrl.pathname.startsWith("/login") || request.nextUrl.pathname.startsWith("/signup")
-    const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding")
+    const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding") || request.nextUrl.pathname.startsWith("/checkin")
 
     if (request.nextUrl.searchParams.get("clear") === "1") {
       const url = request.nextUrl.clone()
@@ -23,7 +23,11 @@ export async function proxy(request: NextRequest) {
     } else if (!hasMockSession && !isAuthRoute && !isPublicRoute) {
       response = NextResponse.redirect(new URL("/login", request.url))
     } else if (hasMockSession && isAuthRoute) {
-      response = NextResponse.redirect(new URL("/today", request.url))
+      if (["/", "/login", "/kiosk"].includes(request.nextUrl.pathname)) {
+        response = NextResponse.redirect(new URL("/calendar", request.url))
+      } else {
+        response = NextResponse.next()
+      }
     } else {
       response = NextResponse.next()
     }
@@ -33,7 +37,7 @@ export async function proxy(request: NextRequest) {
     response = supabaseResponse
 
     const isAuthRoute = request.nextUrl.pathname.startsWith("/login") || request.nextUrl.pathname.startsWith("/signup")
-    const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding")
+    const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding") || request.nextUrl.pathname.startsWith("/checkin")
 
     if (request.nextUrl.searchParams.get("clear") === "1") {
       const url = request.nextUrl.clone()
@@ -54,7 +58,7 @@ export async function proxy(request: NextRequest) {
       }
     } else if (user && isAuthRoute) {
       // Authenticated user trying to access login/signup
-      response = NextResponse.redirect(new URL("/today", request.url))
+      response = NextResponse.redirect(new URL("/calendar", request.url))
     }
   }
 
@@ -84,12 +88,13 @@ export async function proxy(request: NextRequest) {
 
   // Set Security Headers (CSP, Nonce)
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const isDev = process.env.NODE_ENV !== "production";
   const cspHeader = `
     default-src 'self';
-    script-src 'self' 'nonce-${nonce}' 'strict-dynamic';
+    script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${isDev ? "'unsafe-eval'" : ""};
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
-    img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co;
+    img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://heroui-assets.nyc3.cdn.digitaloceanspaces.com;
     connect-src 'self' https://*.supabase.co wss://*.supabase.co;
     frame-ancestors 'none';
   `.replace(/\s{2,}/g, " ").trim();

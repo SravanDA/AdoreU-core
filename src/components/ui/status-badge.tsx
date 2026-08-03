@@ -20,7 +20,7 @@ const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   unpaid: { label: "Unpaid", className: "text-adu-giraffe bg-adu-giraffe/10 border-adu-giraffe/20" },
   partially_paid: { label: "Partial", className: "text-adu-giraffe bg-adu-giraffe/10 border-adu-giraffe/20" },
   // Team statuses
-  active: { label: "Active", className: "text-adu-positive bg-adu-positive/5 border-adu-border/20 shadow-[0_0_10px_rgba(74,222,128,0.05)]" },
+  active: { label: "Active", className: "text-adu-positive bg-adu-positive/5 border-adu-border/20 -[0_0_10px_rgba(74,222,128,0.05)]" },
   inactive: { label: "Inactive", className: "text-adu-text-muted bg-adu-surface border-adu-border" },
   // Generic
   pending: { label: "Pending", className: "text-adu-giraffe bg-adu-giraffe/10 border-adu-giraffe/20" },

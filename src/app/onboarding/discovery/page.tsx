@@ -66,10 +66,10 @@ export default function DiscoveryWizard() {
 
   // Helper for selectable grid cards
   const SelectCard = ({ label, selected, onClick }: { label: string, selected: boolean, onClick: () => void }) => (
-    <Button
+    <Button variant="ghost"
       type="button"
       onClick={onClick}
-      className={`p-6 text-left border transition-colors ${ selected ? "bg-white border-white" : "bg-adu-surface border-adu-border hover:border-adu-border hover:bg-adu-surface-hover" }`} 
+      className={`p-6 text-left border transition-colors ${ selected ? "bg-adu-neon text-white border-transparent border-foreground" : "bg-adu-surface border-adu-border hover:border-adu-border hover:opacity-90" }`} 
     > 
       <span className={`text-caption2 uppercase tracking-widest font-semibold ${selected ? "" : "/60"}`}> 
         {label} 
@@ -264,8 +264,7 @@ return (
         {/* Footer Navigation */}
         <div className="mt-16 flex gap-4 pt-8 border-t border-adu-border">
           {step > 1 && (
-            <Button
-              onClick={handlePrev}
+            <Button variant="ghost" onClick={handlePrev}
               className="text-micro uppercase tracking-widest font-semibold /50 hover: border border-adu-border hover:bg-adu-surface-hover transition-colors !"
             >
               Back
@@ -273,8 +272,7 @@ return (
           )}
           
           {step < 4 ? (
-            <Button
-              onClick={handleNext}
+            <Button variant="ghost" onClick={handleNext}
               disabled={
                 (step === 1 && !isStep1Valid) ||
                 (step === 2 && !isStep2Valid) ||
@@ -285,8 +283,7 @@ return (
               Next Step
             </Button>
           ) : (
-            <Button
-              onClick={handleSubmit}
+            <Button variant="ghost" onClick={handleSubmit}
               disabled={!isStep4Valid || loading}
               className="flex-1 text-micro uppercase tracking-widest font-semibold text-adu-background hover:bg-adu-surface-hover disabled:opacity-30 transition-colors !"
             >

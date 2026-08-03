@@ -1,19 +1,21 @@
 import { db } from "@/lib/db"
 import { addMinutes, isBefore, isAfter, startOfDay, endOfDay } from "date-fns"
+import { businessHoursService } from "@/platform/workspace/services/business-hours.service"
 
 export const availabilityEngine = {
   /**
    * Calculates real-time available slots for a given service duration on a specific date.
-   * Assumes store hours 08:00 to 20:00 (12 hours).
    * Checks StaffSchedules + Appointments to find true gaps.
    */
   async getAvailableSlots(workspaceId: string, date: Date, durationMinutes: number) {
     const targetDate = startOfDay(date)
-    const storeOpen = new Date(targetDate)
-    storeOpen.setHours(8, 0, 0, 0)
     
-    const storeClose = new Date(targetDate)
-    storeClose.setHours(20, 0, 0, 0)
+    const businessHours = await businessHoursService.getEffectiveHours(workspaceId, targetDate)
+    
+    if (!businessHours.isOpen) return []
+
+    const storeOpen = businessHoursService.timeStringToDate(targetDate, businessHours.openTime)
+    const storeClose = businessHoursService.timeStringToDate(targetDate, businessHours.closeTime)
 
     // 1. Get staff working today
     const schedules = await db.staffSchedule.findMany({

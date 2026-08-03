@@ -13,7 +13,7 @@ interface Props {
 const SEVERITY_CONFIG = {
   critical: { dot: "#EF4444", bg: "rgba(239,68,68,0.04)", border: "rgba(239,68,68,0.15)", glow: "0 0 12px rgba(239,68,68,0.1)" },
   warning:  { dot: "#FBBF24", bg: "rgba(251,191,36,0.03)", border: "rgba(251,191,36,0.10)", glow: "none" },
-  info:     { dot: "rgba(255,255,255,0.3)", bg: "rgba(255,255,255,0.01)", border: "rgba(255,255,255,0.06)", glow: "none" },
+  info:     { dot: "color-mix(in srgb, var(--foreground) 30%, transparent)", bg: "color-mix(in srgb, var(--foreground) 1%, transparent)", border: "color-mix(in srgb, var(--foreground) 6%, transparent)", glow: "none" },
 } as const
 
 export function RiskStrip({ risks }: Props) {

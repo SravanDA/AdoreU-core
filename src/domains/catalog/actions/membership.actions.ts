@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { serializeClient } from "@/lib/serialize"
 import { ActionResult, ok, fail } from "@/lib/action-result"
 import { loadSession } from "@/lib/session"
@@ -29,7 +30,9 @@ export async function createMembershipAction(input: unknown) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.create" })
     const parsed = createMembershipSchema.parse(input)
-    return ok(serializeClient(await membershipService.createMembership(session.workspace.id, parsed as any, session.user.id)))
+    const result = await membershipService.createMembership(session.workspace.id, parsed as any, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -38,7 +41,9 @@ export async function updateMembershipAction(id: string, input: unknown) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.edit" })
     const parsed = updateMembershipSchema.parse(input)
-    return ok(serializeClient(await membershipService.updateMembership(session.workspace.id, id, parsed as any, session.user.id)))
+    const result = await membershipService.updateMembership(session.workspace.id, id, parsed as any, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -47,6 +52,7 @@ export async function deactivateMembershipAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.delete" })
     await membershipService.deactivateMembership(session.workspace.id, id, session.user.id)
+    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -55,7 +61,9 @@ export async function duplicateMembershipAction(id: string) {
   try {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.create" })
-    return ok(serializeClient(await membershipService.duplicateMembership(session.workspace.id, id, session.user.id)))
+    const result = await membershipService.duplicateMembership(session.workspace.id, id, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 
@@ -63,7 +71,9 @@ export async function bulkArchiveMembershipsAction(ids: string[]) {
   try {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.edit" })
-    return ok(serializeClient(await membershipService.bulkArchiveMemberships(session.workspace.id, ids, session.user.id)))
+    const result = await membershipService.bulkArchiveMemberships(session.workspace.id, ids, session.user.id)
+    revalidatePath("/catalog")
+    return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
 

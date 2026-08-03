@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { CatalogDetailShell, type CatalogDetailTab } from "../shared/catalog-detail-shell"
 import { ActivityTimeline, type ActivityEvent } from "../shared/activity-timeline"
 import { AnalyticsSummaryCards } from "../shared/analytics-summary"
-import { getServiceAction, deleteServiceAction, duplicateServiceAction } from "../../actions/service.actions"
+import { getServiceAction, deleteServiceAction, duplicateServiceAction, deactivateServiceAction } from "../../actions/service.actions"
 import { getEntityAuditLogsAction } from "@/platform/compliance/actions/audit.actions"
 import { DestructiveActionDialog } from "@/components/ui/destructive-action-dialog"
 import { Input } from "@/components/ui/input"
@@ -157,9 +157,12 @@ export function ServiceDetailView({ serviceId, onBack }: ServiceDetailViewProps)
         onBack={onBack}
         tabs={tabs}
         actions={{
-          onEdit: () => {}, // TODO
+          onEdit: () => { window.location.href = `/catalog/services/${serviceId}/edit` },
           onDuplicate: handleDuplicate,
-          onArchive: () => {}, // TODO
+          onArchive: async () => {
+            await deactivateServiceAction(serviceId)
+            fetchService()
+          },
           onDelete: () => setDeleteOpen(true),
         }}
       />

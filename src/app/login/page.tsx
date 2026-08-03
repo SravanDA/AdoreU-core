@@ -35,20 +35,29 @@ export default function LoginPage() {
     setLoading(true)
     setError(null)
 
-    const formData = new FormData(e.currentTarget)
-    const result = await signIn(formData)
+    try {
+      const formData = new FormData(e.currentTarget)
+      const result = await signIn(formData)
 
-    if (result?.error) {
-      setError(result.error)
+      if (result?.error) {
+        setError(result.error)
+        setLoading(false)
+      }
+    } catch (err: any) {
+      if (err.message === "NEXT_REDIRECT") {
+        throw err;
+      }
+      console.error("Login error:", err)
+      setError("An unexpected error occurred. Please try again.")
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-adu-background flex selection:bg-adu-surface0">
+    <div className="min-h-screen bg-black flex selection:bg-adu-surface0 relative">
       
-      {/* Left Panel: High-Impact Visual */}
-      <div className="hidden lg:flex w-1/2 relative bg-adu-background items-center justify-center overflow-hidden">
+      {/* Full-Screen High-Impact Visual Background */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <div 
           ref={heroRef}
           className="absolute inset-0 z-0"
@@ -58,13 +67,15 @@ export default function LoginPage() {
             alt="Luxury Salon Interior" 
             fill
             priority
-            className="object-cover object-center opacity-80"
+            className="object-cover object-center opacity-70"
           />
           {/* Subtle gradient overlay to push image back slightly */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-black/40" />
         </div>
-        
-        {/* AdoreU Branding Overlay */}
+      </div>
+      
+      {/* Left Panel: AdoreU Branding Overlay */}
+      <div className="hidden lg:flex w-1/2 relative z-10 items-center justify-center">
         <div 
           ref={logoRef}
           className="relative z-10 flex flex-col items-center justify-center"
@@ -75,13 +86,13 @@ export default function LoginPage() {
             width={120} 
             height={120} 
             priority
-            className="opacity-90 mix-blend-screen drop-shadow-2xl"
+            className="opacity-90 mix-blend-screen "
           />
         </div>
       </div>
 
-      {/* Right Panel: Interaction Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 xl:px-32 relative z-10 bg-adu-background/95 backdrop-blur-xl lg:bg-adu-background shadow-[-20px_0_40px_rgba(0,0,0,0.5)]">
+      {/* Right Panel: Interaction Form (Glassmorphism Blur) */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 xl:px-32 relative z-10 bg-black/40 backdrop-blur-xl border-l border-white/10 shadow-[-20px_0_40px_rgba(0,0,0,0.5)]">
         <div 
           ref={formRef}
           className="w-full max-w-[440px]"
@@ -127,7 +138,7 @@ export default function LoginPage() {
                 type="email"
                 placeholder=" "
                 required
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none shadow-inner"
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
               />
               <label 
                 htmlFor="login-email" 
@@ -144,7 +155,7 @@ export default function LoginPage() {
                 type="password"
                 placeholder=" "
                 required
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none shadow-inner"
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
               />
               <label 
                 htmlFor="login-password" 
@@ -176,7 +187,7 @@ export default function LoginPage() {
           <div className="mt-12 text-center">
             <p className="text-caption2 font-medium text-adu-text-muted">
               Don&apos;t have a workspace?{" "}
-              <Link href="/signup" className="text-adu-text hover:text-adu-text transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-[-2px] after:w-full after:h-px after:bg-adu-surface0 hover:after:bg-white">
+              <Link href="/signup" className="text-adu-text hover:text-adu-text transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-[-2px] after:w-full after:h-px after:bg-adu-surface0 hover:after:bg-adu-neon text-white border-transparent">
                 Create one now
               </Link>
             </p>

@@ -20,7 +20,7 @@ export function ChurnRadarWidget({ data }: ChurnRadarWidgetProps) {
   const totalAtRiskCount = atRisk.customerCount + overdue.customerCount + lost.customerCount
 
   return (
-    <Card className="col-span-1 shadow-sm border-rose-100 bg-gradient-to-br from-rose-50/50 to-white">
+    <Card className="col-span-1  border-rose-100 bg-gradient-to-br from-rose-50/50 to-white">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-medium text-rose-900">Churn Radar</CardTitle>

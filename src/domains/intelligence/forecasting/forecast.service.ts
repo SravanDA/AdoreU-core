@@ -37,20 +37,21 @@ export const forecastEngine = {
       return sum + apptValue
     }, 0)
 
-    // 3. Journey & Membership Forecast
-    // Simplified for Lite: Value of active packages / journeys
-    const activePackages: any[] = []
-    
-    // We assume 10% of remaining package value will be redeemed this month
-    const packageBurnForecast = activePackages.reduce((sum, pkg) => {
-      const remaining = Number(pkg.paidAmount || 0) // rough mock
-      return sum + (remaining * 0.1)
-    }, 0)
+    // 3. Projected Walk-in / Unbooked Revenue Forecast
+    const daysInMonth = monthEnd.getDate()
+    const currentDay = today.getDate()
+    const daysRemaining = daysInMonth - currentDay
+
+    // Daily Revenue Velocity = Realized Revenue / currentDay (or 1 to avoid division by 0)
+    const dailyVelocity = realizedRevenue / (currentDay || 1)
+
+    // Projected Walk-in/Unbooked Revenue = dailyVelocity * daysRemaining
+    const projectedUnbookedRevenue = dailyVelocity * daysRemaining
 
     return {
       realizedRevenue,
       bookedRevenue: expectedRevenue,
-      forecastedRevenue: realizedRevenue + expectedRevenue + packageBurnForecast,
+      forecastedRevenue: realizedRevenue + expectedRevenue + projectedUnbookedRevenue,
       expectedVisits: realizedInvoices.length + futureAppointments.length
     }
   }

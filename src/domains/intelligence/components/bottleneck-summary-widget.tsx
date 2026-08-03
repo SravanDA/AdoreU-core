@@ -13,7 +13,7 @@ interface BottleneckSummaryWidgetProps {
 export function BottleneckSummaryWidget({ data }: BottleneckSummaryWidgetProps) {
   return (
     <div className="flex flex-col gap-4 col-span-1">
-      <Card className="shadow-sm border-rose-100 bg-gradient-to-br from-rose-50/50 to-white">
+      <Card className=" border-rose-100 bg-gradient-to-br from-rose-50/50 to-white">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-medium text-rose-900">Primary Bottleneck</CardTitle>
@@ -35,7 +35,7 @@ export function BottleneckSummaryWidget({ data }: BottleneckSummaryWidgetProps) 
         </CardContent>
       </Card>
       
-      <Card className="shadow-sm border-slate-200">
+      <Card className=" border-slate-200">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-medium text-slate-700">Most Idle</CardTitle>

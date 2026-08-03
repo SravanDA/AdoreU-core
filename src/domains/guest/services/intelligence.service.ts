@@ -16,6 +16,12 @@ export const intelligenceService = {
           orderBy: { importance: "desc" },
           take: 5
         },
+        ownedEntitlements: {
+          where: { status: 'active' },
+          include: { 
+            blueprint: true,
+          }
+        }
       }
     })
 
@@ -25,7 +31,7 @@ export const intelligenceService = {
     // We would calculate LTV from ledger, but we'll use the cached customer.lifetimeValue for speed
     const financialContext = {
       ltv: customer.lifetimeValue,
-      unspentPackageValue: 0 // Mocking unspent package value since packages relation was removed
+      unspentPackageValue: 0
     }
 
     const healthContext = {

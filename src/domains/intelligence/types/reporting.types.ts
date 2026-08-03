@@ -61,3 +61,28 @@ export interface ServiceRow {
   revenue: number
   averagePrice: number
 }
+
+export interface RetentionRow {
+  id: string
+  period: string
+  newClients: number
+  returningClients: number
+  totalActive: number
+  retentionRate: number
+}
+
+export interface ForecastRow {
+  id: string
+  period: string
+  realizedRevenue: number
+  bookedRevenue: number
+  projectedRevenue: number
+}
+
+export interface UtilizationRow {
+  id: string
+  staffName: string
+  scheduledHours: number
+  bookedHours: number
+  utilizationRate: number
+}

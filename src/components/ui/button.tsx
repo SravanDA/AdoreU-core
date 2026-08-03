@@ -13,15 +13,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-white text-[#191919] hover:bg-[#E6E6E6] active:bg-[#CCCCCC] shadow-sm",
+        default: "bg-adu-neon text-white border-transparent hover:opacity-90 active:opacity-100 ",
         outline:
-          "border border-adu-border bg-transparent text-adu-text hover:bg-white/10 active:bg-white/15",
+          "border border-adu-border bg-transparent text-adu-text hover:bg-foreground/10 active:bg-foreground/15",
         secondary:
-          "bg-[#262626] text-adu-text hover:bg-[#333333] active:bg-[#404040]",
+          "bg-foreground/5 text-adu-text hover:bg-foreground/10 active:bg-foreground/15",
         ghost:
-          "bg-transparent text-adu-text hover:bg-white/10 active:bg-white/15",
+          "bg-transparent text-adu-text hover:bg-foreground/10 active:bg-foreground/15",
         destructive:
-          "bg-adu-critical text-adu-text hover:bg-adu-critical/90 active:bg-adu-critical/80 shadow-sm",
+          "bg-adu-critical text-adu-text hover:bg-adu-critical/90 active:bg-adu-critical/80 ",
         link: "underline-offset-4 hover:underline text-adu-text",
       },
       size: {

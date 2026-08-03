@@ -107,7 +107,9 @@ const globalForPrisma = globalThis as unknown as {
   prisma: ReturnType<typeof makePrisma> | undefined
 }
 
+// Utilize global object to preserve the single connection pool across hot reloads
 export const db = globalForPrisma.prisma ?? makePrisma()
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db
-// force reload
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = db
+}

@@ -97,6 +97,16 @@ export const workspaceService = {
     return data
   },
 
+  async setWorkspacePreferences(workspaceId: string, data: { autoLockTimeout: number }) {
+    await db.workspace.update({
+      where: { id: workspaceId },
+      data: {
+        autoLockTimeout: data.autoLockTimeout
+      }
+    })
+    return data
+  },
+
   async getExtensions(_workspaceId: string): Promise<string[]> {
     // Stub for now, can be modeled properly later
     return ["quickbooks", "whatsapp"]

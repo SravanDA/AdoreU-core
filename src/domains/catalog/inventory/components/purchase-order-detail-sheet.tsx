@@ -160,13 +160,13 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
               </Button>
             )}
             {!isReceiving && canOrder && (
-              <Button size="sm" onClick={handleMarkOrdered} disabled={saving} className="bg-[#006AFE] text-white hover:bg-[#0059D6]">
+              <Button size="sm" onClick={handleMarkOrdered} disabled={saving} className="bg-adu-neon text-foreground hover:bg-adu-neon-muted hover:text-white">
                 <Send className="w-3.5 h-3.5 mr-2" />
                 Mark Ordered
               </Button>
             )}
             {!isReceiving && canReceive && (
-              <Button size="sm" onClick={() => setIsReceiving(true)} disabled={saving} className="bg-green-500 text-white hover:bg-green-600">
+              <Button size="sm" onClick={() => setIsReceiving(true)} disabled={saving} className="bg-green-500 text-foreground hover:bg-green-600">
                 <PackageOpen className="w-3.5 h-3.5 mr-2" />
                 Receive Items
               </Button>
@@ -177,7 +177,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
                 <Button variant="ghost" size="sm" onClick={() => setIsReceiving(false)} disabled={saving}>
                   Cancel Receiving
                 </Button>
-                <Button size="sm" onClick={handleReceiveItems} disabled={saving} className="bg-green-500 text-white hover:bg-green-600">
+                <Button size="sm" onClick={handleReceiveItems} disabled={saving} className="bg-green-500 text-foreground hover:bg-green-600">
                   {saving ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : <Check className="w-3.5 h-3.5 mr-2" />}
                   Confirm Receipt
                 </Button>
@@ -249,7 +249,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
                                   max={remaining}
                                   value={receiveQuantities[item.productId] ?? 0}
                                   onChange={e => setReceiveQuantities(prev => ({ ...prev, [item.productId]: Number(e.target.value) }))}
-                                  className="h-8 w-16 px-2 text-right bg-white border-blue-500/50 text-adu-text shadow-sm"
+                                  className="h-8 w-16 px-2 text-right bg-adu-neon text-white border-transparent border-blue-500/50 text-adu-text "
                                 />
                               </div>
                             ) : (

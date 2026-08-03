@@ -14,9 +14,12 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { CreateProductSheet } from "./create-product-sheet"
+import { AdjustStockSheet } from "./adjust-stock-sheet"
 import { ConversationalEmptyState } from "@/components/ui/conversational-empty-state"
+import { PurchaseOrdersView } from "./purchase-orders-view"
+import { StockMovementsView } from "./stock-movements-view"
 
-type ProductTab = "all" | "consumable" | "retail"
+type ProductTab = "all" | "consumable" | "retail" | "purchase_orders" | "movements"
 
 interface ProductItem {
   id: string
@@ -35,6 +38,7 @@ export function InventoryManagement() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [adjustProduct, setAdjustProduct] = useState<any>(null)
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -129,12 +133,31 @@ export function InventoryManagement() {
         )
       },
     },
+    {
+      id: "actions",
+      header: "",
+      sortable: false,
+      className: "text-right",
+      cell: (row) => (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            setAdjustProduct(row)
+          }}
+          className="text-xs font-medium text-adu-neon hover:underline"
+        >
+          Adjust
+        </button>
+      ),
+    },
   ]
 
   const TABS = [
     { id: "all" as const, label: "All products" },
     { id: "consumable" as const, label: "Consumables" },
     { id: "retail" as const, label: "Retail" },
+    { id: "purchase_orders" as const, label: "Purchase Orders" },
+    { id: "movements" as const, label: "Movements" },
   ]
 
   return (
@@ -229,8 +252,13 @@ export function InventoryManagement() {
           </div>
         </div>
 
-        {/* Data Table */}
-        <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
+        {/* Content */}
+        {activeTab === "purchase_orders" ? (
+          <PurchaseOrdersView />
+        ) : activeTab === "movements" ? (
+          <StockMovementsView />
+        ) : (
+          <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
           <DataTable
             columns={columns}
             data={filtered}
@@ -252,10 +280,19 @@ export function InventoryManagement() {
             pageSize={25}
           />
         </div>
+        )}
       </div>
       <CreateProductSheet
         open={isCreateOpen}
         onOpenChange={setIsCreateOpen}
+        onSuccess={loadData}
+      />
+      <AdjustStockSheet
+        open={!!adjustProduct}
+        onOpenChange={(open) => {
+          if (!open) setAdjustProduct(null)
+        }}
+        product={adjustProduct}
         onSuccess={loadData}
       />
     </div>

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import { db } from "@/lib/db"
 import { EventTypes, publishEvent } from "@/lib/events"
 import { randomBytes } from "crypto"
@@ -46,7 +47,7 @@ export const invitationService = {
     })
 
     // In a real app, we would trigger an email provider here (e.g., Resend, Sendgrid)
-    // console.log(`Sending invitation email to ${email} with token ${token}`)
+    // logger.info(`Sending invitation email to ${email} with token ${token}`)
 
     return invitation
   },
@@ -104,7 +105,8 @@ export const invitationService = {
           userId,
           email: invitation.email,
           fullName: user.fullName || "New Staff Member",
-          role: "professional", // Base system enum, real access governed by membership
+          roleId: invitation.roleId,
+          roleLegacy: "professional", // Base system enum, real access governed by membership
           status: "active",
         },
       })

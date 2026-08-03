@@ -7,10 +7,22 @@ import { workspaceService } from "../services/workspace.service"
 import { 
   businessProfileSchema, 
   guestExperienceSettingsSchema, 
-  toggleExtensionSchema 
+  toggleExtensionSchema,
+  workspacePreferencesSchema
 } from "../validators/workspace.validators"
 import { serializeClient } from "@/lib/serialize"
 
+
+export async function updateWorkspacePreferencesAction(input: unknown) {
+  try {
+    const session = await loadSession()
+    const parsed = workspacePreferencesSchema.parse(input)
+    const result = await workspaceService.setWorkspacePreferences(session.workspace.id, parsed)
+    return ok(serializeClient(result))
+  } catch (e) {
+    return fail(e)
+  }
+}
 
 export async function getWorkspaceSettingsAction() {
   try {

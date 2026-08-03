@@ -25,3 +25,14 @@ export async function getCommissionForecastAction(lookaheadDays: number): Promis
     return fail(error)
   }
 }
+
+export async function getDailyTopPerformersAction(dateFrom: Date, dateTo: Date): Promise<ActionResult<any>> {
+  try {
+    const session = await loadSession()
+    const workspaceId = session.workspace.id
+    const result = await StaffROIService.getDailyTopPerformers(workspaceId, { dateFrom, dateTo })
+    return ok(result)
+  } catch (error) {
+    return fail(error)
+  }
+}

@@ -33,7 +33,8 @@ export function MemoryPanel({ customerId }: Props) {
     const res = await getCustomerMemoriesAction(customerId)
     if (res.success) {
       // Sort by importance internally
-      const sorted = (res.data as any[]).sort((a, b) => {
+      const data = Array.isArray(res.data) ? res.data : [];
+      const sorted = data.sort((a, b) => {
         const order: Record<string, number> = { critical: 1, important: 2, contextual: 3 }
         return (order[a.importance] || 99) - (order[b.importance] || 99)
       })

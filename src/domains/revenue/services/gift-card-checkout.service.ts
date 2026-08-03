@@ -29,7 +29,7 @@ export const giftCardCheckoutService = {
     });
 
     await eventBus.emit(EventTypes.INVOICE_CREATED, { // Using a generic event if specific gift card one doesn't exist yet
-      type: "GIFT_CARD_ISSUED" as any,
+      type: EventTypes.GIFT_CARD_ISSUED,
       workspaceId,
       entityType: "gift_voucher",
       entityId: voucher.id,
@@ -85,7 +85,7 @@ export const giftCardCheckoutService = {
       });
 
       await eventBus.emit(EventTypes.PAYMENT_RECEIVED, {
-        type: "GIFT_CARD_REDEEMED" as any,
+        type: EventTypes.GIFT_CARD_REDEEMED,
         workspaceId,
         entityType: "gift_voucher",
         entityId: voucher.id,

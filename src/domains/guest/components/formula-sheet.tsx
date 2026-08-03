@@ -88,7 +88,7 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
-        <div className="w-full sm:max-w-xl rounded-[20px] h-full flex flex-col p-0 bg-adu-background shadow-2xl relative">
+        <div className="w-full sm:max-w-xl rounded-[20px] h-full flex flex-col p-0 bg-adu-background border-l border-transparent bg-clip-padding  will-change-transform relative">
         <SheetHeader className="px-8 py-6 border-b border-adu-border bg-adu-surface">
           <div className="flex items-center justify-between">
             <SheetTitle className="text-xl font-light text-adu-text tracking-tight">
@@ -221,7 +221,7 @@ export function FormulaSheet({ open, onOpenChange, customerId, customerName }: F
             <ActionButton 
               onClick={handleCreate}
               disabled={saving || components.length === 0}
-              className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors !"
+              className="w-full hover:opacity-90 text-caption2 uppercase tracking-wider font-semibold transition-colors !"
             >
               Save Formula
             </ActionButton>

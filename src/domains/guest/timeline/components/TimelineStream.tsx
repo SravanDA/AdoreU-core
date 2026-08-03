@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 
 export const TimelineStream: React.FC<{ projection: TimelineProjection }> = ({ projection }) => {
   return (
-    <div className="bg-white rounded-3xl p-6 md:p-8 border border-adu-border shadow-sm min-h-[600px] font-sans">
+    <div className="bg-adu-neon text-white border-transparent rounded-3xl p-6 md:p-8 border border-adu-border  min-h-[600px] font-sans">
       
       {/* Header / Filter Simulation */}
       <div className="flex justify-between items-center mb-8 pb-6 border-b border-adu-border">

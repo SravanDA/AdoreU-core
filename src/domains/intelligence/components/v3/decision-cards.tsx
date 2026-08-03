@@ -47,9 +47,13 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
 
   const handleExecute = async () => {
     setExecuting(true)
-    await executeRecommendationAction(rec.id)
+    const result = await executeRecommendationAction(rec.id, rec.execution?.intent, rec.execution?.payload)
     setExecuting(false)
     setExecuted(true)
+    
+    if (result.success && result.data?.redirectUrl) {
+      window.location.href = result.data.redirectUrl // Using window.location.href since we might not have router here easily, or we can use next/navigation
+    }
   }
 
   const confidencePct = rec.explainability.confidence / 100
@@ -59,7 +63,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
     <div className={`rounded-xl border p-5 md:p-6 transition-all duration-300 ${
       executed 
         ? "border-adu-border/20 bg-[#4ADE80]/[0.02]" 
-        : "border-adu-border bg-white/[0.015] hover:border-adu-border"
+        : "border-adu-border bg-foreground/[0.015] hover:border-adu-border"
     }`}>
       <div className="flex flex-col md:flex-row md:items-start gap-4">
         {/* Content */}
@@ -112,7 +116,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
             <button
               onClick={handleExecute}
               disabled={executing}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-adu-text-inverse text-[13px] font-semibold hover:bg-adu-surface-hover active:scale-[0.98] transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-adu-neon text-white border-transparent text-adu-text-inverse text-[13px] font-semibold hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50"
             >
               {executing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -137,7 +141,7 @@ function ConfidenceRing({ pct }: { pct: number }) {
   return (
     <div className="flex items-center gap-1.5">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={2} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="color-mix(in srgb, var(--foreground) 6%, transparent)" strokeWidth={2} />
         <circle
           cx={size / 2}
           cy={size / 2}

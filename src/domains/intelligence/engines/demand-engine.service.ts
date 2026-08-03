@@ -34,7 +34,7 @@ export const demandEngineService = {
       where: {
         workspaceId,
         status: "active",
-        role: { in: ["professional", "owner"] }
+        roleLegacy: { in: ["professional", "owner"] }
       }
     }) || 1
 

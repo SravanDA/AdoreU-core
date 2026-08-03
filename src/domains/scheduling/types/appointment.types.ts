@@ -28,6 +28,8 @@ export interface BookAppointmentInput {
   notes?: string
   services: AppointmentServiceItem[] // Min 1 service required (unless type='blocked')
   durationMinutes?: number           // Used for 'blocked' type where there are no services
+  source?: string
+  seriesId?: string
 }
 
 export interface RescheduleInput {
@@ -48,6 +50,8 @@ export interface AppointmentListFilters {
   status?: AppointmentStatus
   page?: number
   pageSize?: number
+  viewMode?: "day" | "week"
+  weekStaffId?: string
 }
 
 // Full appointment with relations for calendar/detail view
@@ -61,6 +65,7 @@ export interface AppointmentDetail extends Appointment {
     avatarUrl?: string | null
     relationshipHealth: string
     activeMemberships?: any[]
+    totalVisits?: number
   }
   primaryStaff: {
     id: string
@@ -73,4 +78,11 @@ export interface AppointmentDetail extends Appointment {
   })[]
   resource: { id: string; name: string } | null
   serviceNotes: { id: string; content: string; createdAt: Date; createdBy: string }[]
+}
+
+export interface BookGroupAppointmentInput {
+  name?: string
+  primaryCustomerId?: string
+  checkoutType: "split" | "combined"
+  appointments: BookAppointmentInput[]
 }

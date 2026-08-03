@@ -112,7 +112,7 @@ export function ResourceCreateModal({
               <SelectTrigger className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] h-12">
                 <SelectValue placeholder="Select type..." />
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border-adu-border rounded-[20px] shadow-2xl">
+              <SelectContent className="bg-adu-background border-adu-border rounded-[20px] ">
                 {types.map((t) => (
                   <SelectItem key={t.value} value={t.value}>
                     {t.label}
@@ -141,7 +141,7 @@ export function ResourceCreateModal({
                 <SelectTrigger className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] h-12">
                   <SelectValue placeholder="Select..." />
                 </SelectTrigger>
-                <SelectContent className="bg-adu-background border-adu-border rounded-[20px] shadow-2xl">
+                <SelectContent className="bg-adu-background border-adu-border rounded-[20px] ">
                   <SelectItem value="Standard">Standard</SelectItem>
                   <SelectItem value="Premium">Premium</SelectItem>
                   <SelectItem value="Luxury">Luxury</SelectItem>
@@ -161,7 +161,7 @@ export function ResourceCreateModal({
             />
           </div>
 
-          <Button type="submit" className="w-full hover:bg-gray-200 text-caption2 uppercase tracking-wider font-semibold transition-colors shadow-none mt-4" disabled={loading}> {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+          <Button type="submit" className="w-full hover:opacity-90 text-caption2 uppercase tracking-wider font-semibold transition-colors  mt-4" disabled={loading}> {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             Create Resource
           </Button>
         </form>

@@ -9,7 +9,7 @@ test.describe('Schedule Warzone Simulation', () => {
     await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 })
     
     // Click a random time slot
-    const slots = page.locator('.cursor-pointer.hover\\:bg-white\\/\\[0\\.015\\]')
+    const slots = page.locator('.cursor-pointer.hover\\:bg-adu-neon text-white border-transparent\\/\\[0\\.015\\]')
     
     for (let i = 0; i < 3; i++) {
       if (await slots.count() > 0) {

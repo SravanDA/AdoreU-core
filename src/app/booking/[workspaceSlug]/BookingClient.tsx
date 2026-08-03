@@ -161,6 +161,13 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
             {name}
           </h1>
         </div>
+        <a 
+          href={`/booking/${slug}/login`} 
+          className="text-subtitle2 text-adu-text-secondary hover:text-adu-text transition-colors flex items-center gap-2 border border-adu-border px-3 py-1.5 rounded-full hover:bg-adu-surface"
+        >
+          <User className="w-4 h-4" />
+          <span className="hidden sm:inline">Client Portal</span>
+        </a>
       </header>
 
       <main className="flex-1 flex flex-col max-w-5xl mx-auto w-full p-6 md:p-12 pb-32">
@@ -185,8 +192,8 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                       }}
                       className={`flex flex-col items-center p-6 rounded-[20px] border transition-all duration-300 ${
                         selectedStaffId === m.id 
-                          ? "border-white bg-white/5" 
-                          : "border-adu-border bg-adu-surface hover:border-white/50"
+                          ? "border-foreground bg-foreground/5" 
+                          : "border-adu-border bg-adu-surface hover:border-foreground/50"
                       }`}
                     >
                       <div className="w-20 h-20 rounded-full bg-adu-background border border-adu-border mb-4 flex items-center justify-center overflow-hidden">
@@ -224,24 +231,24 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                             onClick={() => handleToggleService(s.id)}
                             className={`w-full text-left p-4 rounded-[16px] border transition-all duration-300 flex justify-between items-center group ${
                               isSelected
-                                ? "border-white bg-white/5" 
-                                : "border-adu-border bg-adu-surface hover:border-white/30"
+                                ? "border-foreground bg-foreground/5" 
+                                : "border-adu-border bg-adu-surface hover:border-foreground/30"
                             }`}
                           >
                             <div>
-                              <div className={`font-medium mb-1 transition-colors ${isSelected ? "text-white" : "text-adu-text"}`}>{s.name}</div>
+                              <div className={`font-medium mb-1 transition-colors ${isSelected ? "text-foreground" : "text-adu-text"}`}>{s.name}</div>
                               <div className="text-sm text-adu-text-secondary flex items-center gap-1">
                                 <Clock className="w-3 h-3" /> {s.duration} min
                               </div>
                             </div>
                             <div className="flex items-center gap-6">
-                              <span className={`text-base transition-colors ${isSelected ? "text-white" : "text-adu-text-secondary"}`}>
+                              <span className={`text-base transition-colors ${isSelected ? "text-foreground" : "text-adu-text-secondary"}`}>
                                 {formatCurrencyAmount(s.price, currency)}
                               </span>
                               <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors ${
                                 isSelected 
-                                  ? "bg-white border-white text-black" 
-                                  : "border-adu-border group-hover:border-white/50"
+                                  ? "bg-adu-neon text-white border-transparent border-foreground " 
+                                  : "border-adu-border group-hover:border-foreground/50"
                               }`}>
                                 {isSelected && <CheckCircle2 className="w-4 h-4" />}
                               </div>
@@ -269,8 +276,8 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                       onClick={() => handleDateSelect(day.dateStr)}
                       className={`flex flex-col items-center justify-center min-w-[72px] h-[90px] rounded-2xl border transition-all duration-300 snap-start ${
                         selectedDate === day.dateStr
-                          ? "border-white bg-white/10 text-white"
-                          : "border-adu-border bg-adu-surface text-adu-text-secondary hover:border-white/50 hover:text-adu-text"
+                          ? "border-foreground bg-foreground/10 text-foreground"
+                          : "border-adu-border bg-adu-surface text-adu-text-secondary hover:border-foreground/50 hover:text-adu-text"
                       }`}
                     >
                       <span className="text-xs uppercase tracking-widest mb-1">{day.dayName}</span>
@@ -288,7 +295,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   {isPending ? (
                     <div className="p-8 text-center text-adu-text-secondary border border-adu-border rounded-[20px] border-dashed">
                       <div className="animate-pulse flex flex-col items-center">
-                        <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin mb-4" />
+                        <div className="w-6 h-6 border-2 border-foreground/20 border-t-white rounded-full animate-spin mb-4" />
                         Finding perfect slots...
                       </div>
                     </div>
@@ -300,8 +307,8 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                           onClick={() => setSelectedTime(time)}
                           className={`py-3 px-2 rounded-full border transition-all duration-300 text-sm font-medium ${
                             selectedTime === time
-                              ? "border-white bg-white text-black"
-                              : "border-adu-border bg-adu-surface text-adu-text hover:border-white/50"
+                              ? "border-foreground bg-adu-neon text-white border-transparent "
+                              : "border-adu-border bg-adu-surface text-adu-text hover:border-foreground/50"
                           }`}
                         >
                           {time}
@@ -321,7 +328,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   <Button 
                     onClick={() => setStep("details")} 
                     disabled={!selectedDate || !selectedTime}
-                    className="bg-white text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
+                    className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
                   >
                     Continue to Details
                   </Button>
@@ -341,7 +348,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                     <input 
                       type="text" 
                       placeholder="Jane Doe"
-                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-white/50 transition-colors" 
+                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-foreground/50 transition-colors" 
                       value={customerName} 
                       onChange={e => setCustomerName(e.target.value)} 
                     />
@@ -352,7 +359,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                     <input 
                       type="tel" 
                       placeholder="+1 (555) 000-0000"
-                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-white/50 transition-colors" 
+                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-foreground/50 transition-colors" 
                       value={customerPhone} 
                       onChange={e => setCustomerPhone(e.target.value)} 
                     />
@@ -362,7 +369,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                     <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block px-2">Special Requests (Optional)</label>
                     <textarea 
                       placeholder="Any notes for your stylist?"
-                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-white/50 transition-colors min-h-[120px] resize-none" 
+                      className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-foreground/50 transition-colors min-h-[120px] resize-none" 
                       value={notes} 
                       onChange={e => setNotes(e.target.value)} 
                     />
@@ -372,7 +379,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                     <Button 
                       onClick={handleBook} 
                       disabled={!customerName || !customerPhone || isSubmitting}
-                      className="w-full bg-white text-adu-text-inverse py-7 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
+                      className="w-full bg-adu-neon text-white border-transparent text-adu-text-inverse py-7 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
                     >
                       {isSubmitting ? "Confirming..." : "Confirm Booking"}
                     </Button>
@@ -446,7 +453,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-adu-text-secondary">Total Due Today</span>
-                        <span className="text-lg text-white font-medium">{formatCurrencyAmount(totalPrice, currency)}</span>
+                        <span className="text-lg text-foreground font-medium">{formatCurrencyAmount(totalPrice, currency)}</span>
                       </div>
                     </div>
                   )}
@@ -462,12 +469,12 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
         <div className="fixed bottom-0 left-0 right-0 p-4 bg-adu-background/80 backdrop-blur-xl border-t border-adu-border z-20 lg:hidden animate-in slide-in-from-bottom-full">
           <div className="flex items-center justify-between max-w-5xl mx-auto">
             <div>
-              <div className="text-white font-medium mb-0.5">{formatCurrencyAmount(totalPrice, currency)}</div>
+              <div className="text-foreground font-medium mb-0.5">{formatCurrencyAmount(totalPrice, currency)}</div>
               <div className="text-xs text-adu-text-secondary">{selectedServices.length} service{selectedServices.length > 1 ? "s" : ""} • {totalDuration} min</div>
             </div>
             <Button 
               onClick={() => setStep("time")} 
-              className="bg-white text-adu-text-inverse px-6 py-5 text-xs uppercase tracking-widest font-semibold rounded-full"
+              className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-6 py-5 text-xs uppercase tracking-widest font-semibold rounded-full"
             >
               Select Time
             </Button>
@@ -480,7 +487,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
         <div className="fixed bottom-8 right-8 z-20 hidden lg:block animate-in fade-in zoom-in-95">
           <Button 
             onClick={() => setStep("time")} 
-            className="bg-white text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold rounded-full shadow-2xl shadow-black/50 border border-white/20"
+            className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold rounded-full  /50 border border-foreground/20"
           >
             Continue to Time <ChevronRight className="w-4 h-4 ml-2" />
           </Button>

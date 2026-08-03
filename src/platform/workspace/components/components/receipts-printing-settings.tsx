@@ -136,7 +136,7 @@ export function ReceiptsPrintingSettings() {
         <Button variant="ghost" className="uppercase tracking-widest font-semibold hover:bg-adu-surface-hover !">
           Discard Changes
         </Button>
-        <Button className="hover:bg-gray-200 uppercase tracking-widest font-semibold !">
+        <Button className="hover:opacity-90 uppercase tracking-widest font-semibold !">
           Save Configuration
         </Button>
       </div>

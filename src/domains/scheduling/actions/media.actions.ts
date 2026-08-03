@@ -2,24 +2,33 @@
 
 import { db } from "@/lib/db"
 import { loadSession } from "@/lib/session"
+import { requireCapability } from "@/lib/capability"
+import { ok, fail } from "@/lib/action-result"
+import { serializeClient } from "@/lib/serialize"
+import { z } from "zod"
 
-export async function uploadSessionMediaAction(data: {
-  appointmentId: string
-  url: string
-  type: "before" | "after" | "during" | "inspiration"
-}) {
+const uploadMediaSchema = z.object({
+  appointmentId: z.string().min(1),
+  url: z.string().url(),
+  type: z.enum(["before", "after", "during", "inspiration"])
+})
+
+export async function uploadSessionMediaAction(data: any) {
   try {
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "scheduling:appointment.edit" })
+
+    const parsed = uploadMediaSchema.parse(data)
     
     // Check if ServiceSession exists for this appointment
     let serviceSession = await db.serviceSession.findFirst({
-      where: { appointmentId: data.appointmentId, workspaceId: session.workspace.id }
+      where: { appointmentId: parsed.appointmentId, workspaceId: session.workspace.id }
     })
     
     if (!serviceSession) {
       // Create a dummy service session for media attachment if one doesn't exist
       const appointment = await db.appointment.findUnique({
-        where: { id: data.appointmentId, workspaceId: session.workspace.id },
+        where: { id: parsed.appointmentId, workspaceId: session.workspace.id },
         include: { appointmentServices: true }
       })
       if (!appointment || appointment.appointmentServices.length === 0) {
@@ -28,7 +37,7 @@ export async function uploadSessionMediaAction(data: {
       serviceSession = await db.serviceSession.create({
         data: {
           workspaceId: session.workspace.id,
-          appointmentId: data.appointmentId,
+          appointmentId: parsed.appointmentId,
           customerId: appointment.customerId!,
           appointmentServiceId: appointment.appointmentServices[0].id,
           currentState: "completed",
@@ -40,22 +49,23 @@ export async function uploadSessionMediaAction(data: {
       data: {
         workspaceId: session.workspace.id,
         serviceSessionId: serviceSession.id,
-        url: data.url,
-        type: data.type,
+        url: parsed.url,
+        type: parsed.type,
         uploadedBy: session.user.id
       }
     })
 
-    return { success: true, data: media }
+    return ok(serializeClient(media))
   } catch (error: any) {
-    console.error("[UploadMedia] Error:", error)
-    return { success: false, error: error.message || "Failed to upload media" }
+    return fail(error)
   }
 }
 
 export async function getAppointmentMediaAction(appointmentId: string) {
   try {
     const session = await loadSession()
+    await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "scheduling:appointment.view" })
+
     const media = await db.mediaAttachment.findMany({
       where: { 
         workspaceId: session.workspace.id,
@@ -63,8 +73,8 @@ export async function getAppointmentMediaAction(appointmentId: string) {
       },
       orderBy: { createdAt: "desc" }
     })
-    return { success: true, data: media }
+    return ok(serializeClient(media))
   } catch (error: any) {
-    return { success: false, error: error.message || "Failed to get media" }
+    return fail(error)
   }
 }

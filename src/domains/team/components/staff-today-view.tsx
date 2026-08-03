@@ -2,14 +2,15 @@
 
 import { useState, useEffect } from "react"
 import { format, startOfDay, endOfDay } from "date-fns"
-import { CheckCircle2, Circle, Zap, RefreshCw, AlertCircle } from "lucide-react"
+import { CheckCircle2, Circle, Zap, RefreshCw, AlertCircle, Loader2 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import { getTeamMemberAction, getStaffIntelligenceAction } from "@/domains/team/actions/team.actions"
-import { listAppointmentsAction } from "@/domains/scheduling/actions/appointment.actions"
+import { listAppointmentsAction, checkInAppointmentAction, startServiceAction, completeAppointmentAction } from "@/domains/scheduling/actions/appointment.actions"
 import type { StaffIntelligence } from "@/domains/team/services/staff-intelligence.service"
+import { StaffEarningsDashboard } from "./staff-earnings-dashboard"
 
 interface StaffTodayProps {
   staffId: string
@@ -21,6 +22,7 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
   const [appointments, setAppointments] = useState<any[]>([])
   const [intelligence, setIntelligence] = useState<StaffIntelligence | null>(null)
   const [currentTime] = useState(new Date())
+  const [isTransitioning, setIsTransitioning] = useState(false)
 
   useEffect(() => {
     async function loadData() {
@@ -69,11 +71,36 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
   
   // Find the "Next Up" appointment (first one that hasn't ended or is currently active)
   const nextUp = sortedAppointments.find(a => 
-    a.status === "confirmed" || a.status === "booked" || a.status === "checked_in"
+    ["booked", "confirmed", "checked_in", "in_service", "processing"].includes(a.status)
   )
 
   const rebookingRate = intelligence?.metrics.rebookingInfluence || 0;
-  
+
+  async function handleNextUpAction() {
+    if (!nextUp) return
+    setIsTransitioning(true)
+    try {
+      if (nextUp.status === "booked" || nextUp.status === "confirmed") {
+        await checkInAppointmentAction(nextUp.id)
+      } else if (nextUp.status === "checked_in") {
+        await startServiceAction(nextUp.id)
+      } else if (nextUp.status === "in_service" || nextUp.status === "processing") {
+        await completeAppointmentAction(nextUp.id)
+      }
+      
+      // Refresh local list
+      const appointmentsRes = await listAppointmentsAction({ 
+        staffId, 
+        date: currentTime,
+      })
+      if (appointmentsRes.success) setAppointments(appointmentsRes.data)
+    } catch (e) {
+      console.error("Failed to update status", e)
+    } finally {
+      setIsTransitioning(false)
+    }
+  }
+
   return (
     <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-12">
       <div className="mb-10 flex items-center justify-between">
@@ -94,19 +121,35 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
           
           {/* NEXT UP ENGINE */}
           {nextUp ? (
-            <div className="bg-adu-surface border border-indigo-500/20 rounded-[24px] overflow-hidden relative shadow-[0_0_40px_rgba(99,102,241,0.05)]">
-              <div className="absolute top-0 left-0 w-full h-1 bg-indigo-500" />
+            <div className={cn(
+              "bg-adu-surface border rounded-[24px] overflow-hidden relative shadow-[0_0_40px_rgba(99,102,241,0.05)] transition-colors duration-500",
+              nextUp.status === "in_service" || nextUp.status === "processing" 
+                ? "border-amber-500/30" 
+                : "border-indigo-500/20"
+            )}>
+              <div className={cn(
+                "absolute top-0 left-0 w-full h-1",
+                nextUp.status === "in_service" || nextUp.status === "processing" ? "bg-amber-500" : "bg-indigo-500"
+              )} />
               
               <div className="p-8">
                 <div className="flex items-center gap-2 mb-6">
-                  <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                  <h2 className="text-micro font-semibold text-slate-100 uppercase tracking-widest">Next Up • {format(new Date(nextUp.startsAt), "h:mm a")}</h2>
+                  <span className={cn(
+                    "w-2 h-2 rounded-full animate-pulse",
+                    nextUp.status === "in_service" || nextUp.status === "processing" ? "bg-amber-500" : "bg-indigo-500"
+                  )} />
+                  <h2 className="text-micro font-semibold text-slate-100 uppercase tracking-widest">
+                    {nextUp.status === "in_service" || nextUp.status === "processing" ? "In Service" : "Next Up"} • {format(new Date(nextUp.startsAt), "h:mm a")}
+                  </h2>
                 </div>
 
                 <div className="flex items-start gap-5 mb-8">
                   <Avatar className="w-16 h-16 rounded-[20px] border border-adu-border">
                     <AvatarImage src={nextUp.customer?.avatarUrl} />
-                    <AvatarFallback className="bg-[#2D2A4A] text-indigo-300 text-xl font-semibold">
+                    <AvatarFallback className={cn(
+                      "text-xl font-semibold",
+                      nextUp.status === "in_service" || nextUp.status === "processing" ? "bg-amber-900/30 text-amber-300" : "bg-[#2D2A4A] text-indigo-300"
+                    )}>
                       {nextUp.customer?.fullName ? nextUp.customer.fullName.substring(0, 2).toUpperCase() : "WI"}
                     </AvatarFallback>
                   </Avatar>
@@ -145,12 +188,44 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
                 <span className="text-caption text-adu-text-secondary font-medium">
                   Service time: {format(new Date(nextUp.startsAt), "h:mm a")} - {format(new Date(new Date(nextUp.startsAt).getTime() + (nextUp.estimatedDurationMinutes * 60000)), "h:mm a")}
                 </span>
-                <Button className="hover:bg-gray-200 text-caption font-semibold"> Start Service </Button> </div> </div> ) : ( <div className="bg-adu-surface border border-adu-border rounded-[24px] p-8 text-center"> <p className="/50 font-medium">No upcoming appointments today.</p> </div> )} {/* SCHEDULE */} <div> <h2 className="text-micro font-semibold /30 uppercase tracking-widest mb-6 px-1">Today's Schedule</h2> {sortedAppointments.length > 0 ? ( <div className="space-y-1 relative"> <div className="absolute left-[27px] top-4 bottom-4 w-px bg-adu-surface0" />
+                <Button 
+                  onClick={handleNextUpAction}
+                  disabled={isTransitioning}
+                  className={cn(
+                    "hover:opacity-90 text-caption font-semibold min-w-[140px] transition-colors",
+                    nextUp.status === "in_service" || nextUp.status === "processing" ? "bg-amber-500 hover:bg-amber-600 text-white" : ""
+                  )}
+                >
+                  {isTransitioning && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  {isTransitioning ? "Updating..." : 
+                    nextUp.status === "booked" || nextUp.status === "confirmed" ? "Check In Client" :
+                    nextUp.status === "checked_in" ? "Start Service" :
+                    "Complete Service"
+                  }
+                </Button> 
+              </div> 
+            </div> 
+          ) : ( 
+            <div className="bg-adu-surface border border-adu-border rounded-[24px] p-8 text-center"> 
+              <p className="text-adu-text/50 font-medium">No upcoming appointments today.</p> 
+            </div> 
+          )} 
+
+          {/* SCHEDULE */} 
+          <div> 
+            <h2 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6 px-1">Today's Schedule</h2> 
+            {sortedAppointments.length > 0 ? ( 
+              <div className="space-y-1 relative"> 
+                <div className="absolute left-[27px] top-4 bottom-4 w-px bg-adu-surface-hover" />
                 
                 {sortedAppointments.map((appt) => {
                   let status: "completed" | "next" | "confirmed" = "confirmed"
-                  if (appt.status === "checked_out" || appt.status === "closed") status = "completed"
-                  if (nextUp && nextUp.id === appt.id) status = "next"
+                  if (["service_complete", "checkout_pending", "checked_out", "closed"].includes(appt.status)) {
+                    status = "completed"
+                  }
+                  if (nextUp && nextUp.id === appt.id) {
+                    status = "next"
+                  }
 
                   return (
                     <ScheduleItem 
@@ -159,6 +234,7 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
                       guest={appt.customer?.fullName || "Walk-in"} 
                       service={appt.appointmentServices?.map((as: any) => as.service.name).join(", ") || "Service"} 
                       status={status} 
+                      isActive={status === "next" && (appt.status === "in_service" || appt.status === "processing")}
                     />
                   )
                 })}
@@ -181,6 +257,8 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
             </p>
           </div>
 
+          <StaffEarningsDashboard staffId={staffId} />
+
           <div className="bg-adu-surface border border-adu-border rounded-[24px] p-6">
             <h2 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-5">My Performance (30 Days)</h2>
             <div className="space-y-4">
@@ -200,10 +278,31 @@ export function StaffTodayView({ staffId }: StaffTodayProps) {
                 </div>
               </div>
             </div>
-            <Button className="w-full mt-6 border border-adu-border text-caption2 font-semibold /70 hover:bg-adu-surface-hover transition-colors"> View Full Dashboard </Button> </div> </div> </div> </div> ) } function ScheduleItem({ time, guest, service, status }: { time: string, guest: string, service: string, status: "completed" | "next" | "confirmed" }) { return ( <div className={cn( "flex items-center gap-4 py-3 px-3 rounded-[16px] transition-colors group relative z-10", status === "next" ? "bg-adu-surface border border-adu-border" : "hover:bg-adu-surface-hover" )}> <div className={cn( "w-16 text-caption font-medium text-right shrink-0", status === "completed" ? "/30" : status === "next" ? "text-indigo-400 font-semibold" : "/70" )}> {time} </div> <div className="relative shrink-0 flex items-center justify-center z-10 bg-adu-surface"> {status ==="completed" ? (
+            <Button variant="ghost" className="w-full mt-6 border border-adu-border text-caption2 font-semibold text-adu-text/70 hover:bg-adu-surface-hover transition-colors"> View Full Dashboard </Button> 
+          </div> 
+        </div> 
+      </div> 
+    </div> 
+  ) 
+} 
+
+function ScheduleItem({ time, guest, service, status, isActive }: { time: string, guest: string, service: string, status: "completed" | "next" | "confirmed", isActive?: boolean }) { 
+  return ( 
+    <div className={cn( 
+      "flex items-center gap-4 py-3 px-3 rounded-[16px] transition-colors group relative z-10", 
+      status === "next" ? "bg-adu-surface border border-adu-border" : "hover:bg-adu-surface-hover" 
+    )}> 
+      <div className={cn( 
+        "w-16 text-caption font-medium text-right shrink-0", 
+        status === "completed" ? "text-adu-text/30" : status === "next" ? (isActive ? "text-amber-500 font-bold" : "text-indigo-400 font-semibold") : "text-adu-text/70" 
+      )}> 
+        {time} 
+      </div> 
+      <div className="relative shrink-0 flex items-center justify-center z-10 bg-adu-surface"> 
+        {status ==="completed" ? (
           <CheckCircle2 className="w-4 h-4 text-green-500 bg-adu-surface" />
         ) : status === "next" ? (
-          <div className="w-4 h-4 rounded-full border-[4px] border-indigo-500 bg-adu-surface" />
+          <div className={cn("w-4 h-4 rounded-full border-[4px] bg-adu-surface", isActive ? "border-amber-500 animate-pulse" : "border-indigo-500")} />
         ) : (
           <Circle className="w-4 h-4 text-adu-text/20 fill-[#121212]" />
         )}

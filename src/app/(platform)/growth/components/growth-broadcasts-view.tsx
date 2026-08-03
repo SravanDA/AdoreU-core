@@ -141,18 +141,18 @@ export function GrowthBroadcastsView() {
     <div className="flex-1 flex flex-col p-8 md:p-12 h-full overflow-hidden">
       <div className="flex items-center justify-between mb-8 shrink-0">
         <div>
-          <h1 className="text-3xl font-light text-adu-text tracking-tight mb-2">Broadcasts</h1>
+          <h1 className="text-3xl font-semibold text-adu-text tracking-tight mb-2">Broadcasts</h1>
           <p className="text-sm text-adu-text-muted font-light">
             Send one-off mass emails or SMS updates to your clients.
           </p>
         </div>
-        <Button>
+        <Button className="rounded-xl">
           <Megaphone className="w-4 h-4" />
           New Broadcast
         </Button>
       </div>
 
-      <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-[24px] overflow-hidden flex flex-col">
+      <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-xl overflow-hidden flex flex-col">
         <div className="flex-1 overflow-auto">
           <DataTable
             columns={columns}

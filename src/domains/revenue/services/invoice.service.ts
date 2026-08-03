@@ -73,8 +73,8 @@ export const invoiceService = {
   /**
    * Marks an invoice as paid. Only works if locked and balanceDue == 0.
    */
-  async markAsPaid(workspaceId: string, invoiceId: string, userId: string) {
-    const invoice = await db.invoice.findUnique({ where: { id: invoiceId } })
+  async markAsPaid(workspaceId: string, invoiceId: string, userId: string, tx: any = db) {
+    const invoice = await tx.invoice.findUnique({ where: { id: invoiceId } })
     if (!invoice) throw new Error("Invoice not found")
     if (invoice.workspaceId !== workspaceId) throw new Error("Unauthorized")
     
@@ -87,7 +87,7 @@ export const invoiceService = {
       throw new Error(`Cannot mark as paid. Balance due: ${invoice.balanceDue}`)
     }
 
-    const updated = await db.invoice.update({
+    const updated = await tx.invoice.update({
       where: { id: invoiceId },
       data: {
         status: InvoiceStatus.paid,

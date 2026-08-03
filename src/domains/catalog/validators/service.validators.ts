@@ -22,6 +22,8 @@ export const createServiceSchema = z.object({
   extraTimeMinutes: z.number().int().min(0).optional(),
   onlineBookingEnabled: z.boolean().default(true),
   commissionEnabled: z.boolean().default(true),
+  depositRequired: z.boolean().default(false),
+  depositAmount: z.number().min(0).optional(),
   sortOrder: z.number().int().min(0).default(0),
 })
 
@@ -37,6 +39,8 @@ export const updateServiceSchema = z.object({
   extraTimeMinutes: z.number().int().min(0).optional().nullable(),
   onlineBookingEnabled: z.boolean().optional(),
   commissionEnabled: z.boolean().optional(),
+  depositRequired: z.boolean().optional(),
+  depositAmount: z.number().min(0).optional().nullable(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().min(0).optional(),
   recommendedRebookWeeks: z.number().int().min(1).max(52).optional().nullable(),

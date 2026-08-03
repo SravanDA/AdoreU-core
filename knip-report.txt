@@ -1,0 +1,1084 @@
+◇ injected env (14) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Unused files (781)
+.agents/skills/brainstorming/scripts/helper.js                                    
+.agents/skills/brainstorming/scripts/server.cjs                                   
+.agents/skills/impeccable/scripts/context-signals.mjs                             
+.agents/skills/impeccable/scripts/context.mjs                                     
+.agents/skills/impeccable/scripts/critique-storage.mjs                            
+.agents/skills/impeccable/scripts/detect-csp.mjs                                  
+.agents/skills/impeccable/scripts/detect.mjs                                      
+.agents/skills/impeccable/scripts/detector/browser/injected/index.mjs             
+.agents/skills/impeccable/scripts/detector/cli/main.mjs                           
+.agents/skills/impeccable/scripts/detector/design-system.mjs                      
+.agents/skills/impeccable/scripts/detector/detect-antipatterns-browser.js         
+.agents/skills/impeccable/scripts/detector/detect-antipatterns.mjs                
+.agents/skills/impeccable/scripts/detector/engines/browser/detect-url.mjs         
+.agents/skills/impeccable/scripts/detector/engines/regex/detect-text.mjs          
+.agents/skills/impeccable/scripts/detector/engines/static-html/css-cascade.mjs    
+.agents/skills/impeccable/scripts/detector/engines/static-html/detect-html.mjs    
+.agents/skills/impeccable/scripts/detector/engines/visual/screenshot-contrast.mjs 
+.agents/skills/impeccable/scripts/detector/findings.mjs                           
+.agents/skills/impeccable/scripts/detector/node/file-system.mjs                   
+.agents/skills/impeccable/scripts/detector/profile/profiler.mjs                   
+.agents/skills/impeccable/scripts/detector/registry/antipatterns.mjs              
+.agents/skills/impeccable/scripts/detector/rules/checks.mjs                       
+.agents/skills/impeccable/scripts/detector/shared/color.mjs                       
+.agents/skills/impeccable/scripts/detector/shared/constants.mjs                   
+.agents/skills/impeccable/scripts/detector/shared/inline-ignores.mjs              
+.agents/skills/impeccable/scripts/detector/shared/page.mjs                        
+.agents/skills/impeccable/scripts/hook-admin.mjs                                  
+.agents/skills/impeccable/scripts/hook-before-edit.mjs                            
+.agents/skills/impeccable/scripts/hook-lib.mjs                                    
+.agents/skills/impeccable/scripts/hook.mjs                                        
+.agents/skills/impeccable/scripts/lib/design-parser.mjs                           
+.agents/skills/impeccable/scripts/lib/impeccable-config.mjs                       
+.agents/skills/impeccable/scripts/lib/impeccable-paths.mjs                        
+.agents/skills/impeccable/scripts/lib/is-generated.mjs                            
+.agents/skills/impeccable/scripts/lib/target-args.mjs                             
+.agents/skills/impeccable/scripts/live-accept.mjs                                 
+.agents/skills/impeccable/scripts/live-browser-dom.js                             
+.agents/skills/impeccable/scripts/live-browser-session.js                         
+.agents/skills/impeccable/scripts/live-browser.js                                 
+.agents/skills/impeccable/scripts/live-commit-manual-edits.mjs                    
+.agents/skills/impeccable/scripts/live-complete.mjs                               
+.agents/skills/impeccable/scripts/live-copy-edit-agent.mjs                        
+.agents/skills/impeccable/scripts/live-discard-manual-edits.mjs                   
+.agents/skills/impeccable/scripts/live-inject.mjs                                 
+.agents/skills/impeccable/scripts/live-insert.mjs                                 
+.agents/skills/impeccable/scripts/live-manual-edit-evidence.mjs                   
+.agents/skills/impeccable/scripts/live-poll.mjs                                   
+.agents/skills/impeccable/scripts/live-resume.mjs                                 
+.agents/skills/impeccable/scripts/live-server.mjs                                 
+.agents/skills/impeccable/scripts/live-status.mjs                                 
+.agents/skills/impeccable/scripts/live-target.mjs                                 
+.agents/skills/impeccable/scripts/live-wrap.mjs                                   
+.agents/skills/impeccable/scripts/live.mjs                                        
+.agents/skills/impeccable/scripts/live/browser-script-parts.mjs                   
+.agents/skills/impeccable/scripts/live/completion.mjs                             
+.agents/skills/impeccable/scripts/live/event-validation.mjs                       
+.agents/skills/impeccable/scripts/live/insert-ui.mjs                              
+.agents/skills/impeccable/scripts/live/manual-apply.mjs                           
+.agents/skills/impeccable/scripts/live/manual-edit-routes.mjs                     
+.agents/skills/impeccable/scripts/live/manual-edits-buffer.mjs                    
+.agents/skills/impeccable/scripts/live/session-store.mjs                          
+.agents/skills/impeccable/scripts/live/svelte-component.mjs                       
+.agents/skills/impeccable/scripts/live/sveltekit-adapter.mjs                      
+.agents/skills/impeccable/scripts/live/ui-core.mjs                                
+.agents/skills/impeccable/scripts/live/vocabulary.mjs                             
+.agents/skills/impeccable/scripts/modern-screenshot.umd.js                        
+.agents/skills/impeccable/scripts/palette.mjs                                     
+.agents/skills/impeccable/scripts/pin.mjs                                         
+.agents/skills/systematic-debugging/condition-based-waiting-example.ts            
+.agents/skills/writing-skills/render-graphs.js                                    
+apply-colors.js                                                                   
+check_links.js                                                                    
+check-all-routes.js                                                               
+color-swap.js                                                                     
+color-swap2.js                                                                    
+create-bucket.mjs                                                                 
+dump.js                                                                           
+dump2.js                                                                          
+ECC/.claude/workflows/ecc-pro-security-roadmap.js                                 
+ECC/.codebuddy/install.js                                                         
+ECC/.codebuddy/uninstall.js                                                       
+ECC/.cursor/hooks/adapter.js                                                      
+ECC/.cursor/hooks/after-file-edit.js                                              
+ECC/.cursor/hooks/after-mcp-execution.js                                          
+ECC/.cursor/hooks/after-shell-execution.js                                        
+ECC/.cursor/hooks/after-tab-file-edit.js                                          
+ECC/.cursor/hooks/before-mcp-execution.js                                         
+ECC/.cursor/hooks/before-read-file.js                                             
+ECC/.cursor/hooks/before-shell-execution-block-no-verify.js                       
+ECC/.cursor/hooks/before-shell-execution.js                                       
+ECC/.cursor/hooks/before-submit-prompt.js                                         
+ECC/.cursor/hooks/before-tab-file-read.js                                         
+ECC/.cursor/hooks/pre-compact.js                                                  
+ECC/.cursor/hooks/session-end.js                                                  
+ECC/.cursor/hooks/session-start.js                                                
+ECC/.cursor/hooks/stop.js                                                         
+ECC/.cursor/hooks/subagent-start.js                                               
+ECC/.cursor/hooks/subagent-stop.js                                                
+ECC/.opencode/index.ts                                                            
+ECC/.opencode/plugins/ecc-hooks.ts                                                
+ECC/.opencode/plugins/index.ts                                                    
+ECC/.opencode/plugins/lib/changed-files-store.ts                                  
+ECC/.opencode/tools/changed-files.ts                                              
+ECC/.opencode/tools/check-coverage.ts                                             
+ECC/.opencode/tools/dependency-analyzer.ts                                        
+ECC/.opencode/tools/format-code.ts                                                
+ECC/.opencode/tools/git-summary.ts                                                
+ECC/.opencode/tools/index.ts                                                      
+ECC/.opencode/tools/lint-check.ts                                                 
+ECC/.opencode/tools/run-tests.ts                                                  
+ECC/.opencode/tools/security-audit.ts                                             
+ECC/commitlint.config.js                                                          
+ECC/eslint.config.js                                                              
+ECC/scripts/auto-update.js                                                        
+ECC/scripts/build-opencode.js                                                     
+ECC/scripts/catalog.js                                                            
+ECC/scripts/ci/catalog.js                                                         
+ECC/scripts/ci/check-unicode-safety.js                                            
+ECC/scripts/ci/generate-command-registry.js                                       
+ECC/scripts/ci/scan-supply-chain-iocs.js                                          
+ECC/scripts/ci/supply-chain-advisory-sources.js                                   
+ECC/scripts/ci/validate-agents.js                                                 
+ECC/scripts/ci/validate-commands.js                                               
+ECC/scripts/ci/validate-hooks.js                                                  
+ECC/scripts/ci/validate-install-manifests.js                                      
+ECC/scripts/ci/validate-no-personal-paths.js                                      
+ECC/scripts/ci/validate-rules.js                                                  
+ECC/scripts/ci/validate-skills.js                                                 
+ECC/scripts/ci/validate-workflow-security.js                                      
+ECC/scripts/claw.js                                                               
+ECC/scripts/codemaps/generate.ts                                                  
+ECC/scripts/codex/check-plugin-cache.js                                           
+ECC/scripts/codex/merge-codex-config.js                                           
+ECC/scripts/codex/merge-mcp-config.js                                             
+ECC/scripts/consult.js                                                            
+ECC/scripts/control-pane.js                                                       
+ECC/scripts/dashboard-web.js                                                      
+ECC/scripts/discord/ecc-bot.mjs                                                   
+ECC/scripts/discord/register-commands.mjs                                         
+ECC/scripts/discord/release-announce.mjs                                          
+ECC/scripts/discussion-audit.js                                                   
+ECC/scripts/doctor.js                                                             
+ECC/scripts/ecc.js                                                                
+ECC/scripts/gemini-adapt-agents.js                                                
+ECC/scripts/github-coordination.js                                                
+ECC/scripts/harness-adapter-compliance.js                                         
+ECC/scripts/harness-audit.js                                                      
+ECC/scripts/hooks/auto-tmux-dev.js                                                
+ECC/scripts/hooks/bash-hook-dispatcher.js                                         
+ECC/scripts/hooks/block-no-verify.js                                              
+ECC/scripts/hooks/check-console-log.js                                            
+ECC/scripts/hooks/check-hook-enabled.js                                           
+ECC/scripts/hooks/config-protection.js                                            
+ECC/scripts/hooks/cost-tracker.js                                                 
+ECC/scripts/hooks/cursor-session-env.js                                           
+ECC/scripts/hooks/design-quality-check.js                                         
+ECC/scripts/hooks/desktop-notify.js                                               
+ECC/scripts/hooks/doc-file-warning.js                                             
+ECC/scripts/hooks/ecc-context-monitor.js                                          
+ECC/scripts/hooks/ecc-metrics-bridge.js                                           
+ECC/scripts/hooks/ecc-statusline.js                                               
+ECC/scripts/hooks/evaluate-session.js                                             
+ECC/scripts/hooks/gateguard-fact-force.js                                         
+ECC/scripts/hooks/governance-capture.js                                           
+ECC/scripts/hooks/insaits-security-wrapper.js                                     
+ECC/scripts/hooks/mcp-health-check.js                                             
+ECC/scripts/hooks/observe-runner.js                                               
+ECC/scripts/hooks/plan-canvas-sessions.js                                         
+ECC/scripts/hooks/plugin-hook-bootstrap.js                                        
+ECC/scripts/hooks/post-bash-build-complete.js                                     
+ECC/scripts/hooks/post-bash-command-log.js                                        
+ECC/scripts/hooks/post-bash-dispatcher.js                                         
+ECC/scripts/hooks/post-bash-pr-created.js                                         
+ECC/scripts/hooks/post-edit-accumulator.js                                        
+ECC/scripts/hooks/post-edit-console-warn.js                                       
+ECC/scripts/hooks/post-edit-format.js                                             
+ECC/scripts/hooks/post-edit-typecheck.js                                          
+ECC/scripts/hooks/pre-bash-commit-quality.js                                      
+ECC/scripts/hooks/pre-bash-dev-server-block.js                                    
+ECC/scripts/hooks/pre-bash-dispatcher.js                                          
+ECC/scripts/hooks/pre-bash-git-push-reminder.js                                   
+ECC/scripts/hooks/pre-bash-tmux-reminder.js                                       
+ECC/scripts/hooks/pre-compact.js                                                  
+ECC/scripts/hooks/pre-write-doc-warn.js                                           
+ECC/scripts/hooks/pretooluse-visible-output.js                                    
+ECC/scripts/hooks/quality-gate.js                                                 
+ECC/scripts/hooks/run-with-flags.js                                               
+ECC/scripts/hooks/session-activity-tracker.js                                     
+ECC/scripts/hooks/session-end-marker.js                                           
+ECC/scripts/hooks/session-end.js                                                  
+ECC/scripts/hooks/session-start-bootstrap.js                                      
+ECC/scripts/hooks/session-start.js                                                
+ECC/scripts/hooks/stop-format-typecheck.js                                        
+ECC/scripts/hooks/suggest-compact.js                                              
+ECC/scripts/install-apply.js                                                      
+ECC/scripts/install-plan.js                                                       
+ECC/scripts/lib/agent-compress.js                                                 
+ECC/scripts/lib/agent-data-home.js                                                
+ECC/scripts/lib/agent-proximity/distance.js                                       
+ECC/scripts/lib/agent-proximity/graph.js                                          
+ECC/scripts/lib/agent-proximity/index.js                                          
+ECC/scripts/lib/control-pane/actions.js                                           
+ECC/scripts/lib/control-pane/message-sink.js                                      
+ECC/scripts/lib/control-pane/proximity-viz.js                                     
+ECC/scripts/lib/control-pane/proximity.js                                         
+ECC/scripts/lib/control-pane/server.js                                            
+ECC/scripts/lib/control-pane/state.js                                             
+ECC/scripts/lib/control-pane/ui.js                                                
+ECC/scripts/lib/control-pane/work-item-mutations.js                               
+ECC/scripts/lib/cost-estimate.js                                                  
+ECC/scripts/lib/cursor-agent-names.js                                             
+ECC/scripts/lib/github-coordination.js                                            
+ECC/scripts/lib/github-coordination/actions.js                                    
+ECC/scripts/lib/github-coordination/gh-api.js                                     
+ECC/scripts/lib/github-coordination/parsing.js                                    
+ECC/scripts/lib/github-coordination/policy.js                                     
+ECC/scripts/lib/github-coordination/state.js                                      
+ECC/scripts/lib/github-coordination/store.js                                      
+ECC/scripts/lib/github-discussions.js                                             
+ECC/scripts/lib/harness-adapter-compliance.js                                     
+ECC/scripts/lib/hook-flags.js                                                     
+ECC/scripts/lib/inspection.js                                                     
+ECC/scripts/lib/install-executor.js                                               
+ECC/scripts/lib/install-lifecycle.js                                              
+ECC/scripts/lib/install-manifests.js                                              
+ECC/scripts/lib/install-state.js                                                  
+ECC/scripts/lib/install-targets/antigravity-project.js                            
+ECC/scripts/lib/install-targets/claude-home.js                                    
+ECC/scripts/lib/install-targets/claude-project.js                                 
+ECC/scripts/lib/install-targets/codebuddy-project.js                              
+ECC/scripts/lib/install-targets/codex-home.js                                     
+ECC/scripts/lib/install-targets/cursor-project.js                                 
+ECC/scripts/lib/install-targets/gemini-project.js                                 
+ECC/scripts/lib/install-targets/helpers.js                                        
+ECC/scripts/lib/install-targets/hermes-home.js                                    
+ECC/scripts/lib/install-targets/joycode-project.js                                
+ECC/scripts/lib/install-targets/kimi-project.js                                   
+ECC/scripts/lib/install-targets/openclaw-home.js                                  
+ECC/scripts/lib/install-targets/opencode-home.js                                  
+ECC/scripts/lib/install-targets/qwen-home.js                                      
+ECC/scripts/lib/install-targets/registry.js                                       
+ECC/scripts/lib/install-targets/zed-project.js                                    
+ECC/scripts/lib/install/apply.js                                                  
+ECC/scripts/lib/install/config.js                                                 
+ECC/scripts/lib/install/link-rewrite.js                                           
+ECC/scripts/lib/install/request.js                                                
+ECC/scripts/lib/install/runtime.js                                                
+ECC/scripts/lib/llm-summary.js                                                    
+ECC/scripts/lib/loopback-guard.js                                                 
+ECC/scripts/lib/mcp-config.js                                                     
+ECC/scripts/lib/mcp-inventory/canonical-mcp.js                                    
+ECC/scripts/lib/mcp-inventory/collect.js                                          
+ECC/scripts/lib/mcp-inventory/readers/claude-code.js                              
+ECC/scripts/lib/mcp-inventory/readers/codex.js                                    
+ECC/scripts/lib/mcp-inventory/readers/opencode.js                                 
+ECC/scripts/lib/observer-sessions.js                                              
+ECC/scripts/lib/orchestration-session.js                                          
+ECC/scripts/lib/package-manager.d.ts                                              
+ECC/scripts/lib/package-manager.js                                                
+ECC/scripts/lib/path-safety.js                                                    
+ECC/scripts/lib/plan-canvas/markdown.js                                           
+ECC/scripts/lib/plan-canvas/sdk.js                                                
+ECC/scripts/lib/plan-canvas/server.js                                             
+ECC/scripts/lib/plan-canvas/sessions.js                                           
+ECC/scripts/lib/plan-canvas/ui.js                                                 
+ECC/scripts/lib/project-detect.js                                                 
+ECC/scripts/lib/resolve-ecc-root.js                                               
+ECC/scripts/lib/resolve-formatter.js                                              
+ECC/scripts/lib/session-adapters/canonical-session.js                             
+ECC/scripts/lib/session-adapters/claude-history.js                                
+ECC/scripts/lib/session-adapters/codex-worktree.js                                
+ECC/scripts/lib/session-adapters/dmux-tmux.js                                     
+ECC/scripts/lib/session-adapters/opencode.js                                      
+ECC/scripts/lib/session-adapters/registry.js                                      
+ECC/scripts/lib/session-aliases.d.ts                                              
+ECC/scripts/lib/session-aliases.js                                                
+ECC/scripts/lib/session-bridge.js                                                 
+ECC/scripts/lib/session-manager.d.ts                                              
+ECC/scripts/lib/session-manager.js                                                
+ECC/scripts/lib/shell-split.js                                                    
+ECC/scripts/lib/shell-substitution.js                                             
+ECC/scripts/lib/skill-evolution/dashboard.js                                      
+ECC/scripts/lib/skill-evolution/health.js                                         
+ECC/scripts/lib/skill-evolution/index.js                                          
+ECC/scripts/lib/skill-evolution/provenance.js                                     
+ECC/scripts/lib/skill-evolution/tracker.js                                        
+ECC/scripts/lib/skill-evolution/versioning.js                                     
+ECC/scripts/lib/skill-improvement/amendify.js                                     
+ECC/scripts/lib/skill-improvement/evaluate.js                                     
+ECC/scripts/lib/skill-improvement/health.js                                       
+ECC/scripts/lib/skill-improvement/observations.js                                 
+ECC/scripts/lib/state-store/index.js                                              
+ECC/scripts/lib/state-store/migrations.js                                         
+ECC/scripts/lib/state-store/queries.js                                            
+ECC/scripts/lib/state-store/schema.js                                             
+ECC/scripts/lib/tmux-worktree-orchestrator.js                                     
+ECC/scripts/lib/transcript-context.js                                             
+ECC/scripts/lib/utils.d.ts                                                        
+ECC/scripts/lib/utils.js                                                          
+ECC/scripts/lib/worktree-lifecycle/git.js                                         
+ECC/scripts/lib/worktree-lifecycle/lifecycle.js                                   
+ECC/scripts/list-installed.js                                                     
+ECC/scripts/loop-status.js                                                        
+ECC/scripts/mcp-inventory.js                                                      
+ECC/scripts/observability-readiness.js                                            
+ECC/scripts/operator-readiness-dashboard.js                                       
+ECC/scripts/orchestrate-worktrees.js                                              
+ECC/scripts/orchestration-status.js                                               
+ECC/scripts/plan-canvas.js                                                        
+ECC/scripts/platform-audit.js                                                     
+ECC/scripts/preview-pack-smoke.js                                                 
+ECC/scripts/proximity-tick.js                                                     
+ECC/scripts/release-approval-gate.js                                              
+ECC/scripts/release-video-suite.js                                                
+ECC/scripts/repair.js                                                             
+ECC/scripts/session-inspect.js                                                    
+ECC/scripts/sessions-cli.js                                                       
+ECC/scripts/setup-package-manager.js                                              
+ECC/scripts/skill-create-output.js                                                
+ECC/scripts/skills-health.js                                                      
+ECC/scripts/status.js                                                             
+ECC/scripts/uninstall.js                                                          
+ECC/scripts/work-items.js                                                         
+ECC/scripts/worktree-lifecycle.js                                                 
+ECC/skills/ck/commands/forget.mjs                                                 
+ECC/skills/ck/commands/info.mjs                                                   
+ECC/skills/ck/commands/init.mjs                                                   
+ECC/skills/ck/commands/list.mjs                                                   
+ECC/skills/ck/commands/migrate.mjs                                                
+ECC/skills/ck/commands/resume.mjs                                                 
+ECC/skills/ck/commands/save.mjs                                                   
+ECC/skills/ck/commands/shared.mjs                                                 
+ECC/skills/ck/hooks/session-start.mjs                                             
+ECC/skills/frontend-slides/viewport-base.css                                      
+ECC/skills/remotion-video-creation/rules/assets/charts-bar-chart.tsx              
+ECC/skills/remotion-video-creation/rules/assets/text-animations-typewriter.tsx    
+ECC/skills/remotion-video-creation/rules/assets/text-animations-word-highlight.tsx
+ECC/tests/ci/agent-instruction-safety.test.js                                     
+ECC/tests/ci/agent-yaml-surface.test.js                                           
+ECC/tests/ci/catalog.test.js                                                      
+ECC/tests/ci/code-reviewer-false-positive-guard.test.js                           
+ECC/tests/ci/codex-skill-surface.test.js                                          
+ECC/tests/ci/command-registry.test.js                                             
+ECC/tests/ci/dynamic-workflow-team-surface.test.js                                
+ECC/tests/ci/mle-workflow-coverage.test.js                                        
+ECC/tests/ci/no-personal-paths.test.js                                            
+ECC/tests/ci/scan-supply-chain-iocs.test.js                                       
+ECC/tests/ci/secret-curl-flags.test.js                                            
+ECC/tests/ci/supply-chain-advisory-sources.test.js                                
+ECC/tests/ci/supply-chain-watch-workflow.test.js                                  
+ECC/tests/ci/validate-workflow-security.test.js                                   
+ECC/tests/ci/validators.test.js                                                   
+ECC/tests/codex-config.test.js                                                    
+ECC/tests/commands/command-frontmatter.test.js                                    
+ECC/tests/commands/plan-command.test.js                                           
+ECC/tests/docs/canary-watch.test.js                                               
+ECC/tests/docs/configure-ecc-install-paths.test.js                                
+ECC/tests/docs/continuous-learning-v2-docs.test.js                                
+ECC/tests/docs/copilot-support.test.js                                            
+ECC/tests/docs/ecc2-release-surface.test.js                                       
+ECC/tests/docs/evaluator-rag-prototype.test.js                                    
+ECC/tests/docs/harness-adapter-compliance.test.js                                 
+ECC/tests/docs/install-identifiers.test.js                                        
+ECC/tests/docs/legacy-artifact-inventory.test.js                                  
+ECC/tests/docs/mcp-management-docs.test.js                                        
+ECC/tests/docs/platform-value-loop.test.js                                        
+ECC/tests/docs/stale-pr-salvage-ledger.test.js                                    
+ECC/tests/hooks/auto-tmux-dev.test.js                                             
+ECC/tests/hooks/bash-hook-dispatcher.test.js                                      
+ECC/tests/hooks/block-no-verify.test.js                                           
+ECC/tests/hooks/check-hook-enabled.test.js                                        
+ECC/tests/hooks/config-protection.test.js                                         
+ECC/tests/hooks/continuous-learning-observe-runner.test.js                        
+ECC/tests/hooks/continuous-learning-shebang-consistency.test.js                   
+ECC/tests/hooks/cost-tracker.test.js                                              
+ECC/tests/hooks/cursor-block-no-verify.test.js                                    
+ECC/tests/hooks/design-quality-check.test.js                                      
+ECC/tests/hooks/detect-project-worktree.test.js                                   
+ECC/tests/hooks/doc-file-warning.test.js                                          
+ECC/tests/hooks/ecc-context-monitor.test.js                                       
+ECC/tests/hooks/ecc-metrics-bridge.test.js                                        
+ECC/tests/hooks/ecc-statusline.test.js                                            
+ECC/tests/hooks/evaluate-session.test.js                                          
+ECC/tests/hooks/gateguard-fact-force.test.js                                      
+ECC/tests/hooks/governance-capture.test.js                                        
+ECC/tests/hooks/hook-flags.test.js                                                
+ECC/tests/hooks/hooks.test.js                                                     
+ECC/tests/hooks/insaits-security-monitor.test.js                                  
+ECC/tests/hooks/insaits-security-wrapper.test.js                                  
+ECC/tests/hooks/mcp-health-check.test.js                                          
+ECC/tests/hooks/migrate-homunculus-home-escape.test.js                            
+ECC/tests/hooks/observe-entrypoint-allowlist.test.js                              
+ECC/tests/hooks/observe-signal-counter-race.test.js                               
+ECC/tests/hooks/observe-signal-timeout.test.js                                    
+ECC/tests/hooks/observe-subdirectory-detection.test.js                            
+ECC/tests/hooks/observer-loop-archive.test.js                                     
+ECC/tests/hooks/observer-loop-mktemp.test.js                                      
+ECC/tests/hooks/observer-memory.test.js                                           
+ECC/tests/hooks/plan-canvas-sessions-hook.test.js                                 
+ECC/tests/hooks/plugin-hook-bootstrap.test.js                                     
+ECC/tests/hooks/post-bash-hooks.test.js                                           
+ECC/tests/hooks/pre-bash-commit-quality.test.js                                   
+ECC/tests/hooks/pre-bash-dev-server-block.test.js                                 
+ECC/tests/hooks/pre-bash-reminders.test.js                                        
+ECC/tests/hooks/quality-gate.test.js                                              
+ECC/tests/hooks/run-with-flags-truncation.test.js                                 
+ECC/tests/hooks/session-activity-tracker.test.js                                  
+ECC/tests/hooks/session-end.test.js                                               
+ECC/tests/hooks/stop-format-typecheck.test.js                                     
+ECC/tests/hooks/stop-hooks-stdout.test.js                                         
+ECC/tests/hooks/suggest-compact.test.js                                           
+ECC/tests/integration/hooks.test.js                                               
+ECC/tests/integration/plan-canvas-e2e.test.js                                     
+ECC/tests/lib/agent-compress.test.js                                              
+ECC/tests/lib/agent-data-home.test.js                                             
+ECC/tests/lib/agent-proximity.test.js                                             
+ECC/tests/lib/changed-files-store.test.js                                         
+ECC/tests/lib/command-plugin-root.test.js                                         
+ECC/tests/lib/control-pane-actions.test.js                                        
+ECC/tests/lib/control-pane-message-sink.test.js                                   
+ECC/tests/lib/control-pane-proximity.test.js                                      
+ECC/tests/lib/control-pane-state.test.js                                          
+ECC/tests/lib/cost-estimate.test.js                                               
+ECC/tests/lib/dry-run.test.js                                                     
+ECC/tests/lib/github-coordination.test.js                                         
+ECC/tests/lib/inspection.test.js                                                  
+ECC/tests/lib/install-config.test.js                                              
+ECC/tests/lib/install-executor.test.js                                            
+ECC/tests/lib/install-lifecycle.test.js                                           
+ECC/tests/lib/install-link-rewrite.test.js                                        
+ECC/tests/lib/install-manifests.test.js                                           
+ECC/tests/lib/install-request.test.js                                             
+ECC/tests/lib/install-state.test.js                                               
+ECC/tests/lib/install-targets.test.js                                             
+ECC/tests/lib/llm-summary.test.js                                                 
+ECC/tests/lib/locale-install.test.js                                              
+ECC/tests/lib/loopback-guard.test.js                                              
+ECC/tests/lib/mcp-config.test.js                                                  
+ECC/tests/lib/mcp-inventory.test.js                                               
+ECC/tests/lib/observer-sessions.test.js                                           
+ECC/tests/lib/orchestration-session.test.js                                       
+ECC/tests/lib/package-manager.test.js                                             
+ECC/tests/lib/path-safety.test.js                                                 
+ECC/tests/lib/plan-canvas-markdown.test.js                                        
+ECC/tests/lib/plan-canvas-sessions.test.js                                        
+ECC/tests/lib/project-detect.test.js                                              
+ECC/tests/lib/resolve-ecc-root.test.js                                            
+ECC/tests/lib/resolve-formatter.test.js                                           
+ECC/tests/lib/selective-install.test.js                                           
+ECC/tests/lib/session-adapters-codex.test.js                                      
+ECC/tests/lib/session-adapters-opencode.test.js                                   
+ECC/tests/lib/session-adapters.test.js                                            
+ECC/tests/lib/session-aliases.test.js                                             
+ECC/tests/lib/session-bridge.test.js                                              
+ECC/tests/lib/session-manager.test.js                                             
+ECC/tests/lib/shell-split.test.js                                                 
+ECC/tests/lib/skill-dashboard.test.js                                             
+ECC/tests/lib/skill-evolution.test.js                                             
+ECC/tests/lib/skill-improvement.test.js                                           
+ECC/tests/lib/state-store.test.js                                                 
+ECC/tests/lib/tmux-worktree-orchestrator.test.js                                  
+ECC/tests/lib/transcript-context.test.js                                          
+ECC/tests/lib/utils.test.js                                                       
+ECC/tests/lib/worktree-lifecycle.test.js                                          
+ECC/tests/opencode-config.test.js                                                 
+ECC/tests/opencode-plugin-hooks.test.js                                           
+ECC/tests/opencode-tools.test.js                                                  
+ECC/tests/plugin-manifest.test.js                                                 
+ECC/tests/run-all.js                                                              
+ECC/tests/scripts/auto-update.test.js                                             
+ECC/tests/scripts/build-opencode.test.js                                          
+ECC/tests/scripts/catalog.test.js                                                 
+ECC/tests/scripts/check-unicode-safety.test.js                                    
+ECC/tests/scripts/claw.test.js                                                    
+ECC/tests/scripts/codex-hooks.test.js                                             
+ECC/tests/scripts/consult.test.js                                                 
+ECC/tests/scripts/control-pane.test.js                                            
+ECC/tests/scripts/dashboard-web.test.js                                           
+ECC/tests/scripts/discussion-audit.test.js                                        
+ECC/tests/scripts/doctor.test.js                                                  
+ECC/tests/scripts/ecc-dashboard.test.js                                           
+ECC/tests/scripts/ecc.test.js                                                     
+ECC/tests/scripts/gemini-adapt-agents.test.js                                     
+ECC/tests/scripts/github-coordination.test.js                                     
+ECC/tests/scripts/harness-audit.test.js                                           
+ECC/tests/scripts/install-apply.test.js                                           
+ECC/tests/scripts/install-plan.test.js                                            
+ECC/tests/scripts/install-ps1.test.js                                             
+ECC/tests/scripts/install-readme-clarity.test.js                                  
+ECC/tests/scripts/install-sh.test.js                                              
+ECC/tests/scripts/instinct-cli-projects.test.js                                   
+ECC/tests/scripts/list-installed.test.js                                          
+ECC/tests/scripts/loop-status.test.js                                             
+ECC/tests/scripts/manual-hook-install-docs.test.js                                
+ECC/tests/scripts/npm-publish-surface.test.js                                     
+ECC/tests/scripts/observability-readiness.test.js                                 
+ECC/tests/scripts/openclaw-persona-forge-gacha.test.js                            
+ECC/tests/scripts/operator-readiness-dashboard.test.js                            
+ECC/tests/scripts/orchestrate-codex-worker.test.js                                
+ECC/tests/scripts/orchestration-status.test.js                                    
+ECC/tests/scripts/plan-canvas.test.js                                             
+ECC/tests/scripts/platform-audit.test.js                                          
+ECC/tests/scripts/post-bash-command-log.test.js                                   
+ECC/tests/scripts/preview-pack-smoke.test.js                                      
+ECC/tests/scripts/release-approval-gate.test.js                                   
+ECC/tests/scripts/release-publish.test.js                                         
+ECC/tests/scripts/release-video-suite.test.js                                     
+ECC/tests/scripts/release.test.js                                                 
+ECC/tests/scripts/repair.test.js                                                  
+ECC/tests/scripts/session-inspect.test.js                                         
+ECC/tests/scripts/setup-package-manager.test.js                                   
+ECC/tests/scripts/skill-create-output.test.js                                     
+ECC/tests/scripts/sync-ecc-to-codex.test.js                                       
+ECC/tests/scripts/trae-install.test.js                                            
+ECC/tests/scripts/uninstall.test.js                                               
+ECC/tests/scripts/work-items.test.js                                              
+ECC/workflows/orch-review.workflow.js                                             
+find_close_buttons.js                                                             
+fix-drag.js                                                                       
+fix-globals.js                                                                    
+fix-leftovers.js                                                                  
+fix-serialize.js                                                                  
+fix-team-payroll.ts                                                               
+parse_ast.js                                                                      
+parse_ast2.js                                                                     
+parse_ast3.js                                                                     
+parse_caps.js                                                                     
+patch-db.js                                                                       
+patch.js                                                                          
+patch2.js                                                                         
+patch3.js                                                                         
+patch4.js                                                                         
+prisma/seed-bulk-appointments.ts                                                  
+prisma/seed-capabilities.ts                                                       
+prisma/seed-demo.ts                                                               
+prisma/seed-superheroes.ts                                                        
+prisma/seed-today.ts                                                              
+prisma/seed-wallet.ts                                                             
+prisma/test-inventory.ts                                                          
+replace-sheet.js                                                                  
+revert-colors.js                                                                  
+scratch.ts                                                                        
+scratch2.ts                                                                       
+scratch3.ts                                                                       
+screenshot_audit_2.js                                                             
+screenshot_audit.js                                                               
+screenshot.js                                                                     
+scripts/audit.mjs                                                                 
+scripts/backfill-customer-lifecycles.ts                                           
+scripts/benchmark-business.ts                                                     
+scripts/benchmark-http.ts                                                         
+scripts/check-invoices.ts                                                         
+scripts/create-search-indexes.ts                                                  
+scripts/demo/factories/himym-staff-factory.ts                                     
+scripts/demo/scripts/seed-salon.ts                                                
+scripts/migrate-domain.mjs                                                        
+scripts/seed-invincible.ts                                                        
+scripts/simulate_entitlement_scale.ts                                             
+scripts/test_schedule_load.ts                                                     
+scripts/test-sales-list-action.ts                                                 
+seed_today.ts                                                                     
+src/components/ai/action-queue.tsx                                                
+src/components/ai/confidence-badge.tsx                                            
+src/components/ai/error-recovery.tsx                                              
+src/components/ai/feedback-capture.tsx                                            
+src/components/ai/prepared-action-card.tsx                                        
+src/components/ai/reasoning-panel.tsx                                             
+src/components/auth/CapabilityGate.tsx                                            
+src/components/living-workspace/ActionCommandBar.tsx                              
+src/components/living-workspace/index.ts                                          
+src/components/living-workspace/IntelligencePanel.tsx                             
+src/components/living-workspace/LivingWorkspaceShell.tsx                          
+src/components/search/global-search-bar.tsx                                       
+src/components/ui/adu-shimmer.tsx                                                 
+src/components/ui/chart.tsx                                                       
+src/components/ui/luxury-skeleton.tsx                                             
+src/components/ui/page-transition.tsx                                             
+src/components/ui/progress-metric-card-demo.tsx                                   
+src/components/ui/progress.tsx                                                    
+src/components/ui/skeleton-patterns.tsx                                           
+src/components/ui/skeleton.tsx                                                    
+src/domains/automation/services/flow-engine.service.ts                            
+src/domains/catalog/components/create-service-sheet.tsx                           
+src/domains/catalog/components/service-operating-profile.tsx                      
+src/domains/catalog/components/shared/service-ticket.tsx                          
+src/domains/catalog/inventory/actions/purchase-order.actions.ts                   
+src/domains/catalog/inventory/components/adjust-stock-sheet.tsx                   
+src/domains/catalog/inventory/components/create-product-sheet.tsx                 
+src/domains/catalog/inventory/components/inventory-intelligence-view.tsx          
+src/domains/catalog/inventory/components/inventory-management.tsx                 
+src/domains/catalog/inventory/components/purchase-orders-view.tsx                 
+src/domains/catalog/inventory/components/stock-movements-view.tsx                 
+src/domains/catalog/inventory/services/inventory-automation.service.ts            
+src/domains/catalog/services/gift-card-purchase.service.ts                        
+src/domains/communication/actions/notification.actions.ts                         
+src/domains/communication/services/campaign.service.ts                            
+src/domains/customers/components/photo-gallery.tsx                                
+src/domains/guest/components/wallet-view.tsx                                      
+src/domains/guest/components/workspace/AIRelationshipSummary.tsx                  
+src/domains/guest/components/workspace/CommercialWallet.tsx                       
+src/domains/guest/components/workspace/CurrentVisitCommand.tsx                    
+src/domains/guest/components/workspace/CustomerDNARadar.tsx                       
+src/domains/guest/components/workspace/index.ts                                   
+src/domains/guest/components/workspace/JourneyProgressRail.tsx                    
+src/domains/guest/components/workspace/LifecycleSignalCards.tsx                   
+src/domains/guest/components/workspace/LivingWorkspace.tsx                        
+src/domains/guest/components/workspace/MemoryWall.tsx                             
+src/domains/guest/components/workspace/RelationshipHeader.tsx                     
+src/domains/guest/components/workspace/TimelineStream.tsx                         
+src/domains/guest/metrics/customer.metrics.ts                                     
+src/domains/guest/services/intelligence.service.ts                                
+src/domains/guest/services/journey-contracts.ts                                   
+src/domains/guest/services/journey-health.service.ts                              
+src/domains/guest/services/journey.service.ts                                     
+src/domains/guest/services/timeline.service.ts                                    
+src/domains/guest/services/workspace-aggregator.service.ts                        
+src/domains/guest/timeline/components/TimelineEventCard.tsx                       
+src/domains/guest/timeline/components/TimelineStream.tsx                          
+src/domains/guest/timeline/index.ts                                               
+src/domains/guest/timeline/services/timeline-projection.service.ts                
+src/domains/intelligence/actions/customer-ltv.actions.ts                          
+src/domains/intelligence/actions/dashboard.actions.ts                             
+src/domains/intelligence/actions/decision.actions.ts                              
+src/domains/intelligence/actions/resource-utilization.actions.ts                  
+src/domains/intelligence/agents/ai-context.engine.ts                              
+src/domains/intelligence/agents/concierge.service.ts                              
+src/domains/intelligence/agents/nl-command.service.ts                             
+src/domains/intelligence/components/bottleneck-summary-widget.tsx                 
+src/domains/intelligence/components/churn-radar-widget.tsx                        
+src/domains/intelligence/components/commission-forecast-widget.tsx                
+src/domains/intelligence/components/resource-utilization-chart.tsx                
+src/domains/intelligence/components/vip-ltv-list.tsx                              
+src/domains/intelligence/core/action-budget.service.ts                            
+src/domains/intelligence/core/approval-queue.service.ts                           
+src/domains/intelligence/core/capability.registry.ts                              
+src/domains/intelligence/core/components/ai-governance-dashboard.tsx              
+src/domains/intelligence/core/components/trust-level-manager.tsx                  
+src/domains/intelligence/core/decision-tracker.service.ts                         
+src/domains/intelligence/core/entity-relationship.service.ts                      
+src/domains/intelligence/core/intelligence-evaluation.service.ts                  
+src/domains/intelligence/core/revenue-recovery.service.ts                         
+src/domains/intelligence/forecasting/demand-forecasting.service.ts                
+src/domains/intelligence/forecasting/opportunity.service.ts                       
+src/domains/intelligence/forecasting/risk.service.ts                              
+src/domains/intelligence/projections/projection.registry.ts                       
+src/domains/intelligence/repositories/intelligence.repository.ts                  
+src/domains/intelligence/services/customer-ltv.service.ts                         
+src/domains/intelligence/services/intelligence.service.ts                         
+src/domains/intelligence/services/owner-intelligence.service.ts                   
+src/domains/intelligence/services/resource-utilization.service.ts                 
+src/domains/intelligence/types/action-engine.types.ts                             
+src/domains/intelligence/types/intelligence.types.ts                              
+src/domains/intelligence/types/manager-intelligence.types.ts                      
+src/domains/intelligence/types/owner-intelligence.types.ts                        
+src/domains/intelligence/workflows/CommunicationPreviewService.ts                 
+src/domains/intelligence/workflows/RecoveryAlgorithmService.ts                    
+src/domains/intelligence/workflows/RecoveryScoringService.ts                      
+src/domains/intelligence/workflows/RecoveryStrategyHub.tsx                        
+src/domains/intelligence/workflows/SimulationViewer.tsx                           
+src/domains/loyalty/services/membership-billing.service.ts                        
+src/domains/operations/components/forms/form-builder.tsx                          
+src/domains/operations/components/tablet-mode.tsx                                 
+src/domains/revenue/actions/commission.actions.ts                                 
+src/domains/revenue/actions/gift-voucher.actions.ts                               
+src/domains/revenue/actions/ledger.actions.ts                                     
+src/domains/revenue/actions/refund.actions.ts                                     
+src/domains/revenue/actions/reports.actions.ts                                    
+src/domains/revenue/components/commission-view.tsx                                
+src/domains/revenue/components/gift-voucher-view.tsx                              
+src/domains/revenue/services/invoice.service.ts                                   
+src/domains/revenue/services/ledger.service.ts                                    
+src/domains/revenue/services/payment.service.ts                                   
+src/domains/revenue/services/refund.service.ts                                    
+src/domains/revenue/services/reversal.engine.ts                                   
+src/domains/revenue/validators/refund.validators.ts                               
+src/domains/scheduling/actions/workspace.actions.ts                               
+src/domains/scheduling/components/calendar-conflict-layer.tsx                     
+src/domains/scheduling/components/predicted-rebook-card.tsx                       
+src/domains/scheduling/components/workspace/customer-context-panel.tsx            
+src/domains/scheduling/components/workspace/draft-invoice-workspace-sheet.tsx     
+src/domains/scheduling/components/workspace/membership-package-panel.tsx          
+src/domains/scheduling/components/workspace/memory-panel.tsx                      
+src/domains/scheduling/components/workspace/rebooking-panel.tsx                   
+src/domains/scheduling/components/workspace/service-notes.tsx                     
+src/domains/scheduling/components/workspace/services-manager.tsx                  
+src/domains/scheduling/exceptions/actions/exception.actions.ts                    
+src/domains/scheduling/exceptions/actions/list-exceptions.action.ts               
+src/domains/scheduling/exceptions/components/ApprovalQueuePanel.tsx               
+src/domains/scheduling/exceptions/components/ExceptionCard.tsx                    
+src/domains/scheduling/exceptions/components/ExceptionsDashboard.tsx              
+src/domains/scheduling/exceptions/components/ScheduleRecoveryPanel.tsx            
+src/domains/scheduling/exceptions/services/exception-detector.service.ts          
+src/domains/scheduling/metrics/appointment.metrics.ts                             
+src/domains/scheduling/services/appointment-context.service.ts                    
+src/domains/scheduling/services/rebook-prediction.service.ts                      
+src/domains/scheduling/services/scheduling-optimizer.service.ts                   
+src/domains/team/components/staff-create-modal.tsx                                
+src/domains/team/components/utilization-dashboard.tsx                             
+src/domains/team/services/provider-context.service.ts                             
+src/domains/team/services/utilization.service.ts                                  
+src/domains/today/actions/owner-today.actions.ts                                  
+src/domains/today/actions/today.actions.ts                                        
+src/domains/today/components/floor-status.tsx                                     
+src/domains/today/components/prepared-execution-sheet.tsx                         
+src/domains/today/components/signature/ai-whisper.tsx                             
+src/domains/today/components/signature/chair-canvas.tsx                           
+src/domains/today/components/signature/day-arc.tsx                                
+src/domains/today/components/signature/health-field.tsx                           
+src/domains/today/components/signature/pace-flow.tsx                              
+src/domains/today/components/signature/queue-pulse.tsx                            
+src/domains/today/components/signature/served-counter.tsx                         
+src/domains/today/components/signature/urgency-edge.tsx                           
+src/domains/today/components/today-view.tsx                                       
+src/domains/today/registry/today-widget-registry.tsx                              
+src/domains/today/repositories/today-event.repository.ts                          
+src/domains/today/services/today-sentence.service.ts                              
+src/e2e/auth.setup.ts                                                             
+src/lib/audit.ts                                                                  
+src/lib/context-guard.ts                                                          
+src/lib/events/types.ts                                                           
+src/lib/experience-language/receipts.ts                                           
+src/lib/field-filter.ts                                                           
+src/lib/flags.ts                                                                  
+src/lib/print/tax-engine.ts                                                       
+src/lib/workspace-queries.ts                                                      
+src/platform/compliance/services/audit.service.ts                                 
+src/platform/compliance/services/gdpr.service.ts                                  
+src/platform/identity/actions/approval-queue.actions.ts                           
+src/platform/identity/actions/approval.actions.ts                                 
+src/platform/identity/actions/security.actions.ts                                 
+src/platform/identity/components/approval-modal.tsx                               
+src/platform/identity/components/pin-setup-dialog.tsx                             
+src/platform/identity/services/approval.service.ts                                
+src/platform/search/actions/search.actions.ts                                     
+src/platform/search/services/semantic-search.service.ts                           
+src/platform/search/services/smart-query.service.ts                               
+src/platform/workspace/components/AdaptiveWorkspace.tsx                           
+src/platform/workspace/components/ContextRail.tsx                                 
+src/platform/workspace/components/CriticalMemoryBlock.tsx                         
+src/platform/workspace/components/PrimaryWorkspace.tsx                            
+src/platform/workspace/components/RecentActivitySummary.tsx                       
+src/platform/workspace/components/RelationshipHeader.tsx                          
+src/platform/workspace/components/workspace-view.tsx                              
+src/platform/workspace/components/WorkspaceModeController.tsx                     
+src/platform/workspace/experience/components/ExperienceAware.tsx                  
+src/platform/workspace/experience/components/RoleSimulatorWidget.tsx              
+src/platform/workspace/experience/index.ts                                        
+src/platform/workspace/experience/services/cognitive-load.enforcer.ts             
+src/platform/workspace/experience/services/experience-mode.controller.ts          
+src/platform/workspace/experience/services/intelligence-visibility.engine.ts      
+src/platform/workspace/experience/services/pilot-observation.service.ts           
+src/platform/workspace/index.ts                                                   
+src/platform/workspace/services/personalization.engine.ts                         
+src/platform/workspace/types/index.ts                                             
+src/scripts/issue-test-asset.ts                                                   
+src/scripts/test-concurrency.ts                                                   
+strip-motion.js                                                                   
+strip-motion2.js                                                                  
+test_jsx.js                                                                       
+test_screenshots.js                                                               
+test-action.js                                                                    
+test-ai-button.js                                                                 
+test-db.ts                                                                        
+test-drag.spec.ts                                                                 
+test-draggable.js                                                                 
+test-genai.js                                                                     
+test-insights-auth.js                                                             
+test-insights-tabs.js                                                             
+test-insights.js                                                                  
+test-login-staff.js                                                               
+test-login.js                                                                     
+test-loyalty.ts                                                                   
+test-owner.js                                                                     
+test-upload.js                                                                    
+tests/e2e/customer.spec.ts                                                        
+tests/e2e/manager.spec.ts                                                         
+tests/e2e/owner.spec.ts                                                           
+tests/e2e/receptionist.spec.ts                                                    
+update_book.js                                                                    
+update_pos.js                                                                     
+update-schema.js                                                                  
+Unused dependencies (7)
+@gsap/react           package.json:25:6
+@heroui/avatar        package.json:26:6
+@heroui/react         package.json:27:6
+lenis                 package.json:56:6
+next-safe-action      package.json:59:6
+react-day-picker      package.json:65:6
+react-force-graph-2d  package.json:68:6
+Unused devDependencies (3)
+@testing-library/jest-dom  package.json:83:6
+@testing-library/react     package.json:84:6
+vitest-mock-extended       package.json:97:6
+Unused exports (150)
+MarvelHeroes                                      scripts/demo/factories/marvel-customer-factory.ts:1:14                
+MarvelVillains                                    scripts/demo/factories/marvel-customer-factory.ts:16:14               
+getAllMarvelCharacters                            scripts/demo/factories/marvel-customer-factory.ts:31:14               
+TopBarPlaceholder                       function  src/components/layout/top-bar.tsx:161:17                              
+useSuccess                              function  src/components/providers/success-provider.tsx:38:17                   
+AvatarGroup                                       src/components/ui/avatar.tsx:118:3                                    
+AvatarGroupCount                                  src/components/ui/avatar.tsx:119:3                                    
+AvatarBadge                                       src/components/ui/avatar.tsx:120:3                                    
+badgeVariants                                     src/components/ui/badge.tsx:52:17                                     
+buttonVariants                                    src/components/ui/button.tsx:69:18                                    
+CardFooter                                        src/components/ui/card.tsx:42:28                                      
+Command                                           src/components/ui/command.tsx:190:3                                   
+DialogClose                                       src/components/ui/dialog.tsx:145:3                                    
+DialogOverlay                                     src/components/ui/dialog.tsx:150:3                                    
+DialogPortal                                      src/components/ui/dialog.tsx:151:3                                    
+DropdownMenuPortal                                src/components/ui/dropdown-menu.tsx:270:3                             
+DropdownMenuGroup                                 src/components/ui/dropdown-menu.tsx:273:3                             
+DropdownMenuCheckboxItem                          src/components/ui/dropdown-menu.tsx:276:3                             
+DropdownMenuShortcut                              src/components/ui/dropdown-menu.tsx:280:3                             
+DropdownMenuSub                                   src/components/ui/dropdown-menu.tsx:281:3                             
+DropdownMenuSubTrigger                            src/components/ui/dropdown-menu.tsx:282:3                             
+DropdownMenuSubContent                            src/components/ui/dropdown-menu.tsx:283:3                             
+HOSPITALITY_INSIGHTS                              src/components/ui/hospitality-loading.tsx:83:14                       
+getGreeting                             function  src/components/ui/hospitality-loading.tsx:94:17                       
+usePreparationMessages                  function  src/components/ui/hospitality-loading.tsx:105:17                      
+PreparedContent                         function  src/components/ui/hospitality-loading.tsx:281:17                      
+InputGroupButton                                  src/components/ui/input-group.tsx:154:3                               
+InputGroupText                                    src/components/ui/input-group.tsx:155:3                               
+InputGroupInput                                   src/components/ui/input-group.tsx:156:3                               
+InputGroupTextarea                                src/components/ui/input-group.tsx:157:3                               
+PopoverDescription                                src/components/ui/popover.tsx:88:3                                    
+PopoverHeader                                     src/components/ui/popover.tsx:89:3                                    
+PopoverTitle                                      src/components/ui/popover.tsx:90:3                                    
+ScrollBar                                         src/components/ui/scroll-area.tsx:55:22                               
+SelectGroup                                       src/components/ui/select.tsx:203:3                                    
+SelectLabel                                       src/components/ui/select.tsx:205:3                                    
+SelectScrollDownButton                            src/components/ui/select.tsx:206:3                                    
+SelectScrollUpButton                              src/components/ui/select.tsx:207:3                                    
+SelectSeparator                                   src/components/ui/select.tsx:208:3                                    
+SheetClose                                        src/components/ui/sheet.tsx:160:3                                     
+TableFooter                                       src/components/ui/table.tsx:111:3                                     
+TableCaption                                      src/components/ui/table.tsx:115:3                                     
+tabsListVariants                                  src/components/ui/tabs.tsx:103:67                                     
+updateGiftCardAction                    function  src/domains/catalog/actions/gift-card.actions.ts:39:23                
+getGiftCardAnalyticsAction              function  src/domains/catalog/actions/gift-card.actions.ts:80:23                
+updateMembershipAction                  function  src/domains/catalog/actions/membership.actions.ts:39:23               
+getMembershipAnalyticsAction            function  src/domains/catalog/actions/membership.actions.ts:80:23               
+updatePackageAction                     function  src/domains/catalog/actions/package.actions.ts:39:23                  
+getPackageAnalyticsAction               function  src/domains/catalog/actions/package.actions.ts:80:23                  
+createCategoryAction                    function  src/domains/catalog/actions/service.actions.ts:34:23                  
+updateCategoryAction                    function  src/domains/catalog/actions/service.actions.ts:44:23                  
+deleteCategoryAction                    function  src/domains/catalog/actions/service.actions.ts:54:23                  
+updateServiceAction                     function  src/domains/catalog/actions/service.actions.ts:93:23                  
+restoreServiceAction                    function  src/domains/catalog/actions/service.actions.ts:123:23                 
+getServiceAnalyticsAction               function  src/domains/catalog/actions/service.actions.ts:173:23                 
+assignStaffToServiceAction              function  src/domains/catalog/actions/service.actions.ts:182:23                 
+assignAllStaffToServiceAction           function  src/domains/catalog/actions/service.actions.ts:190:23                 
+removeStaffFromServiceAction            function  src/domains/catalog/actions/service.actions.ts:197:23                 
+getServiceStaffAction                   function  src/domains/catalog/actions/service.actions.ts:205:23                 
+updateServiceProductsAction             function  src/domains/catalog/actions/service.actions.ts:212:23                 
+getLowStockAlertsAction                 function  src/domains/catalog/inventory/actions/inventory.actions.ts:55:23      
+createProductAction                     function  src/domains/catalog/inventory/actions/inventory.actions.ts:64:23      
+adjustStockAction                       function  src/domains/catalog/inventory/actions/inventory.actions.ts:80:23      
+updatePurchaseOrderAction               function  src/domains/catalog/inventory/actions/inventory.actions.ts:125:23     
+listStockMovementsAction                function  src/domains/catalog/inventory/actions/inventory.actions.ts:269:23     
+NegativeInventoryError                  class     src/domains/catalog/inventory/services/inventory.service.ts:7:14      
+updateProductSchema                               src/domains/catalog/inventory/validators/inventory.validators.ts:33:14
+purchaseOrderItemSchema                           src/domains/catalog/inventory/validators/inventory.validators.ts:52:14
+benefitSchema                                     src/domains/catalog/validators/membership.validators.ts:3:14          
+packageBenefitSchema                              src/domains/catalog/validators/package.validators.ts:3:14             
+templates                                         src/domains/communication/services/template.service.ts:1:14           
+updateStaffAvatarAction                 function  src/domains/guest/actions/avatar.actions.ts:44:23                     
+createCarePlanAction                    function  src/domains/guest/actions/care-plan.actions.ts:18:23                  
+updateClientProfileAction               function  src/domains/guest/actions/client-portal.actions.ts:53:23              
+generateClientPortalLinkAction          function  src/domains/guest/actions/client-portal.actions.ts:73:23              
+getConsultationsAction                  function  src/domains/guest/actions/consultation.actions.ts:98:23               
+archiveCustomerMemoryAction             function  src/domains/guest/actions/memory.actions.ts:34:23                     
+getApexPipelineAction                   function  src/domains/intelligence/actions/apex.actions.ts:21:23                
+getDemandHeatmapAction                  function  src/domains/intelligence/actions/business.actions.ts:410:23           
+getAvailabilityRulesAction              function  src/domains/intelligence/actions/business.actions.ts:420:23           
+toggleAvailabilityRuleAction            function  src/domains/intelligence/actions/business.actions.ts:430:23           
+createInboxItemAction                   function  src/domains/intelligence/actions/inbox.actions.ts:23:23               
+claimInboxItemAction                    function  src/domains/intelligence/actions/inbox.actions.ts:34:23               
+resolveInboxItemAction                  function  src/domains/intelligence/actions/inbox.actions.ts:45:23               
+getCommissionForecastAction             function  src/domains/intelligence/actions/staff-roi.actions.ts:18:23           
+routeDecisionToExecutor                 function  src/domains/intelligence/core/action-executors/index.ts:28:23         
+outcomeEvaluatorService                           src/domains/intelligence/core/outcome-evaluator.service.ts:9:14       
+TRUST_LEVELS                                      src/domains/intelligence/core/trust.service.ts:10:14                  
+adjustTrustLevel                        function  src/domains/intelligence/core/trust.service.ts:18:23                  
+getInvoiceByAppointmentAction           function  src/domains/revenue/actions/checkout.actions.ts:49:23                 
+simulatePeakHourCheckoutsAction         function  src/domains/revenue/actions/checkout.actions.ts:139:23                
+getCheckoutStateAction                  function  src/domains/revenue/actions/checkout.actions.ts:196:23                
+getAppointmentAction                    function  src/domains/scheduling/actions/appointment.actions.ts:112:23          
+openGapForOnlineBookingAction           function  src/domains/scheduling/actions/gap-recovery.actions.ts:102:23         
+cancelWaitlistEntryAction               function  src/domains/scheduling/actions/waitlist.actions.ts:54:23              
+STATUS_LABEL                                      src/domains/scheduling/components/appointment-card.tsx:49:14          
+PRIMARY_ACTION                                    src/domains/scheduling/components/appointment-card.tsx:62:14          
+AppointmentCardBase                     function  src/domains/scheduling/components/appointment-card.tsx:87:17          
+deleteResourceAction                              src/domains/scheduling/resources/actions/resource.actions.ts:47:14    
+appointmentServiceItemSchema                      src/domains/scheduling/validators/appointment.validators.ts:3:14      
+clockInAction                           function  src/domains/team/actions/payroll.actions.ts:116:23                    
+clockOutAction                          function  src/domains/team/actions/payroll.actions.ts:143:23                    
+getWorkspaceStaffIntelligenceMapAction  function  src/domains/team/actions/team.actions.ts:119:23                       
+listSystemCapabilitiesAction            function  src/domains/team/actions/team.actions.ts:220:23                       
+getRoleWithCapabilitiesAction           function  src/domains/team/actions/team.actions.ts:232:23                       
+createCustomRoleAction                  function  src/domains/team/actions/team.actions.ts:245:23                       
+updateRoleCapabilitiesAction            function  src/domains/team/actions/team.actions.ts:261:23                       
+TheFloorEmpty                           function  src/domains/today/components/zones/live-floor.tsx:256:17              
+StatTile                                function  src/domains/today/components/zones/stat-tile.tsx:18:17                
+TheFloor                                function  src/domains/today/components/zones/the-floor.tsx:9:17                 
+TheFloorEmpty                           function  src/domains/today/components/zones/the-floor.tsx:124:17               
+deriveIntelligenceStage                 function  src/domains/today/types/owner-today.types.ts:398:17                   
+PRIORITY_MODIFIERS                                src/domains/today/types/owner-today.types.ts:418:14                   
+env                                               src/env.ts:4:14                                                       
+withAuthAndValidation                   function  src/lib/action-guards.ts:56:17                                        
+withCapability                          function  src/lib/action-guards.ts:97:17                                        
+withCapabilityAndValidation             function  src/lib/action-guards.ts:135:17                                       
+resolveCapability                       function  src/lib/capability.ts:17:23                                           
+DomainError                             class     src/lib/errors.ts:5:14                                                
+UnauthorizedError                       class     src/lib/errors.ts:28:14                                               
+ForbiddenError                          class     src/lib/errors.ts:35:14                                               
+initEventListeners                      function  src/lib/events.init.ts:14:17                                          
+AppointmentBookedSchema                           src/lib/events/schemas.ts:3:14                                        
+AppointmentUpdatedSchema                          src/lib/events/schemas.ts:9:14                                        
+AppointmentCancelledSchema                        src/lib/events/schemas.ts:13:14                                       
+AppointmentRescheduledSchema                      src/lib/events/schemas.ts:17:14                                       
+AppointmentConfirmedSchema                        src/lib/events/schemas.ts:21:14                                       
+CustomerCheckedInSchema                           src/lib/events/schemas.ts:26:14                                       
+VisitCreatedSchema                                src/lib/events/schemas.ts:30:14                                       
+CommunicationSentSchema                           src/lib/events/schemas.ts:36:14                                       
+GuestReturnedSchema                               src/lib/events/schemas.ts:43:14                                       
+WaitlistMatchedSchema                             src/lib/events/schemas.ts:48:14                                       
+RecoveryInitiatedSchema                           src/lib/events/schemas.ts:54:14                                       
+confirmations                                     src/lib/experience-language/confirmations.ts:1:14                     
+emptyStates                                       src/lib/experience-language/empty-states.ts:1:14                      
+helperText                                        src/lib/experience-language/helper-text.ts:1:14                       
+notices                                           src/lib/experience-language/helper-text.ts:10:14                      
+labels                                            src/lib/experience-language/labels.ts:1:14                            
+getEnabledFlags                         function  src/lib/feature-flags.ts:37:23                                        
+loggerContext                                     src/lib/logger-context.ts:9:14                                        
+pageTransitionConfig                              src/lib/motion.ts:31:14                                               
+staggerConfig                                     src/lib/motion.ts:38:14                                               
+PdfRenderer                             class     src/lib/print/print-service.ts:6:14                                   
+Thermal58mm                                       src/lib/print/thermal-templates.tsx:112:14                            
+aiLimiter                                         src/lib/rate-limit.ts:43:14                                           
+PII_FIELDS                                        src/lib/utils/data-classification.ts:1:14                             
+useCurrentUser                          function  src/lib/workspace-context.tsx:79:17                                   
+getAssetDetailAction                    function  src/platform/assets/actions/asset.actions.ts:16:23                    
+setupPinAction                          function  src/platform/identity/actions/pin.actions.ts:10:23                    
+deleteRoleAction                        function  src/platform/workspace/actions/role.actions.ts:48:23                  
+Unused exported types (135)
+SubNavItem                      interface  src/components/layout/sidebar.tsx:47:18                               
+NavSection                      interface  src/components/layout/sidebar.tsx:64:18                               
+MetricSeries                    type       src/components/ui/progress-metric-card.tsx:19:28                      
+MetricAccent                    type       src/components/ui/progress-metric-card.tsx:19:42                      
+CardSize                        type       src/components/ui/progress-metric-card.tsx:21:13                      
+SuccessVariant                  type       src/components/ui/success-sheet.tsx:7:13                              
+AnalyticsMetric                 interface  src/domains/catalog/components/shared/analytics-summary.tsx:6:18      
+UpdateProductInput              type       src/domains/catalog/inventory/validators/inventory.validators.ts:50:13
+Service                         type       src/domains/catalog/types/service.types.ts:14:3                       
+ServiceCategory                 type       src/domains/catalog/types/service.types.ts:15:3                       
+StaffService                    type       src/domains/catalog/types/service.types.ts:16:3                       
+ServiceModifier                 type       src/domains/catalog/types/service.types.ts:17:3                       
+ServiceRework                   type       src/domains/catalog/types/service.types.ts:18:3                       
+LuxuryTier                      type       src/domains/catalog/types/service.types.ts:19:3                       
+MarginStatus                    type       src/domains/catalog/types/service.types.ts:20:3                       
+RiskLevel                       type       src/domains/catalog/types/service.types.ts:21:3                       
+ServiceWithStaff                type       src/domains/catalog/types/service.types.ts:29:13                      
+CreateGiftCardSchema            type       src/domains/catalog/validators/gift-card.validators.ts:17:13          
+UpdateGiftCardSchema            type       src/domains/catalog/validators/gift-card.validators.ts:18:13          
+CreateMembershipSchema          type       src/domains/catalog/validators/membership.validators.ts:25:13         
+UpdateMembershipSchema          type       src/domains/catalog/validators/membership.validators.ts:26:13         
+CreatePackageSchema             type       src/domains/catalog/validators/package.validators.ts:26:13            
+UpdatePackageSchema             type       src/domains/catalog/validators/package.validators.ts:27:13            
+CreateProductSchema             type       src/domains/catalog/validators/product.validators.ts:22:13            
+UpdateProductSchema             type       src/domains/catalog/validators/product.validators.ts:23:13            
+CreateCategorySchema            type       src/domains/catalog/validators/service.validators.ts:55:13            
+UpdateCategorySchema            type       src/domains/catalog/validators/service.validators.ts:56:13            
+CreateServiceSchema             type       src/domains/catalog/validators/service.validators.ts:57:13            
+UpdateServiceSchema             type       src/domains/catalog/validators/service.validators.ts:58:13            
+AssignStaffSchema               type       src/domains/catalog/validators/service.validators.ts:59:13            
+CommunicationChannel            type       src/domains/communication/services/communication.service.ts:5:13      
+FormFieldType                   type       src/domains/guest/components/form-builder-view.tsx:30:13              
+EventSeverity                   type       src/domains/guest/timeline/types.ts:1:13                              
+TimelineThread                  interface  src/domains/guest/timeline/types.ts:18:18                             
+TimelineProjection              interface  src/domains/guest/timeline/types.ts:27:18                             
+Customer                        type       src/domains/guest/types/customer.types.ts:22:3                        
+RelationshipMemory              type       src/domains/guest/types/customer.types.ts:23:3                        
+Feedback                        type       src/domains/guest/types/customer.types.ts:24:3                        
+InteractionLog                  type       src/domains/guest/types/customer.types.ts:25:3                        
+CustomerStatus                  type       src/domains/guest/types/customer.types.ts:26:3                        
+RelationshipHealth              type       src/domains/guest/types/customer.types.ts:27:3                        
+Gender                          type       src/domains/guest/types/customer.types.ts:28:3                        
+CustomerSource                  type       src/domains/guest/types/customer.types.ts:29:3                        
+MemoryCategory                  type       src/domains/guest/types/customer.types.ts:30:3                        
+FeedbackStatus                  type       src/domains/guest/types/customer.types.ts:31:3                        
+FeedbackSentiment               type       src/domains/guest/types/customer.types.ts:32:3                        
+InteractionType                 type       src/domains/guest/types/customer.types.ts:33:3                        
+InteractionDirection            type       src/domains/guest/types/customer.types.ts:34:3                        
+CreateCustomerSchema            type       src/domains/guest/validators/customer.validators.ts:115:13            
+UpdateCustomerSchema            type       src/domains/guest/validators/customer.validators.ts:116:13            
+CustomerListFiltersSchema       type       src/domains/guest/validators/customer.validators.ts:117:13            
+CreateMemorySchema              type       src/domains/guest/validators/customer.validators.ts:118:13            
+CreateInteractionSchema         type       src/domains/guest/validators/customer.validators.ts:119:13            
+MemoryCategory                  type       src/domains/intelligence/core/memory-reader.service.ts:7:13           
+YieldPricingTier                type       src/domains/intelligence/services/yield-engine.service.ts:3:13        
+DecisionCategory                type       src/domains/intelligence/types/business.types.ts:186:13               
+DecisionTimeHorizon             type       src/domains/intelligence/types/business.types.ts:187:13               
+DecisionUrgency                 type       src/domains/intelligence/types/business.types.ts:188:13               
+DecisionStatus                  type       src/domains/intelligence/types/business.types.ts:189:13               
+ActionType                      type       src/domains/intelligence/types/business.types.ts:205:13               
+BusinessDecision                interface  src/domains/intelligence/types/business.types.ts:216:18               
+CustomerIntelligenceView        interface  src/domains/intelligence/types/business.types.ts:304:18               
+SignalDomain                    type       src/domains/intelligence/types/pipeline.types.ts:6:13                 
+SignalSeverity                  type       src/domains/intelligence/types/pipeline.types.ts:20:13                
+CapacitySnapshot                interface  src/domains/intelligence/types/pipeline.types.ts:40:18                
+GoalTimeHorizon                 type       src/domains/intelligence/types/pipeline.types.ts:87:13                
+DecisionUrgency                 type       src/domains/intelligence/types/pipeline.types.ts:103:13               
+DecisionHorizon                 type       src/domains/intelligence/types/pipeline.types.ts:104:13               
+RecommendationTimeHorizon       type       src/domains/intelligence/types/pipeline.types.ts:132:13               
+GoalAlignmentImpact             interface  src/domains/intelligence/types/pipeline.types.ts:134:18               
+ExecutionResult                 interface  src/domains/intelligence/types/pipeline.types.ts:186:18               
+MemoryCategory                  type       src/domains/intelligence/types/pipeline.types.ts:195:13               
+BusinessMemory                  interface  src/domains/intelligence/types/pipeline.types.ts:197:18               
+CartItemDiscount                interface  src/domains/revenue/components/pos-edit-item-modal.tsx:12:18          
+ProcessedAppointment            interface  src/domains/scheduling/services/calendar-engine.service.ts:3:18       
+Appointment                     type       src/domains/scheduling/types/appointment.types.ts:12:15               
+AppointmentServiceModel         type       src/domains/scheduling/types/appointment.types.ts:12:28               
+AppointmentStatus               type       src/domains/scheduling/types/appointment.types.ts:12:53               
+AppointmentType                 type       src/domains/scheduling/types/appointment.types.ts:12:72               
+Visit                           type       src/domains/scheduling/types/appointment.types.ts:12:89               
+BookAppointmentSchema           type       src/domains/scheduling/validators/appointment.validators.ts:57:13     
+RescheduleSchema                type       src/domains/scheduling/validators/appointment.validators.ts:58:13     
+CancelSchema                    type       src/domains/scheduling/validators/appointment.validators.ts:59:13     
+AppointmentListFiltersSchema    type       src/domains/scheduling/validators/appointment.validators.ts:60:13     
+TeamMember                      type       src/domains/team/types/team.types.ts:17:15                            
+TeamMemberRole                  type       src/domains/team/types/team.types.ts:17:27                            
+TeamMemberStatus                type       src/domains/team/types/team.types.ts:17:43                            
+StaffSchedule                   type       src/domains/team/types/team.types.ts:17:61                            
+StaffCommissionRule             type       src/domains/team/types/team.types.ts:17:76                            
+CommissionType                  type       src/domains/team/types/team.types.ts:17:97                            
+TeamMemberSummary               interface  src/domains/team/types/team.types.ts:19:18                            
+TeamMemberWithSchedule          interface  src/domains/team/types/team.types.ts:32:18                            
+CreateTeamMemberSchema          type       src/domains/team/validators/team.validators.ts:92:13                  
+UpdateTeamMemberSchema          type       src/domains/team/validators/team.validators.ts:93:13                  
+CreateScheduleSchema            type       src/domains/team/validators/team.validators.ts:94:13                  
+CreateCommissionRuleSchema      type       src/domains/team/validators/team.validators.ts:95:13                  
+CreateStaffCertificationSchema  type       src/domains/team/validators/team.validators.ts:96:13                  
+UpdateStaffServicesSchema       type       src/domains/team/validators/team.validators.ts:97:13                  
+ZoneError                       type       src/domains/today/types/owner-today.types.ts:9:25                     
+TopServiceRank                  interface  src/domains/today/types/owner-today.types.ts:102:18                   
+TopTeamRank                     interface  src/domains/today/types/owner-today.types.ts:108:18                   
+DayArcData                      interface  src/domains/today/types/owner-today.types.ts:114:18                   
+TomorrowSummary                 interface  src/domains/today/types/owner-today.types.ts:127:18                   
+ActionImpact                    interface  src/domains/today/types/owner-today.types.ts:158:18                   
+ActionSource                    type       src/domains/today/types/owner-today.types.ts:171:13                   
+UrgencyLevel                    type       src/domains/today/types/owner-today.types.ts:178:13                   
+ActionCta                       interface  src/domains/today/types/owner-today.types.ts:180:18                   
+ActionCtaType                   type       src/domains/today/types/owner-today.types.ts:191:13                   
+PreparedExecution               interface  src/domains/today/types/owner-today.types.ts:202:18                   
+PreparedExecutionType           type       src/domains/today/types/owner-today.types.ts:241:13                   
+ActionState                     type       src/domains/today/types/owner-today.types.ts:250:13                   
+ActionExecutionType             type       src/domains/today/types/owner-today.types.ts:262:13                   
+DismissReason                   type       src/domains/today/types/owner-today.types.ts:271:13                   
+MomentMicroAction               interface  src/domains/today/types/owner-today.types.ts:311:18                   
+MicroActionType                 type       src/domains/today/types/owner-today.types.ts:316:13                   
+MomentAction                    interface  src/domains/today/types/owner-today.types.ts:322:18                   
+StaffAvailabilityStatus         type       src/domains/today/types/owner-today.types.ts:380:13                   
+IntelligenceStage               type       src/domains/today/types/owner-today.types.ts:391:13                   
+TodayEventType                  type       src/domains/today/types/owner-today.types.ts:439:13                   
+TodayEventPayload               interface  src/domains/today/types/owner-today.types.ts:455:18                   
+WidgetId                        type       src/domains/today/types/widget-registry.types.ts:10:13                
+RefreshStrategy                 type       src/domains/today/types/widget-registry.types.ts:23:13                
+WidgetDefinition                interface  src/domains/today/types/widget-registry.types.ts:30:18                
+CapabilityResolution            interface  src/lib/capability.ts:10:18                                           
+CatalogContextValue             interface  src/lib/catalog-context.tsx:12:18                                     
+EventHandler                    type       src/lib/events.ts:9:13                                                
+LogContext                      interface  src/lib/logger.ts:6:18                                                
+StateMachineTransition          interface  src/lib/state-machine.ts:1:18                                         
+WorkspaceUser                   interface  src/lib/workspace-context.tsx:9:18                                    
+WorkspaceMembership             interface  src/lib/workspace-context.tsx:17:18                                   
+Workspace                       interface  src/lib/workspace-context.tsx:26:18                                   
+TextZone                        interface  src/platform/assets/types/asset.types.ts:12:18                        
+QrZone                          interface  src/platform/assets/types/asset.types.ts:26:18                        
+CapabilityGroup                 interface  src/platform/workspace/components/roles/role-editor.tsx:14:18         
+WorkspacePreferencesInput       type       src/platform/workspace/validators/workspace.validators.ts:52:13       
+Duplicate exports (1)
+luxuryEase|luxuryPhysics  src/lib/motion.ts

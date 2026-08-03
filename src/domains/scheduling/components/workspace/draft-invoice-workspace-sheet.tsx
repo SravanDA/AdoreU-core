@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FileText, ArrowRight, Check, Tag, CreditCard, Receipt } from "lucide-react"
 import { calculateCheckoutIntelligenceAction, createInvoiceAction, finalizeInvoiceAction, recordPaymentAction } from "@/domains/revenue/actions/checkout.actions"
-import { completeAppointmentAction } from "@/domains/scheduling/actions/appointment.actions"
+import { markAppointmentPaidAction } from "@/domains/scheduling/actions/appointment.actions"
 import { verifyPinAction } from "@/platform/identity/actions/pin.actions"
 import { PinEntryDialog } from "@/platform/identity/components/pin-entry-dialog"
 import { listTeamMembersAction } from "@/domains/team/actions/team.actions"
@@ -125,18 +125,18 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
     })
 
     if (createRes.success) {
-      const invId = (createRes.data as any).id
+      const invId = (createRes.data as { id: string }).id
       await finalizeInvoiceAction(invId)
       
       for (const p of payments) {
         await recordPaymentAction({
           invoiceId: invId,
           amount: p.amount,
-          method: p.method as any,
+          method: (["membership", "gift_card", "custom"].includes(p.method) ? "other" : p.method) as "cash" | "card" | "upi" | "wallet" | "bank_transfer" | "other",
         })
       }
 
-      await completeAppointmentAction(appointment.id)
+      await markAppointmentPaidAction(appointment.id)
       
       toast.success("Transaction completed successfully")
       onOpenChange(false)
@@ -265,7 +265,7 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
           <div className="p-6 bg-adu-surface/20 shrink-0 border-t border-adu-border">
             <ActionButton
               onClick={() => setSettlementView(true)}
-              className="w-full h-14 rounded-[20px] bg-adu-periwinkle text-adu-background font-semibold text-subheading hover:opacity-90 transition-all shadow-lg shadow-adu-periwinkle/10"
+              className="w-full h-14 rounded-[20px] bg-adu-periwinkle text-adu-background font-semibold text-subheading hover:opacity-90 transition-all  -periwinkle/10"
             >
               Proceed to Payment →
             </ActionButton>
@@ -323,7 +323,7 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
                <ActionButton
                   onClick={executeSettlement}
                   disabled={balanceDue > 0 || loading}
-                  className={`w-full h-14 rounded-[20px] font-semibold text-subheading transition-all ${balanceDue === 0 ? 'bg-white text-adu-background hover:opacity-90' : 'bg-adu-surface0 text-adu-text-muted cursor-not-allowed'}`}
+                  className={`w-full h-14 rounded-[20px] font-semibold text-subheading transition-all ${balanceDue === 0 ? 'bg-adu-neon text-white border-transparent text-adu-background hover:opacity-90' : 'bg-adu-surface0 text-adu-text-muted cursor-not-allowed'}`}
                 >
                   {loading ? "Processing..." : balanceDue === 0 ? "Complete Transaction" : "Settle Balance to Continue"}
                 </ActionButton>
@@ -338,7 +338,7 @@ export function DraftInvoiceWorkspaceSheet({ open, onOpenChange, appointment, on
         title="Manager Approval"
         description="Enter PIN to authorize discount."
         onComplete={async (pin) => {
-          const manager = staffList.find(s => s.role === "manager" || s.role === "owner")
+          const manager = staffList.find(s => s.roleLegacy === "manager" || s.roleLegacy === "owner")
           if (!manager) {
             toast.error("No manager found to authorize.")
             setPinOpen(false)

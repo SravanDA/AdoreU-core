@@ -89,7 +89,7 @@ export default function SimulationAdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-24">
-      <header className="bg-slate-900 text-adu-text px-6 py-12 mb-6 shadow-md border-b-4 border-red-500">
+      <header className="bg-slate-900 text-adu-text px-6 py-12 mb-6  border-b-4 border-red-500">
         <div className="max-w-4xl mx-auto flex justify-between items-end">
           <div>
             <h1 className="text-3xl md:text-4xl font-serif tracking-tight flex items-center gap-3">
@@ -111,7 +111,7 @@ export default function SimulationAdminPage() {
           </div>
         )}
 
-        <section className="bg-white border border-adu-border rounded-[20px] p-8 shadow-sm">
+        <section className="bg-adu-neon text-white border-transparent border border-adu-border rounded-[20px] p-8 ">
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-6">Engine Controls</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -121,7 +121,7 @@ export default function SimulationAdminPage() {
               <Button 
                 onClick={handleGenerate}
                 disabled={isGenerating || isCleaning}
-                className="mt-auto bg-emerald-600 hover:bg-emerald-700 font-semibold rounded shadow-sm transition-colors disabled:opacity-50"
+                className="mt-auto bg-emerald-600 hover:bg-emerald-700 font-semibold rounded  transition-colors disabled:opacity-50"
               >
                 {isGenerating ? 'Generating...' : 'Inject Traffic (15 Appts)'}
               </Button>
@@ -133,7 +133,7 @@ export default function SimulationAdminPage() {
               <Button 
                 onClick={handleCleanup}
                 disabled={isGenerating || isCleaning}
-                className="mt-auto bg-red-600 hover:bg-red-700 font-semibold rounded shadow-sm transition-colors disabled:opacity-50"
+                className="mt-auto bg-red-600 hover:bg-red-700 font-semibold rounded  transition-colors disabled:opacity-50"
               >
                 {isCleaning ? 'Nuking...' : 'Nuke Simulated Data'}
               </Button>
@@ -141,7 +141,7 @@ export default function SimulationAdminPage() {
           </div>
         </section>
 
-        <section className="bg-white border border-adu-border rounded-[20px] p-8 shadow-sm">
+        <section className="bg-adu-neon text-white border-transparent border border-adu-border rounded-[20px] p-8 ">
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-widest mb-6">Reality Simulation Edge Cases</h2>
           
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -170,7 +170,7 @@ export default function SimulationAdminPage() {
           </div>
         </section>
 
-        <section className="bg-slate-900 border border-adu-border rounded-[20px] p-8 text-adu-text shadow-lg">
+        <section className="bg-slate-900 border border-adu-border rounded-[20px] p-8 text-adu-text ">
            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-6">Cron Schedule Config</h2>
            <div className="space-y-4 font-mono text-sm">
              <div className="flex justify-between border-b border-adu-border pb-2">

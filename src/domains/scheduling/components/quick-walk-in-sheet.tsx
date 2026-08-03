@@ -26,7 +26,7 @@ interface Props {
 export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
   const [customers, setCustomers] = useState<{ id: string; fullName: string; phone: string }[]>([])
   const [services, setServices] = useState<{ id: string; name: string; durationMinutes: number; price: unknown }[]>([])
-  const [staff, setStaff] = useState<{ id: string; fullName: string; role: string }[]>([])
+  const [staff, setStaff] = useState<{ id: string; fullName: string; roleLegacy: string }[]>([])
 
   const [customerSearch, setCustomerSearch] = useState("")
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
@@ -44,19 +44,22 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
     if (open) {
       listCustomersAction({}).then(res => { 
         if (res.success) {
-          const data = (res.data as any)?.customers || (res.data as any) || []
+          const rd = res.data as { customers?: any[] } | any[];
+          const data = !Array.isArray(rd) ? rd?.customers : rd;
           setCustomers(Array.isArray(data) ? data : [])
         } 
       })
       listServicesAction({}).then(res => { 
         if (res.success) {
-          const data = (res.data as any)?.services || (res.data as any) || []
+          const rd = res.data as { services?: any[] } | any[];
+          const data = !Array.isArray(rd) ? rd?.services : rd;
           setServices(Array.isArray(data) ? data : [])
         } 
       })
       listTeamMembersAction({ status: "active" }).then(res => { 
         if (res.success) {
-          const data = (res.data as any)?.staff || (res.data as any) || []
+          const rd = res.data as { staff?: any[] } | any[];
+          const data = !Array.isArray(rd) ? rd?.staff : rd;
           setStaff(Array.isArray(data) ? data : [])
         } 
       })
@@ -74,20 +77,23 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
   }, [open])
 
   async function handleSubmit() {
-    setSubmitting(true)
     setError(null)
+    
+    // --- REALTIME INSTANT UI RESPONSE ---
+    onOpenChange(false)
+    if (onSuccess) onSuccess()
+    ValidationLibrary.success.appointmentBooked()
+
     try {
       let customerId = selectedCustomerId
       if (!customerId) {
         if (!newCustomerName || !newCustomerPhone) {
           ValidationLibrary.recovery.actionFailed()
-          setSubmitting(false)
           return
         }
         const createRes = await createCustomerAction({ fullName: newCustomerName, phone: newCustomerPhone, email: "" })
         if (!createRes.success) {
           ValidationLibrary.recovery.actionFailed()
-          setSubmitting(false)
           return
         }
         customerId = createRes.data.id
@@ -115,23 +121,17 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
 
       if (!bookRes.success) {
         ValidationLibrary.recovery.cannotReserve()
-        setSubmitting(false)
-        return
+      } else if (onSuccess) {
+        onSuccess()
       }
-
-      ValidationLibrary.success.appointmentBooked()
-      setSubmitting(false)
-      onOpenChange(false)
-      if (onSuccess) onSuccess()
     } catch (e: any) {
       ValidationLibrary.recovery.actionFailed()
-      setSubmitting(false)
     }
   }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[480px] sm:max-w-[480px] bg-adu-background p-0 flex flex-col">
+      <SheetContent className="w-[480px] sm:max-w-[480px] flex flex-col p-0 bg-adu-background border-adu-border">
         <SheetHeader className="px-8 pt-8 pb-4">
           <SheetTitle className="text-[1.3rem] font-semibold text-adu-text tracking-tight">Quick Walk-In</SheetTitle>
         </SheetHeader>
@@ -142,7 +142,7 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
             {!selectedCustomerId ? (
               <div className="space-y-2">
                 <Input
-                  placeholder="Search customers..."
+                  placeholder="Search guests..."
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
                   className="bg-adu-surface border-0 h-10 text-adu-text rounded-[20px] placeholder:text-adu-text-muted"
@@ -206,10 +206,10 @@ export function QuickWalkInSheet({ open, onOpenChange, onSuccess }: Props) {
           <div className="grid grid-cols-2 gap-4">
             {/* staff Selection */}
             <div className="space-y-3">
-              <Label className="text-caption2 text-adu-text-secondary">Available staffs</Label>
+              <Label className="text-caption2 text-adu-text-secondary">Available team members</Label>
               <Select value={selectedStaffId} onValueChange={(v) => v && setSelectedStaffId(v)}>
                 <SelectTrigger className="bg-adu-surface border-0 h-11 text-adu-text rounded-[20px] text-caption">
-                  <SelectValue placeholder="Select a team member" />
+                  <SelectValue placeholder="Select team member" />
                 </SelectTrigger>
                 <SelectContent className="bg-adu-surface border-adu-border rounded-[20px]">
                   {staff.map((s) => (

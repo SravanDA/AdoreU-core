@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
+import { AutomationCanvas } from "@/domains/automation/components/flow-builder/automation-canvas"
 
 const MOCK_AUTOMATIONS = [
   {
@@ -41,6 +42,7 @@ const MOCK_AUTOMATIONS = [
 
 export function GrowthAutomationsView() {
   const [data, setData] = useState(MOCK_AUTOMATIONS)
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const toggleStatus = (id: string) => {
     setData(data.map(item => 
@@ -116,7 +118,7 @@ export function GrowthAutomationsView() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEditingId(row.id)}>
                 <Settings className="w-4 h-4 mr-2" />
                 <span>Edit Workflow</span>
               </DropdownMenuItem>
@@ -135,26 +137,37 @@ export function GrowthAutomationsView() {
     <div className="flex-1 flex flex-col p-8 md:p-12 h-full overflow-hidden">
       <div className="flex items-center justify-between mb-8 shrink-0">
         <div>
-          <h1 className="text-3xl font-light text-adu-text tracking-tight mb-2">Automations</h1>
+          <h1 className="text-3xl font-semibold text-adu-text tracking-tight mb-2">Automations</h1>
           <p className="text-sm text-adu-text-muted font-light">
             Set up "set and forget" workflows to nurture clients automatically.
           </p>
         </div>
-        <Button>
-          <Zap className="w-4 h-4" />
-          Create Automation
-        </Button>
+        <div className="flex gap-3">
+          {editingId && (
+             <Button variant="outline" onClick={() => setEditingId(null)}>Back to List</Button>
+          )}
+          <Button className="rounded-xl" onClick={() => setEditingId("new")}>
+            <Zap className="w-4 h-4" />
+            Create Automation
+          </Button>
+        </div>
       </div>
 
-      <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-[24px] overflow-hidden flex flex-col">
-        <div className="flex-1 overflow-auto">
-          <DataTable
-            columns={columns}
-            data={data}
-            loading={false}
-            keyAccessor={(row) => row.id}
-          />
-        </div>
+      <div className="flex-1 min-h-0 flex flex-col">
+        {editingId ? (
+          <AutomationCanvas />
+        ) : (
+          <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-xl overflow-hidden flex flex-col">
+            <div className="flex-1 overflow-auto">
+              <DataTable
+                columns={columns}
+                data={data}
+                loading={false}
+                keyAccessor={(row) => row.id}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

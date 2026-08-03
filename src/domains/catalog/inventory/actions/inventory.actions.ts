@@ -265,3 +265,18 @@ export async function listSuppliersAction() {
     return ok(serializeClient(suppliers))
   } catch (error) { return fail(error) }
 }
+
+export async function listStockMovementsAction() {
+  try {
+    const session = await loadSession()
+    const movements = await db.stockMovement.findMany({
+      where: { workspaceId: session.workspace.id },
+      orderBy: { createdAt: "desc" },
+      take: 100, // Limit to recent 100 for performance
+      include: {
+        product: { select: { name: true, type: true } },
+      }
+    })
+    return ok(serializeClient(movements))
+  } catch (error) { return fail(error) }
+}

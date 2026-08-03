@@ -223,7 +223,7 @@ export function ProductCreateWizard({ onComplete, onCancel }: ProductCreateWizar
 
   return (
     <CatalogCreateWizard
-      title="Create Retail Product"
+      title="Setup Product Template"
       steps={steps}
       onComplete={handleComplete}
       onCancel={onCancel}

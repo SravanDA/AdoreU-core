@@ -1,25 +1,31 @@
-import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { eventBus, publishEvent, EventTypes } from '@/lib/events'
-import { clearWorkspaceData } from '@/test/db-setup'
 import { db } from '@/lib/db'
+
+vi.mock('@/lib/db', () => ({
+  db: {
+    workspace: {
+      create: vi.fn().mockResolvedValue({ id: 'test-ws-123' })
+    },
+    domainEvent: {
+      findFirst: vi.fn(),
+      create: vi.fn().mockResolvedValue({})
+    }
+  }
+}))
+
+vi.mock('@/lib/queue/event-queue', () => ({
+  eventQueue: {
+    add: vi.fn().mockResolvedValue({})
+  }
+}))
 
 describe('Event Bus Integrity Integration', () => {
   let workspaceId: string
 
-  beforeAll(async () => {
-    const ws = await db.workspace.create({
-      data: {
-        name: 'Event Test Workspace',
-        slug: `event-test-${Date.now()}`,
-        type: 'salon',
-        status: 'active'
-      }
-    })
-    workspaceId = ws.id
-  })
-
-  afterAll(async () => {
-    await clearWorkspaceData(workspaceId)
+  beforeEach(() => {
+    vi.clearAllMocks()
+    workspaceId = 'test-ws-123'
   })
 
   it('publishes event to database and emits to memory bus', async () => {
@@ -38,11 +44,12 @@ describe('Event Bus Integrity Integration', () => {
     await publishEvent(testEvent)
 
     // Verify DB persistence
-    const savedEvent = await db.domainEvent.findFirst({
-      where: { workspaceId, entityId: 'apt_1' }
-    })
-    expect(savedEvent).toBeDefined()
-    expect(savedEvent?.type).toBe(EventTypes.APPOINTMENT_BOOKED)
+    expect(db.domainEvent.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        type: EventTypes.APPOINTMENT_BOOKED,
+        entityId: 'apt_1'
+      })
+    }))
 
     // Verify memory bus handler fired
     expect(handler).toHaveBeenCalledWith(expect.objectContaining({

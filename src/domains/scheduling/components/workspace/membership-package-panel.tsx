@@ -43,7 +43,7 @@ export function MembershipPackagePanel({ customer }: Props) {
                   </p>
                 </div>
                 {remaining > 0 ? (
-                  <Button className="text-micro text-adu-background hover:bg-adu-surface-hover font-medium transition-colors"> Redeem Session </Button> ) : ( <span className="flex items-center gap-1 text-micro text-adu-positive bg-adu-positive/10 px-2 py-1"> <CheckCircle2 className="w-3 h-3" /> Fully Redeemed
+                  <Button variant="ghost" className="text-micro text-adu-background hover:bg-adu-surface-hover font-medium transition-colors"> Redeem Session </Button> ) : ( <span className="flex items-center gap-1 text-micro text-adu-positive bg-adu-positive/10 px-2 py-1"> <CheckCircle2 className="w-3 h-3" /> Fully Redeemed
                   </span>
                 )}
               </div>

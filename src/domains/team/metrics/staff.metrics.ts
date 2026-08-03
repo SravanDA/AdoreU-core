@@ -21,7 +21,7 @@ export const staffMetrics = {
       ] = await Promise.all([
         tenantDb.teamMember.count({ where: { workspaceId } }),
         tenantDb.teamMember.count({ 
-          where: { workspaceId, status: "active", role: { in: ["professional", "owner"] } } 
+          where: { workspaceId, status: "active", roleLegacy: { in: ["professional", "owner"] } } 
         }),
         tenantDb.staffSchedule.findMany({
           where: { workspaceId, date: { gte: today, lt: tomorrow } },

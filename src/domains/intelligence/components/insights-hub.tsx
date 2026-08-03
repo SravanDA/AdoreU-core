@@ -4,7 +4,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { EmptyState } from "@/components/ui/empty-state"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { ReportFilters, ReportResult } from "../types/reporting.types"
-import { getSalesReportAction, getStaffReportAction, getServiceReportAction } from "../actions/reporting.actions"
+import { getSalesReportAction, getStaffReportAction, getServiceReportAction, getRetentionReportAction, getForecastReportAction, getUtilizationReportAction } from "../actions/reporting.actions"
 import { ReportToolbar } from "./report-toolbar"
 import { ReportSummaryCards, SummaryMetric } from "./report-summary-cards"
 import dynamic from "next/dynamic"
@@ -15,12 +15,15 @@ import { exportToCsv } from "../utils/csv-export"
 import { DataTable, DataTableColumn } from "@/components/ui/data-table"
 import { formatCurrency, formatNumber } from "@/lib/utils/formatters"
 import { format, startOfMonth } from "date-fns"
-import { Receipt, Users, Sparkles, AlertCircle } from "lucide-react"
+import { Receipt, Users, Sparkles, AlertCircle, Heart, TrendingUp, Clock } from "lucide-react"
 
 const TABS = [
   { id: "sales", label: "Sales Report", icon: Receipt },
   { id: "staff", label: "Staff Report", icon: Users },
   { id: "customer", label: "Customer Report", icon: Sparkles },
+  { id: "retention", label: "Retention & Health", icon: Heart },
+  { id: "forecast", label: "Forecast & Projections", icon: TrendingUp },
+  { id: "utilization", label: "Waitlist & Utilization", icon: Clock },
 ] as const
 
 type Tab = typeof TABS[number]["id"]
@@ -54,34 +57,46 @@ export function InsightsHub() {
     setShowChart(false)
   }
 
-  const fetchData = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      let res;
-      if (activeTab === 'sales') {
-        res = await getSalesReportAction(filters)
-      } else if (activeTab === 'staff') {
-        res = await getStaffReportAction(filters)
-      } else if (activeTab === 'customer') {
-        res = await getServiceReportAction(filters)
-      }
-
-      if (res?.success) {
-        setData(res.data)
-      } else {
-        setError(res?.error || "Failed to load report data")
-      }
-    } catch (err: any) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [activeTab, filters])
-
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    let ignore = false;
+    
+    const load = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        let res;
+        if (activeTab === 'sales') {
+          res = await getSalesReportAction(filters)
+        } else if (activeTab === 'staff') {
+          res = await getStaffReportAction(filters)
+        } else if (activeTab === 'customer') {
+          res = await getServiceReportAction(filters)
+        } else if (activeTab === 'retention') {
+          res = await getRetentionReportAction(filters)
+        } else if (activeTab === 'forecast') {
+          res = await getForecastReportAction(filters)
+        } else if (activeTab === 'utilization') {
+          res = await getUtilizationReportAction(filters)
+        }
+
+        if (!ignore) {
+          if (res?.success) {
+            setData(res.data)
+          } else {
+            setError(res?.error || "Failed to load report data")
+          }
+        }
+      } catch (err: any) {
+        if (!ignore) setError(err.message)
+      } finally {
+        if (!ignore) setLoading(false)
+      }
+    }
+
+    load()
+
+    return () => { ignore = true }
+  }, [activeTab, filters])
 
 
 
@@ -90,8 +105,8 @@ export function InsightsHub() {
     exportToCsv(data.rows, `${activeTab}-report-${format(new Date(), 'yyyy-MM-dd')}`)
   }
 
-  // Define Columns and Metrics dynamically based on active tab
-  const getColumns = (): DataTableColumn<any>[] => {
+  // Define Columns dynamically based on active tab (memoized)
+  const columns = useMemo((): DataTableColumn<any>[] => {
     if (activeTab === 'sales') {
       return [
         { id: 'date', header: 'Date', cell: (r) => format(r.date, 'MMM dd, yyyy') },
@@ -126,10 +141,35 @@ export function InsightsHub() {
         { id: 'averagePrice', header: 'Avg Price', cell: (r) => formatCurrency(r.averagePrice || 0) },
       ]
     }
+    if (activeTab === 'retention') {
+      return [
+        { id: 'period', header: 'Period', accessorKey: 'period' },
+        { id: 'newClients', header: 'New Clients', accessorKey: 'newClients' },
+        { id: 'returningClients', header: 'Returning Clients', accessorKey: 'returningClients' },
+        { id: 'totalActive', header: 'Total Active (90d)', accessorKey: 'totalActive' },
+        { id: 'retentionRate', header: 'Retention Rate', cell: (r) => `${(r.retentionRate || 0).toFixed(1)}%` },
+      ]
+    }
+    if (activeTab === 'forecast') {
+      return [
+        { id: 'period', header: 'Month', accessorKey: 'period' },
+        { id: 'realizedRevenue', header: 'Realized Revenue', cell: (r) => formatCurrency(r.realizedRevenue || 0) },
+        { id: 'bookedRevenue', header: 'Expected Booked', cell: (r) => formatCurrency(r.bookedRevenue || 0) },
+        { id: 'projectedRevenue', header: 'Forecast (Month End)', cell: (r) => formatCurrency(r.projectedRevenue || 0) },
+      ]
+    }
+    if (activeTab === 'utilization') {
+      return [
+        { id: 'staffName', header: 'Staff Member', accessorKey: 'staffName' },
+        { id: 'scheduledHours', header: 'Scheduled Hrs', accessorKey: 'scheduledHours' },
+        { id: 'bookedHours', header: 'Booked Hrs', accessorKey: 'bookedHours' },
+        { id: 'utilizationRate', header: 'Utilization %', cell: (r) => `${(r.utilizationRate || 0).toFixed(1)}%` },
+      ]
+    }
     return []
-  }
+  }, [activeTab])
 
-  const getMetrics = (): SummaryMetric[] => {
+  const metrics = useMemo((): SummaryMetric[] => {
     if (!data?.totals) return []
     const t = data.totals
 
@@ -154,8 +194,29 @@ export function InsightsHub() {
         { label: 'Unique Services', value: t.uniqueServices, type: 'number' },
       ]
     }
+    if (activeTab === 'retention') {
+      return [
+        { label: 'Total Customers', value: t.totalCustomers, type: 'number' },
+        { label: 'Active (90d)', value: t.active90Days, type: 'number' },
+        { label: 'VIP Count', value: t.vipCount, type: 'number' },
+      ]
+    }
+    if (activeTab === 'forecast') {
+      return [
+        { label: 'Realized Revenue', value: t.realizedRevenue, type: 'currency' },
+        { label: 'Booked Revenue', value: t.expectedRevenue, type: 'currency' },
+        { label: 'Month Projection', value: t.projectedRevenue, type: 'currency' },
+      ]
+    }
+    if (activeTab === 'utilization') {
+      return [
+        { label: 'Overall Utilization', value: t.overallUtilization, type: 'percentage' },
+        { label: 'Waitlist Generated', value: t.waitlistTotal, type: 'number' },
+        { label: 'Waitlist Fulfilled', value: t.waitlistFulfilled, type: 'number' },
+      ]
+    }
     return []
-  }
+  }, [activeTab, data])
 
   return (
     <div className="flex h-full bg-adu-background w-full overflow-hidden">
@@ -164,7 +225,7 @@ export function InsightsHub() {
         <div className="max-w-7xl mx-auto flex flex-col min-h-full pb-20">
           
           <div className="mb-10">
-            <h1 className="text-[32px] font-semibold text-white tracking-tight mb-2">
+            <h1 className="text-[32px] font-semibold text-foreground tracking-tight mb-2">
               {TABS.find(t => t.id === activeTab)?.label}
             </h1>
             <p className="text-[13px] text-adu-text-secondary/70 font-medium tracking-wide">
@@ -192,7 +253,7 @@ export function InsightsHub() {
             </div>
           ) : (
             <>
-              {data && <ReportSummaryCards metrics={getMetrics()} />}
+              {data && <ReportSummaryCards metrics={metrics} />}
               
               {showChart && data?.chartData && (
                 <div className="mb-6">
@@ -202,7 +263,7 @@ export function InsightsHub() {
 
               <div className="mt-2 bg-adu-background">
                 <DataTable 
-                  columns={getColumns()}
+                  columns={columns}
                   data={data?.rows || []}
                   keyAccessor={(r) => r.id}
                   loading={loading}

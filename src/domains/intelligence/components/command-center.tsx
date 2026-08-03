@@ -19,7 +19,7 @@ export function CommandCenter({ data }: { data: CommandCenterData }) {
   const { pulse, pipeline, salesChart } = data
 
   return (
-    <div className="w-full min-h-screen bg-adu-background text-adu-text">
+    <div className="w-full min-h-screen shrink-0 bg-adu-background text-adu-text flex flex-col">
       {/* ── Section 1: Executive Health Ring ── */}
       <section className="w-full border-b border-adu-border">
         <ExecutiveHealthRing

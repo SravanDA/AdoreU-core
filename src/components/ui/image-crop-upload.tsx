@@ -189,7 +189,7 @@ export function ImageCropUpload({
               e.stopPropagation()
               onRemove()
             }}
-            className="absolute top-0 right-0 bg-red-500/80 hover:bg-red-500 text-adu-text rounded-full p-1 shadow-md z-10 transition-colors"
+            className="absolute top-0 right-0 bg-red-500/80 hover:bg-red-500 text-adu-text rounded-full p-1  z-10 transition-colors"
             title="Remove Photo"
           >
             <X className="w-3 h-3" />
@@ -245,7 +245,7 @@ export function ImageCropUpload({
             />
             <button
               onClick={handleSaveCrop}
-              className="h-8 px-4 flex items-center justify-center bg-white text-[11px] font-semibold uppercase tracking-wider rounded-[20px] shrink-0 !"
+              className="h-8 px-4 flex items-center justify-center bg-adu-neon text-white border-transparent text-[11px] font-semibold uppercase tracking-wider rounded-[20px] shrink-0 !"
             >
               Save
             </button>

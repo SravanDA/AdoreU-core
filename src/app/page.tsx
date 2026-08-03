@@ -1,6 +1,7 @@
-// AdoreU — Root redirect to /today
+// AdoreU — Root redirect to /calendar
+
 import { redirect } from "next/navigation"
 
 export default function RootPage() {
-  redirect("/today")
+  redirect("/calendar")
 }

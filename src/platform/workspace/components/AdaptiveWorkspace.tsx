@@ -22,7 +22,7 @@ const WorkspaceLayout: React.FC = () => {
       */}
       <main className="flex-grow flex flex-col lg:flex-row w-full h-full">
         {/* Left Side: Adaptive Operational Canvas (75%) */}
-        <section className="w-full lg:w-3/4 h-full border-r border-adu-border bg-white shadow-sm overflow-y-auto">
+        <section className="w-full lg:w-3/4 h-full border-r border-adu-border bg-adu-neon text-white border-transparent  overflow-y-auto">
           <PrimaryWorkspace mode={currentMode} />
         </section>
 

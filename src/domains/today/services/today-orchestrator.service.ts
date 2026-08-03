@@ -85,8 +85,9 @@ export const todayOrchestratorService = {
 
     const appointments = await safeQuery(getSharedAppointments(workspaceId, config.timezone, branchId), [])
     const invoices = await safeQuery(getSharedInvoices(workspaceId, config.timezone), { earnedRevenue: 0, pendingCheckouts: [] })
+    const lastWeek = await safeQuery(todayInvoiceRepository.getLastWeekSummary(workspaceId, config.timezone), { revenue: 0, appointments: 0 })
 
-    return todayPulseService.compute(appointments, invoices, config)
+    return todayPulseService.compute(appointments, invoices, config, lastWeek)
   },
 
   // ... getMission remains unchanged ...
@@ -143,5 +144,14 @@ export const todayOrchestratorService = {
 
   async getWhispers(workspaceId: string): Promise<string[]> {
     return todayWhisperService.getWhispers(workspaceId)
+  },
+
+  async getClientStats(workspaceId: string) {
+    return todayCustomerRepository.getClientStats(workspaceId)
+  },
+
+  async getEngagementHeatmap(workspaceId: string, branchId?: string) {
+    const config = await getConfig(workspaceId)
+    return todayAppointmentRepository.getEngagementHeatmap(workspaceId, config.timezone)
   }
 }

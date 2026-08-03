@@ -26,17 +26,17 @@ export function BulkActionBar({
          
          
          
-          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center bg-adu-surface border border-adu-border rounded-full px-4 py-3 shadow-2xl"
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center bg-adu-surface border border-adu-border rounded-full px-4 py-3 "
         >
           <div className="flex items-center gap-3 pr-4 border-r border-adu-border">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-adu-zoom text-adu-text text-xs font-medium">
               {selectedCount}
             </span>
             <span className="text-adu-text text-sm font-medium">Selected</span>
-            <Button
+            <button
               onClick={onClearSelection}
-              className="/40 transition-colors" > <X className="w-4 h-4" />
-            </Button>
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-adu-surface-hover transition-colors shrink-0" > <X className="w-4 h-4" />
+            </button>
           </div>
           
           <div className="flex items-center gap-2 pl-4">

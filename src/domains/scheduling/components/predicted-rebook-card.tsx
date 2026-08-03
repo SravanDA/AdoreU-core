@@ -16,7 +16,7 @@ export function PredictedRebookCard({ predictions, customerName, onBookNow }: Pr
   if (!predictions || predictions.length === 0) return null
 
   return (
-    <Card className="border-border/40 shadow-sm bg-adu-surface">
+    <Card className="border-border/40  bg-adu-surface">
       <CardHeader className="pb-3 border-b border-indigo-100/50">
         <div className="flex items-center justify-between">
           <CardTitle className="text-subheading leading-relaxed font-medium flex items-center gap-2 text-indigo-900">

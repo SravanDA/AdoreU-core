@@ -1,5 +1,6 @@
 import "./src/env";
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
   devIndicators: {
@@ -23,4 +24,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  // Suppress source map upload logs during build
+  silent: true,
+  // NextJS options for Sentry v10+
+  widenClientFileUpload: true,
+  sourcemaps: {
+    disable: true,
+  },
+  disableLogger: true,
+});

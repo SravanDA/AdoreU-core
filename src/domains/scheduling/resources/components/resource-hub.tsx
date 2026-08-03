@@ -98,7 +98,7 @@ export function ResourceHub({ resources }: ResourceHubProps) {
                 <div className={`px-2 py-1 text-micro uppercase tracking-widest font-semibold ${
                   r.status === 'available' ? 'bg-adu-positive/10 text-adu-positive' :
                   r.status === 'maintenance' ? 'bg-adu-warning/10 text-adu-warning' :
-                  'bg-white/[0.1] text-adu-text-secondary'
+                  'bg-foreground/[0.1] text-adu-text-secondary'
                 }`}>
                   {r.status}
                 </div>

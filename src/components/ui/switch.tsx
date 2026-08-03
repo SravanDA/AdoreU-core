@@ -18,7 +18,7 @@ function Switch({
       data-size={size}
       render={<button />}
       className={cn(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-[20px] border border-transparent transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[32px] data-[size=default]:w-[52px] data-[size=sm]:h-[24px] data-[size=sm]:w-[40px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-white data-unchecked:bg-white/[0.1] dark:data-unchecked:bg-white/[0.1] data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-[20px] border border-transparent transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[32px] data-[size=default]:w-[52px] data-[size=sm]:h-[24px] data-[size=sm]:w-[40px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-adu-neon text-white border-transparent data-unchecked:bg-foreground/[0.1] dark:data-unchecked:bg-foreground/[0.1] data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}

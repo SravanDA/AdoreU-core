@@ -55,8 +55,8 @@ export function PreparedActionCard({
   if (isExpired) return null
 
   return (
-    <div className="bg-adu-surface border border-adu-border rounded-[20px] p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
-      <div className="absolute top-0 left-0 w-1 h-full bg-white" />
+    <div className="bg-adu-surface border border-adu-border rounded-[20px] p-4  relative overflow-hidden transition-all hover:">
+      <div className="absolute top-0 left-0 w-1 h-full bg-adu-neon text-white border-transparent" />
       
       <div className="flex items-start justify-between">
         <div className="flex-1 pr-4">
@@ -125,7 +125,7 @@ export function PreparedActionCard({
           <button
             onClick={handleApprove}
             disabled={isApproving || isRejecting}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white text-adu-text-inverse text-sm font-medium rounded-[20px] hover:bg-gray-200 transition-colors disabled:opacity-50" > {isApproving ? ( <div className="w-4 h-4 border-2 border-adu-border border-t-adu-text-inverse rounded-full animate-spin" />
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-adu-neon text-white border-transparent text-adu-text-inverse text-sm font-medium rounded-[20px] hover:opacity-90 transition-colors disabled:opacity-50" > {isApproving ? ( <div className="w-4 h-4 border-2 border-adu-border border-t-adu-text-inverse rounded-full animate-spin" />
             ) : (
               <Check className="w-4 h-4" />
             )}

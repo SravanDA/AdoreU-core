@@ -27,7 +27,7 @@ export const RecentActivitySummary: React.FC = () => {
         </div>
       </div>
 
-      <button className="w-full mt-6 py-2 px-4 bg-white border border-adu-border text-slate-600 text-sm font-medium rounded-[16px] hover:bg-slate-50 transition-colors !">
+      <button className="w-full mt-6 py-2 px-4 bg-adu-neon text-white border-transparent border border-adu-border text-slate-600 text-sm font-medium rounded-[16px] hover:opacity-90 transition-colors !">
         Expand Full Timeline
       </button>
     </div>

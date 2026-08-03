@@ -61,7 +61,7 @@ function ParticleBurst({ play }: { play: boolean }) {
         return (
           <div
             key={i}
-            className="absolute left-1/2 top-1/2 rounded-full bg-white opacity-0"
+            className="absolute left-1/2 top-1/2 rounded-full bg-adu-neon text-white border-transparent opacity-0"
             style={{ width: size, height: size }}
           />
         )
@@ -109,7 +109,7 @@ function AnimatedCheckmark({ play }: { play: boolean }) {
           cy="48"
           r="44"
           fill="none"
-          stroke="rgba(255,255,255,0.12)"
+          stroke="color-mix(in srgb, var(--foreground) 12%, transparent)"
           strokeWidth="1.5"
         />
         <circle
@@ -128,7 +128,7 @@ function AnimatedCheckmark({ play }: { play: boolean }) {
         ref={glowRef}
         className="absolute inset-0 rounded-full"
         style={{
-          background: "radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%)",
+          background: "radial-gradient(circle, color-mix(in srgb, var(--foreground) 8%, transparent) 0%, transparent 70%)",
           opacity: 0,
           transform: "scale(0)"
         }}
@@ -214,24 +214,18 @@ export function TransactionSuccessOverlay({
       className="absolute inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden"
       style={{ opacity: 0 }}
     >
-      {/* Backdrop: dark with subtle gradient */}
+      {/* Backdrop: clean simple frosted glass */}
       <div
         ref={backdropRef}
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.03) 0%, #0A0A0A 70%)",
-          opacity: 0
-        }}
+        className="absolute inset-0 bg-adu-background/95 backdrop-blur-md"
+        style={{ opacity: 0 }}
       />
 
-      {/* Ambient light sweep — cinematic */}
+      {/* Ambient light sweep — removed for simplicity */}
       <div
         ref={sweepRef}
         className="absolute inset-0 pointer-events-none"
         style={{
-          background:
-            "linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.02) 50%, transparent 100%)",
           opacity: 0,
           transform: "translateX(-100%)"
         }}
@@ -260,16 +254,16 @@ export function TransactionSuccessOverlay({
           </div>
 
           {/* Context line */}
-          <p className="text-[13px] text-adu-text-muted font-light" style={{ opacity: 0, transform: "translateY(16px)" }}>
+          <p className="text-[13px] text-adu-text-muted font-medium" style={{ opacity: 0, transform: "translateY(16px)" }}>
             {customerName ? `${customerName}` : "Walk-in Guest"}
             {paymentMethod && (
-              <span className="text-adu-text/25"> · {paymentMethod}</span>
+              <span className="text-adu-text-secondary"> · {paymentMethod}</span>
             )}
           </p>
 
           {/* Invoice number */}
           {invoiceNumber && (
-            <p className="text-[11px] text-adu-text/20 font-mono tracking-wider mt-1" style={{ opacity: 0, transform: "translateY(16px)" }}>
+            <p className="text-[11px] text-adu-text-muted font-mono tracking-wider mt-1" style={{ opacity: 0, transform: "translateY(16px)" }}>
               {invoiceNumber}
             </p>
           )}
@@ -293,7 +287,7 @@ export function TransactionSuccessOverlay({
             {onPrintReceipt && (
               <button
                 onClick={onPrintReceipt}
-                className="flex-1 h-11 border border-adu-border text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all rounded-[20px] !"
+                className="flex-1 h-11 border border-adu-border text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all rounded-[20px]"
               >
                 Print
               </button>
@@ -301,7 +295,7 @@ export function TransactionSuccessOverlay({
             {onDownloadReceipt && (
               <button
                 onClick={onDownloadReceipt}
-                className="flex-1 h-11 border border-adu-border text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all rounded-[20px] !"
+                className="flex-1 h-11 border border-adu-border text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all rounded-[20px]"
               >
                 Download
               </button>
@@ -309,7 +303,7 @@ export function TransactionSuccessOverlay({
             {onShareReceipt && (
               <button
                 onClick={onShareReceipt}
-                className="flex-1 h-11 border border-adu-border text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all rounded-[20px] !"
+                className="flex-1 h-11 border border-adu-border text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-all rounded-[20px]"
               >
                 Share
               </button>
@@ -320,7 +314,7 @@ export function TransactionSuccessOverlay({
           {hasRebooking && onBookNext ? (
             <button
               onClick={onBookNext}
-              className="w-full h-12 bg-white text-[10px] uppercase tracking-[0.25em] font-semibold text-adu-text-inverse hover:bg-gray-200 transition-colors rounded-[20px] mt-1 !"
+              className="w-full h-12 bg-adu-neon text-white border-transparent text-[10px] uppercase tracking-[0.25em] font-semibold hover:opacity-90 transition-colors rounded-[20px] mt-1"
             >
               Book Next Visit
             </button>

@@ -12,6 +12,7 @@ import type {
   AppointmentListFilters,
   CancelInput,
   RescheduleInput,
+  BookGroupAppointmentInput,
 } from "../types/appointment.types"
 import { db } from "@/lib/db"
 
@@ -20,6 +21,10 @@ export const appointmentService = {
 
   async listAppointments(workspaceId: string, filters: AppointmentListFilters = {}) {
     return appointmentRepository.list(workspaceId, filters)
+  },
+
+  async listAppointmentsLite(workspaceId: string, filters: AppointmentListFilters = {}) {
+    return appointmentRepository.listLite(workspaceId, filters)
   },
 
   async getAppointment(workspaceId: string, id: string) {
@@ -46,6 +51,29 @@ export const appointmentService = {
     })
 
     return appointment
+  },
+
+  async bookGroup(workspaceId: string, input: BookGroupAppointmentInput, performedBy: string, overrideConflict: boolean = false) {
+    const group = await appointmentRepository.bookGroup(workspaceId, input, performedBy, overrideConflict)
+
+    for (const apt of group.appointments) {
+      await eventBus.emit(EventTypes.APPOINTMENT_BOOKED, {
+        type: EventTypes.APPOINTMENT_BOOKED,
+        workspaceId,
+        entityType: "appointment",
+        entityId: apt.id,
+        timestamp: new Date(),
+        performedBy,
+        payload: {
+          customerId: apt.customerId,
+          startsAt: apt.startsAt,
+          type: apt.type,
+          groupId: group.id,
+        },
+      })
+    }
+
+    return group
   },
 
   // ─── Lifecycle Transitions ────────────────────────────────
@@ -136,9 +164,10 @@ export const appointmentService = {
   },
 
   async completeService(workspaceId: string, id: string, performedBy?: string) {
+    // Transitions to service_complete (service done, payment pending)
     const { appointment, visit } = await appointmentRepository.complete(workspaceId, id)
 
-    // Emit appointment completed
+    // Emit service completed (not fully paid yet)
     await eventBus.emit(EventTypes.APPOINTMENT_COMPLETED, {
       type: EventTypes.APPOINTMENT_COMPLETED,
       workspaceId,
@@ -146,7 +175,7 @@ export const appointmentService = {
       entityId: id,
       timestamp: new Date(),
       performedBy,
-      payload: { customerId: (appointment as any).customerId },
+      payload: { customerId: (appointment as { customerId?: string }).customerId },
     })
 
     // Emit visit created
@@ -163,14 +192,12 @@ export const appointmentService = {
       })
     }
 
-    // Note: Inventory consumption has been moved to Invoice Finalization (Checkout) 
-    // to ensure ad-hoc services added to the cart also consume inventory.
-
-    // Update customer lifetime stats
-    // [Phase 4] Moved LTV and Visit calculation to `health.service.ts` inside INVOICE_FINALIZED to ensure correct accounting.
-    // We no longer update stats on appointment completion, only on paid checkout.
-    
     return { appointment, visit }
+  },
+
+  // Mark appointment as fully paid — service_complete → completed
+  async markPaid(workspaceId: string, id: string, performedBy?: string) {
+    return appointmentRepository.markPaid(workspaceId, id)
   },
 
   async cancel(workspaceId: string, id: string, input: CancelInput = {}, performedBy?: string) {

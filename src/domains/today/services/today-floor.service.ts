@@ -51,6 +51,17 @@ export const todayFloorService = {
           elapsed = Math.max(0, differenceInMinutes(now, appt.startsAt))
         }
 
+        let statusNarrative = `In service · ${elapsed} min`
+        const total = appt.estimatedDurationMinutes || 0
+        if (total > 0 && appt.serviceStartedAt) {
+          const endsAt = new Date(appt.serviceStartedAt.getTime() + total * 60000)
+          if (now > endsAt) {
+            statusNarrative = `Running ${differenceInMinutes(now, endsAt)} min over`
+          } else {
+            statusNarrative = `Finishes in ~${differenceInMinutes(endsAt, now)} min`
+          }
+        }
+
         inService.push({
           id: appt.id,
           time: timeStr,
@@ -61,6 +72,7 @@ export const todayFloorService = {
           staffName: appt.primaryStaff.fullName,
           elapsedMinutes: elapsed,
           totalMinutes: appt.estimatedDurationMinutes,
+          statusNarrative,
         })
       } 
       else if (appt.status === "checked_in") {

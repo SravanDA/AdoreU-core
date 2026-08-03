@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 // AdoreU — Outcome Evaluator Service
 // Evaluates emitted domain events against active business decisions to determine if success criteria were met.
 
@@ -35,7 +36,7 @@ export const outcomeEvaluatorService = {
 
         // TODO: In a mature system, we would track "requiredCount".
         // For Phase 3, 1 event matching the criteria is considered success.
-        
+
         // Mark as completed
         await db.businessDecisionRecord.update({
           where: { id: decision.id },
@@ -87,7 +88,7 @@ export const outcomeEvaluatorService = {
            }
         }
         
-        console.log(`[Outcome Evaluator] Decision ${decision.id} completed via ${event.type}. Structured Memory updated.`)
+        logger.info(`[Outcome Evaluator] Decision ${decision.id} completed via ${event.type}. Structured Memory updated.`)
       }
     } catch (e) {
       console.error("[Outcome Evaluator] Error evaluating event", e)

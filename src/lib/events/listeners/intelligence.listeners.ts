@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger"
 import { eventBus } from "../../events"
 import { db } from "@/lib/db"
 import { BusinessDecisionStatus } from "@prisma/client"
@@ -34,7 +35,7 @@ export function registerIntelligenceListeners() {
             }
           })
           
-          console.log(`[Intelligence] Decision ${decision.id} marked successful via appointment.booked`)
+          logger.info(`[Intelligence] Decision ${decision.id} marked successful via appointment.booked`)
         }
       }
     } catch (e) {

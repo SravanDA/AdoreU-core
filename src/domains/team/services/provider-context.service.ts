@@ -65,7 +65,7 @@ export class ProviderContextService {
       identity: {
         id: staff.id,
         name: staff.fullName,
-        role: staff.role,
+        roleLegacy: staff.roleLegacy,
         status: staff.status,
         joinedAt: staff.createdAt
       },

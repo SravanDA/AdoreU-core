@@ -5,8 +5,8 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   <div
     ref={ref}
     className={cn(
-      // MD3 Outlined Card
-      "rounded-[12px] border border-adu-border bg-adu-background text-adu-text shadow-none",
+      // Modern Luxury Card
+      "rounded-[16px] border border-adu-border bg-adu-surface text-adu-text transition-all duration-300 ease-out hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-adu-border/80 hover:-translate-y-0.5",
       className
     )}
     {...props}

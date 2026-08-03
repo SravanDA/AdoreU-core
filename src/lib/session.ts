@@ -5,6 +5,10 @@
 import { redirect } from "next/navigation"
 import { cache } from "react"
 import type { WorkspaceContextValue } from "@/lib/workspace-context"
+import { isFeatureEnabled } from "@/lib/feature-flags"
+import { cookies } from "next/headers"
+import { db } from "@/lib/db"
+import { createClient } from "@/lib/supabase/server"
 
 // Mock admin session for dev bypass
 const DEV_ADMIN_SESSION: WorkspaceContextValue = {
@@ -23,6 +27,7 @@ const DEV_ADMIN_SESSION: WorkspaceContextValue = {
     timezone: "Asia/Kolkata",
     currency: "INR",
     logoUrl: null,
+    autoLockTimeout: 5,
   },
   membership: {
     id: "dev-membership-001",
@@ -32,10 +37,16 @@ const DEV_ADMIN_SESSION: WorkspaceContextValue = {
     capabilities: [],
     experienceTemplate: "owner_experience",
   },
+  features: {
+    liveFloorIntelligence: false,
+    revenuePulse: false,
+  },
+  isLocked: false,
 }
 
 export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
-  // Dev bypass — load real workspace from DB to match seeded data or mock session
+  let sessionToReturn: WorkspaceContextValue;
+
   if (process.env.DEV_BYPASS_AUTH === "true") {
     // Prevent bypass in production runtime, but allow during static generation/builds
     const isBuild = process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
@@ -44,11 +55,8 @@ export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
       throw new Error("CRITICAL SECURITY ERROR: DEV_BYPASS_AUTH must not be set in production")
     }
     try {
-      const { cookies } = await import("next/headers")
       const cookieStore = await cookies()
       const mockAuthId = cookieStore.get("adoreu_mock_auth_id")?.value
-
-      const { db } = await import("@/lib/db")
       
       let user
       let workspace
@@ -84,7 +92,7 @@ export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
           }
         })
 
-        return {
+        sessionToReturn = {
           user: {
             id: user.id,
             authId: user.authId,
@@ -100,6 +108,7 @@ export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
             timezone: workspace.timezone,
             currency: workspace.currency,
             logoUrl: workspace.logoUrl,
+            autoLockTimeout: workspace.autoLockTimeout,
           },
           membership: membership ? {
             id: membership.id,
@@ -109,82 +118,158 @@ export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
             capabilities: membership.role.capabilities?.map((c: any) => c.capabilityCode) || [],
             experienceTemplate: membership.role.experienceTemplate || "professional_experience",
           } : DEV_ADMIN_SESSION.membership,
+          features: {
+            liveFloorIntelligence: await isFeatureEnabled(workspace.id, "live_floor_intelligence"),
+            revenuePulse: await isFeatureEnabled(workspace.id, "revenue_pulse"),
+          },
+          isLocked: false,
         }
+      } else {
+        sessionToReturn = DEV_ADMIN_SESSION
       }
     } catch {
-      // Fallback to mock
+      sessionToReturn = DEV_ADMIN_SESSION
     }
-    return DEV_ADMIN_SESSION
-  }
+  } else {
+    // Real auth flow
+    const supabase = await createClient()
 
-  // Real auth flow
-  const { createClient } = await import("@/lib/supabase/server")
-  const { db } = await import("@/lib/db")
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
 
-  const supabase = await createClient()
+    if (!authUser) {
+      redirect("/login?clear=1")
+    }
 
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser()
+    const user = await db.user.findUnique({
+      where: { authId: authUser.id },
+    })
 
-  if (!authUser) {
-    redirect("/login?clear=1")
-  }
+    if (!user) {
+      redirect("/login?clear=1")
+    }
 
-  const user = await db.user.findUnique({
-    where: { authId: authUser.id },
-  })
-
-  if (!user) {
-    redirect("/login?clear=1")
-  }
-
-  const membership = await db.userWorkspaceMembership.findFirst({
-    where: {
-      userId: user.id,
-      status: "active",
-    },
-    include: {
-      workspace: true,
-      role: {
-        include: {
-          capabilities: true
-        }
+    const membership = await db.userWorkspaceMembership.findFirst({
+      where: {
+        userId: user.id,
+        status: "active",
       },
-    },
-    orderBy: {
-      joinedAt: "desc",
-    },
-  })
+      include: {
+        workspace: true,
+        role: {
+          include: {
+            capabilities: true
+          }
+        },
+      },
+      orderBy: {
+        joinedAt: "desc",
+      },
+    })
 
-  if (!membership) {
-    redirect("/login?clear=1")
+    if (!membership) {
+      redirect("/login?clear=1")
+    }
+
+    const adminStaff = await db.teamMember.findFirst({
+      where: { userId: user.id, workspaceId: membership.workspace.id, deletedAt: null }
+    })
+
+    sessionToReturn = {
+      user: {
+        id: user.id,
+        authId: user.authId,
+        email: user.email,
+        fullName: user.fullName,
+        avatarUrl: user.avatarUrl,
+      },
+      workspace: {
+        id: membership.workspace.id,
+        name: membership.workspace.name,
+        slug: membership.workspace.slug,
+        type: membership.workspace.type,
+        timezone: membership.workspace.timezone,
+        currency: membership.workspace.currency,
+        logoUrl: membership.workspace.logoUrl,
+        autoLockTimeout: membership.workspace.autoLockTimeout,
+      },
+      membership: {
+        id: membership.id,
+        roleId: membership.roleId,
+        roleName: membership.role.name,
+        isPrimaryOwner: membership.isPrimaryOwner,
+        capabilities: membership.role.capabilities?.map((c: any) => c.capabilityCode) || [],
+        experienceTemplate: membership.role.experienceTemplate || "professional_experience",
+        staffId: adminStaff?.id,
+      },
+      features: {
+        liveFloorIntelligence: await isFeatureEnabled(membership.workspace.id, "live_floor_intelligence"),
+        revenuePulse: await isFeatureEnabled(membership.workspace.id, "revenue_pulse"),
+      },
+      isLocked: false,
+    }
   }
 
-  return {
-    user: {
-      id: user.id,
-      authId: user.authId,
-      email: user.email,
-      fullName: user.fullName,
-      avatarUrl: user.avatarUrl,
-    },
-    workspace: {
-      id: membership.workspace.id,
-      name: membership.workspace.name,
-      slug: membership.workspace.slug,
-      type: membership.workspace.type,
-      timezone: membership.workspace.timezone,
-      currency: membership.workspace.currency,
-      logoUrl: membership.workspace.logoUrl,
-    },
-    membership: {
-      id: membership.id,
-      roleId: membership.roleId,
-      roleName: membership.role.name,
-      isPrimaryOwner: membership.isPrimaryOwner,
-      capabilities: membership.role.capabilities?.map((c: any) => c.capabilityCode) || [],
-      experienceTemplate: membership.role.experienceTemplate || "professional_experience",
-    },
+  // LAYER 2: Staff PIN override
+  try {
+    const { cookies } = await import("next/headers")
+    const cookieStore = await cookies()
+    const staffId = cookieStore.get("adoreu_staff_id")?.value
+    const isLocked = cookieStore.get("adoreu_locked")?.value === "true"
+
+    if (isLocked) {
+      sessionToReturn.isLocked = true
+    }
+
+    if (staffId && !isLocked) {
+      const { db } = await import("@/lib/db")
+      const staff = await db.teamMember.findFirst({
+        where: { id: staffId, workspaceId: sessionToReturn.workspace.id, deletedAt: null },
+        include: { 
+          user: true,
+          assignedRole: {
+            include: { capabilities: true }
+          }
+        }
+      })
+
+      if (staff) {
+        // Fallback for legacy role if assignedRole is not yet migrated
+        let staffRole = staff.assignedRole;
+        if (!staffRole && staff.roleLegacy) {
+          staffRole = await db.role.findFirst({
+            where: { workspaceId: sessionToReturn.workspace.id, name: staff.roleLegacy },
+            include: { capabilities: true }
+          }) as any;
+        }
+
+        sessionToReturn.user = {
+          id: staff.userId || staff.id, // Fallback to team member ID
+          authId: staff.user?.authId || `staff-auth-${staff.id}`,
+          email: staff.email || staff.user?.email || "staff@adoreu.local",
+          fullName: staff.fullName,
+          avatarUrl: staff.avatarUrl
+        }
+
+        sessionToReturn.membership = {
+          id: `staff-membership-${staff.id}`,
+          roleId: staffRole?.id || "mock-role",
+          roleName: staffRole?.name || "professional",
+          isPrimaryOwner: staffRole?.name === "owner", // Owner override
+          capabilities: staffRole?.capabilities?.map((c: any) => c.capabilityCode) || [],
+          experienceTemplate: staffRole?.experienceTemplate || "professional_experience",
+          staffId: staff.id
+        }
+      }
+    }
+  } catch (e: any) {
+    // Rethrow Next.js dynamic rendering bailouts so the framework can properly track dynamic usage
+    if (e.digest === 'DYNAMIC_SERVER_USAGE') {
+      throw e;
+    }
+    console.error("[loadSession] Failed to apply staff PIN override", e)
   }
+
+  return sessionToReturn
 })

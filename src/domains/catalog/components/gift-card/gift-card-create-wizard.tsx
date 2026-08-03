@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { CatalogCreateWizard, type WizardStep } from "../shared/catalog-create-wizard"
 import { createGiftCardAction } from "../../actions/gift-card.actions"
+import { listAssetTemplatesAction } from "@/platform/workspace/actions/asset-template.actions"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -37,8 +38,31 @@ export function GiftCardCreateWizard({ onComplete, onCancel }: GiftCardCreateWiz
     expiresAt: defaultExpiry,
     recipientName: "",
     recipientEmail: "",
-    message: ""
+    message: "",
+    assetArtworkUrl: "/assets/templates/heart-dark.png"
   })
+  
+  const [templates, setTemplates] = useState<any[]>([])
+  const [loadingTemplates, setLoadingTemplates] = useState(true)
+
+  useEffect(() => {
+    async function fetchTemplates() {
+      setLoadingTemplates(true)
+      const res = await listAssetTemplatesAction("gift_card")
+      if (res.success && res.data && res.data.length > 0) {
+        setTemplates(res.data)
+        setFormData(prev => ({ ...prev, assetArtworkUrl: res.data[0].artworkUrl }))
+      } else {
+        setTemplates([
+          { id: "dark", name: "Midnight Black", artworkUrl: "/assets/templates/heart-dark.png" },
+          { id: "light", name: "Pristine White", artworkUrl: "/assets/templates/heart-light.png" },
+          { id: "purple", name: "Royal Purple", artworkUrl: "/assets/templates/heart-purple.png" }
+        ])
+      }
+      setLoadingTemplates(false)
+    }
+    fetchTemplates()
+  }, [])
 
   const handleComplete = async () => {
     setIsSubmitting(true)
@@ -143,6 +167,37 @@ export function GiftCardCreateWizard({ onComplete, onCancel }: GiftCardCreateWiz
       )
     },
     {
+      id: "design",
+      title: "Card Design",
+      description: "Select the digital asset template for this gift voucher.",
+      isValid: !!formData.assetArtworkUrl,
+      content: (
+        <div className="space-y-6">
+          <Label className="text-adu-text">Select a Template</Label>
+          {loadingTemplates ? (
+            <div className="text-sm text-adu-text-secondary">Loading templates...</div>
+          ) : (
+            <div className="grid grid-cols-3 gap-6">
+              {templates.map(template => (
+                <div 
+                  key={template.id} 
+                  className="flex flex-col gap-3 cursor-pointer group"
+                  onClick={() => setFormData({ ...formData, assetArtworkUrl: template.artworkUrl })}
+                >
+                  <div className={`aspect-[860/540] w-full relative rounded-[4%]/[6.5%] overflow-hidden border-2 transition-all duration-300 ${formData.assetArtworkUrl === template.artworkUrl ? 'border-adu-primary shadow-lg scale-105' : 'border-adu-border/50 opacity-80 group-hover:opacity-100 group-hover:border-adu-border'}`}>
+                    <img src={template.artworkUrl} alt={template.name} className="absolute inset-0 w-full h-full object-cover" />
+                  </div>
+                  <div className="px-1 text-center">
+                    <p className={`text-sm font-medium truncate transition-colors ${formData.assetArtworkUrl === template.artworkUrl ? 'text-adu-primary' : 'text-adu-text-secondary group-hover:text-adu-text'}`}>{template.name}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    },
+    {
       id: "review",
       title: "Review",
       description: "Review the details before issuing.",
@@ -157,9 +212,15 @@ export function GiftCardCreateWizard({ onComplete, onCancel }: GiftCardCreateWiz
             <span className="text-adu-text-secondary">Value</span>
             <span className="text-emerald-400 font-medium text-lg">${formData.originalValue.toFixed(2)}</span>
           </div>
-          <div className="flex justify-between pb-2">
+          <div className="flex justify-between border-b border-adu-border pb-4">
             <span className="text-adu-text-secondary">To</span>
             <span className="text-adu-text font-medium">{formData.recipientName || "—"}</span>
+          </div>
+          <div className="flex justify-between pb-2">
+            <span className="text-adu-text-secondary">Card Design</span>
+            <span className="text-adu-text font-medium">
+              {templates.find(t => t.artworkUrl === formData.assetArtworkUrl)?.name || 'Custom Design'}
+            </span>
           </div>
         </div>
       )
@@ -168,7 +229,7 @@ export function GiftCardCreateWizard({ onComplete, onCancel }: GiftCardCreateWiz
 
   return (
     <CatalogCreateWizard
-      title="Issue Gift Card"
+      title="Setup Gift Card Template"
       steps={steps}
       onComplete={handleComplete}
       onCancel={onCancel}

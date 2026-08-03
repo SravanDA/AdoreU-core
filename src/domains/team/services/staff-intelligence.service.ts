@@ -160,8 +160,15 @@ export const staffIntelligenceService = {
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
     const recentApts = completedApts.filter(a => a.startsAt > thirtyDaysAgo)
     const bookedMinutes = recentApts.reduce((sum, a) => sum + (a.actualDurationMinutes || a.estimatedDurationMinutes || 0), 0)
-    // Assume 160 hours / month (40hrs/wk)
-    const utilizationRate = Math.min(100, Math.round((bookedMinutes / (160 * 60)) * 100))
+    
+    // Dynamic denominator based on actual workspace hours (multiplied by ~4.3 weeks in a 30-day period)
+    const { businessHoursService } = await import("@/platform/workspace/services/business-hours.service")
+    const weeklyOpenMinutes = await businessHoursService.getTotalWeeklyOpenMinutes(workspaceId)
+    const thirtyDaysOpenMinutes = weeklyOpenMinutes * (30 / 7)
+    
+    const utilizationRate = thirtyDaysOpenMinutes > 0 
+      ? Math.min(100, Math.round((bookedMinutes / thirtyDaysOpenMinutes) * 100))
+      : 0
 
     const topCustomers = Array.from(customerMap.entries())
       .map(([id, data]) => ({ id, name: data.name, visits: data.count }))
@@ -176,6 +183,43 @@ export const staffIntelligenceService = {
     const visitLoyalty = topCustomers.length > 0 
       ? Number((Array.from(customerMap.values()).reduce((sum, c) => sum + c.count, 0) / customerMap.size).toFixed(1))
       : 0
+
+    // Dynamic Reputation
+    const avgRating = feedbacks.length > 0
+      ? (feedbacks.reduce((sum, f) => sum + f.rating, 0) / feedbacks.length).toFixed(1)
+      : null
+
+    const positiveComments = feedbacks.filter(f => f.rating >= 4 && f.comment).map(f => f.comment!)
+    const reviewMentions: string[] = []
+    if (positiveComments.length > 0) {
+      const words = positiveComments.join(" ").toLowerCase().match(/\b\w+\b/g) || []
+      const stopWords = ["the", "and", "a", "to", "of", "in", "i", "is", "that", "it", "on", "you", "this", "for", "but", "with", "are", "have", "be", "at", "or", "as", "was", "so", "if", "out", "not", "my"]
+      const wordCounts = new Map<string, number>()
+      for (const word of words) {
+        if (!stopWords.includes(word) && word.length > 3) {
+          wordCounts.set(word, (wordCounts.get(word) || 0) + 1)
+        }
+      }
+      const sortedWords = Array.from(wordCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      sortedWords.forEach(w => reviewMentions.push(w[0].charAt(0).toUpperCase() + w[0].slice(1)))
+    }
+
+    // Dynamic Growth
+    const strengths: string[] = []
+    if (rebookingInfluence > 60) strengths.push('Client Retention')
+    if (retailAttachRate > 30) strengths.push('Retail Sales')
+    if (utilizationRate > 75) strengths.push('Schedule Efficiency')
+    if (avgRating && parseFloat(avgRating) >= 4.5) strengths.push('Guest Satisfaction')
+    if (strengths.length === 0) strengths.push('Building Profile')
+
+    const developmentAreas: string[] = []
+    if (rebookingInfluence < 40) developmentAreas.push('Rebooking Rates')
+    if (retailAttachRate < 15) developmentAreas.push('Retail Attachment')
+    if (utilizationRate < 50) developmentAreas.push('Schedule Utilization')
+    if (developmentAreas.length === 0) developmentAreas.push('Consistent Performance')
+
+    const score = (utilizationRate * 0.30) + (rebookingInfluence * 0.30) + ((parseFloat(avgRating || '0') / 5) * 40)
+    const promotionReadiness = score >= 75 ? 'Ready for advancement' : score >= 50 ? 'Developing well' : 'Needs mentoring'
 
     return {
       metrics: {
@@ -192,11 +236,11 @@ export const staffIntelligenceService = {
         visitLoyalty
       },
       reputation: {
-        averageRating: "4.9",
+        averageRating: avgRating || "No Ratings",
         requestedByCount: Math.round(appointmentsCompleted * 0.4),
         repeatBookingRate: rebookingInfluence,
         vipCustomerCount: Math.round(customerIds.length * 0.1),
-        reviewMentions: ["Attentive", "Great listener", "Perfect execution"]
+        reviewMentions: reviewMentions.length > 0 ? reviewMentions : ["Friendly", "Professional"]
       },
       dependencyRisk: {
         revenueDependency: appointmentsCompleted > 50 ? "High" : "Medium",
@@ -205,9 +249,9 @@ export const staffIntelligenceService = {
         relationshipDependency: "High"
       },
       growth: {
-        strengths: ["Client Retention", "Color Services"],
-        developmentAreas: ["Retail Attachment", "Rebooking Rates"],
-        promotionReadiness: "On Track for Q3"
+        strengths,
+        developmentAreas,
+        promotionReadiness
       },
       following: {
         activeFollowing: customerIds.length,

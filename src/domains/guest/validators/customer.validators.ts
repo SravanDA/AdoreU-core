@@ -35,6 +35,7 @@ export const createCustomerSchema = z.object({
   additionalPhone: z.string().optional(),
   tags: z.array(z.string()).default([]),
   avatarUrl: z.string().url().optional().nullable().or(z.literal("")),
+  taxId: z.string().max(50, "Tax ID too long").optional().nullable().or(z.literal("")),
 })
 
 export const updateCustomerSchema = z.object({
@@ -69,6 +70,7 @@ export const updateCustomerSchema = z.object({
   additionalPhone: z.string().optional().nullable(),
   tags: z.array(z.string()).optional(),
   avatarUrl: z.string().url().optional().nullable().or(z.literal("")),
+  taxId: z.string().max(50, "Tax ID too long").optional().nullable().or(z.literal("")),
 })
 
 export const customerListFiltersSchema = z.object({
@@ -88,6 +90,7 @@ export const customerListFiltersSchema = z.object({
 })
 
 export const createMemorySchema = z.object({
+  customerId: z.string(),
   category: z.enum([
     "preference",
     "sensitivity",

@@ -2,6 +2,7 @@
 
 import { teamRepository } from "../repositories/team.repository"
 import { eventBus, EventTypes } from "@/lib/events"
+import { db } from "@/lib/db"
 import type {
   CreateTeamMemberInput,
   UpdateTeamMemberInput,
@@ -13,8 +14,8 @@ import type {
 } from "../types/team.types"
 
 export const teamService = {
-  async listMembers(workspaceId: string, filters: TeamListFilters = {}) {
-    return teamRepository.list(workspaceId, filters)
+  async listMembers(workspaceId: string, filters: TeamListFilters = {}, scopeFilters: Record<string, any> = {}) {
+    return teamRepository.list(workspaceId, filters, scopeFilters)
   },
 
   async getMember(workspaceId: string, id: string) {
@@ -22,6 +23,15 @@ export const teamService = {
   },
 
   async createMember(workspaceId: string, input: CreateTeamMemberInput, performedBy?: string) {
+    if (!input.roleId) {
+      const defaultRole = await db.role.findFirst({
+        where: { workspaceId, isDefault: true }
+      })
+      if (defaultRole) {
+        input.roleId = defaultRole.id
+      }
+    }
+
     const member = await teamRepository.create(workspaceId, input)
 
     await eventBus.emit(EventTypes.TEAM_MEMBER_CREATED, {
@@ -31,7 +41,7 @@ export const teamService = {
       entityId: member.id,
       timestamp: new Date(),
       performedBy,
-      payload: { role: member.role },
+      payload: { roleId: member.roleId, roleLegacy: member.roleLegacy },
     })
 
     return member

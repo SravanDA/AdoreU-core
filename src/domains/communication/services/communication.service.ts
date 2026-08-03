@@ -57,8 +57,20 @@ export const communicationEngine = {
     let waUrl = ""
     let isIntent = false
     if (input.channel === 'whatsapp' && customer.phone) {
+      isIntent = true // Default to manual intent
       waUrl = `https://wa.me/${customer.phone.replace(/\D/g,'')}?text=${encodeURIComponent(template.body)}`
-      isIntent = true
+      
+      try {
+        const { WhatsAppService } = await import("@/domains/integrations/providers/whatsapp.provider")
+        const wa = new WhatsAppService(input.workspaceId)
+        const components = Object.keys(variables).map(k => ({ type: "text", text: (variables as any)[k] }))
+        await wa.sendTemplateMessage(customer.phone, input.templateName, "en_US", components)
+        
+        // If successful, we don't need manual confirmation
+        isIntent = false
+      } catch (err: any) {
+        console.warn(`[CommunicationEngine] WhatsApp automatic delivery bypassed, falling back to manual intent: ${err.message}`)
+      }
     }
 
     // Log the interaction for guest history

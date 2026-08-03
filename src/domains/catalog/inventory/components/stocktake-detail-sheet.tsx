@@ -152,7 +152,7 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
                   {saving ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : null}
                   Save Progress
                 </Button>
-                <Button size="sm" onClick={handleComplete} disabled={saving} className="bg-green-500 text-white hover:bg-green-600">
+                <Button size="sm" onClick={handleComplete} disabled={saving} className="bg-green-500 text-foreground hover:bg-green-600">
                   <ClipboardCheck className="w-3.5 h-3.5 mr-2" />
                   Complete Stocktake
                 </Button>
@@ -234,7 +234,7 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
                                 min="0"
                                 value={counts[item.productId] ?? 0}
                                 onChange={e => setCounts(prev => ({ ...prev, [item.productId]: Number(e.target.value) }))}
-                                className="h-8 w-20 px-2 text-right bg-white border-adu-border text-adu-text shadow-sm ml-auto"
+                                className="h-8 w-20 px-2 text-right bg-adu-neon text-white border-transparent border-adu-border text-adu-text  ml-auto"
                               />
                             ) : (
                               <span className="font-medium">{actual}</span>

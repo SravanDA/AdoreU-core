@@ -1,5 +1,7 @@
 "use server"
 
+import { logger } from "@/lib/logger"
+
 import { serializeClient } from "@/lib/serialize"
 
 
@@ -110,7 +112,7 @@ export async function getCustomerTimelineAction(id: string) {
 
 export async function createCustomerAction(input: unknown) {
   try {
-    console.log("createCustomerAction STARTED", JSON.stringify(input));
+    logger.info("createCustomerAction STARTED", { input });
     const session = await loadSession()
     const parsed = createCustomerSchema.parse(input)
     const customer = await customerService.createCustomer(
@@ -121,7 +123,7 @@ export async function createCustomerAction(input: unknown) {
       },
       session.user.id
     )
-    console.log("createCustomerAction SUCCESS");
+    logger.info("createCustomerAction SUCCESS");
     return ok(serializeClient(customer))
   } catch (e) {
     console.error("createCustomerAction ERROR:", e);

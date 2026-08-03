@@ -17,6 +17,8 @@ import { NotificationPanel } from "@/components/layout/notification-center"
 import { ActiveServicesFooter } from "@/components/layout/active-services-footer"
 import { QuickWalkInSheet } from "@/domains/scheduling/components/quick-walk-in-sheet"
 import { CommandPalette } from "@/components/layout/command-palette"
+import { LockScreen } from "@/components/layout/lock-screen"
+import { lockScreenAction } from "@/domains/team/actions/staff-switch.actions"
 import {
   WorkspaceProvider,
   type WorkspaceContextValue,
@@ -44,6 +46,9 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
   // Sub-navigation state
   const [subNavItem, setSubNavItem] = useState<NavItemConfig | null>(null)
   const [subNavOpen, setSubNavOpen] = useState(false)
+
+  // Lock screen state
+  const [localLocked, setLocalLocked] = useState(session.isLocked)
 
   const prevPathnameRef = useRef(pathname)
 
@@ -123,9 +128,41 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
         case "w": setWalkInOpen(true); e.preventDefault(); break
         case "b": setBlockTimeOpen(true); e.preventDefault(); break
         case "/": setSearchOpen(true); e.preventDefault(); break
+        case "l": 
+          if (!localLocked) {
+            setLocalLocked(true)
+            lockScreenAction().catch(console.error)
+          }
+          e.preventDefault()
+          break
       }
     }
     window.addEventListener("keydown", handleKeyDown)
+    
+    // Auto-lock timer
+    let idleTimer: NodeJS.Timeout
+    let lastActive = Date.now()
+    const timeoutMs = (session.workspace.autoLockTimeout || 5) * 60000
+
+    const resetIdleTimer = () => {
+      clearTimeout(idleTimer)
+      idleTimer = setTimeout(() => {
+        setLocalLocked(true)
+        lockScreenAction().catch(console.error)
+      }, timeoutMs)
+    }
+
+    const onActivity = () => {
+      const now = Date.now()
+      if (now - lastActive > 1000) {
+        lastActive = now
+        resetIdleTimer()
+      }
+    }
+
+    const activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart']
+    activityEvents.forEach(e => document.addEventListener(e, onActivity, { capture: true, passive: true }))
+    resetIdleTimer() // Start timer initially
     
     return () => {
       window.removeEventListener("open-quick-sale", handleOpenQuickSale)
@@ -133,11 +170,18 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
       window.removeEventListener("open-walk-in", handleOpenWalkIn)
       window.removeEventListener("open-block-time", handleOpenBlockTime)
       window.removeEventListener("keydown", handleKeyDown)
+      
+      activityEvents.forEach(e => document.removeEventListener(e, onActivity, { capture: true }))
+      clearTimeout(idleTimer)
     }
-  }, [])
+  }, [localLocked, session.workspace.autoLockTimeout])
 
   return (
     <WorkspaceProvider value={session}>
+      <LockScreen 
+        open={localLocked || session.isLocked} 
+        onUnlock={() => setLocalLocked(false)} 
+      />
       <div className="flex flex-col h-[100dvh] overflow-hidden bg-adu-background">
         {/* Global Top Bar (Spans full width) */}
         <TopBar

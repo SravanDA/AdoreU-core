@@ -9,8 +9,8 @@ export const intelligenceService = {
     const endOfDay = new Date()
     endOfDay.setHours(23, 59, 59, 999)
 
-    // 1. Fetch Operations Stats (for potential brief synthesis)
-    const [appointments, signals, opportunities] = await Promise.all([
+    // 1. Fetch Operations Stats and Health Snapshot
+    const [appointments, signals, opportunities, healthSnapshot] = await Promise.all([
       db.appointment.findMany({
         where: {
           workspaceId,
@@ -20,7 +20,11 @@ export const intelligenceService = {
         include: { customer: true, appointmentServices: true }
       }),
       intelligenceRepository.getActiveSignals(workspaceId, 20),
-      intelligenceRepository.getActiveOpportunities(workspaceId, 20)
+      intelligenceRepository.getActiveOpportunities(workspaceId, 20),
+      db.healthSnapshot.findFirst({
+        where: { workspaceId, type: 'business' },
+        orderBy: { snapshotAt: 'desc' }
+      })
     ])
 
     // Sort opportunities and signals by createdAt ascending for tie-breaking
@@ -105,13 +109,27 @@ export const intelligenceService = {
       s2 = `${atRiskVips === 1 ? 'One' : atRiskVips} high-value customer has not returned recently.`
     }
 
-    // Pulse
+    // Pulse based on real predictive health
     const staffBooked = new Set(appointments.map(a => a.primaryStaffId)).size
-    // In MVP we just use critical signals to determine pulse risk
-    if (criticalSignal && criticalSignal.type === "staff_overbooked") {
-      s3 = "The schedule is heavily compressed this afternoon."
-    } else if (criticalSignal && criticalSignal.type === "low_stock") {
-      s3 = "Retail stock for signature treatments is running low."
+    
+    if (healthSnapshot) {
+      const factors = healthSnapshot.factors as any
+      if (healthSnapshot.status === 'critical') {
+        s3 = "Business health is critical. Focus on revenue-generating opportunities immediately."
+      } else if (healthSnapshot.status === 'at_risk') {
+        if (factors?.revenue === 'needs_attention') s3 = "Revenue projections are trending below target for the month."
+        else if (factors?.operations === 'low_volume') s3 = "Booking volume is unusually low for this period."
+        else s3 = "Business health is at risk. Monitor upcoming bookings closely."
+      } else if (healthSnapshot.status === 'stable') {
+        s3 = "Operations are stable and tracking well against monthly targets."
+      }
+    } else {
+      // Fallback if no projection has run yet
+      if (criticalSignal && criticalSignal.type === "staff_overbooked") {
+        s3 = "The schedule is heavily compressed this afternoon."
+      } else if (criticalSignal && criticalSignal.type === "low_stock") {
+        s3 = "Retail stock for signature treatments is running low."
+      }
     }
 
     const summaryText = [s1, s2, s3].filter(Boolean).join(" ")
@@ -124,12 +142,39 @@ export const intelligenceService = {
       signalsCount: signals.length,
     }
 
+    // 4. Calculate Hourly Performance
+    const hourlyPerformanceMap = new Map<number, { bookings: number, revenue: number }>()
+    for (let i = 8; i <= 20; i++) {
+      hourlyPerformanceMap.set(i, { bookings: 0, revenue: 0 })
+    }
+
+    appointments.forEach(a => {
+      const hour = a.startsAt.getHours()
+      if (hourlyPerformanceMap.has(hour)) {
+        const current = hourlyPerformanceMap.get(hour)!
+        current.bookings += 1
+        const apptRev = a.appointmentServices?.reduce((sum, s) => sum + Number(s.price || 0), 0) || 0
+        current.revenue += apptRev
+      }
+    })
+
+    const hourlyPerformance = Array.from(hourlyPerformanceMap.entries()).map(([hour, stats]) => {
+      const period = hour >= 12 ? 'pm' : 'am'
+      const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour)
+      return {
+        time: `${displayHour}${period}`,
+        bookings: stats.bookings,
+        revenue: stats.revenue
+      }
+    })
+
     return {
       brief,
       priority,
       priorityType,
       opportunities: displayOpportunities,
       signals: displaySignals,
+      hourlyPerformance,
     }
   },
 

@@ -129,7 +129,7 @@ export async function getBusinessPulse(): Promise<BusinessOSState> {
       _sum: { estimatedDurationMinutes: true },
     }),
     db.teamMember.findMany({
-      where: { workspaceId: workspace.id, status: "active", role: { in: ["professional", "owner"] } },
+      where: { workspaceId: workspace.id, status: "active", roleLegacy: { in: ["professional", "owner"] } },
       select: { id: true, fullName: true },
     }),
     db.healthSnapshot.findFirst({
