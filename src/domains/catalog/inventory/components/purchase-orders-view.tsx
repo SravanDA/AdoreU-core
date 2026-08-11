@@ -56,9 +56,9 @@ export function PurchaseOrdersView() {
       cell: (row) => (
         <span className={cn(
           "text-micro font-medium px-2 py-0.5 rounded border",
-          row.status === "draft" && "text-gray-400 bg-gray-400/10 border-gray-400/20",
-          row.status === "ordered" && "text-amber-400 bg-amber-400/10 border-amber-400/20",
-          row.status === "received" && "text-green-400 bg-green-400/10 border-green-400/20"
+          row.status === "draft" && "text-adu-text-muted bg-adu-surface/10 border-adu-border/20",
+          row.status === "ordered" && "text-adu-warning/70 bg-adu-warning/10/10 border-adu-warning/20",
+          row.status === "received" && "text-adu-success/70 bg-adu-success/10/10 border-adu-success/20"
         )}>
           {row.status.toUpperCase()}
         </span>
@@ -69,7 +69,7 @@ export function PurchaseOrdersView() {
       header: "Total",
       headerClassName: "text-right",
       className: "text-right",
-      cell: (row) => <CurrencyDisplay amount={Number(row.totalAmount)} className="text-sm font-semibold" />
+      cell: (row) => <CurrencyDisplay amount={Number(row.totalAmount)} className="text-sm font-medium" />
     },
     {
       id: "actions",
@@ -117,7 +117,7 @@ export function PurchaseOrdersView() {
         </Button>
       </div>
 
-      <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
+      <div >
         <DataTable columns={columns} data={orders} keyAccessor={(row) => row.id} />
       </div>
     </div>

@@ -29,7 +29,7 @@ export function RebookingPanel({ appointment }: Props) {
     <div className="bg-gradient-to-br from-adu-surface to-adu-background border border-adu-periwinkle/20 p-5 mt-4">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-body font-semibold text-adu-text flex items-center gap-2 mb-1">
+          <h3 className="text-body font-medium text-adu-text flex items-center gap-2 mb-1">
             <Sparkles className="w-4 h-4 text-adu-periwinkle" /> Recommended Rebooking
           </h3>
           <p className="text-caption2 text-adu-text-secondary">
@@ -41,7 +41,7 @@ export function RebookingPanel({ appointment }: Props) {
           </p>
         </div>
         
-        <Button className="bg-adu-periwinkle hover:bg-adu-periwinkle/90 text-adu-background text-caption2 font-semibold transition-colors -[0_0_15px_rgba(180,197,255,0.15)]">
+        <Button className="bg-adu-periwinkle hover:bg-adu-periwinkle/90 text-adu-background text-caption2 font-medium transition-colors -[0_0_15px_var(--surface)]">
           Book Next Visit
         </Button>
       </div>

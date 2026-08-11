@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,loading,error,not-found}.{ts,tsx}",
+    "src/app/**/route.{ts,tsx}",
+    "next.config.ts",
+    "postcss.config.mjs",
+    "tailwind.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": ["src/e2e/**", "src/**/__tests__/**", "src/**/*.test.ts", "src/**/*.test.tsx"],
+  "ignoreDependencies": [
+    "@types/react",
+    "@types/react-dom",
+    "@types/node",
+    "typescript"
+  ]
+}

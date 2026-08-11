@@ -127,12 +127,12 @@ export function ServiceListView() {
     {
       id: "actions",
       header: "",
-      className: "w-12 text-right",
+      className: "w-8 text-right",
       cell: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger 
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex shrink-0 items-center justify-center rounded-md w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-adu-surface-hover"
+            className="inline-flex shrink-0 items-center justify-center rounded-md w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-adu-surface-hover"
           >
             <MoreHorizontal className="w-4 h-4 text-adu-text-secondary" />
           </DropdownMenuTrigger>
@@ -143,7 +143,7 @@ export function ServiceListView() {
             <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(row.id) }} className="text-adu-text hover:bg-adu-surface-hover">
               Duplicate
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setDeleteId(row.id) }} className="text-red-400 hover:bg-red-400/10 hover:text-red-300">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setDeleteId(row.id) }} className="text-adu-critical/70 hover:bg-adu-critical/10/10 hover:text-adu-critical/70">
               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -171,7 +171,7 @@ export function ServiceListView() {
         onAdd={() => setIsCreating(true)}
         addLabel="New Service"
       >
-        <div className="bg-transparent rounded-[24px] border border-adu-border overflow-hidden">
+        <div >
           <DataTable
             columns={columns}
             data={services}

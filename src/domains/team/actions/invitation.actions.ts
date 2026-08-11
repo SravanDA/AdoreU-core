@@ -28,7 +28,6 @@ export async function inviteStaffAction(email: string, roleId: string) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:invite_staff" })
     
     const invite = await invitationService.inviteStaff(session.workspace.id, email, roleId, session.user.id)
-    revalidatePath("/operations")
     return ok(serializeClient(invite))
   } catch (error) {
     return fail(formatError(error))
@@ -41,7 +40,6 @@ export async function revokeInvitationAction(id: string) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:manage" })
     
     const invite = await invitationService.revokeInvitation(session.workspace.id, id, session.user.id)
-    revalidatePath("/operations")
     return ok(serializeClient(invite))
   } catch (error) {
     return fail(formatError(error))

@@ -108,26 +108,26 @@ export function ShiftsView() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-adu-text">Shifts</h1>
+            <h1 className="text-base font-medium text-adu-text">Shifts</h1>
             <p className="text-sm text-adu-text-muted mt-1">
               {format(weekStart, "d MMM")} – {format(weekEnd, "d MMM yyyy")}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-adu-surface rounded-[20px] p-0.5">
-              <Button onClick={() => setWeekStart(addDays(weekStart, -7))} className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors">
+            <div className="flex items-center bg-adu-surface rounded-[12px] p-0.5">
+              <Button onClick={() => setWeekStart(addDays(weekStart, -7))} className="w-7 h-7 flex items-center justify-center rounded-[12px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors">
                 <ChevronLeft className="w-4 h-4" />
               </Button>
-              <Button onClick={() => setWeekStart(startOfWeek(new Date(), { weekStartsOn: 1 }))} className="h-7 px-3 text-xs font-medium rounded-[20px] text-adu-text-muted hover:text-adu-text transition-all">
+              <Button onClick={() => setWeekStart(startOfWeek(new Date(), { weekStartsOn: 1 }))} className="h-7 px-3 text-xs font-medium rounded-[12px] text-adu-text-muted hover:text-adu-text transition-all">
                 This week
               </Button>
-              <Button onClick={() => setWeekStart(addDays(weekStart, 7))} className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors">
+              <Button onClick={() => setWeekStart(addDays(weekStart, 7))} className="w-7 h-7 flex items-center justify-center rounded-[12px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors">
                 <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
             <Button
               onClick={() => { setAddOpen(true); setFormDate(format(new Date(), "yyyy-MM-dd")); }}
-              className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
+              className="flex items-center gap-2 h-10 px-4 rounded-[12px] text-sm font-medium text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add shift
@@ -145,10 +145,10 @@ export function ShiftsView() {
             {days.map(day => (
               <div key={day.toISOString()} className={cn(
                 "px-3 py-3 border-b border-r border-adu-border text-center",
-                isSameDay(day, new Date()) ? "bg-blue-500/5" : "bg-adu-surface"
+                isSameDay(day, new Date()) ? "bg-adu-accent/5" : "bg-adu-surface"
               )}>
                 <p className="text-micro font-medium text-adu-text-muted uppercase">{format(day, "EEE")}</p>
-                <p className={cn("text-sm font-semibold", isSameDay(day, new Date()) ? "text-blue-400" : "text-adu-text")}>
+                <p className={cn("text-sm font-medium", isSameDay(day, new Date()) ? "text-adu-accent/70" : "text-adu-text")}>
                   {format(day, "d")}
                 </p>
               </div>
@@ -171,7 +171,7 @@ export function ShiftsView() {
             ) : staff.map(member => (
               <div key={member.id} className="contents group">
                 <div className="px-4 py-3 border-b border-r border-adu-border flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-adu-surface-hover flex items-center justify-center text-micro font-semibold text-adu-text shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-adu-surface-hover flex items-center justify-center text-micro font-medium text-adu-text shrink-0">
                     {member.fullName.charAt(0)}
                   </div>
                   <div className="min-w-0">
@@ -184,19 +184,19 @@ export function ShiftsView() {
                   return (
                     <div key={day.toISOString()} className={cn(
                       "px-1 py-1 border-b border-r border-adu-border min-h-[52px]",
-                      isSameDay(day, new Date()) ? "bg-blue-500/[0.03]" : ""
+                      isSameDay(day, new Date()) ? "bg-adu-accent/[0.03]" : ""
                     )}>
                       {cellShifts.map(s => (
                         <div
                           key={s.id}
-                          className="bg-blue-500/15 border border-blue-500/20 rounded-[20px] px-2 py-1 mb-0.5 group/shift cursor-pointer hover:bg-blue-500/25 transition-colors relative"
+                          className="bg-adu-accent/15 border border-adu-accent/20 rounded-[12px] px-2 py-1 mb-0.5 group/shift cursor-pointer hover:bg-adu-accent/25 transition-colors relative"
                         >
-                          <p className="text-micro font-medium text-blue-300">
+                          <p className="text-micro font-medium text-adu-accent/70">
                             {format(new Date(s.startTime), "HH:mm")} – {format(new Date(s.endTime), "HH:mm")}
                           </p>
                           <Button
                             onClick={() => setDeleteId(s.id)}
-                            className="absolute top-0.5 right-0.5 w-4 h-4 rounded flex items-center justify-center text-red-400 hover:bg-red-400/20 opacity-0 group-hover/shift:opacity-100 transition-opacity"
+                            className="absolute top-0.5 right-0.5 w-4 h-4 rounded flex items-center justify-center text-adu-critical/70 hover:bg-adu-critical/10/20 opacity-0 group-hover/shift:opacity-100 transition-opacity"
                           >
                             <Trash2 className="w-2.5 h-2.5" />
                           </Button>
@@ -215,37 +215,37 @@ export function ShiftsView() {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="bg-adu-background border border-adu-border text-adu-text max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold">Add shift</DialogTitle>
+            <DialogTitle className="text-lg font-medium">Add shift</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div>
-              <Label className="text-xs text-adu-text-muted uppercase tracking-wider">staff member *</Label>
-              <select value={formStaff} onChange={e => setFormStaff(e.target.value)} className="mt-1 w-full h-9 px-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text outline-none">
+              <Label className="text-xs text-adu-text-muted uppercase tracking-tight">staff member *</Label>
+              <select value={formStaff} onChange={e => setFormStaff(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-[12px] bg-adu-surface border border-adu-border text-sm text-adu-text outline-none">
                 <option value="">Select staff</option>
                 {staff.map(s => <option key={s.id} value={s.id}>{s.fullName}</option>)}
               </select>
             </div>
             <div>
-              <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Date *</Label>
+              <Label className="text-xs text-adu-text-muted uppercase tracking-tight">Date *</Label>
               <Input type="date" value={formDate} onChange={e => setFormDate(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Start</Label>
+                <Label className="text-xs text-adu-text-muted uppercase tracking-tight">Start</Label>
                 <Input type="time" value={formStart} onChange={e => setFormStart(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
               </div>
               <div>
-                <Label className="text-xs text-adu-text-muted uppercase tracking-wider">End</Label>
+                <Label className="text-xs text-adu-text-muted uppercase tracking-tight">End</Label>
                 <Input type="time" value={formEnd} onChange={e => setFormEnd(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
               </div>
             </div>
             <div>
-              <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Break (min)</Label>
+              <Label className="text-xs text-adu-text-muted uppercase tracking-tight">Break (min)</Label>
               <Input type="number" value={formBreak} onChange={e => setFormBreak(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <Button onClick={() => setAddOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-adu-border rounded-[20px] hover:bg-adu-surface-hover transition-colors">Cancel</Button>
-              <Button onClick={handleCreate} disabled={creating || !formStaff || !formDate} className="font-semibold hover:opacity-90 transition-colors disabled:opacity-50"> {creating ? "Adding..." : "Add shift"} </Button> </div> </div> </DialogContent> </Dialog> <DestructiveActionDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}
+              <Button onClick={() => setAddOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-adu-border rounded-[12px] hover:bg-adu-surface-hover transition-colors">Cancel</Button>
+              <Button onClick={handleCreate} disabled={creating || !formStaff || !formDate} className="font-medium hover:opacity-90 transition-colors disabled:opacity-50"> {creating ? "Adding..." : "Add shift"} </Button> </div> </div> </DialogContent> </Dialog> <DestructiveActionDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}
         onConfirm={handleDelete}
         title="Delete shift"
         impact="This shift will be permanently removed."

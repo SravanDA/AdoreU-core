@@ -69,9 +69,9 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
       {/* Header Area */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-adu-background border-b border-adu-border pb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-adu-text mb-1 flex items-center gap-2">
+          <h1 className="text-lg tracking-tight font-medium text-adu-text mb-1 flex items-center gap-2">
             The Yield Engine
-            <span className={cn("text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm", enabled ? "bg-adu-text text-adu-background" : "bg-adu-surface0 text-adu-text-secondary")}>
+            <span className={cn("text-[10px] uppercase font-medium tracking-tight px-2 py-0.5 rounded-sm", enabled ? "bg-adu-text text-adu-background" : "bg-adu-surface0 text-adu-text-secondary")}>
               {enabled ? "Active" : "Paused"}
             </span>
           </h1>
@@ -97,10 +97,10 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
               {/* Peak Demand */}
               <div className="flex items-start gap-4 p-5 bg-adu-background border-b border-adu-border">
                 <div className="pt-0.5">
-                  <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-sm border border-rose-200">+15%</span>
+                  <span className="text-xs font-medium text-adu-critical bg-adu-critical/10 px-2 py-1 rounded-sm border border-adu-critical">+15%</span>
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-adu-text mb-1">Peak Demand</h3>
+                  <h3 className="text-sm font-medium text-adu-text mb-1">Peak Demand</h3>
                   <p className="text-sm text-adu-text-secondary leading-relaxed">
                     Saturdays & Sundays (10:00 AM - 4:00 PM). Applies "Premium Time" pricing when salon capacity exceeds 85%.
                   </p>
@@ -110,10 +110,10 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
               {/* Smart Saver */}
               <div className="flex items-start gap-4 p-5 bg-adu-background border-b border-adu-border">
                 <div className="pt-0.5">
-                  <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-sm border border-blue-200">-15%</span>
+                  <span className="text-xs font-medium text-adu-accent bg-adu-accent/10 px-2 py-1 rounded-sm border border-adu-accent">-15%</span>
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-adu-text mb-1">Smart Saver</h3>
+                  <h3 className="text-sm font-medium text-adu-text mb-1">Smart Saver</h3>
                   <p className="text-sm text-adu-text-secondary leading-relaxed">
                     Tuesdays & Wednesdays (1:00 PM - 4:00 PM). Applies "Smart Price" tags to historically quiet hours to stimulate bookings.
                   </p>
@@ -123,10 +123,10 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
               {/* Standard */}
               <div className="flex items-start gap-4 p-5 bg-adu-background">
                 <div className="pt-0.5">
-                  <span className="text-xs font-bold text-slate-600 bg-slate-50 px-2 py-1 rounded-sm border border-slate-200">0%</span>
+                  <span className="text-xs font-medium text-adu-text-secondary bg-adu-surface-hover px-2 py-1 rounded-sm border border-adu-border">0%</span>
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-adu-text mb-1">Standard Rate</h3>
+                  <h3 className="text-sm font-medium text-adu-text mb-1">Standard Rate</h3>
                   <p className="text-sm text-adu-text-secondary leading-relaxed">
                     All other operational hours default to standard service prices. No badges or modifiers are shown.
                   </p>
@@ -143,7 +143,7 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
           
           <div className="bg-adu-background border border-adu-border rounded-[8px] p-5 flex flex-col relative">
             {!enabled && (
-              <div className="absolute inset-0 bg-adu-background/80 backdrop-blur-[2px] rounded-[8px] flex items-center justify-center z-10">
+              <div className="absolute inset-0 bg-adu-background/80 rounded-[8px] flex items-center justify-center z-10">
                 <span className="text-adu-text-secondary text-sm font-medium px-4 py-2 bg-adu-surface rounded-full border border-adu-border">
                   Engine is paused
                 </span>
@@ -153,9 +153,9 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
             <div className="space-y-4 mb-6">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-adu-text-secondary uppercase tracking-wider">Day</label>
+                  <label className="text-[11px] font-medium text-adu-text-secondary uppercase tracking-tight">Day</label>
                   <Select value={selectedDay.toString()} onValueChange={(val) => { if (val) setSelectedDay(parseInt(val, 10)) }}>
-                    <SelectTrigger className="h-9">
+                    <SelectTrigger className="h-10">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -166,14 +166,14 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-adu-text-secondary uppercase tracking-wider">Hour</label>
+                  <label className="text-[11px] font-medium text-adu-text-secondary uppercase tracking-tight">Hour</label>
                   <Select value={selectedHour.toString()} onValueChange={(val) => { if (val) setSelectedHour(parseInt(val, 10)) }}>
-                    <SelectTrigger className="h-9">
+                    <SelectTrigger className="h-10">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {hours.map(h => (
-                        <SelectItem key={h} value={h.toString()}>{h > 12 ? `${h-12}:00 PM` : `${h}:00 AM`}</SelectItem>
+                        <SelectItem key={h} value={h.toString()}>{h > 12 ? `${h-8}:00 PM` : `${h}:00 AM`}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -181,7 +181,7 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-adu-text-secondary uppercase tracking-wider">Base Price (₹)</label>
+                <label className="text-[11px] font-medium text-adu-text-secondary uppercase tracking-tight">Base Price (₹)</label>
                 <input 
                   type="number" 
                   value={basePrice} 
@@ -192,35 +192,35 @@ export function YieldDashboard({ initialEnabled }: { initialEnabled: boolean }) 
             </div>
 
             <div className="border-t border-adu-border pt-5">
-              <label className="text-[11px] font-semibold text-adu-text-secondary uppercase tracking-wider mb-3 block">
+              <label className="text-[11px] font-medium text-adu-text-secondary uppercase tracking-tight mb-3 block">
                 Client View
               </label>
               
               <div className="flex flex-col items-center justify-center p-0">
                 {loading ? (
                   <div className="h-[72px] flex items-center justify-center">
-                    <div className="w-4 h-4 border-2 border-adu-border border-t-adu-text rounded-full animate-spin" />
+                    <div className="w-4 h-4 border border-adu-border border-t-adu-text rounded-full animate-spin" />
                   </div>
                 ) : simulation ? (
-                  <div className="w-full border border-[#EBEBEB] rounded-[8px] bg-white p-4 flex flex-col hover:border-[#1a1a1a] transition-colors cursor-pointer group shadow-sm">
+                  <div className="w-full border border-adu-border rounded-[8px] bg-adu-surface p-4 flex flex-col hover:border-adu-border transition-colors cursor-pointer group shadow-subtle">
                     <div className="flex justify-between items-start mb-2">
-                      <div className="text-[15px] font-semibold text-[#1a1a1a]">Haircut & Styling</div>
+                      <div className="text-[15px] font-medium text-adu-text">Haircut & Styling</div>
                       <div className="flex flex-col items-end">
                         {simulation.tier !== 'STANDARD' && (
-                          <span className="text-[12px] text-gray-400 line-through">₹{simulation.originalPrice.toLocaleString()}</span>
+                          <span className="text-[12px] text-adu-text-muted line-through">₹{simulation.originalPrice.toLocaleString()}</span>
                         )}
-                        <span className="text-[15px] font-semibold text-[#1a1a1a]">₹{simulation.finalPrice.toLocaleString()}</span>
+                        <span className="text-[15px] font-medium text-adu-text">₹{simulation.finalPrice.toLocaleString()}</span>
                       </div>
                     </div>
                     <div className="flex justify-between items-center mt-auto">
-                      <div className="text-[13px] text-gray-500 font-medium">45 min</div>
+                      <div className="text-[13px] text-adu-text-muted font-medium">45 min</div>
                       {simulation.tier === 'PEAK' && (
-                        <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-sm border border-rose-100 flex items-center gap-1">
+                        <span className="text-[10px] font-medium text-adu-critical bg-adu-critical/10 px-1.5 py-0.5 rounded-sm border border-adu-critical flex items-center gap-1">
                           <Zap className="w-3 h-3" /> Premium Time
                         </span>
                       )}
                       {simulation.tier === 'SAVER' && (
-                        <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-sm border border-blue-100 flex items-center gap-1">
+                        <span className="text-[10px] font-medium text-adu-accent bg-adu-accent/10 px-1.5 py-0.5 rounded-sm border border-adu-accent flex items-center gap-1">
                           <Sparkles className="w-3 h-3" /> Smart Price
                         </span>
                       )}

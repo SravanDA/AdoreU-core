@@ -13,29 +13,29 @@ const styles = StyleSheet.create({
   page: {
     padding: 40,
     fontFamily: 'Inter',
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--background)',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 40,
     borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
+    borderBottomColor: 'var(--surface)',
     paddingBottom: 20,
   },
   title: {
     fontSize: 24,
     fontWeight: 600,
-    color: '#111827',
+    color: 'var(--surface)',
   },
   brandName: {
     fontSize: 16,
     fontWeight: 600,
-    color: '#111827',
+    color: 'var(--surface)',
   },
   metaText: {
     fontSize: 10,
-    color: '#6b7280',
+    color: 'var(--surface)',
     marginTop: 4,
   },
   section: {
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 10,
     fontWeight: 600,
-    color: '#9ca3af',
+    color: 'var(--surface)',
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 8,
@@ -54,29 +54,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#f9fafb',
+    borderBottomColor: 'var(--surface)',
   },
   rowText: {
     fontSize: 11,
-    color: '#374151',
+    color: 'var(--surface)',
   },
   rowTextBold: {
     fontSize: 11,
     fontWeight: 600,
-    color: '#111827',
+    color: 'var(--surface)',
   },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
+    borderTopColor: 'var(--surface)',
     marginTop: 8,
   },
   totalText: {
     fontSize: 14,
     fontWeight: 600,
-    color: '#111827',
+    color: 'var(--surface)',
   },
   footer: {
     position: 'absolute',
@@ -85,12 +85,12 @@ const styles = StyleSheet.create({
     right: 40,
     textAlign: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#f3f4f6',
+    borderTopColor: 'var(--surface)',
     paddingTop: 20,
   },
   footerText: {
     fontSize: 10,
-    color: '#9ca3af',
+    color: 'var(--surface)',
   }
 });
 
@@ -153,7 +153,7 @@ export const A4LuxuryInvoice = ({ data }: { data: InvoiceData }) => (
 
       {/* Items */}
       <View style={styles.section}>
-        <View style={[styles.row, { borderBottomColor: '#e5e7eb', paddingBottom: 12 }]}>
+        <View style={[styles.row, { borderBottomColor: 'var(--surface)', paddingBottom: 12 }]}>
           <Text style={[styles.sectionTitle, { marginBottom: 0, flex: 3 }]}>Description</Text>
           <Text style={[styles.sectionTitle, { marginBottom: 0, flex: 1, textAlign: 'right' }]}>Qty</Text>
           <Text style={[styles.sectionTitle, { marginBottom: 0, flex: 1, textAlign: 'right' }]}>Price</Text>

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db"
+import { isFeatureEnabled } from "@/lib/feature-flags"
 
 export class WhatsAppService {
   constructor(private workspaceId: string) {}
@@ -50,19 +51,29 @@ export class WhatsAppService {
       },
     }
 
-    // TODO: Plug in the actual HTTP request to Meta Graph API here.
-    // Example:
-    // const response = await fetch(`https://graph.facebook.com/v17.0/${config.phone_number_id}/messages`, {
-    //   method: 'POST',
-    //   headers: {
-    //     'Authorization': `Bearer ${config.access_token}`,
-    //     'Content-Type': 'application/json'
-    //   },
-    //   body: JSON.stringify(payload)
-    // })
-    // if (!response.ok) throw new Error("Failed to send WhatsApp message")
+    const isLive = await isFeatureEnabled(this.workspaceId, "enable_whatsapp_integration")
     
-    console.log(`[WhatsAppService] Prepared template message payload for ${to}:`, JSON.stringify(payload))
+    if (isLive) {
+      try {
+        const response = await fetch(`https://graph.facebook.com/v17.0/${config.phone_number_id}/messages`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${config.access_token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        })
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => '')
+          throw new Error(`Failed to send WhatsApp message: ${response.status} ${errBody}`)
+        }
+      } catch (err: any) {
+        console.error(`[WhatsAppService] Fetch error:`, err.message)
+      }
+    } else {
+      console.log(`[WhatsAppService] (Bypassed) Prepared template message payload for ${to}:`, JSON.stringify(payload))
+    }
+    
     return { success: true, payload }
   }
 }

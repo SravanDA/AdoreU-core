@@ -28,44 +28,13 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
-      className={cn("fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm", className)}
+      className={cn("fixed inset-0 z-50 bg-black/60 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0", className)}
       {...props}
     />
   )
 }
 
-import { motion } from "framer-motion"
 
-const MotionPopup = React.forwardRef<HTMLDivElement, any>((props, ref) => {
-  const isOpen = props["data-open"] !== undefined;
-  const side = props["data-side"] || "right";
-
-  const getSlideOffset = () => {
-    switch (side) {
-      case "top":    return { y: "-100%", x: "0%" }
-      case "bottom": return { y: "100%",  x: "0%" }
-      case "left":   return { x: "-100%", y: "0%" }
-      default:       return { x: "100%",  y: "0%" }
-    }
-  }
-
-  const offset = getSlideOffset();
-
-  return (
-    <motion.div
-      ref={ref}
-      {...props}
-      initial={{ ...offset, opacity: 1 }}
-      animate={{ 
-        x: isOpen ? "0%" : offset.x, 
-        y: isOpen ? "0%" : offset.y, 
-        opacity: 1 
-      }}
-      transition={{ type: "spring", stiffness: 400, damping: 40 }}
-    />
-  )
-})
-MotionPopup.displayName = "MotionPopup"
 
 function SheetContent({
   className,
@@ -86,14 +55,17 @@ function SheetContent({
         // Base UI waits for CSS transitions to unmount. 
         // We supply a duration-300 so it gives Framer Motion exactly 300ms to exit.
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-adu-surface bg-clip-padding text-body font-medium tracking-wide text-adu-text border border-adu-border/60 shadow-2xl outline-none focus:outline-none focus:ring-0 will-change-transform",
+          "fixed z-50 flex flex-col gap-4 bg-adu-surface bg-clip-padding text-body font-medium tracking-tight text-adu-text border border-adu-border/60 shadow-sm outline-none focus:outline-none focus:ring-0 will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
           "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-[16px]",
           "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:rounded-r-[16px]",
           "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:rounded-l-[16px]",
           "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:rounded-b-[16px]",
+          "data-[side=right]:data-starting-style:translate-x-full data-[side=right]:data-ending-style:translate-x-full",
+          "data-[side=left]:data-starting-style:-translate-x-full data-[side=left]:data-ending-style:-translate-x-full",
+          "data-[side=top]:data-starting-style:-translate-y-full data-[side=top]:data-ending-style:-translate-y-full",
+          "data-[side=bottom]:data-starting-style:translate-y-full data-[side=bottom]:data-ending-style:translate-y-full",
           className
         )}
-        render={<MotionPopup />}
         {...props}
       >
         {children}
@@ -148,7 +120,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-[13px] font-medium tracking-wide text-muted-foreground", className)}
+      className={cn("text-[13px] font-medium tracking-tight text-muted-foreground", className)}
       {...props}
     />
   )

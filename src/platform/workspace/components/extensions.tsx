@@ -79,7 +79,7 @@ export function Extensions() {
   }
 
   if (loading) {
-    return <div className="py-12 px-8 flex items-center justify-center text-adu-text-secondary text-[12px] uppercase tracking-widest font-semibold">Loading Extensions...</div>
+    return <div className="py-12 px-8 flex items-center justify-center text-adu-text-secondary text-[12px] uppercase tracking-tight font-medium">Loading Extensions...</div>
   }
 
   const hasExtensions = true
@@ -87,7 +87,7 @@ export function Extensions() {
   if (!hasExtensions) {
     return (
       <div className="py-20 px-8 max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[500px]">
-        <h2 className="text-2xl font-light text-adu-text mb-2 tracking-tight">Extensions</h2>
+        <h2 className="text-lg tracking-tight font-light text-adu-text mb-2 tracking-tight">Extensions</h2>
         <EmptyState
           heading="Add capabilities as your business evolves."
           body="Connect tools, services, and advanced capabilities that fit the way your business operates."
@@ -103,7 +103,7 @@ export function Extensions() {
   return (
     <div className="py-12 px-8 md:px-12 max-w-6xl">
       <div className="mb-16 max-w-2xl">
-        <h2 className="text-xl font-semibold tracking-tight text-adu-text mb-4">Extend what is possible.</h2>
+        <h2 className="text-base font-medium tracking-tight text-adu-text mb-4">Extend what is possible.</h2>
         <p className="text-[14px] text-adu-text-secondary leading-relaxed">
           Connect tools, services, and advanced capabilities that fit the way your business operates.
         </p>
@@ -114,7 +114,7 @@ export function Extensions() {
           <div key={idx} className="flex flex-col md:flex-row gap-8 md:gap-16">
             <div className="w-48 max-md:w-full shrink-0 pt-1 flex items-center gap-3">
               <category.icon className="w-4 h-4 text-adu-text-muted" />
-              <h3 className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">
+              <h3 className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">
                 {category.title}
               </h3>
             </div>
@@ -124,10 +124,10 @@ export function Extensions() {
                 const isWaitlist = item.status === "coming_soon"
                 
                 return (
-                  <div key={i} className="group p-6 bg-adu-surface border border-adu-border rounded-[20px] flex flex-col h-full hover:border-adu-border transition-colors">
+                  <div key={i} className="group p-6 bg-adu-surface border border-adu-border rounded-[12px] flex flex-col h-full hover:border-adu-border transition-colors">
                     <div className="flex justify-between items-start mb-4">
                       <h4 className="text-[14px] font-medium text-adu-text">{item.name}</h4>
-                      <span className={`text-[9px] uppercase tracking-widest font-semibold px-2 py-1 ${
+                      <span className={`text-[9px] uppercase tracking-tight font-medium px-2 py-1 ${
                         isAdded ? "bg-adu-positive/10 text-adu-positive border border-adu-positive/20" : 
                         isWaitlist ? "bg-transparent text-adu-text-muted border border-adu-border" : 
                         "bg-adu-surface text-adu-text border border-adu-border"
@@ -141,18 +141,18 @@ export function Extensions() {
                     
                     <div className="mt-auto">
                       {isWaitlist ? (
-                        <button className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted cursor-not-allowed">
+                        <button className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted cursor-not-allowed">
                           Coming Soon
                         </button>
                       ) : isAdded ? (
                         <div className="flex items-center justify-between">
-                          <button className="text-[11px] uppercase tracking-widest font-semibold hover:/70 transition-colors">
+                          <button className="text-[11px] uppercase tracking-tight font-medium hover:/70 transition-colors">
                             Preferences
                           </button>
                           <button 
                             onClick={() => handleToggle(item.id, true)}
                             disabled={togglingId === item.id}
-                            className="text-[11px] uppercase tracking-widest font-semibold text-adu-text/30 hover:text-adu-rose transition-colors"
+                            className="text-[11px] uppercase tracking-tight font-medium text-adu-text/30 hover:text-adu-rose transition-colors"
                           >
                             {togglingId === item.id ? "..." : "Remove"}
                           </button>
@@ -161,7 +161,7 @@ export function Extensions() {
                         <button 
                           onClick={() => handleToggle(item.id, false)}
                           disabled={togglingId === item.id}
-                          className="text-[11px] uppercase tracking-widest font-semibold text-adu-text bg-adu-surface hover:bg-adu-surface-hover px-4 py-2 border border-adu-border transition-colors rounded-[20px] w-full"
+                          className="text-[11px] uppercase tracking-tight font-medium text-adu-text bg-adu-surface hover:bg-adu-surface-hover px-4 py-2 border border-adu-border transition-colors rounded-[12px] w-full"
                         >
                           {togglingId === item.id ? "Adding..." : "Add Capability"}
                         </button>

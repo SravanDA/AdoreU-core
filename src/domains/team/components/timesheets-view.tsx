@@ -77,7 +77,7 @@ export function TimesheetsView() {
       sortable: true,
       cell: (row) => (
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-adu-surface-hover flex items-center justify-center text-micro font-semibold text-adu-text shrink-0">
+          <div className="w-7 h-7 rounded-full bg-adu-surface-hover flex items-center justify-center text-micro font-medium text-adu-text shrink-0">
             {row.teamMember.fullName.charAt(0)}
           </div>
           <div>
@@ -117,7 +117,7 @@ export function TimesheetsView() {
       headerClassName: "text-right",
       className: "text-right",
       cell: (row) => (
-        <span className="text-sm font-semibold text-adu-text">{formatMinutes(row.totalMinutes)}</span>
+        <span className="text-sm font-medium text-adu-text">{formatMinutes(row.totalMinutes)}</span>
       ),
     },
     {
@@ -141,7 +141,7 @@ export function TimesheetsView() {
       cell: (row) => row.status === "pending" ? (
         <Button
           onClick={() => handleApprove(row.id)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[20px] text-micro font-semibold text-green-400 border border-green-400/20 bg-green-400/5 hover:bg-green-400/15 transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px] text-micro font-medium text-adu-success/70 border border-adu-success/20 bg-adu-success/10/5 hover:bg-adu-success/10/15 transition-colors"
         >
           <CheckCircle className="w-3 h-3" />
           Approve
@@ -161,7 +161,7 @@ export function TimesheetsView() {
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-adu-text">Timesheets</h1>
+            <h1 className="text-base font-medium text-adu-text">Timesheets</h1>
             <p className="text-sm text-adu-text-muted mt-1">{timesheets.length} entries</p>
           </div>
         </div>
@@ -173,7 +173,7 @@ export function TimesheetsView() {
               key={t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                "px-4 py-2 rounded-[20px] text-sm transition-all",
+                "px-4 py-2 rounded-[12px] text-sm transition-all",
                 tab === t.id ? "bg-adu-surface-hover text-adu-text font-medium" : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover"
               )}
             >
@@ -191,13 +191,13 @@ export function TimesheetsView() {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search Team Member..."
-              className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
+              className="w-full h-10 pl-9 pr-3 rounded-[12px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
         </div>
 
         {/* Table */}
-        <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
+        <div >
           <DataTable
             columns={columns}
             data={filtered}

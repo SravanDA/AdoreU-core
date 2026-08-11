@@ -24,12 +24,12 @@ export function SmartCartUpsell({ recommendation, onAdd }: SmartCartUpsellProps)
     >
       <div className="relative rounded-xl border border-primary/30 bg-primary/5 p-4 overflow-hidden">
         {/* Subtle glowing animated background effect */}
-        <div className="absolute inset-0 bg-gradient-to-r from-violet-500/10 via-fuchsia-500/10 to-violet-500/10 translate-x-[-100%] animate-[shimmer_3s_infinite]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-adu-tint/10 to-transparent translate-x-[-100%] animate-[shimmer_3s_infinite]" />
         
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-xs font-semibold text-primary uppercase tracking-widest">Smart Cart Suggests</span>
+            <span className="text-xs font-medium text-primary uppercase tracking-tight">Smart Cart Suggests</span>
           </div>
           
           <div className="flex items-start justify-between gap-4">

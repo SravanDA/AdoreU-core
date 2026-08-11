@@ -53,13 +53,13 @@ export function LoyaltySettings() {
   }
 
   if (loading) return <div className="text-adu-text-secondary">Loading loyalty settings...</div>
-  if (error) return <div className="text-adu-critical font-medium bg-adu-critical/10 p-4 rounded-lg">Failed to load loyalty settings: {error}</div>
+  if (error) return <div className="text-adu-critical font-medium bg-adu-critical/10 p-4 rounded-md">Failed to load loyalty settings: {error}</div>
   if (!program) return null
 
   return (
     <div className="flex flex-col gap-8">
       {/* GLOBAL SETTINGS */}
-      <div className="bg-adu-surface border border-adu-border p-6 rounded-[20px] max-w-5xl">
+      <div className="bg-adu-surface border border-adu-border p-6 rounded-[12px] max-w-5xl">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h3 className="text-lg font-medium text-adu-text tracking-tight">Gamified Loyalty & Rewards</h3>
@@ -78,7 +78,7 @@ export function LoyaltySettings() {
               type="number"
               value={program.pointsPerDollar}
               onChange={(e) => setProgram({...program, pointsPerDollar: Number(e.target.value)})}
-              className="bg-transparent border border-adu-border rounded-lg px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
+              className="bg-transparent border border-adu-border rounded-md px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -88,7 +88,7 @@ export function LoyaltySettings() {
                 type="number"
                 value={program.redemptionRatio}
                 onChange={(e) => setProgram({...program, redemptionRatio: Number(e.target.value)})}
-                className="bg-transparent border border-adu-border rounded-lg px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text w-24"
+                className="bg-transparent border border-adu-border rounded-md px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text w-24"
               />
               <span className="text-sm text-adu-text-secondary">points = $1 discount</span>
             </div>
@@ -99,7 +99,7 @@ export function LoyaltySettings() {
               type="number"
               value={program.referralBonusPoints}
               onChange={(e) => setProgram({...program, referralBonusPoints: Number(e.target.value)})}
-              className="bg-transparent border border-adu-border rounded-lg px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
+              className="bg-transparent border border-adu-border rounded-md px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -109,7 +109,7 @@ export function LoyaltySettings() {
               step="0.1"
               value={program.slowDayMultiplier}
               onChange={(e) => setProgram({...program, slowDayMultiplier: Number(e.target.value)})}
-              className="bg-transparent border border-adu-border rounded-lg px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
+              className="bg-transparent border border-adu-border rounded-md px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
             />
             <span className="text-xs text-adu-text-secondary">Bonus multiplier on slow days (e.g. 1.5x)</span>
           </div>
@@ -123,7 +123,7 @@ export function LoyaltySettings() {
       </div>
 
       {/* TIERS SETTINGS */}
-      <div className="bg-adu-surface border border-adu-border p-6 rounded-[20px] max-w-5xl">
+      <div className="bg-adu-surface border border-adu-border p-6 rounded-[12px] max-w-5xl">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h3 className="text-lg font-medium text-adu-text tracking-tight">VIP Tiers</h3>

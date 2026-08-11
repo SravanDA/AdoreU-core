@@ -94,18 +94,18 @@ export function RoleEditor({ role, capabilitiesGrouped, capabilitiesList, onClos
   useEffect(() => setMounted(true), [])
 
   const content = (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm text-adu-text">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 text-adu-text">
       <motion.div 
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="w-full max-w-2xl bg-adu-background h-full flex flex-col border-l border-adu-border shadow-2xl"
+        className="w-full max-w-2xl bg-adu-background h-full flex flex-col border-l border-adu-border shadow-sm"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-adu-border">
           <div>
-            <h2 className="text-xl font-semibold text-adu-text">{role ? "Edit Custom Role" : "Create Custom Role"}</h2>
+            <h2 className="text-base font-medium text-adu-text">{role ? "Edit Custom Role" : "Create Custom Role"}</h2>
             <p className="text-sm text-adu-text-secondary mt-1">Define capabilities and access levels.</p>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-adu-surface rounded-full transition-colors">
@@ -118,7 +118,7 @@ export function RoleEditor({ role, capabilitiesGrouped, capabilitiesList, onClos
           
           {/* Basics */}
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-adu-text-secondary uppercase tracking-wider">Role Details</h3>
+            <h3 className="text-sm font-medium text-adu-text-secondary uppercase tracking-tight">Role Details</h3>
             
             <div className="space-y-3">
               <label className="text-sm font-medium block text-adu-text">Role Name</label>
@@ -169,7 +169,7 @@ export function RoleEditor({ role, capabilitiesGrouped, capabilitiesList, onClos
           <div className="space-y-6">
             <div className="flex items-center gap-2">
               <Shield className="w-5 h-5 text-adu-neon" />
-              <h3 className="text-sm font-medium text-adu-text-secondary uppercase tracking-wider">Capabilities</h3>
+              <h3 className="text-sm font-medium text-adu-text-secondary uppercase tracking-tight">Capabilities</h3>
             </div>
             
             <PermissionMatrix 

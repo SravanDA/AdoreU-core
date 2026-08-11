@@ -64,7 +64,7 @@ export function ServiceDetailView({ serviceId, onBack }: ServiceDetailViewProps)
   if (loading || !service) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
+        <Loader2 className="w-5 h-5 animate-spin text-adu-text-secondary" />
       </div>
     )
   }

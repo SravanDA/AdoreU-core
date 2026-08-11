@@ -1,59 +1,58 @@
 "use client"
 
-import { TheFloorSkeleton } from "./zones/the-floor"
-import { ClientsWidgetSkeleton } from "./zones/clients-widget"
-import { ScheduleWidgetSkeleton } from "./zones/schedule-widget"
-import { BookingEngagementWidgetSkeleton } from "./zones/booking-engagement-widget"
-import { StatTileSkeleton } from "./zones/stat-tile"
+// AdoreU — Today Nerve Center Skeleton
+// Elegant frosted glass loading placeholder matching the redesigned cockpit.
 
 export function OwnerTodaySkeleton() {
   return (
-    <main 
-      className="relative w-full min-h-screen overflow-y-auto overflow-x-hidden bg-adu-background text-adu-text font-sans antialiased pb-20"
+    <main
+      className="relative w-full min-h-screen text-foreground font-sans antialiased overflow-hidden"
       aria-label="Loading Today..."
     >
-      <div className="w-full max-w-[1600px] mx-auto px-4 py-6 md:px-8 lg:py-8 space-y-6">
-        
-        {/* Header */}
-        <div className="mb-8">
-          <div className="w-64 h-10 rounded-lg adu-shimmer mb-2" />
-          <div className="w-48 h-5 rounded-lg adu-shimmer" />
+      {/* Ambient background mesh placeholder */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background via-background/95 to-background" />
+
+      {/* Sticky Bar Skeleton */}
+      <div className="w-full h-14 border-b border-foreground/[0.04] bg-foreground/[0.01] backdrop-blur-md">
+        <div className="w-full max-w-[1400px] mx-auto px-4 md:px-8 h-full flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-24 h-5 rounded-lg bg-foreground/[0.06] animate-pulse" />
+            <div className="w-16 h-4 rounded-full bg-foreground/[0.04] animate-pulse" />
+          </div>
+          <div className="w-36 h-4 rounded-lg bg-foreground/[0.04] animate-pulse hidden md:block" />
+        </div>
+      </div>
+
+      <div className="w-full max-w-[1400px] mx-auto px-4 py-8 md:px-8 space-y-8">
+        {/* Header Briefing skeleton */}
+        <div className="space-y-2.5">
+          <div className="w-28 h-3.5 rounded bg-foreground/[0.05] animate-pulse" />
+          <div className="w-80 h-9 rounded-xl bg-foreground/[0.08] animate-pulse" />
+          <div className="w-96 h-4 rounded-lg bg-foreground/[0.04] animate-pulse" />
         </div>
 
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 auto-rows-max">
-          
-          {/* Row 1 */}
-          <div className="lg:col-span-3">
-            <ClientsWidgetSkeleton className="h-[380px]" />
-          </div>
-          <div className="lg:col-span-6">
-            <div className="rounded-[20px] bg-adu-surface border border-adu-border h-[380px] adu-shimmer" />
-          </div>
-          <div className="lg:col-span-3">
-            <ScheduleWidgetSkeleton className="h-[380px]" />
-          </div>
-
-          {/* Rows 2 & 3 */}
-          <div className="lg:col-span-6 grid grid-cols-2 gap-6 h-fit">
-            <StatTileSkeleton />
-            <StatTileSkeleton />
-            <StatTileSkeleton />
-            <StatTileSkeleton />
-          </div>
-
-          <div className="lg:col-span-6">
-            <BookingEngagementWidgetSkeleton />
-          </div>
-
+        {/* KPI / Metric row skeleton */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-28 rounded-2xl bg-foreground/[0.02] border border-foreground/[0.05] p-5 flex flex-col justify-between"
+            >
+              <div className="w-20 h-3 rounded bg-foreground/[0.06] animate-pulse" />
+              <div className="w-28 h-7 rounded-lg bg-foreground/[0.08] animate-pulse" />
+              <div className="w-32 h-3 rounded bg-foreground/[0.04] animate-pulse" />
+            </div>
+          ))}
         </div>
 
-        {/* The Floor */}
-        <div className="mt-12 pt-8 border-t border-foreground/10">
-          <h2 className="text-xl font-semibold mb-6 text-foreground/50">The Floor</h2>
-          <TheFloorSkeleton />
+        {/* Hero Card skeleton (The Floor / Mission) */}
+        <div className="h-72 rounded-3xl bg-foreground/[0.02] border border-foreground/[0.05] p-6 animate-pulse" />
+
+        {/* Secondary Grid skeleton */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="h-64 rounded-3xl bg-foreground/[0.02] border border-foreground/[0.05] p-6 animate-pulse" />
+          <div className="h-64 rounded-3xl bg-foreground/[0.02] border border-foreground/[0.05] p-6 animate-pulse" />
         </div>
-        
       </div>
     </main>
   )

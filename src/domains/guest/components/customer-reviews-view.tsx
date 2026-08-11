@@ -36,7 +36,7 @@ export function CustomerReviewsView() {
         {[1, 2, 3, 4, 5].map(star => (
           <Star
             key={star}
-            className={`w-3.5 h-3.5 ${star <= rating ? "fill-[#FFB800] text-[#FFB800]" : "text-adu-border"}`}
+            className={`w-3.5 h-3.5 ${star <= rating ? "fill-acid-lime text-acid-lime" : "text-adu-border"}`}
           />
         ))}
       </div>
@@ -109,7 +109,7 @@ export function CustomerReviewsView() {
         <div className="flex justify-end pr-4">
           <DropdownMenu>
             <DropdownMenuTrigger onClick={(e) => e.stopPropagation()}>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Button variant="ghost" size="icon" className="h-10 w-10">
                 <MoreHorizontal className="w-4 h-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -135,7 +135,7 @@ export function CustomerReviewsView() {
     <div className="flex-1 flex flex-col p-8 md:p-12 h-full overflow-hidden">
       <div className="flex items-center justify-between mb-8 shrink-0">
         <div>
-          <h1 className="text-3xl font-light text-adu-text tracking-tight mb-2">Reviews</h1>
+          <h1 className="text-xl tracking-tight font-light text-adu-text tracking-tight mb-2">Reviews</h1>
           <p className="text-sm text-adu-text-muted font-light">
             Monitor client feedback and address concerns.
           </p>
@@ -145,7 +145,7 @@ export function CustomerReviewsView() {
         </Button>
       </div>
 
-      <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-[24px] overflow-hidden flex flex-col">
+      <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-[12px] overflow-hidden flex flex-col">
         {!loading && reviews.length === 0 ? (
           <div className="flex-1 flex items-center justify-center">
             <EmptyState

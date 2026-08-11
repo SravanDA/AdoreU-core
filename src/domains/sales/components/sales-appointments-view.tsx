@@ -60,7 +60,7 @@ export function SalesAppointmentsView() {
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-h4 font-semibold text-adu-text tracking-tight">Appointments</h1>
+            <h1 className="text-h4 font-medium text-adu-text tracking-tight">Appointments</h1>
             <p className="text-adu-text-secondary text-subheading">Search today's appointments and complete checkout.</p>
           </div>
           <Button variant="ghost" className="flex items-center gap-2 border border-adu-border font-button2 hover:bg-adu-surface-hover transition-colors"> Export <ChevronDown className="w-4 h-4 text-adu-text-secondary" />
@@ -86,7 +86,7 @@ export function SalesAppointmentsView() {
 
         {/* Table Content */}
         <div className="mt-4">
-          <div className="overflow-hidden border border-adu-border rounded-[20px] bg-transparent">
+          <div className="overflow-hidden border border-adu-border rounded-[12px] bg-transparent">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-adu-border bg-adu-surface">
@@ -126,7 +126,7 @@ export function SalesAppointmentsView() {
                       <span className={cn(
                         "inline-flex items-center px-2.5 py-1 rounded-full text-caption1",
                         row.status === "Booked" || row.status === "Arrived"
-                          ? "bg-[#1E3B5C]/60 text-[#7BC5F0] border border-adu-border" 
+                          ? "bg-primary/20/60 text-signal-teal border border-adu-border" 
                           : "bg-adu-surface-hover text-adu-text-secondary border border-adu-border"
                       )}>
                         {row.status}

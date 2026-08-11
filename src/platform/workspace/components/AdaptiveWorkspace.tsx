@@ -15,7 +15,7 @@ const WorkspaceLayout: React.FC = () => {
   const { currentMode } = useWorkspaceMode();
 
   return (
-    <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
+    <div className="flex h-screen w-full bg-adu-surface-hover overflow-hidden">
       {/* 
         The layout is fundamentally split into 75% Primary (Left) and 25% Rail (Right).
         On mobile, they stack vertically.
@@ -27,7 +27,7 @@ const WorkspaceLayout: React.FC = () => {
         </section>
 
         {/* Right Side: Immutable Context Rail (25%) */}
-        <aside className="w-full lg:w-1/4 h-full bg-slate-50 overflow-y-auto border-l border-adu-border">
+        <aside className="w-full lg:w-1/4 h-full bg-adu-surface-hover overflow-y-auto border-l border-adu-border">
           <ContextRail />
         </aside>
       </main>

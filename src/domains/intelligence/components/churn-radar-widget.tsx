@@ -20,11 +20,11 @@ export function ChurnRadarWidget({ data }: ChurnRadarWidgetProps) {
   const totalAtRiskCount = atRisk.customerCount + overdue.customerCount + lost.customerCount
 
   return (
-    <Card className="col-span-1  border-rose-100 bg-gradient-to-br from-rose-50/50 to-white">
+    <Card className="col-span-1  border-adu-critical bg-gradient-to-br from-rose-50/50 to-white">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium text-rose-900">Churn Radar</CardTitle>
-          <div className="p-2 bg-rose-100 rounded-full text-rose-600">
+          <CardTitle className="text-sm font-medium text-adu-critical">Churn Radar</CardTitle>
+          <div className="p-2 bg-adu-critical/10 rounded-full text-adu-critical">
             <AlertTriangle className="h-4 w-4" />
           </div>
         </div>
@@ -32,44 +32,44 @@ export function ChurnRadarWidget({ data }: ChurnRadarWidgetProps) {
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline space-x-2">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-xl tracking-tight font-medium tracking-tight text-adu-text">
             ${totalAtRiskRevenue.toFixed(2)}
           </h2>
         </div>
-        <p className="text-xs text-rose-600 font-medium mt-1">Across {totalAtRiskCount} customers</p>
+        <p className="text-xs text-adu-critical font-medium mt-1">Across {totalAtRiskCount} customers</p>
 
         <div className="mt-4 space-y-2">
           {totalAtRiskCount > 0 ? (
             <>
               {atRisk.customerCount > 0 && (
-                <div className="flex justify-between items-center text-sm border-b border-rose-50 pb-2">
-                  <span className="text-slate-600 flex items-center gap-2">
-                    <Users className="h-3 w-3 text-amber-500" />
+                <div className="flex justify-between items-center text-sm border-b border-adu-border pb-2">
+                  <span className="text-adu-text-secondary flex items-center gap-2">
+                    <Users className="h-3 w-3 text-adu-warning" />
                     At Risk
                   </span>
-                  <span className="font-medium text-slate-800">
+                  <span className="font-medium text-adu-text">
                     {atRisk.customerCount} (${atRisk.revenueAtRisk.toFixed(0)})
                   </span>
                 </div>
               )}
               {overdue.customerCount > 0 && (
-                <div className="flex justify-between items-center text-sm border-b border-rose-50 pb-2">
-                  <span className="text-slate-600 flex items-center gap-2">
-                    <Users className="h-3 w-3 text-orange-500" />
+                <div className="flex justify-between items-center text-sm border-b border-adu-border pb-2">
+                  <span className="text-adu-text-secondary flex items-center gap-2">
+                    <Users className="h-3 w-3 text-adu-warning" />
                     Overdue
                   </span>
-                  <span className="font-medium text-slate-800">
+                  <span className="font-medium text-adu-text">
                     {overdue.customerCount} (${overdue.revenueAtRisk.toFixed(0)})
                   </span>
                 </div>
               )}
               {lost.customerCount > 0 && (
-                <div className="flex justify-between items-center text-sm border-b border-rose-50 pb-2">
-                  <span className="text-slate-600 flex items-center gap-2">
-                    <Users className="h-3 w-3 text-rose-500" />
+                <div className="flex justify-between items-center text-sm border-b border-adu-border pb-2">
+                  <span className="text-adu-text-secondary flex items-center gap-2">
+                    <Users className="h-3 w-3 text-adu-critical" />
                     Lost
                   </span>
-                  <span className="font-medium text-slate-800">
+                  <span className="font-medium text-adu-text">
                     {lost.customerCount} (${lost.revenueAtRisk.toFixed(0)})
                   </span>
                 </div>

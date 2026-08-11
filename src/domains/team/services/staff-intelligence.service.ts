@@ -126,7 +126,7 @@ export const staffIntelligenceService = {
         date: apt.startsAt,
         type: "appointment",
         title: `Completed ${serviceNames.join(", ")}`,
-        subtitle: `Client: ${apt.customer?.fullName || "Walk-In"}`,
+        subtitle: `Client: ${apt.customer?.fullName || "Quick Sale"}`,
         amount: aptRevenue > 0 ? aptRevenue : undefined
       })
     }

@@ -71,8 +71,6 @@ export async function createTeamMemberAction(input: unknown) {
       email: parsed.email || undefined,
     }, session.user.id);
     logger.info("createTeamMemberAction SUCCESS");
-    revalidatePath("/workspace", "layout");
-    revalidatePath("/operations", "layout");
     return ok(serializeClient(result));
   } catch (e) {
     console.error("createTeamMemberAction ERROR:", e);
@@ -99,7 +97,6 @@ export async function updateTeamMemberAction(id: string, input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "team:members.edit" })
     const parsed = updateTeamMemberSchema.parse(input)
     const result = await teamService.updateMember(session.workspace.id, id, parsed, session.user.id);
-    revalidatePath("/workspace", "layout");
     return ok(serializeClient(result));
   } catch (e) { return fail(e) }
 }
@@ -109,7 +106,6 @@ export async function removeTeamMemberAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "staff:deactivate" })
     await teamService.removeMember(session.workspace.id, id);
-    revalidatePath("/workspace", "layout");
     return ok({ id });
   } catch (e) { return fail(e) }
 }
@@ -146,8 +142,6 @@ export async function setStaffScheduleAction(staffId: string, input: unknown) {
     const session = await loadSession()
     const parsed = createScheduleSchema.parse(input)
     const result = await teamService.setSchedule(session.workspace.id, staffId, parsed)
-    revalidatePath("/calendar")
-    revalidatePath("/team")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -194,8 +188,6 @@ export async function updateStaffServicesAction(staffId: string, input: unknown)
     const session = await loadSession()
     const parsed = updateStaffServicesSchema.parse(input)
     const result = await teamService.updateStaffServices(session.workspace.id, staffId, parsed)
-    revalidatePath("/calendar")
-    revalidatePath("/team")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -261,7 +253,6 @@ export async function createCustomRoleAction(name: string, description?: string)
         isSystem: false
       }
     })
-    revalidatePath("/workspace", "layout")
     return ok(serializeClient(role))
   } catch (e) { return fail(e) }
 }
@@ -291,7 +282,6 @@ export async function updateRoleCapabilitiesAction(roleId: string, capabilityCod
       })
     ])
 
-    revalidatePath("/workspace", "layout")
     return ok({ success: true })
   } catch (e) { return fail(e) }
 }

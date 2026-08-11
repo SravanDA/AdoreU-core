@@ -1,160 +1,154 @@
 "use client"
 
-import { ChevronDown, Activity, Gift, Calendar, UserPlus, Plus, Star, AlertTriangle, Sparkles, TrendingUp, DollarSign, User } from "lucide-react"
+import { User, CreditCard, Calendar, Clock, Star, Heart } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { format } from "date-fns"
-import { Button } from "@/components/ui/button"
-import { useState, useEffect } from "react"
-import { CreateCustomerSheet } from "@/domains/guest/components/create-customer-sheet"
-import { updateAppointmentAction } from "../../actions/appointment.actions"
-import { toast } from "sonner"
 
 interface Props {
   customer: any
   isReceiptMode?: boolean
+  onClearClient?: () => void
 }
 
-export function ClientDetailPanel({ customer, isReceiptMode }: Props) {
-  const [isCreatingCustomer, setIsCreatingCustomer] = useState(false)
-  const [profile, setProfile] = useState<any>(null)
-  const [loading, setLoading] = useState(false)
-  const [activeTab, setActiveTab] = useState<"details" | "activity">("details")
-
-  useEffect(() => {
-    if (customer?.id) {
-      setLoading(true)
-      import("@/domains/guest/actions/customer.actions").then(m => {
-        m.getCustomerProfileAction(customer.id).then(res => {
-          if (res.success) setProfile(res.data)
-          setLoading(false)
-        })
-      })
-    }
-  }, [customer?.id])
-
-  if (isReceiptMode) {
-    return (
-      <div className="w-[320px] bg-adu-background border-r border-adu-border shrink-0 h-full flex flex-col z-50">
-        <div className="flex border-b border-adu-border px-4 mt-6">
-          <button 
-            className={`pb-4 px-4 text-sm font-medium border-b-2 transition-colors ${activeTab === "details" ? "border-adu-primary text-adu-text" : "border-transparent text-adu-text-muted hover:text-adu-text-secondary"}`}
-            onClick={() => setActiveTab("details")}
-          >
-            Details
-          </button>
-          <button 
-            className={`pb-4 px-4 text-sm font-medium border-b-2 transition-colors ${activeTab === "activity" ? "border-adu-primary text-adu-text" : "border-transparent text-adu-text-muted hover:text-adu-text-secondary"}`}
-            onClick={() => setActiveTab("activity")}
-          >
-            Activity
-          </button>
-        </div>
-        <div className="p-6 flex flex-col items-center">
-          {customer ? (
-            <>
-              <Avatar className="w-20 h-20 mb-4 bg-adu-surface-hover border border-adu-border">
-                <AvatarImage src={customer.avatarUrl} />
-                <AvatarFallback className="bg-[#1E1B38] text-xl text-[#8271FF]">
-                  {customer.fullName.substring(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <h2 className="text-xl font-medium text-adu-text tracking-tight mb-1">{customer.fullName}</h2>
-              {customer.email && (
-                <p className="text-caption text-adu-text-secondary truncate w-full px-4 text-center">{customer.email}</p>
-              )}
-            </>
-          ) : (
-            <div className="flex flex-col items-center text-center mt-12 mb-8">
-              <div className="w-20 h-20 mb-4 rounded-full bg-adu-surface flex items-center justify-center border border-adu-border text-adu-text-muted">
-                <User className="w-8 h-8" />
-              </div>
-              <h2 className="text-xl font-medium text-adu-text tracking-tight mb-1">Walk-In</h2>
-            </div>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  if (!customer) {
-    return (
-      <div className="w-[320px] bg-[#121212] border-r border-adu-border shrink-0 h-full flex flex-col pt-16 px-6 pb-6 overflow-y-auto hide-scrollbar z-50">
-        <div className="flex flex-col items-center text-center mt-12">
-          <div className="w-16 h-16 rounded-full bg-adu-surface flex items-center justify-center mb-4 border border-adu-border">
-            <User className="w-6 h-6 text-adu-text-secondary" />
-          </div>
-          <button 
-            className="text-adu-text font-semibold text-lg hover:underline mb-1"
-            onClick={() => setIsCreatingCustomer(true)}
-          >
-            Add client
-          </button>
-          <p className="text-adu-text-muted text-sm">
-            Or leave empty for walk-ins
-          </p>
-        </div>
-        
-        <CreateCustomerSheet 
-          open={isCreatingCustomer} 
-          onOpenChange={setIsCreatingCustomer}
-          onSuccess={async (newCustomer) => {
-            if (newCustomer) {
-              // This relies on the parent passing the ID down or refreshing.
-              // For simplicity, we just trigger a toast in this demo.
-              toast.success("Client linked. Save appointment to apply.")
-            }
-          }}
-        />
-      </div>
-    )
-  }
+/**
+ * Left-rail client context panel (Stage 2).
+ * 
+ * When a client is selected, this panel serves as a rich contextual workspace
+ * displaying their avatar, membership, wallet balance, recent activity, 
+ * and AI suggestions.
+ */
+export function ClientDetailPanel({ customer, isReceiptMode, onClearClient }: Props) {
+  if (!customer) return null
 
   const initials = customer.fullName
     ? customer.fullName.split(" ").map((n: string) => n[0]).join("").substring(0, 2).toUpperCase()
     : "?"
 
-  return (
-    <div className="w-[320px] bg-[#121212] border-r border-adu-border shrink-0 h-full flex flex-col pt-16 px-6 pb-6 overflow-y-auto hide-scrollbar z-50">
-      
-      {/* Top Profile Section */}
-      <div className="flex flex-col items-center text-center mt-12 mb-8">
-        <Avatar className="w-20 h-20 mb-4 bg-adu-surface-hover border border-adu-border">
-          <AvatarImage src={customer.avatarUrl} />
-          <AvatarFallback className="bg-[#1E1B38] text-xl text-[#8271FF]">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
-        <h2 className="text-xl font-medium text-adu-text tracking-tight mb-1">{customer.fullName}</h2>
-        {customer.email && (
-          <p className="text-caption text-adu-text-secondary truncate w-full px-4">{customer.email}</p>
-        )}
-        
-        <div className="flex items-center gap-3 mt-6 w-full px-4">
-          <Button variant="outline" className="flex-1 flex items-center justify-center gap-1.5 transition-all font-medium rounded-full border-adu-border hover:bg-adu-surface shadow-sm text-sm">
-            Actions <ChevronDown className="w-4 h-4 text-adu-text-secondary" />
-          </Button>
-          <Button variant="outline" className="flex-1 flex items-center justify-center gap-1.5 transition-all font-medium rounded-full border-adu-border hover:bg-adu-surface shadow-sm text-sm">
-            View profile
-          </Button>
-        </div>
-      </div>
-      <div className="w-full h-px bg-adu-border/50 my-2" />
+  const isQuickSale = customer.id === "quick-sale"
 
-      {/* Details List */}
-      <div className="flex flex-col gap-4 mt-2">
-        <Button variant="ghost" className="flex items-center gap-4 group text-left transition-colors justify-start"> <Activity className="w-5 h-5 text-adu-text-muted group-hover:text-adu-text-secondary" />
-          <span className="text-sm text-adu-text-secondary">Add pronouns</span>
-        </Button>
-        
-        <Button variant="ghost" className="flex items-center gap-4 group text-left transition-colors justify-start"> <Gift className="w-5 h-5 text-adu-text-muted group-hover:text-adu-text-secondary" />
-          <span className="text-sm text-adu-text-secondary">Add date of birth</span>
-        </Button>
-        
-        <div className="flex items-center gap-4 text-adu-text-secondary text-left px-4 pt-2">
-          <Calendar className="w-5 h-5 text-adu-text-muted" />
-          <span className="text-sm">Created {format(new Date(customer.createdAt || new Date()), "d MMM yyyy")}</span>
-        </div>
+  return (
+    <div className="w-full h-full flex flex-col pt-8 px-6 pb-6 overflow-y-auto hide-scrollbar">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-6 w-full">
+        <h3 style={{ fontSize: '15px', fontWeight: 510, color: 'var(--foreground)' }}>Client Details</h3>
+        {!isReceiptMode && (
+          <button 
+            onClick={onClearClient}
+            className="text-[13px] hover:opacity-80 transition-colors"
+            style={{ color: 'var(--adu-text-muted)', textDecoration: 'underline', textUnderlineOffset: '4px' }}
+          >
+            Change
+          </button>
+        )}
       </div>
+
+      <div className="flex flex-col items-center text-center mb-8">
+        {isQuickSale ? (
+          <>
+            <div
+              className="w-20 h-20 mb-4 flex items-center justify-center"
+              style={{ borderRadius: '12px', background: 'var(--adu-surface-hover)', border: '1px solid var(--border)' }}
+            >
+              <User className="w-5 h-5" style={{ color: 'var(--adu-text-muted)' }} />
+            </div>
+            <h2 className="text-[19px] font-medium tracking-tight" style={{ color: 'var(--foreground)', fontWeight: 510 }}>
+              Quick Sale
+            </h2>
+          </>
+        ) : (
+          <>
+            <Avatar className="w-20 h-20 mb-4" style={{ borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <AvatarImage src={customer.avatarUrl} className="object-cover" style={{ borderRadius: '12px' }} />
+              <AvatarFallback 
+                className="text-lg tracking-tight font-medium"
+                style={{ 
+                  borderRadius: '12px', 
+                  background: 'linear-gradient(135deg, var(--adu-rose) 0%, var(--adu-periwinkle) 100%)', 
+                  color: 'var(--foreground)' 
+                }}
+              >
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            <h2 className="text-[19px] font-medium tracking-tight mb-1" style={{ color: 'var(--foreground)', fontWeight: 510 }}>
+              {customer.fullName}
+            </h2>
+            <div className="flex items-center gap-2 mb-2">
+              <span 
+                className="px-2 py-0.5 text-[11px] font-medium uppercase tracking-tight rounded" 
+                style={{ background: 'var(--surface)', color: 'var(--adu-warning)', border: '1px solid var(--surface)' }}
+              >
+                VIP
+              </span>
+            </div>
+            {customer.email && (
+              <p className="text-[13px] truncate w-full px-2" style={{ color: 'var(--muted-foreground)' }}>
+                {customer.email}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      {!isQuickSale && (
+        <>
+          {/* Quick Metrics Grid */}
+          <div className="grid grid-cols-2 gap-3 mb-8">
+            <div className="flex flex-col p-3 rounded-[8px]" style={{ background: 'color-mix(in srgb, var(--adu-tint) 2%, transparent)', border: '1px solid var(--border)' }}>
+              <span className="flex items-center gap-1.5 mb-1" style={{ fontSize: '12px', color: 'var(--muted-foreground)' }}>
+                <CreditCard className="w-3.5 h-3.5" /> Wallet
+              </span>
+              <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--foreground)' }}>₹1,500</span>
+            </div>
+            <div className="flex flex-col p-3 rounded-[8px]" style={{ background: 'color-mix(in srgb, var(--adu-tint) 2%, transparent)', border: '1px solid var(--border)' }}>
+              <span className="flex items-center gap-1.5 mb-1" style={{ fontSize: '12px', color: 'var(--muted-foreground)' }}>
+                <Star className="w-3.5 h-3.5" /> Outstanding
+              </span>
+              <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--adu-critical)' }}>₹400</span>
+            </div>
+            <div className="flex flex-col p-3 rounded-[8px]" style={{ background: 'color-mix(in srgb, var(--adu-tint) 2%, transparent)', border: '1px solid var(--border)' }}>
+              <span className="flex items-center gap-1.5 mb-1" style={{ fontSize: '12px', color: 'var(--muted-foreground)' }}>
+                <Clock className="w-3.5 h-3.5" /> Last Visit
+              </span>
+              <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--foreground)' }}>12 days ago</span>
+            </div>
+            <div className="flex flex-col p-3 rounded-[8px]" style={{ background: 'color-mix(in srgb, var(--adu-tint) 2%, transparent)', border: '1px solid var(--border)' }}>
+              <span className="flex items-center gap-1.5 mb-1" style={{ fontSize: '12px', color: 'var(--muted-foreground)' }}>
+                <Calendar className="w-3.5 h-3.5" /> Upcoming
+              </span>
+              <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--foreground)' }}>2 appts</span>
+            </div>
+          </div>
+
+          {/* AI Suggestions / Contextual Hints */}
+          <div className="flex flex-col gap-3 mb-8">
+            <h3 style={{ fontSize: '13px', fontWeight: 510, color: 'var(--adu-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Suggestions
+            </h3>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-start gap-3 p-3 rounded-[8px]" style={{ background: 'var(--surface)', border: '1px solid var(--surface)' }}>
+                <Heart className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--adu-periwinkle)' }} />
+                <p style={{ fontSize: '13px', color: 'var(--foreground)', lineHeight: '1.4' }}>
+                  Usually books <strong>Beard Trim</strong> with Haircut.
+                </p>
+              </div>
+              <div className="flex items-start gap-3 p-3 rounded-[8px]" style={{ background: 'var(--surface)', border: '1px solid var(--surface)' }}>
+                <Star className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--adu-warning)' }} />
+                <p style={{ fontSize: '13px', color: 'var(--foreground)', lineHeight: '1.4' }}>
+                  <strong>Gold Membership</strong> available — saves ₹350.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button 
+            className="w-full h-10 flex items-center justify-center transition-colors hover:bg-[color-mix(in srgb, var(--adu-tint) 5%, transparent)] mt-auto"
+            style={{ borderRadius: '9999px', border: '1px solid var(--border)', color: 'var(--foreground)', fontSize: '13px', fontWeight: 500 }}
+          >
+            View Full Profile
+          </button>
+        </>
+      )}
     </div>
   )
 }

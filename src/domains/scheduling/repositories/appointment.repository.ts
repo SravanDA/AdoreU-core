@@ -498,32 +498,39 @@ export const appointmentRepository = {
       }
     }
 
-    // Simplest approach: delete existing and recreate
-    await db.appointmentService.deleteMany({ where: { appointmentId: id } })
-    
-    // Create new
-    await db.appointment.update({
-      where: { id },
-      data: {
-        appointmentServices: {
-          create: services.map(s => ({
-            workspace: { connect: { id: workspaceId } },
-            service: { connect: { id: s.serviceId } },
-            durationMinutes: s.durationMinutes,
-            price: Number(s.price),
-            sortOrder: s.sortOrder,
-            staff: {
-              create: {
-                staff: { connect: { id: s.staffId } }
+    // Simplest approach: delete existing and recreate inside a transaction
+    return db.$transaction(async (tx) => {
+      await tx.appointmentService.deleteMany({ where: { appointmentId: id } })
+      
+      // Create new
+      await tx.appointment.update({
+        where: { id },
+        data: {
+          appointmentServices: {
+            create: services.map(s => ({
+              workspace: { connect: { id: workspaceId } },
+              service: { connect: { id: s.serviceId } },
+              durationMinutes: s.durationMinutes,
+              price: Number(s.price),
+              sortOrder: s.sortOrder,
+              staff: {
+                create: {
+                  staff: { connect: { id: s.staffId } }
+                }
               }
-            }
-          }))
+            }))
+          }
         }
-      }
-    })
+      })
 
-    // Return updated appointment
-    return this.findById(workspaceId, id)
+      // Return updated appointment
+      const updated = await tx.appointment.findFirst({
+        where: { id, workspaceId, deletedAt: null },
+        include: appointmentDetailInclude,
+      })
+      if (!updated) throw new NotFoundError("Appointment", id)
+      return updated
+    })
   },
 
   async updateStatus(workspaceId: string, id: string, targetStatus: AppointmentStatus | string) {
@@ -656,27 +663,30 @@ export const appointmentRepository = {
     })
 
     if (apptData?.customerId) {
-      // Set service_complete + create Visit in a transaction
-      const [appointment, newVisit] = await db.$transaction([
-        db.appointment.update({
-          where: { id },
-          data: baseData,
-        }),
-        db.visit.create({
+      // Set service_complete + create Visit in a single transaction
+      const result = await db.$transaction(async (tx) => {
+        const newVisit = await tx.visit.create({
           data: {
             workspaceId,
-            customerId: apptData.customerId,
+            customerId: apptData.customerId!,
             totalAmount,
             serviceCount: apptServices.length,
             visitDate: today,
           },
-        }),
-      ])
-      visit = newVisit
+        })
 
-      // Link visit to appointment
-      await db.appointment.update({ where: { id }, data: { visitId: visit.id } })
-      return { appointment, visit }
+        const appointment = await tx.appointment.update({
+          where: { id },
+          data: {
+            ...baseData,
+            visitId: newVisit.id
+          },
+        })
+
+        return { appointment, visit: newVisit }
+      })
+      
+      return result
     } else {
       const appointment = await db.appointment.update({
         where: { id },

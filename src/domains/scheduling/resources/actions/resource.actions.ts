@@ -40,7 +40,6 @@ export const createResourceAction = withAuth(async (session, data: {
     }
   })
   
-  revalidatePath("/operations")
   return resource
 })
 
@@ -53,6 +52,5 @@ export const deleteResourceAction = withAuth(async (session, id: string) => {
     data: { status: "inactive" }
   })
   
-  revalidatePath("/operations")
   return true
 })

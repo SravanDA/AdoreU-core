@@ -34,7 +34,7 @@ export function CustomerFormsView() {
       accessorKey: "formType",
       cell: (row) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-adu-surface0 flex items-center justify-center">
+          <div className="w-5 h-5 rounded-full bg-adu-surface0 flex items-center justify-center">
             <FileText className="w-4 h-4 text-adu-text-secondary" />
           </div>
           <span className="text-adu-text font-medium">{row.template?.name || "General Intake"}</span>
@@ -81,7 +81,7 @@ export function CustomerFormsView() {
           )}
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Button variant="ghost" size="icon" className="h-10 w-10">
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
@@ -101,7 +101,7 @@ export function CustomerFormsView() {
     <div className="flex-1 flex flex-col p-8 md:p-12 h-full overflow-hidden">
       <div className="flex items-center justify-between mb-8 shrink-0">
         <div>
-          <h1 className="text-3xl font-light text-adu-text tracking-tight mb-2">Forms & Waivers</h1>
+          <h1 className="text-xl tracking-tight font-light text-adu-text tracking-tight mb-2">Forms & Waivers</h1>
           <p className="text-sm text-adu-text-muted font-light">
             Manage client intake forms, consents, and medical history.
           </p>
@@ -112,7 +112,7 @@ export function CustomerFormsView() {
         </Button>
       </div>
 
-      <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-[24px] overflow-hidden flex flex-col">
+      <div className="flex-1 min-h-0 bg-adu-surface border border-adu-border rounded-[12px] overflow-hidden flex flex-col">
         <div className="flex-1 overflow-auto">
           <DataTable
             columns={columns}

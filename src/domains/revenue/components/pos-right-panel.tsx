@@ -1,24 +1,23 @@
 "use client"
 
-import { ShoppingCart, UserPlus, X, ChevronRight } from "lucide-react"
-
+import { ShoppingCart, Search, Plus, X, Tag, Package, Sparkles } from "lucide-react"
 import { PosCartItem } from "./pos-cart-item"
-import { PosQuickActionMenu } from "./pos-quick-action-menu"
+import { CheckoutFooter } from "@/components/ui/checkout-footer"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
-import { Button } from "@/components/ui/button"
-import { PosClientSelector } from "./pos-client-selector"
+import { Input } from "@/components/ui/input"
 import { SmartCartUpsell } from "./smart-cart-upsell"
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { cn } from "@/lib/utils"
 
 interface PosRightPanelProps {
   cart: any[]
   onRemoveItem: (id: string) => void
-  selectedCustomer: any | null
-  isWalkIn: boolean
-  onRemoveCustomer: () => void
-  onSelectCustomer: (customer: any) => void
-  onWalkIn: () => void
-  onAddNewClient: () => void
+  search: string
+  setSearch: (s: string) => void
+  services: any[]
+  products: any[]
+  viewState: string
+  setViewState: (s: any) => void
+  onAddItem: (item: any, type: "service" | "product") => void
   subtotal: number
   taxAmount: number
   grandTotal: number
@@ -31,18 +30,21 @@ interface PosRightPanelProps {
   isPaymentView?: boolean
   upsellRecommendations?: any[]
   onAddUpsell?: (rec: any) => void
-  intelligence?: any // Pass the full checkout intelligence payload
+  intelligence?: any
+  staffMembers?: { id: string; fullName: string; avatarUrl?: string | null }[]
+  onStaffChange?: (itemId: string, staffId: string, staffName: string) => void
 }
 
 export function PosRightPanel({
   cart,
   onRemoveItem,
-  selectedCustomer,
-  isWalkIn,
-  onRemoveCustomer,
-  onSelectCustomer,
-  onWalkIn,
-  onAddNewClient,
+  search,
+  setSearch,
+  services,
+  products,
+  viewState,
+  setViewState,
+  onAddItem,
   subtotal,
   taxAmount,
   grandTotal,
@@ -50,205 +52,181 @@ export function PosRightPanel({
   onOpenDiscountModal,
   onContinueToPayment,
   onQuickAction,
-  onEditItemRequest,
   isPaymentView,
   upsellRecommendations,
   onAddUpsell,
-  intelligence
+  intelligence,
+  staffMembers = [],
+  onStaffChange
 }: PosRightPanelProps) {
-  if (!selectedCustomer && !isWalkIn) {
-    return (
-      <PosClientSelector 
-        onSelectCustomer={onSelectCustomer} 
-        onWalkIn={onWalkIn} 
-        onAddNewClient={onAddNewClient} 
-      />
-    )
-  }
+  
+  const filteredServices = services?.filter(s => s.name.toLowerCase().includes(search.toLowerCase())) || []
+  const filteredProducts = products?.filter(p => p.name.toLowerCase().includes(search.toLowerCase())) || []
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-transparent relative">
-      {/* Top: Selected Client Block */}
-      <div className="p-6 pb-4 shrink-0 z-10 flex items-start justify-between">
-        <div className="flex flex-col flex-1 text-left">
-          {selectedCustomer ? (
-            <div className="flex items-center gap-4">
-              {selectedCustomer.avatarUrl ? (
-                <Avatar className="w-10 h-10 shrink-0 border border-adu-border">
-                  <AvatarImage src={selectedCustomer.avatarUrl} />
-                  <AvatarFallback className="bg-adu-surface0 text-xs text-adu-text">
-                    {selectedCustomer.fullName?.substring(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-adu-surface0 border border-adu-border flex items-center justify-center shrink-0">
-                  <span className="text-adu-text text-xs font-medium tracking-wider">
-                    {selectedCustomer.fullName?.substring(0, 2).toUpperCase()}
-                  </span>
-                </div>
-              )}
-              <div className="flex flex-col flex-1 text-left min-w-0 pt-1">
-                <span className="text-body1 font-medium text-adu-text mb-0.5 truncate">{selectedCustomer.fullName}</span>
-                <span className="text-[13px] text-adu-text-muted truncate">{selectedCustomer.phone || selectedCustomer.email || "Walk-in"}</span>
-              </div>
-            </div>
-          ) : (
-            <div className="pt-1">
-              <span className="text-body1 font-medium text-adu-text mb-0.5">Walk-in</span>
-              <span className="text-[13px] text-adu-text-muted block">No client selected</span>
-            </div>
-          )}
+    <div className="flex-1 flex h-full bg-adu-background relative">
+      
+      {/* Catalog Column */}
+      <div className="w-[360px] lg:w-[400px] border-r border-adu-border/20 flex flex-col h-full bg-adu-surface0">
+        <div className="p-6 pb-2 shrink-0">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
+            <Input 
+              placeholder="Search services or products..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 bg-adu-background border-adu-border text-adu-text h-6 rounded-md focus-visible:ring-1 focus-visible:ring-adu-border"
+            />
+          </div>
+          
+          <div className="flex items-center gap-2 mt-4">
+            <button 
+              onClick={() => setViewState("services")}
+              className={`px-3 py-1.5 rounded-full text-[13px] font-medium transition-colors ${viewState === 'services' ? 'bg-adu-text text-adu-background' : 'bg-transparent text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover border border-adu-border/50'}`}
+            >
+              Services
+            </button>
+            <button 
+              onClick={() => setViewState("products")}
+              className={`px-3 py-1.5 rounded-full text-[13px] font-medium transition-colors ${viewState === 'products' ? 'bg-adu-text text-adu-background' : 'bg-transparent text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover border border-adu-border/50'}`}
+            >
+              Products
+            </button>
+          </div>
         </div>
-        
-        <button 
-          onClick={onRemoveCustomer}
-          className="w-10 h-10 rounded-full bg-adu-neon text-white border-transparent flex items-center justify-center hover:opacity-90 transition-colors shrink-0 ml-4 "
-        >
-          <X className="w-5 h-5 text-white" />
-        </button>
+
+        <div className="flex-1 overflow-y-auto px-6 py-4 hide-scrollbar">
+          <div className="space-y-1">
+            {(viewState === "services" ? filteredServices : filteredProducts).map((item) => {
+              const typeColor = viewState === "services" ? "bg-blue-500" : "bg-emerald-500";
+              return (
+                <button 
+                  key={item.id}
+                  data-testid="pos-catalog-item"
+                  onClick={() => onAddItem(item, viewState as "service" | "product")}
+                  className="w-full flex items-center justify-between py-2.5 px-3 rounded-lg bg-transparent hover:bg-adu-surface/30 transition-colors group text-left gap-3.5"
+                >
+                  <div className={cn("w-[3px] h-[36px] rounded-full shrink-0", typeColor)} />
+                  <div className="flex flex-col flex-1">
+                    <span className="text-[16px] font-medium text-adu-text leading-snug mb-0.5">{item.name}</span>
+                    {item.durationMinutes && (
+                      <span className="text-[14px] text-adu-text-muted">{item.durationMinutes} min</span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 relative pr-1">
+                    <span className="text-[16px] font-medium text-adu-text tabular-nums"><CurrencyDisplay amount={item.price} /></span>
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-[120%] transition-all duration-200">
+                      <div className="w-7 h-7 flex items-center justify-center rounded-full text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors">
+                        <Plus className="w-4 h-4" />
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+            
+            {(viewState === "services" ? filteredServices : filteredProducts).length === 0 && (
+              <div className="text-center py-10">
+                <span className="text-adu-text-muted text-[13px]">No {viewState} found.</span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Middle: Cart Area */}
-      <div className="flex-1 overflow-y-auto px-6 py-2 pb-48 hide-scrollbar">
-        {cart.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center">
-            <div className="relative w-16 h-16 mb-6">
-              <ShoppingCart className="w-full h-full text-adu-text-muted opacity-80" />
-              <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent blur-xl" />
+      {/* Cart Column */}
+      <div className="flex-1 flex flex-col h-full relative">
+        <div className="p-6 border-b border-adu-border/20 shrink-0">
+          <h2 className="text-body1 font-medium tracking-tight text-adu-text flex items-center gap-2">
+            Current Cart
+            <span className="px-2 py-0.5 rounded-full bg-adu-surface-hover text-adu-text-muted text-[11px] font-medium border border-adu-border">
+              {cart.length}
+            </span>
+          </h2>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 py-4 pb-48 hide-scrollbar">
+          {cart.length === 0 ? (
+            <div className="h-full flex flex-col items-center justify-center text-center">
+              <div className="relative w-5 h-5 mb-4">
+                <ShoppingCart className="w-full h-full text-adu-text-muted opacity-80" />
+              </div>
+              <h3 className="text-body1 font-medium text-adu-text mb-1">Your cart is empty</h3>
+              <p className="text-[13px] text-adu-text-muted max-w-[240px]">
+                Select services or products from the catalog to build the cart.
+              </p>
             </div>
-            <h3 className="text-[17px] font-medium text-adu-text mb-2">Your cart is empty</h3>
-            <p className="text-body text-adu-text-muted max-w-[280px]">
-              Tap an item to add to cart or add an existing client for smart recommendations.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <>
-            {cart.map((item, idx) => (
-              <div
-                key={`${item.id}-${idx}`}
-               
-               
-               
-               
-               
-              >
+          ) : (
+            <div className="space-y-3">
+              {cart.map((item, idx) => (
                 <PosCartItem 
+                  key={`${item.id}-${idx}`}
                   id={item.id}
                   name={item.name}
                   price={item.price * item.quantity}
                   quantity={item.quantity}
                   duration={item.type === "service" && item.durationMinutes ? `${Math.floor(item.durationMinutes / 60)}h ${item.durationMinutes % 60}min`.replace("0h ", "").replace(" 0min", "") : undefined}
+                  staffId={item.staffId}
                   staffName={item.staffName}
                   type={item.type}
                   index={idx}
+                  staffMembers={staffMembers}
                   onRemove={() => onRemoveItem(item.id)}
-                  onEdit={() => onEditItemRequest(item.id)}
+                  onStaffChange={onStaffChange ? (staffId, staffName) => onStaffChange(item.id, staffId, staffName) : undefined}
                 />
-              </div>
-            ))}
-            </>
-          </div>
-        )}
-      </div>
-
-      {/* Bottom: Totals & Checkout (Pinned) */}
-      <div className="absolute bottom-6 left-6 right-6 z-20">
-        <div className="bg-adu-surface border border-adu-border rounded-xl p-6  relative overflow-hidden shrink-0 mt-auto">
-          {upsellRecommendations && upsellRecommendations.length > 0 && onAddUpsell && (
-            <div className="-mx-6 mb-4">
-              <SmartCartUpsell 
-                recommendation={upsellRecommendations[0]} 
-                onAdd={onAddUpsell} 
-              />
+              ))}
             </div>
           )}
-          <div className="space-y-4 mb-6 relative z-10">
-            <div className="flex justify-between items-center text-body2 text-adu-text-secondary">
-              <span className="font-medium tracking-wide">Subtotal</span>
-              <span className="font-medium text-adu-text"><CurrencyDisplay amount={subtotal} /></span>
-            </div>
-            {discountAmount > 0 && (
-              <div className="flex justify-between items-center text-body2">
-                <span className="font-medium tracking-wide text-adu-text-secondary">Discount</span>
-                <span className="font-medium text-adu-neon">-<CurrencyDisplay amount={discountAmount} /></span>
-              </div>
-            )}
-            
-            <div className="group relative">
-              <div className="flex justify-between items-center text-body2 text-adu-text-secondary cursor-help">
-                <span className="font-medium tracking-wide border-b border-dashed border-adu-text-secondary/50">
-                  {(() => {
-                    const snap = intelligence?.pricingSessionSnapshot;
-                    if (!snap || !snap.items) return "Tax";
-                    const hasExclusive = snap.items.some((i: any) => !i.isTaxInclusive && i.taxAmount > 0);
-                    const hasInclusive = snap.items.some((i: any) => i.isTaxInclusive && i.taxAmount > 0);
-                    if (hasExclusive && !hasInclusive) return "Tax (Added)";
-                    if (hasInclusive && !hasExclusive) return "Tax (Included)";
-                    return "Tax (Mixed)";
-                  })()}
-                </span>
-                <span className="font-medium text-adu-text"><CurrencyDisplay amount={taxAmount} /></span>
-              </div>
-              
-              {/* Custom CSS-based Tooltip for Tax Breakdown */}
-              {intelligence && intelligence.pricingSessionSnapshot && intelligence.pricingSessionSnapshot.items && taxAmount > 0 && (
-                <div className="absolute right-0 bottom-full mb-2 hidden group-hover:block w-48 bg-adu-surface border border-adu-border p-3 rounded-lg shadow-xl z-50">
-                  <p className="text-xs font-semibold text-adu-text mb-2 border-b border-adu-border pb-1">Tax Breakdown</p>
-                  <div className="space-y-1">
-                    {(() => {
-                      const items = intelligence.pricingSessionSnapshot.items;
-                      const cgst = items.reduce((sum: number, i: any) => sum + (i.cgst || 0), 0);
-                      const sgst = items.reduce((sum: number, i: any) => sum + (i.sgst || 0), 0);
-                      const igst = items.reduce((sum: number, i: any) => sum + (i.igst || 0), 0);
-                      const cess = items.reduce((sum: number, i: any) => sum + (i.cess || 0), 0);
-                      
-                      return (
-                        <>
-                          {cgst > 0 && <div className="flex justify-between text-xs text-adu-text-secondary"><span>CGST:</span><span><CurrencyDisplay amount={cgst} /></span></div>}
-                          {sgst > 0 && <div className="flex justify-between text-xs text-adu-text-secondary"><span>SGST:</span><span><CurrencyDisplay amount={sgst} /></span></div>}
-                          {igst > 0 && <div className="flex justify-between text-xs text-adu-text-secondary"><span>IGST:</span><span><CurrencyDisplay amount={igst} /></span></div>}
-                          {cess > 0 && <div className="flex justify-between text-xs text-adu-text-secondary"><span>CESS:</span><span><CurrencyDisplay amount={cess} /></span></div>}
-                        </>
-                      )
-                    })()}
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            <div className="flex justify-between items-end pt-5 mt-5 border-t border-adu-border text-adu-text">
-              <span className="text-caption font-semibold uppercase tracking-wider text-adu-text-secondary mb-1">Amount Due</span>
-              <span className="text-[32px] font-bold tracking-tight tabular-nums leading-none"><CurrencyDisplay amount={grandTotal} /></span>
-            </div>
-          </div>
+        </div>
 
-          <div className="flex items-center gap-3 relative z-10">
-            <PosQuickActionMenu 
-              onAddTip={() => onQuickAction("tip")}
-              onAddCartDiscount={onOpenDiscountModal}
-              onAddSaleNote={() => onQuickAction("note")}
-              onAddServiceCharge={() => onQuickAction("charge")}
-              onSaveAsDraft={() => onQuickAction("draft")}
-              onCancelSale={() => onQuickAction("cancel")}
-            />
-            
+        {upsellRecommendations && upsellRecommendations.length > 0 && onAddUpsell && (
+          <div className="mx-6 mb-4 mt-auto border border-adu-border bg-adu-surface rounded-[8px] p-3 flex items-center justify-between shadow-sm z-10">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-adu-neon" />
+              <span className="text-[13px] font-medium text-adu-text">{upsellRecommendations[0].name}</span>
+            </div>
             <button 
-              type="button"
-              onClick={() => {
-                if (isPaymentView) {
-                  onQuickAction("draft") 
-                } else {
-                  onContinueToPayment()
-                }
-              }}
-              disabled={cart.length === 0 || (!selectedCustomer && !isWalkIn)}
-              className="flex-1 h-14 bg-adu-neon hover:opacity-90 text-white font-semibold tracking-wide text-subtitle2 rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center shrink-0"
+              onClick={() => onAddUpsell(upsellRecommendations[0])}
+              className="px-3 py-1 rounded-md bg-adu-background border border-adu-border text-[12px] font-medium text-adu-text hover:bg-adu-surface-hover transition-colors"
             >
-              {isPaymentView ? "Save Unpaid" : "Collect Payment"}
+              Add +<CurrencyDisplay amount={upsellRecommendations[0].price} />
             </button>
           </div>
-        </div>
+        )}
+
+        <CheckoutFooter 
+          subtotal={subtotal}
+          taxAmount={taxAmount}
+          discountAmount={discountAmount}
+          primaryActionLabel="Checkout"
+          onPrimaryAction={onContinueToPayment}
+          primaryActionDisabled={cart.length === 0}
+          quickActionItems={[
+            {
+              label: "Add cart discount",
+              icon: Tag,
+              onClick: onOpenDiscountModal
+            },
+            {
+              label: "Add sale note",
+              onClick: () => onQuickAction("note")
+            },
+            {
+              label: "Add service charge",
+              onClick: () => onQuickAction("charge")
+            },
+            {
+              label: "Save as draft",
+              separator: true,
+              onClick: () => onQuickAction("draft")
+            },
+            {
+              label: "Cancel sale",
+              variant: "destructive",
+              onClick: () => onQuickAction("cancel")
+            }
+          ]}
+        />
       </div>
     </div>
   )

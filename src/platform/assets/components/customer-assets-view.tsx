@@ -25,7 +25,7 @@ export function CustomerAssetsView({ assets = [] }: { assets: any[] }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full sm:w-auto">
-          <TabsList className="bg-adu-surface/50">
+          <TabsList className="bg-adu-tint/[0.06]">
             <TabsTrigger value="all">All Assets</TabsTrigger>
             <TabsTrigger value="membership">Memberships</TabsTrigger>
             <TabsTrigger value="package">Packages</TabsTrigger>
@@ -38,7 +38,7 @@ export function CustomerAssetsView({ assets = [] }: { assets: any[] }) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-muted" />
           <Input
             placeholder="Search assets..."
-            className="pl-9 bg-adu-surface/50 border-transparent focus-visible:ring-1"
+            className="pl-9 bg-adu-tint/[0.06] border-transparent focus-visible:ring-1"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -61,7 +61,7 @@ export function CustomerAssetsView({ assets = [] }: { assets: any[] }) {
                 <p className="text-sm font-medium text-adu-foreground truncate">
                   {asset.placeholders?.SUBTITLE || asset.placeholders?.TITLE}
                 </p>
-                <p className="text-xs text-adu-muted uppercase tracking-wider">
+                <p className="text-xs text-adu-muted uppercase tracking-tight">
                   {asset.status}
                 </p>
               </div>

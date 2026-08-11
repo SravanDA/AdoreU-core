@@ -97,11 +97,11 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[450px] bg-adu-background border-adu-border text-adu-text p-0 overflow-hidden">
         <div className="p-8 flex flex-col items-center">
-          <div className="w-12 h-12 rounded-full bg-adu-warning/10 border border-adu-warning/20 flex items-center justify-center mb-4">
+          <div className="w-5 h-5 rounded-full bg-adu-warning/10 border border-adu-warning/20 flex items-center justify-center mb-4">
             <Lock className="w-5 h-5 text-adu-warning" />
           </div>
           <DialogHeader className="mb-8">
-            <DialogTitle className="font-serif text-2xl font-normal text-center">Approval Required</DialogTitle>
+            <DialogTitle className="font-serif text-lg tracking-tight font-normal text-center">Approval Required</DialogTitle>
             <p className="text-adu-text-muted text-center text-sm mt-2">
               <span className="font-medium text-adu-text">{action.split('.').map(s => s.replace(/_/g, ' ')).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' — ')}</span> requires manager approval.
             </p>
@@ -109,15 +109,15 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
 
           {!selectedApprover ? (
             <div className="w-full">
-              <p className="text-xs uppercase tracking-widest text-adu-text-muted mb-4 font-semibold">Select Approver</p>
+              <p className="text-xs uppercase tracking-tight text-adu-text-muted mb-4 font-medium">Select Approver</p>
               <div className="grid grid-cols-3 gap-4 max-h-[300px] overflow-y-auto custom-scrollbar pr-2">
                 {approvers.map(approver => (
                   <div 
                     key={approver.id} 
                     onClick={() => setSelectedApprover(approver)}
-                    className="flex flex-col items-center cursor-pointer group p-2 rounded-[20px] hover:bg-adu-surface-hover transition-colors"
+                    className="flex flex-col items-center cursor-pointer group p-2 rounded-[12px] hover:bg-adu-surface-hover transition-colors"
                   >
-                    <div className="relative w-12 h-12 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden mb-2 group-hover:border-adu-border transition-colors">
+                    <div className="relative w-5 h-5 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden mb-2 group-hover:border-adu-border transition-colors">
                       {approver.avatarUrl ? (
                         <Image src={approver.avatarUrl} alt={approver.fullName} fill className="object-cover" />
                       ) : (
@@ -126,7 +126,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] font-medium tracking-wide text-adu-text text-center truncate w-full">
+                    <p className="text-[11px] font-medium tracking-tight text-adu-text text-center truncate w-full">
                       {approver.fullName.split(' ')[0]}
                     </p>
                   </div>
@@ -137,7 +137,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
             <div className="flex flex-col items-center w-full">
               <button 
                 onClick={() => { setSelectedApprover(null); setPin(""); }}
-                className="text-[10px] uppercase tracking-widest font-semibold text-adu-text-muted hover:text-adu-text transition-colors mb-6"
+                className="text-[10px] uppercase tracking-tight font-medium text-adu-text-muted hover:text-adu-text transition-colors mb-6"
               >
                 ← Change Approver
               </button>
@@ -158,7 +158,7 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
                     key={num}
                     onClick={() => handleKeypadClick(num.toString())}
                     disabled={loading}
-                    className="h-12 rounded-[20px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-xl font-light transition-colors flex items-center justify-center"
+                    className="h-8 rounded-[12px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-base font-light transition-colors flex items-center justify-center"
                   >
                     {num}
                   </button>
@@ -167,14 +167,14 @@ export function ApprovalModal({ action, open, onOpenChange, onApproved }: Approv
                 <button
                   onClick={() => handleKeypadClick("0")}
                   disabled={loading}
-                  className="h-12 rounded-[20px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-xl font-light transition-colors flex items-center justify-center"
+                  className="h-8 rounded-[12px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-base font-light transition-colors flex items-center justify-center"
                 >
                   0
                 </button>
                 <button
                   onClick={handleBackspace}
                   disabled={loading}
-                  className="h-12 rounded-[20px] bg-transparent hover:bg-adu-surface-hover active:bg-adu-surface0 /40 transition-colors flex items-center justify-center !"
+                  className="h-8 rounded-[12px] bg-transparent hover:bg-adu-surface-hover active:bg-adu-surface0 /40 transition-colors flex items-center justify-center !"
                 >
                   ⌫
                 </button>

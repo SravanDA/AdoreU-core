@@ -72,8 +72,6 @@ export async function selfCheckInAction(appointmentId: string) {
 
     const result = await appointmentService.checkIn(appointment.workspaceId, appointmentId, "self-checkin")
     
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     
     return ok(result)
   } catch (e) {

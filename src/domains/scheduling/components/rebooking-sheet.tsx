@@ -123,11 +123,11 @@ export function RebookingSheet({
         <div className="flex-1 overflow-y-auto">
           <SheetHeader className="p-6 border-b border-adu-border space-y-4">
             <div className="flex items-center justify-between">
-              <SheetTitle className="text-xl font-light tracking-tight text-adu-text">
+              <SheetTitle className="text-base font-light tracking-tight text-adu-text">
                 Secure Next Visit
               </SheetTitle>
               {rebookStatus === "declined" && (
-                <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/20">
+                <Badge variant="outline" className="bg-adu-critical/10 text-adu-critical/70 border-adu-critical/20">
                   <AlertCircle className="w-3 h-3 mr-1" />
                   At Risk
                 </Badge>
@@ -139,7 +139,7 @@ export function RebookingSheet({
             </SheetDescription>
 
             <div className="flex items-center gap-3 p-3 bg-adu-surface rounded-[16px] border border-adu-border">
-              <div className="w-10 h-10 rounded-full bg-adu-surface0 flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-full bg-adu-surface0 flex items-center justify-center shrink-0">
                 <UserCircle2 className="w-5 h-5 text-adu-text-secondary" />
               </div>
               <div className="flex-1 min-w-0">
@@ -151,8 +151,8 @@ export function RebookingSheet({
 
           {rebookStatus === "confirmed" ? (
             <div className="p-8 flex flex-col items-center justify-center text-center space-y-4 h-64">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+              <div className="w-5 h-5 rounded-full bg-adu-success/10 flex items-center justify-center border border-adu-success/20">
+                <CheckCircle2 className="w-5 h-5 text-adu-success/70" />
               </div>
               <div>
                 <h3 className="text-lg font-medium text-adu-text mb-1">Appointment Secured</h3>
@@ -178,7 +178,7 @@ export function RebookingSheet({
                     <Button
                       key={slot.id}
                       onClick={() => setSelectedSlot(slot)}
-                      className={`w-full flex items-center justify-between p-4 rounded-[20px] border transition-all duration-200 ${
+                      className={`w-full flex items-center justify-between p-4 rounded-[12px] border transition-all duration-200 ${
                         selectedSlot?.id === slot.id
                           ? "bg-adu-surface0 border-adu-border text-adu-text -[0_0_20px_color-mix(in srgb, var(--foreground) 5%, transparent)]"
                           : "bg-transparent border-adu-border text-adu-text-secondary hover:bg-adu-surface-hover hover:border-adu-border"
@@ -210,7 +210,7 @@ export function RebookingSheet({
               <Button 
                 variant="outline" 
                 onClick={handleDecline}
-                className="flex-1 bg-transparent border-adu-border /70 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20"
+                className="flex-1 bg-transparent border-adu-border /70 hover:bg-adu-critical/10 hover:text-adu-critical/70 hover:border-adu-critical/20"
               >
                 Decline
               </Button>

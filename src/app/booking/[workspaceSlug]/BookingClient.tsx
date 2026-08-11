@@ -116,14 +116,14 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-center p-6 md:p-12">
         <div className="w-24 h-24 bg-adu-surface rounded-full flex items-center justify-center mb-8 border border-adu-border">
-          <CheckCircle2 className="w-12 h-12 text-emerald-400" />
+          <CheckCircle2 className="w-5 h-5 text-adu-success/70" />
         </div>
-        <h2 className="text-3xl font-light text-adu-text mb-4">You're all set!</h2>
+        <h2 className="text-xl tracking-tight font-light text-adu-text mb-4">You're all set!</h2>
         <p className="text-adu-text-secondary max-w-md mx-auto mb-8 text-lg">
           We've booked your appointment with {selectedStaff?.name} at {name}.
         </p>
         
-        <div className="bg-adu-surface border border-adu-border rounded-[20px] p-6 max-w-md w-full text-left space-y-4">
+        <div className="bg-adu-surface border border-adu-border rounded-[12px] p-6 max-w-md w-full text-left space-y-4">
           <div className="flex justify-between items-center border-b border-adu-border/50 pb-4">
             <span className="text-adu-text-secondary">When</span>
             <span className="text-adu-text font-medium">{new Date(selectedDate + "T12:00:00").toLocaleDateString()} @ {selectedTime}</span>
@@ -143,7 +143,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
 
   return (
     <>
-      <header className="border-b border-adu-border p-6 flex justify-between items-center bg-adu-surface/50 backdrop-blur-md sticky top-0 z-10">
+      <header className="border-b border-adu-border p-6 flex justify-between items-center bg-adu-surface sticky top-0 z-10">
         <div className="flex items-center gap-4">
           {step !== "stylist" && (
             <button 
@@ -157,7 +157,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
-          <h1 className="text-xl font-light tracking-tight text-adu-text uppercase tracking-widest">
+          <h1 className="text-base font-light tracking-tight text-adu-text uppercase tracking-tight">
             {name}
           </h1>
         </div>
@@ -179,7 +179,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
             {/* STEP 1: STYLIST */}
             {step === "stylist" && (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">Who would you like to see?</h3>
+                <h3 className="text-xl tracking-tight font-light tracking-tight text-adu-text mb-2">Who would you like to see?</h3>
                 <p className="text-adu-text-secondary mb-8">Select a professional to view their availability.</p>
                 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -190,7 +190,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                         setSelectedStaffId(m.id)
                         setStep("services")
                       }}
-                      className={`flex flex-col items-center p-6 rounded-[20px] border transition-all duration-300 ${
+                      className={`flex flex-col items-center p-6 rounded-[12px] border transition-all duration-300 ${
                         selectedStaffId === m.id 
                           ? "border-foreground bg-foreground/5" 
                           : "border-adu-border bg-adu-surface hover:border-foreground/50"
@@ -200,7 +200,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                         {m.avatarUrl ? (
                           <img src={m.avatarUrl} alt={m.name} className="w-full h-full object-cover" />
                         ) : (
-                          <User className="w-8 h-8 text-adu-text-secondary" />
+                          <User className="w-5 h-5 text-adu-text-secondary" />
                         )}
                       </div>
                       <h4 className="text-adu-text font-medium text-center">{m.name}</h4>
@@ -216,12 +216,12 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
             {/* STEP 2: SERVICES */}
             {step === "services" && (
               <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">Choose your services</h3>
+                <h3 className="text-xl tracking-tight font-light tracking-tight text-adu-text mb-2">Choose your services</h3>
                 <p className="text-adu-text-secondary mb-8">Select one or more services to book with {selectedStaff?.name}.</p>
 
                 {Object.keys(categories).map(catName => (
                   <div key={catName} className="mb-8">
-                    <h4 className="text-sm font-semibold uppercase tracking-widest text-adu-text-secondary mb-4 px-2">{catName}</h4>
+                    <h4 className="text-sm font-medium uppercase tracking-tight text-adu-text-secondary mb-4 px-2">{catName}</h4>
                     <div className="space-y-2">
                       {categories[catName].map((s: any) => {
                         const isSelected = selectedServiceIds.includes(s.id)
@@ -265,7 +265,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
             {/* STEP 3: TIME */}
             {step === "time" && (
               <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">When works for you?</h3>
+                <h3 className="text-xl tracking-tight font-light tracking-tight text-adu-text mb-2">When works for you?</h3>
                 <p className="text-adu-text-secondary mb-8">Showing availability for {totalDuration} minutes with {selectedStaff?.name}.</p>
                 
                 {/* Day Strip */}
@@ -274,28 +274,28 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                     <button
                       key={day.dateStr}
                       onClick={() => handleDateSelect(day.dateStr)}
-                      className={`flex flex-col items-center justify-center min-w-[72px] h-[90px] rounded-2xl border transition-all duration-300 snap-start ${
+                      className={`flex flex-col items-center justify-center min-w-[72px] h-[90px] rounded-xl border transition-all duration-300 snap-start ${
                         selectedDate === day.dateStr
                           ? "border-foreground bg-foreground/10 text-foreground"
                           : "border-adu-border bg-adu-surface text-adu-text-secondary hover:border-foreground/50 hover:text-adu-text"
                       }`}
                     >
-                      <span className="text-xs uppercase tracking-widest mb-1">{day.dayName}</span>
-                      <span className="text-2xl font-light">{day.dayNum}</span>
+                      <span className="text-xs uppercase tracking-tight mb-1">{day.dayName}</span>
+                      <span className="text-lg tracking-tight font-light">{day.dayNum}</span>
                     </button>
                   ))}
                 </div>
                 
                 {/* Time Slots */}
                 <div>
-                  <h4 className="text-sm font-semibold uppercase tracking-widest text-adu-text-secondary mb-4 px-2">
+                  <h4 className="text-sm font-medium uppercase tracking-tight text-adu-text-secondary mb-4 px-2">
                     Available Times
                   </h4>
                   
                   {isPending ? (
-                    <div className="p-8 text-center text-adu-text-secondary border border-adu-border rounded-[20px] border-dashed">
+                    <div className="p-8 text-center text-adu-text-secondary border border-adu-border rounded-[12px] border-dashed">
                       <div className="animate-pulse flex flex-col items-center">
-                        <div className="w-6 h-6 border-2 border-foreground/20 border-t-white rounded-full animate-spin mb-4" />
+                        <div className="w-6 h-6 border border-foreground/20 border-t-white rounded-full animate-spin mb-4" />
                         Finding perfect slots...
                       </div>
                     </div>
@@ -316,7 +316,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                       ))}
                     </div>
                   ) : (
-                    <div className="p-12 text-center text-adu-text-secondary border border-adu-border rounded-[20px] bg-adu-surface/50">
+                    <div className="p-12 text-center text-adu-text-secondary border border-adu-border rounded-[12px] bg-adu-tint/[0.06]">
                       No availability on this date for the selected duration.
                       <br />
                       Try selecting another day.
@@ -328,7 +328,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   <Button 
                     onClick={() => setStep("details")} 
                     disabled={!selectedDate || !selectedTime}
-                    className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
+                    className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-tight font-medium disabled:opacity-50 rounded-full"
                   >
                     Continue to Details
                   </Button>
@@ -339,12 +339,12 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
             {/* STEP 4: DETAILS */}
             {step === "details" && (
               <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-                <h3 className="text-3xl font-light tracking-tight text-adu-text mb-2">Almost done!</h3>
+                <h3 className="text-xl tracking-tight font-light tracking-tight text-adu-text mb-2">Almost done!</h3>
                 <p className="text-adu-text-secondary mb-8">We just need a few details to confirm your booking.</p>
                 
                 <div className="space-y-6 max-w-lg">
                   <div>
-                    <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block px-2">Full Name</label>
+                    <label className="text-xs font-medium uppercase tracking-tight text-adu-text-secondary mb-2 block px-2">Full Name</label>
                     <input 
                       type="text" 
                       placeholder="Jane Doe"
@@ -355,7 +355,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   </div>
                   
                   <div>
-                    <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block px-2">Phone Number</label>
+                    <label className="text-xs font-medium uppercase tracking-tight text-adu-text-secondary mb-2 block px-2">Phone Number</label>
                     <input 
                       type="tel" 
                       placeholder="+1 (555) 000-0000"
@@ -366,7 +366,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold uppercase tracking-widest text-adu-text-secondary mb-2 block px-2">Special Requests (Optional)</label>
+                    <label className="text-xs font-medium uppercase tracking-tight text-adu-text-secondary mb-2 block px-2">Special Requests (Optional)</label>
                     <textarea 
                       placeholder="Any notes for your stylist?"
                       className="w-full bg-adu-surface border border-adu-border rounded-[16px] px-4 py-4 text-adu-text focus:outline-none focus:border-foreground/50 transition-colors min-h-[120px] resize-none" 
@@ -379,7 +379,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                     <Button 
                       onClick={handleBook} 
                       disabled={!customerName || !customerPhone || isSubmitting}
-                      className="w-full bg-adu-neon text-white border-transparent text-adu-text-inverse py-7 text-sm uppercase tracking-widest font-semibold disabled:opacity-50 rounded-full"
+                      className="w-full bg-adu-neon text-white border-transparent text-adu-text-inverse py-7 text-sm uppercase tracking-tight font-medium disabled:opacity-50 rounded-full"
                     >
                       {isSubmitting ? "Confirming..." : "Confirm Booking"}
                     </Button>
@@ -391,8 +391,8 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
 
           {/* Right Column: Receipt summary */}
           <div className="hidden lg:block">
-            <div className="p-8 border border-adu-border bg-adu-surface rounded-[24px] sticky top-32">
-              <h3 className="text-sm font-semibold uppercase tracking-widest text-adu-text-secondary mb-6 border-b border-adu-border/50 pb-4">
+            <div className="p-8 border border-adu-border bg-adu-surface rounded-[12px] sticky top-32">
+              <h3 className="text-sm font-medium uppercase tracking-tight text-adu-text-secondary mb-6 border-b border-adu-border/50 pb-4">
                 Booking Summary
               </h3>
               
@@ -403,7 +403,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   {/* Stylist */}
                   {selectedStaff && (
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-adu-background border border-adu-border flex items-center justify-center overflow-hidden shrink-0">
+                      <div className="w-5 h-5 rounded-full bg-adu-background border border-adu-border flex items-center justify-center overflow-hidden shrink-0">
                         {selectedStaff.avatarUrl ? (
                           <img src={selectedStaff.avatarUrl} alt={selectedStaff.name} className="w-full h-full object-cover" />
                         ) : (
@@ -411,7 +411,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                         )}
                       </div>
                       <div>
-                        <div className="text-xs text-adu-text-secondary uppercase tracking-widest mb-0.5">Professional</div>
+                        <div className="text-xs text-adu-text-secondary uppercase tracking-tight mb-0.5">Professional</div>
                         <div className="text-adu-text font-medium">{selectedStaff.name}</div>
                       </div>
                     </div>
@@ -420,7 +420,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   {/* Services */}
                   {selectedServices.length > 0 && (
                     <div>
-                      <div className="text-xs text-adu-text-secondary uppercase tracking-widest mb-3">Services</div>
+                      <div className="text-xs text-adu-text-secondary uppercase tracking-tight mb-3">Services</div>
                       <div className="space-y-3">
                         {selectedServices.map(s => (
                           <div key={s.id} className="flex justify-between items-start text-sm">
@@ -435,7 +435,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
                   {/* Time */}
                   {selectedDate && selectedTime && (
                     <div>
-                      <div className="text-xs text-adu-text-secondary uppercase tracking-widest mb-2">When</div>
+                      <div className="text-xs text-adu-text-secondary uppercase tracking-tight mb-2">When</div>
                       <div className="text-adu-text font-medium">
                         {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                         <br />
@@ -466,7 +466,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
 
       {/* Mobile/Sticky Cart Bar (only shows on Services step when items selected) */}
       {step === "services" && selectedServices.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-adu-background/80 backdrop-blur-xl border-t border-adu-border z-20 lg:hidden animate-in slide-in-from-bottom-full">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-adu-background border-t border-adu-border z-20 lg:hidden animate-in slide-in-from-bottom-full">
           <div className="flex items-center justify-between max-w-5xl mx-auto">
             <div>
               <div className="text-foreground font-medium mb-0.5">{formatCurrencyAmount(totalPrice, currency)}</div>
@@ -474,7 +474,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
             </div>
             <Button 
               onClick={() => setStep("time")} 
-              className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-6 py-5 text-xs uppercase tracking-widest font-semibold rounded-full"
+              className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-6 py-5 text-xs uppercase tracking-tight font-medium rounded-full"
             >
               Select Time
             </Button>
@@ -487,7 +487,7 @@ export function BookingClient({ workspaceId, name, currency, categories, staff, 
         <div className="fixed bottom-8 right-8 z-20 hidden lg:block animate-in fade-in zoom-in-95">
           <Button 
             onClick={() => setStep("time")} 
-            className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-widest font-semibold rounded-full  /50 border border-foreground/20"
+            className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-8 py-6 text-sm uppercase tracking-tight font-medium rounded-full  /50 border border-foreground/20"
           >
             Continue to Time <ChevronRight className="w-4 h-4 ml-2" />
           </Button>

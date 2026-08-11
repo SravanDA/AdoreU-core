@@ -44,7 +44,7 @@ export function DestructiveActionDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isProcessing}
-            className="border-adu-border text-adu-text hover:bg-adu-surface-hover rounded-[20px] h-11 px-6 text-[11px] uppercase tracking-wider font-semibold  transition-colors"
+            className="border-adu-border text-adu-text hover:bg-adu-surface-hover rounded-[12px] h-11 px-6 text-[11px] uppercase tracking-tight font-medium  transition-colors"
           >
             Cancel
           </Button>
@@ -52,7 +52,7 @@ export function DestructiveActionDialog({
             variant="default"
             onClick={onConfirm}
             disabled={isProcessing}
-            className="bg-adu-critical hover:bg-adu-critical/90 uppercase tracking-wider font-semibold  transition-colors"
+            className="bg-adu-critical hover:bg-adu-critical/90 uppercase tracking-tight font-medium  transition-colors"
           >
             {isProcessing ? "Processing..." : actionLabel}
           </Button>

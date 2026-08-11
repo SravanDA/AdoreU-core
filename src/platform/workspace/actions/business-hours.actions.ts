@@ -8,18 +8,23 @@ export async function getBusinessHoursAction() {
   try {
     const session = await loadSession()
     
-    const hours = await db.workingHour.findMany({
-      where: { workspaceId: session.workspace.id },
-      orderBy: { dayOfWeek: "asc" }
-    })
+    const [hours, settings] = await Promise.all([
+      db.workingHour.findMany({
+        where: { workspaceId: session.workspace.id },
+        orderBy: { dayOfWeek: "asc" }
+      }),
+      db.workspaceSettings.findUnique({
+        where: { workspaceId: session.workspace.id }
+      })
+    ])
 
-    return { success: true, data: serializeClient(hours) }
+    return { success: true, data: serializeClient(hours), bufferHours: settings?.calendarBufferHours ?? 2 }
   } catch (e: any) {
     return { success: false, error: e.message || "Failed to load business hours" }
   }
 }
 
-export async function updateBusinessHoursAction(hours: { dayOfWeek: number, isClosed: boolean, opensAt: string, closesAt: string }[]) {
+export async function updateBusinessHoursAction(hours: { dayOfWeek: number, isClosed: boolean, opensAt: string, closesAt: string }[], bufferHours?: number) {
   try {
     const session = await loadSession()
     
@@ -45,6 +50,14 @@ export async function updateBusinessHoursAction(hours: { dayOfWeek: number, isCl
             opensAt: h.opensAt,
             closesAt: h.closesAt
           }
+        })
+      }
+
+      if (bufferHours !== undefined) {
+        await tx.workspaceSettings.upsert({
+          where: { workspaceId: session.workspace.id },
+          update: { calendarBufferHours: bufferHours },
+          create: { workspaceId: session.workspace.id, calendarBufferHours: bufferHours }
         })
       }
     })

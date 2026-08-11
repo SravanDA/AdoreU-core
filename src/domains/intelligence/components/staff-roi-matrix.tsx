@@ -18,9 +18,9 @@ interface StaffMatrixProps {
 
 export function StaffROIMatrix({ data }: StaffMatrixProps) {
   return (
-    <Card className="col-span-1 md:col-span-2  border-adu-border bg-adu-surface rounded-[24px] overflow-hidden">
+    <Card className="col-span-1 md:col-span-2  border-adu-border bg-adu-surface rounded-[12px] overflow-hidden">
       <CardHeader className="bg-foreground/[0.02] border-b border-adu-border p-6">
-        <CardTitle className="text-h3 font-semibold tracking-tight text-adu-text">Staff Performance Matrix</CardTitle>
+        <CardTitle className="text-h3 font-medium tracking-tight text-adu-text">Staff Performance Matrix</CardTitle>
         <CardDescription className="text-adu-text-secondary mt-1">ROI, Retail-to-Service, and Retention Metrics</CardDescription>
       </CardHeader>
       <CardContent className="p-0">
@@ -61,26 +61,26 @@ export function StaffROIMatrix({ data }: StaffMatrixProps) {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <div className="w-16 h-1.5 rounded-full bg-foreground/5 overflow-hidden hidden sm:block">
+                      <div className="w-8 h-1.5 rounded-full bg-foreground/5 overflow-hidden hidden sm:block">
                         <div 
-                          className="h-full bg-blue-500 rounded-full" 
+                          className="h-full bg-adu-accent rounded-full" 
                           style={{ width: `${Math.min(row.retailRatio, 100)}%` }}
                         />
                       </div>
-                      <span className="text-adu-text tabular-nums w-12 text-right">
+                      <span className="text-adu-text tabular-nums w-8 text-right">
                         {row.retailRatio.toFixed(1)}%
                       </span>
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <div className="w-16 h-1.5 rounded-full bg-foreground/5 overflow-hidden hidden sm:block">
+                      <div className="w-8 h-1.5 rounded-full bg-foreground/5 overflow-hidden hidden sm:block">
                         <div 
-                          className="h-full bg-emerald-500 rounded-full" 
+                          className="h-full bg-adu-success rounded-full" 
                           style={{ width: `${Math.min(row.retentionRate, 100)}%` }}
                         />
                       </div>
-                      <span className="text-adu-text tabular-nums w-12 text-right">
+                      <span className="text-adu-text tabular-nums w-8 text-right">
                         {row.retentionRate.toFixed(1)}%
                       </span>
                     </div>

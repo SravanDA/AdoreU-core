@@ -5,6 +5,7 @@
 // Click-to-create popup. Detail drawer. Clean header.
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
+import { createPortal } from "react-dom"
 import { Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, CheckCircle2, Clock, Check, CalendarDays, Plus, User, FileText, Inbox, AlertTriangle, Zap, Settings, RefreshCw, SlidersHorizontal, ChevronDown, Bell, UserPlus, ShoppingBag, Users, MoreHorizontal, Settings2, X } from "lucide-react"
 import { format, addDays, subDays, startOfDay, isSameDay } from "date-fns"
 import Image from "next/image"
@@ -17,7 +18,7 @@ import { AppointmentCard } from "./appointment-card"
 import { AppointmentDetailDrawer } from "./appointment-detail-drawer"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ScheduleGridSkeleton } from "./calendar-grid-skeleton"
-import { BookAppointmentSheet } from "./book-appointment-sheet"
+import { BookAppointmentSheet, type BookingPreview } from "./book-appointment-sheet"
 import { BookGroupSheet } from "./book-group-sheet"
 import { BlockTimeDialog } from "./block-time-dialog"
 import { OperationsPanelSheet } from "./operations-panel-sheet"
@@ -27,7 +28,6 @@ import { listActiveWaitlistEntriesAction, addWaitlistEntryAction, fulfillWaitlis
 import { DestructiveActionDialog } from "@/components/ui/destructive-action-dialog"
 import { CustomerQuickPeekSheet } from "@/domains/guest/components/customer-quick-peek-sheet"
 import { TransactionWorkspaceSheet } from "@/domains/revenue/components/transaction-workspace-sheet"
-import { QuickCheckoutSheet } from "@/domains/revenue/components/quick-checkout-sheet"
 import { getRevenuePulseAction } from "../actions/revenue-pulse.actions"
 import { RevenuePulseOverlay, MoneyClock } from "./revenue-pulse/revenue-pulse-overlay"
 import type { GapAnalysis } from "../services/gap-analysis.service"
@@ -48,7 +48,6 @@ export interface PanInfo {
   velocity: { x: number; y: number }
 }
 
-const HOURS = Array.from({ length: 17 }, (_, i) => i + 8) // 8 AM – 12 AM
 const TIME_COL_WIDTH = 56
 type DensityMode = "focus" | "standard" | "rush"
 
@@ -71,7 +70,7 @@ function DraggableWrapper({ id, appointment, onDragStart, onDragEnd, onClick, ch
           return
         }
         callbacksRef.current.onDragStart()
-        gsap.to(this.target, { scale: 1.02, zIndex: 100, opacity: 0.9, boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)", duration: 0.2 })
+        gsap.to(this.target, { scale: 1.02, zIndex: 100, opacity: 0.9, boxShadow: "0 25px 50px -12px var(--surface)", duration: 0.2 })
       },
       onDragEnd: function(e) {
         // Don't trigger end logic if we canceled the drag
@@ -106,7 +105,38 @@ function DraggableWrapper({ id, appointment, onDragStart, onDragEnd, onClick, ch
 }
 
 
-export function ScheduleView({ initialData }: { initialData?: { appointments: AppointmentDetail[], staff: any[], resources?: any[], staffIntelMap: any } }) {
+function CurrentTimeIndicator({ viewMode, isToday, monday, sunday, gridStartHour, endHour, HOUR_HEIGHT, TIME_COL_WIDTH }: any) {
+  const [now, setNow] = useState(new Date())
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 60000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const showTimeLine = viewMode === "day" ? isToday : now >= monday && now <= sunday
+  const currentHour = now.getHours()
+  const currentMinute = now.getMinutes()
+  const timeLineTop = showTimeLine && currentHour >= gridStartHour && currentHour <= endHour
+    ? (currentHour - gridStartHour) * HOUR_HEIGHT + (currentMinute / 60) * HOUR_HEIGHT
+    : -1
+
+  if (timeLineTop <= 0) return null
+
+  return (
+    <div className="absolute left-0 right-0 z-[25] pointer-events-none" style={{ top: `${timeLineTop}px` }}>
+      <div className="absolute left-[30px] right-0 h-[2px] bg-[#FF5E5E] opacity-90 -translate-y-1/2 z-10"></div>
+      <div className="absolute left-0 flex flex-col items-end z-30" style={{ width: `${TIME_COL_WIDTH}px` }}>
+        <div className="absolute right-[2px] flex flex-col items-end -translate-y-[12.5px]">
+          <div className="relative text-[13px] font-medium text-[#FF5E5E] bg-background rounded-full px-2 py-[3.5px] border-[2px] border-[#FF5E5E] leading-none tracking-tight">
+            {format(now, "h:mm")}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ScheduleView({ initialData }: { initialData?: { appointments: AppointmentDetail[], staff: any[], resources?: any[], staffIntelMap: any, businessHours?: any, calendarBufferHours?: number } }) {
   const { features, workspace } = useWorkspace()
   const hasLiveFloor = features.liveFloorIntelligence
   const hasRevenuePulse = features.revenuePulse
@@ -128,6 +158,23 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
   // View state
   const [viewSubject, setViewSubject] = useState<"staff" | "rooms">("staff")
 
+  const bufferHours = initialData?.calendarBufferHours ?? 2
+  const bh = initialData?.businessHours
+  let openHour = 9
+  let closeHour = 17
+  
+  if (bh?.isOpen && bh.openTime && bh.closeTime) {
+    const oMatch = bh.openTime.match(/^(\d+):/)
+    const cMatch = bh.closeTime.match(/^(\d+):/)
+    if (oMatch) openHour = parseInt(oMatch[1], 10)
+    if (cMatch) closeHour = parseInt(cMatch[1], 10)
+  }
+
+  const gridStartHour = Math.max(0, openHour - bufferHours)
+  const endHour = Math.min(23, closeHour + bufferHours)
+  const HOURS = useMemo(() => Array.from({ length: endHour - gridStartHour + 1 }, (_, i) => i + gridStartHour), [gridStartHour, endHour])
+
+
   useEffect(() => {
     if (initialData) {
       initialDataRef.current = initialData
@@ -140,10 +187,10 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
   // Sheets / drawers
   const [bookingOpen, setBookingOpen] = useState(false)
+  const [pendingBooking, setPendingBooking] = useState<BookingPreview | null>(null)
   const [groupBookingOpen, setGroupBookingOpen] = useState(false)
   const [blockTimeOpen, setBlockTimeOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [quickCheckoutOpen, setQuickCheckoutOpen] = useState(false)
   const [checkoutAppt, setCheckoutAppt] = useState<AppointmentDetail | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const [detailAppt, setDetailAppt] = useState<AppointmentDetail | null>(null)
@@ -185,8 +232,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
   const HOUR_HEIGHT = density === "focus" ? 120 : density === "standard" ? 80 : 50
 
-  // Current time
-  const [now, setNow] = useState(new Date())
+  // Current time (removed global state to prevent full re-renders)
   const [isMounted, setIsMounted] = useState(false)
 
   useEffect(() => {
@@ -202,9 +248,10 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
   function scrollToNow() {
     if (!scrollContainerRef.current) return
-    const currentHour = now.getHours()
-    const currentMinute = now.getMinutes()
-    const top = (currentHour - 8) * HOUR_HEIGHT + (currentMinute / 60) * HOUR_HEIGHT
+    const _now = new Date()
+    const currentHour = _now.getHours()
+    const currentMinute = _now.getMinutes()
+    const top = (currentHour - gridStartHour) * HOUR_HEIGHT + (currentMinute / 60) * HOUR_HEIGHT
     scrollContainerRef.current.scrollTo({
       top: Math.max(0, top - 200), // scroll so now is roughly centered/visible
       behavior: 'smooth'
@@ -333,10 +380,34 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
   }, [date, viewMode, weekStaffId, hasRevenuePulse, showRevenuePulse]);
 
   useEffect(() => { fetchData(); }, [date, viewMode, weekStaffId, showRevenuePulse]);
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 60000)
-    return () => clearInterval(interval)
-  }, [])
+
+  // Silent refresh — same as fetchData but no loading spinners.
+  // Used after optimistic inserts to reconcile with server state.
+  const silentRefresh = useCallback(async () => {
+    let from = new Date(date)
+    let to = new Date(date)
+    if (viewMode === "week") {
+      const { monday, sunday } = getWeekRange(date)
+      from = monday
+      to = sunday
+    } else {
+      from.setHours(0, 0, 0, 0)
+      to.setHours(23, 59, 59, 999)
+    }
+    try {
+      const apptResult = await listAppointmentsAction({
+        from, to, pageSize: 500,
+        viewMode: viewMode as "day" | "week",
+        weekStaffId: viewMode === "week" ? weekStaffId : undefined
+      })
+      if (apptResult.success) {
+        const rd = apptResult.data as { appointments?: any[] } | any[]
+        setAppointments(Array.isArray(rd) ? rd : rd?.appointments || [])
+      }
+    } catch (err) {
+      console.error("Silent refresh failed", err)
+    }
+  }, [date, viewMode, weekStaffId])
 
   // Dismiss popup on click outside
   useEffect(() => {
@@ -359,7 +430,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
           break
         case 'w':
           e.preventDefault()
-          handleQuickWalkIn()
+          handleQuickQuickSale()
           break
         case 't':
           e.preventDefault()
@@ -403,30 +474,90 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
     if (statusFilter !== "all") {
       result = result.filter(a => a.status === statusFilter)
     }
+
+    // Compute overlap layout (side-by-side like Google Calendar / Fresha)
+    const getColKey = (a: AppointmentDetail) => {
+      if (viewMode === "day") {
+        if (viewSubject === "rooms") return a.resourceId || "unassigned"
+        return a.primaryStaff.id
+      }
+      return format(new Date(a.startsAt), "yyyy-MM-dd")
+    }
+
+    const groups = new Map<string, AppointmentDetail[]>()
+    for (const a of result) {
+      const key = getColKey(a)
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key)!.push(a)
+    }
+
+    for (const group of groups.values()) {
+      // Sort by start time, then by duration (longer first)
+      group.sort((a, b) => {
+        const diff = new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()
+        if (diff !== 0) return diff
+        return (b.estimatedDurationMinutes || 30) - (a.estimatedDurationMinutes || 30)
+      })
+
+      // Greedy column assignment: each appointment gets the first available lane
+      const lanes: { end: number }[] = []
+      const assignments = new Map<string, number>()
+
+      for (const appt of group) {
+        const start = new Date(appt.startsAt).getTime()
+        const end = start + (appt.estimatedDurationMinutes || 30) * 60000
+
+        let placed = false
+        for (let i = 0; i < lanes.length; i++) {
+          if (lanes[i].end <= start) {
+            lanes[i].end = end
+            assignments.set(appt.id, i)
+            placed = true
+            break
+          }
+        }
+        if (!placed) {
+          assignments.set(appt.id, lanes.length)
+          lanes.push({ end })
+        }
+      }
+
+      const totalLanes = lanes.length
+
+      // Now set overlapCount for each appointment based on how many lanes
+      // are active during its time span (not just total lanes)
+      for (const appt of group) {
+        const laneIdx = assignments.get(appt.id) || 0
+        const aStart = new Date(appt.startsAt).getTime()
+        const aEnd = aStart + (appt.estimatedDurationMinutes || 30) * 60000
+
+        // Count how many other appointments in this group overlap with this one
+        let maxConcurrent = 1
+        for (const other of group) {
+          if (other.id === appt.id) continue
+          const oStart = new Date(other.startsAt).getTime()
+          const oEnd = oStart + (other.estimatedDurationMinutes || 30) * 60000
+          if (oStart < aEnd && oEnd > aStart) maxConcurrent++
+        }
+
+        ;(appt as any).overlapCount = Math.max(maxConcurrent, totalLanes)
+        ;(appt as any).overlapIndex = laneIdx
+      }
+    }
     
     return result
-  }, [appointments, viewMode, weekStaffId, dayStaffId, statusFilter])
+  }, [appointments, viewMode, weekStaffId, dayStaffId, statusFilter, viewSubject])
 
   const activeCount = useMemo(() => displayAppointments.filter(a => !["cancelled", "no_show"].includes(a.status)).length, [displayAppointments])
   const inServiceCount = useMemo(() => displayAppointments.filter(a => a.status === "in_service").length, [displayAppointments])
 
-  // Current time line position
-  const currentHour = now.getHours()
-  const currentMinute = now.getMinutes()
-  
-  const showTimeLine = viewMode === "day" 
-    ? isToday 
-    : now >= monday && now <= sunday
-
-  const timeLineTop = showTimeLine && currentHour >= 8 && currentHour <= 20
-    ? (currentHour - 8) * HOUR_HEIGHT + (currentMinute / 60) * HOUR_HEIGHT
-    : -1
-
   useEffect(() => {
-    if (isMounted && showTimeLine) {
+    const _now = new Date()
+    const _showTimeLine = viewMode === "day" ? isToday : _now >= monday && _now <= sunday
+    if (isMounted && _showTimeLine) {
       setTimeout(scrollToNow, 300)
     }
-  }, [isMounted, showTimeLine])
+  }, [isMounted, viewMode, isToday, monday, sunday])
 
   const gridHeight = HOURS.length * HOUR_HEIGHT
   
@@ -450,7 +581,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
   const getApptPosition = useCallback((appt: AppointmentDetail) => {
     const start = new Date(appt.startsAt)
-    const top = (start.getHours() - 8) * HOUR_HEIGHT + (start.getMinutes() / 60) * HOUR_HEIGHT
+    const top = (start.getHours() - gridStartHour) * HOUR_HEIGHT + (start.getMinutes() / 60) * HOUR_HEIGHT
     const duration = appt.estimatedDurationMinutes || 30
     const height = Math.max(28, (duration / 60) * HOUR_HEIGHT - 2)
     return { top, height }
@@ -460,20 +591,24 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
   function handleCellClick(e: React.MouseEvent, columnId: string, hour: number, targetDate: Date, minute: number, isRoom: boolean = false) {
     e.stopPropagation()
-    const bookDate = new Date(targetDate)
-    bookDate.setHours(hour, minute, 0, 0)
-    if (isRoom) {
-      setPrefillStaffId(staff[0]?.id)
-      setPrefillResourceId(columnId !== "unassigned" ? columnId : undefined)
-    } else {
-      setPrefillStaffId(columnId)
-      setPrefillResourceId(undefined)
-    }
-    setPrefillTime(bookDate)
-    setPrefillCustomerId(undefined)
-    setPrefillCustomerName(undefined)
-    setCreatePopup(null)
-    setBookingOpen(true)
+    const x = e.clientX + 10
+    const y = e.clientY
+    
+    // Check bounds so it doesn't go off screen
+    const windowWidth = typeof window !== 'undefined' ? window.innerWidth : 1000
+    const windowHeight = typeof window !== 'undefined' ? window.innerHeight : 1000
+    
+    const finalX = x + 220 > windowWidth ? windowWidth - 230 : x
+    const finalY = y + 100 > windowHeight ? windowHeight - 110 : y
+
+    setCreatePopup({
+      x: finalX,
+      y: finalY,
+      staffId: isRoom ? (staff[0]?.id ?? columnId) : columnId,
+      hour,
+      minute,
+      targetDate,
+    })
   }
 
   function handleQuickBook(e: React.MouseEvent) {
@@ -502,10 +637,10 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
     setBlockTimeOpen(true)
   }
 
-  async function handleQuickWalkIn() {
+  async function handleQuickQuickSale() {
     const randomId = Math.floor(Math.random() * 10000).toString().padStart(4, '0')
     const res = await createCustomerAction({
-      fullName: `Walk-In Guest #${randomId}`,
+      fullName: `Quick Sale Guest #${randomId}`,
       phone: `000000${randomId}`,
       source: "walk_in"
     })
@@ -517,8 +652,8 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
         const currentAppt = displayAppointments.find(a => 
           a.primaryStaff.id === s.id && 
           !["cancelled", "no_show", "checked_out", "closed"].includes(a.status) &&
-          new Date(a.startsAt) <= now && 
-          (a.endsAt ? new Date(a.endsAt) >= now : true)
+          new Date(a.startsAt) <= new Date() && 
+          (a.endsAt ? new Date(a.endsAt) >= new Date() : true)
         )
         return !currentAppt && count < 6
       })
@@ -540,12 +675,9 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
   }, [])
   
   const openCheckout = useCallback((appt: AppointmentDetail) => {
+    setDetailOpen(false)
+    setOpsPanelOpen(false)
     setCheckoutAppt(appt)
-    setQuickCheckoutOpen(true)
-  }, [])
-  
-  const openFullPOS = useCallback(() => {
-    setQuickCheckoutOpen(false)
     setCheckoutOpen(true)
   }, [])
 
@@ -751,16 +883,16 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
   if (!isMounted) return <div className="w-full h-full bg-adu-background animate-pulse" />
 
   return (
-    <div className="flex flex-col h-full w-full min-h-0">
+    <div className="flex flex-col h-full w-full min-h-0" style={{ backgroundColor: "var(--background)" }}>
       {/* ─── Header ─────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-adu-border/20 bg-adu-background shrink-0 relative z-40">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-adu-border/20 shrink-0 relative z-40" style={{ backgroundColor: "var(--background)" }}>
         
         {/* Left Side: Date & Navigation Cluster */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => { setDate(startOfDay(new Date())); setViewMode('day'); }}
             className={cn(
-              "h-10 px-5 border border-adu-border rounded-full text-[14px] font-medium transition-all outline-none cursor-pointer flex items-center justify-center",
+              "h-10 px-4 border border-adu-border/50 rounded-full text-[13px] font-medium transition-all outline-none cursor-pointer flex items-center justify-center",
               isSameDay(date, new Date()) 
                 ? "text-adu-text bg-transparent" 
                 : "text-adu-text hover:bg-adu-surface-hover bg-transparent"
@@ -770,31 +902,31 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
             Today
           </button>
 
-          <div className="flex items-center h-10 border border-adu-border rounded-full overflow-hidden bg-transparent">
+          <div className="flex items-center h-10 border border-adu-border/50 rounded-full overflow-hidden bg-transparent">
             <button
               onClick={() => setDate(viewMode === "day" ? subDays(date, 1) : subDays(date, 7))}
-              className="h-full px-4 flex items-center justify-center border-r border-adu-border/50 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
+              className="h-full px-3 flex items-center justify-center border-r border-adu-border/50 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" strokeWidth={2} />
+              <ChevronLeft className="size-4" strokeWidth={2} />
             </button>
-            <div className="h-full px-6 flex items-center justify-center text-[14px] font-medium text-adu-text whitespace-nowrap min-w-[140px]">
+            <div className="h-full px-4 flex items-center justify-center text-[13px] font-medium text-adu-text whitespace-nowrap min-w-[100px]">
               {viewMode === "day" ? format(date, "EEE, MMM d") : `${format(monday, "MMM d")} - ${format(sunday, "MMM d")}`}
             </div>
             <button
               onClick={() => setDate(viewMode === "day" ? addDays(date, 1) : addDays(date, 7))}
-              className="h-full px-4 flex items-center justify-center border-l border-adu-border/50 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
+              className="h-full px-3 flex items-center justify-center border-l border-adu-border/50 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4" strokeWidth={2} />
+              <ChevronRight className="size-4" strokeWidth={2} />
             </button>
           </div>
 
           <Select value={viewMode === "day" ? dayStaffId : weekStaffId} onValueChange={(v) => v && (viewMode === "day" ? setDayStaffId(v) : setWeekStaffId(v))}>
-            <SelectTrigger className="h-10 px-4 bg-transparent border border-adu-border hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-full shadow-none font-medium text-[14px]">
+            <SelectTrigger className="h-10 px-4 bg-transparent border border-adu-border/50 hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-full shadow-none font-medium text-[13px]">
               <SelectValue placeholder="Scheduled team">
                 {(viewMode === "day" ? dayStaffId : weekStaffId) === "all" ? "Scheduled team" : staff.find(s => s.id === (viewMode === "day" ? dayStaffId : weekStaffId))?.fullName || "Scheduled team"}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="bg-adu-background border border-adu-border rounded-[16px] shadow-xl p-1">
+            <SelectContent className="bg-adu-background border border-adu-border rounded-lg shadow-sm p-1">
               <SelectItem value="all" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Scheduled team</SelectItem>
               {staff.map(s => (
                 <SelectItem key={s.id} value={s.id} className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">{s.fullName}</SelectItem>
@@ -804,11 +936,11 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
           {/* Moved Filter to match Fresha */}
           <DropdownMenu>
-            <DropdownMenuTrigger className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer" title="Filters">
-              <SlidersHorizontal className="w-4 h-4" strokeWidth={2} />
+            <DropdownMenuTrigger className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer" title="Filters">
+              <SlidersHorizontal className="size-4" strokeWidth={2} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56 bg-adu-background border border-adu-border rounded-[16px] p-2 shadow-xl z-50">
-              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-bold uppercase tracking-wider">Status Filter</DropdownMenuLabel>
+            <DropdownMenuContent align="start" className="w-56 bg-adu-background border border-adu-border rounded-lg p-2 shadow-sm z-50">
+              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-medium uppercase tracking-tight">Status Filter</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={statusFilter} onValueChange={setStatusFilter}>
                 <DropdownMenuRadioItem value="all" className="cursor-pointer rounded-[8px] text-sm">All Appointments</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="booked" className="cursor-pointer rounded-[8px] text-sm">Booked</DropdownMenuRadioItem>
@@ -816,23 +948,15 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                 <DropdownMenuRadioItem value="in_service" className="cursor-pointer rounded-[8px] text-sm">In Service</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="checkout_pending" className="cursor-pointer rounded-[8px] text-sm">Checkout Pending</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
-
-              <DropdownMenuSeparator className="my-1.5 bg-adu-border/50" />
-              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-bold uppercase tracking-wider">Grid Density</DropdownMenuLabel>
-              <DropdownMenuRadioGroup value={density} onValueChange={(v) => setDensity(v as DensityMode)}>
-                <DropdownMenuRadioItem value="focus" className="cursor-pointer rounded-[8px] text-sm">Focus</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="standard" className="cursor-pointer rounded-[8px] text-sm">Standard</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="rush" className="cursor-pointer rounded-[8px] text-sm">Rush</DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
           
           {viewMode === "day" && (
             <Select value={viewSubject} onValueChange={(v) => setViewSubject(v as "staff" | "rooms")}>
-              <SelectTrigger className="h-10 px-4 bg-transparent border border-adu-border hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-full shadow-none font-medium text-[14px]">
+              <SelectTrigger className="h-10 px-4 bg-transparent border border-adu-border/50 hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-full shadow-none font-medium text-[13px]">
                 <SelectValue placeholder="Team" />
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border border-adu-border rounded-[16px] shadow-xl p-1">
+              <SelectContent className="bg-adu-background border border-adu-border rounded-lg shadow-sm p-1">
                 <SelectItem value="staff" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Team</SelectItem>
                 <SelectItem value="rooms" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Rooms</SelectItem>
               </SelectContent>
@@ -845,37 +969,53 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
           
           <button
             onClick={() => setOpsPanelOpen(true)}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border bg-transparent text-adu-text hover:bg-adu-surface-hover transition-all cursor-pointer relative"
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-all cursor-pointer relative"
             title="Operations Dashboard"
           >
-            <CalendarDays className="w-4 h-4" strokeWidth={2} />
+            <CalendarDays className="size-4" strokeWidth={2} />
             {appointments.filter(a => a.status === "checked_in" || a.status === "in_service" || a.status === "processing" || a.status === "service_complete" || a.status === "checkout_pending").length > 0 && (
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-adu-neon" />
+              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-adu-neon" />
             )}
           </button>
 
-          <button
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer" title="Settings"
-          >
-            <Settings className="w-4 h-4" strokeWidth={2} />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer" title="Settings">
+              <Settings className="size-4" strokeWidth={2} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 bg-adu-background border border-adu-border rounded-lg p-2 shadow-sm z-50">
+              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-medium uppercase tracking-tight">Grid Density</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={density} onValueChange={(v) => setDensity(v as DensityMode)}>
+                <DropdownMenuRadioItem value="focus" className="cursor-pointer rounded-[8px] text-sm">Focus</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="standard" className="cursor-pointer rounded-[8px] text-sm">Standard</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="rush" className="cursor-pointer rounded-[8px] text-sm">Rush</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+
+              <DropdownMenuSeparator className="my-1.5 bg-adu-border/50" />
+              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-medium uppercase tracking-tight">Snap Interval</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={snapInterval.toString()} onValueChange={(v) => setSnapInterval(parseInt(v) as 15 | 30 | 60)}>
+                <DropdownMenuRadioItem value="15" className="cursor-pointer rounded-[8px] text-sm">15 Minutes</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="30" className="cursor-pointer rounded-[8px] text-sm">30 Minutes</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="60" className="cursor-pointer rounded-[8px] text-sm">60 Minutes</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <button 
             onClick={() => fetchData()}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
             title="Refresh"
           >
-            <RefreshCw className={cn("w-4 h-4", isRefreshing && "animate-spin text-adu-text")} strokeWidth={2} />
+            <RefreshCw className={cn("size-4", isRefreshing && "animate-spin text-adu-text")} strokeWidth={2} />
           </button>
 
-          <div className="flex items-center h-10 border border-adu-border rounded-full overflow-hidden bg-transparent ml-2">
+          <div className="flex items-center h-10 border border-adu-border/50 rounded-full overflow-hidden bg-transparent ml-2">
             <Select value={viewMode} onValueChange={(v) => { if (v === "day" || v === "week") setViewMode(v) }}>
-              <SelectTrigger className="h-full border-0 px-4 bg-transparent hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-none shadow-none font-medium text-[14px]">
+              <SelectTrigger className="h-full border-0 px-4 bg-transparent hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-none shadow-none font-medium text-[13px]">
                 <SelectValue placeholder="Day">
                   {viewMode === "day" ? "Day" : "Week"}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border border-adu-border rounded-[16px] shadow-xl p-1">
+              <SelectContent className="bg-adu-background border border-adu-border rounded-lg shadow-sm p-1">
                 <SelectItem value="day" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Day</SelectItem>
                 <SelectItem value="week" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Week</SelectItem>
               </SelectContent>
@@ -884,24 +1024,33 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
           {conflicts.length > 0 && (
              <DropdownMenu>
-               <DropdownMenuTrigger className="flex items-center gap-1.5 px-4 h-10 rounded-full bg-adu-critical text-white hover:opacity-90 transition-all font-semibold text-[13px] cursor-pointer outline-none ml-2">
+               <DropdownMenuTrigger className="flex items-center gap-1.5 px-4 h-10 rounded-full bg-adu-critical text-white hover:opacity-90 transition-all font-medium text-[13px] cursor-pointer outline-none ml-2">
                  <Bell className="w-4 h-4" />
                  <span>{conflicts.length}</span>
                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 bg-adu-background border border-adu-border rounded-[24px] p-3 shadow-xl z-50">
-                  <DropdownMenuLabel className="text-adu-text-secondary uppercase tracking-wider text-micro font-semibold mb-1 mt-1 px-2">Action Required</DropdownMenuLabel>
+                <DropdownMenuContent align="end" className="w-80 bg-adu-background border border-adu-border rounded-lg p-3 shadow-sm z-50">
+                  <DropdownMenuLabel className="text-adu-text-secondary uppercase tracking-tight text-micro font-medium mb-1 mt-1 px-2">Action Required</DropdownMenuLabel>
                   <div className="flex flex-col gap-1 mt-2">
                     {conflicts.map((c, i) => {
                       const isGapFill = c.type === "gap_fill";
                       return (
                         <div key={i} className="flex gap-3 items-start p-2 rounded-[12px] hover:bg-adu-surface-hover transition-colors">
-                          <div className={cn("mt-0.5 w-8 h-8 rounded-full flex items-center justify-center shrink-0", isGapFill ? "bg-emerald-500/10 text-emerald-500" : "bg-orange-500/10 text-orange-400")}>
+                          <div className={cn("mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0", isGapFill ? "bg-adu-success/10 text-adu-success" : "bg-adu-warning/10 text-adu-warning/70")}>
                              {isGapFill ? <CalendarDays className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-adu-text leading-tight">{c.title}</p>
+                            <p className="text-sm font-medium text-adu-text leading-tight">{c.title}</p>
                             <p className="text-[13px] text-adu-text-muted mt-0.5 leading-snug">{c.description}</p>
-                            <button className="text-[12px] font-semibold text-[#5C45FD] hover:text-[#8271FF] mt-1.5 transition-colors">
+                            <button 
+                              className="text-[12px] font-medium text-iris-violet hover:text-lavender mt-1.5 transition-colors"
+                              onClick={() => {
+                                const conflictAppt = appointments.find(a => a.id === c.appointmentId)
+                                if (conflictAppt) {
+                                  setDetailAppt(conflictAppt)
+                                  setDetailOpen(true)
+                                }
+                              }}
+                            >
                               Resolve Issue
                             </button>
                           </div>
@@ -913,29 +1062,29 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
              </DropdownMenu>
           )}
 
-          <div className="w-px h-6 bg-adu-border/50 mx-2" />
+          <div className="w-px h-10 bg-adu-border/50 mx-2" />
 
           <button
             onClick={() => setWaitlistPanelOpen(true)}
-            className="flex items-center gap-2 px-5 h-10 rounded-full border border-adu-border bg-transparent hover:bg-adu-surface-hover text-adu-text transition-all font-medium text-[14px] cursor-pointer"
+            className="flex items-center gap-2 px-4 h-10 rounded-full border border-adu-border/50 bg-transparent hover:bg-adu-surface-hover text-adu-text transition-all font-medium text-[13px] cursor-pointer"
           >
-            Waitlist {waitlistEntries.length > 0 && <span className="bg-adu-text text-adu-background text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full leading-none">{waitlistEntries.length}</span>}
+            Waitlist {waitlistEntries.length > 0 && <span className="bg-adu-text text-adu-background text-[10px] font-medium w-4 h-4 flex items-center justify-center rounded-full leading-none">{waitlistEntries.length}</span>}
           </button>
 
           <DropdownMenu>
             <DropdownMenuTrigger 
-              className="h-10 pl-5 pr-4 ml-1 rounded-full bg-white text-black hover:opacity-90 font-semibold text-[14px] transition-all shadow-none flex items-center gap-2 cursor-pointer outline-none border border-transparent"
+              className="h-[38px] px-4 ml-1 rounded-full bg-adu-text text-adu-background hover:opacity-90 font-medium text-[13px] leading-none transition-all shadow-none flex items-center gap-1.5 cursor-pointer outline-none"
             >
-              Add <ChevronDown className="w-4 h-4 text-black/70" strokeWidth={2.5} />
+              Add <ChevronDown className="w-4 h-4 text-adu-background/70" strokeWidth={2.5} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-adu-background border border-adu-border rounded-[20px] p-2 shadow-lg z-50">
-              <DropdownMenuLabel className="px-3 pt-2 pb-1 text-micro text-adu-text-muted font-semibold uppercase tracking-wide">New Action</DropdownMenuLabel>
+            <DropdownMenuContent align="end" className="w-56 bg-adu-background border border-adu-border rounded-lg p-2 shadow-subtle-2 z-50">
+              <DropdownMenuLabel className="px-3 pt-2 pb-1 text-micro text-adu-text-muted font-medium uppercase tracking-tight">New Action</DropdownMenuLabel>
               <DropdownMenuSeparator className="my-1.5 bg-adu-border/50" />
               <div 
                 className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium"
                 onClick={() => setBookingOpen(true)}
               >
-                <div className="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-adu-tint/[0.08] text-white flex items-center justify-center">
                   <Plus className="w-4 h-4" />
                 </div>
                 <span>Appointment</span>
@@ -944,7 +1093,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                 className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
                 onClick={() => setGroupBookingOpen(true)}
               >
-                <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-adu-success/10 text-adu-success flex items-center justify-center">
                   <Users className="w-4 h-4" />
                 </div>
                 <span>Group Booking</span>
@@ -953,25 +1102,25 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                 className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
                 onClick={() => window.dispatchEvent(new Event("open-block-time"))}
               >
-                <div className="w-8 h-8 rounded-full bg-orange-500/10 text-orange-400 flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-adu-warning/10 text-adu-warning/70 flex items-center justify-center">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
                 <span>Block Time</span>
               </div>
             <div 
               className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
-              onClick={() => window.dispatchEvent(new Event("open-walk-in"))}
+              onClick={() => window.dispatchEvent(new Event("open-quick-sale"))}
             >
-              <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-adu-success/10 text-adu-success/70 flex items-center justify-center">
                 <UserPlus className="w-4 h-4" />
               </div>
-              <span>Walk-in</span>
+              <span>Quick sale</span>
             </div>
             <div 
               className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
               onClick={() => window.dispatchEvent(new Event("open-quick-sale"))}
             >
-              <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-adu-accent/10 text-adu-accent/70 flex items-center justify-center">
                 <ShoppingBag className="w-4 h-4" />
               </div>
               <span>Retail Sale</span>
@@ -983,7 +1132,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
       {/* ─── Main Content Area ───────────────────────────────────── */}
       <div className="flex-1 relative min-h-0 flex">
-        <div ref={scrollContainerRef} data-lenis-prevent="true" className="h-full flex-1 overflow-auto rounded-[20px] adu-reveal adu-delay-2 custom-scrollbar">
+        <div ref={scrollContainerRef} data-lenis-prevent="true" className="h-full flex-1 overflow-auto rounded-[12px] adu-reveal adu-delay-2 custom-scrollbar" style={{ backgroundColor: "var(--background)" }}>
         {loading && appointments.length === 0 ? (
           <ScheduleGridSkeleton columnCount={columns.length || 4} colWidth={colWidth} />
         ) : staff.length === 0 ? (
@@ -996,9 +1145,8 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
         ) : (
           <div className="relative mt-2" style={{ minWidth: `${totalMinWidth}px` }}>
             {/* Column headers */}
-            <div className="flex items-center sticky top-0 z-30 bg-adu-background border-b border-adu-border">
-              {/* Top-left corner spacer to cover time labels when scrolling down */}
-              <div className="shrink-0 bg-adu-background z-40 self-stretch" style={{ width: `${TIME_COL_WIDTH}px` }} />
+            <div className="flex sticky top-0 z-[60] shrink-0 border-b border-adu-border/20 shadow-subtle" style={{ backgroundColor: "var(--background)" }}>
+              <div className="shrink-0 flex items-end justify-center pb-2 sticky left-0 z-50 border-r border-adu-border/20" style={{ width: `${TIME_COL_WIDTH}px`, backgroundColor: "var(--background)" }} />
               {viewMode === "day" ? (
                 // Day View: Staff or Rooms Columns
                 columns.map((c) => {
@@ -1006,8 +1154,8 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                     const r = c as { id: string; name: string }
                     return (
                       <div key={r.id} style={{ width: colWidth }} className="flex flex-col items-center justify-center gap-3 shrink-0 py-2">
-                        <div className="w-16 h-16 border border-adu-border rounded-lg flex items-center justify-center bg-transparent">
-                          <div className="relative w-full h-full bg-adu-surface-hover flex items-center justify-center text-body1 font-medium text-adu-text rounded-lg overflow-hidden">
+                        <div className="w-5 h-5 border border-adu-border rounded-md flex items-center justify-center bg-transparent">
+                          <div className="relative w-full h-full bg-adu-surface-hover flex items-center justify-center text-body1 font-medium text-adu-text rounded-md overflow-hidden">
                             <MapPin className="w-6 h-6 text-adu-text-muted" />
                           </div>
                         </div>
@@ -1018,48 +1166,19 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                     )
                   } else {
                     const s = c as typeof staff[0]
-                    const count = displayAppointments.filter(a => a.primaryStaff.id === s.id && !["cancelled", "no_show"].includes(a.status)).length
                     
-                    // staff Availability Signal
-                    const currentAppt = displayAppointments.find(a => 
-                      a.primaryStaff.id === s.id && 
-                      !["cancelled", "no_show", "checked_out", "closed"].includes(a.status) &&
-                      new Date(a.startsAt) <= now && 
-                      (a.endsAt ? new Date(a.endsAt) >= now : true)
-                    )
-                    
-                    let statusColor = "bg-adu-positive" // Available
-                    let statusText = "Available"
-
-                    if (currentAppt) {
-                       if (currentAppt.notes?.startsWith("BLOCKED:")) {
-                         statusColor = "bg-adu-warning"
-                         statusText = "Break"
-                       } else {
-                         statusColor = "bg-adu-critical"
-                         statusText = "Busy"
-                       }
-                    } else if (count === 0) {
-                       statusColor = "bg-adu-text-muted"
-                       statusText = "Off Duty"
-                    }
-
-                    const intel = staffIntelMap[s.id]
-                    const isHighlyRequested = intel && intel.metrics.rebookingInfluence > 60
-                    const isFullyBooked = count >= 6
-
                     return (
-                      <div key={s.id} style={{ width: colWidth }} className="flex flex-col items-center justify-center gap-2 shrink-0 py-2">
-                        <div className="w-12 h-12 border border-adu-border/50 rounded-full flex items-center justify-center bg-transparent">
-                          <div className="relative w-11 h-11 bg-adu-surface-hover flex items-center justify-center text-body1 font-medium text-adu-text rounded-full overflow-hidden">
+                      <div key={s.id} style={{ width: colWidth, backgroundColor: "var(--background)" }} className="flex flex-col items-center justify-center gap-1.5 shrink-0 py-3 relative z-40">
+                        <div className="w-11 h-11 shrink-0 border border-adu-border rounded-full flex items-center justify-center bg-transparent relative z-40">
+                          <div className="w-[42px] h-[42px] shrink-0 bg-adu-surface-hover flex items-center justify-center text-sm font-medium text-adu-text rounded-full overflow-hidden relative z-40">
                             {(s as { avatarUrl?: string }).avatarUrl ? (
-                              <Image src={(s as { avatarUrl?: string }).avatarUrl!} alt={s.fullName} fill className="object-cover" />
+                              <Image src={(s as { avatarUrl?: string }).avatarUrl!} alt={s.fullName} width={42} height={42} className="w-full h-full object-cover" />
                             ) : (
                               s.fullName.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()
                             )}
                           </div>
                         </div>
-                        <p className="text-[13px] font-medium text-adu-text text-center truncate w-full px-2">
+                        <p className="text-[12px] font-medium text-adu-text text-center truncate w-full px-2">
                           {s.fullName}
                         </p>
                       </div>
@@ -1069,13 +1188,13 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
               ) : (
                 // Week View: Day Columns
                 (columns as Date[]).map((d, i) => {
-                  const isTodayCol = format(d, "yyyy-MM-dd") === format(now, "yyyy-MM-dd")
+                  const isTodayCol = format(d, "yyyy-MM-dd") === format(new Date(), "yyyy-MM-dd")
                   return (
                     <div key={i} style={{ width: colWidth }} className="flex flex-col items-center justify-center gap-1.5 shrink-0 py-2">
-                      <p className={`text-micro uppercase tracking-widest ${isTodayCol ? "text-adu-text font-semibold" : "text-adu-text-secondary font-semibold"}`}>
+                      <p className={`text-micro uppercase tracking-tight ${isTodayCol ? "text-adu-text font-medium" : "text-adu-text-secondary font-medium"}`}>
                         {format(d, "EEE")}
                       </p>
-                      <div className={`w-10 h-10 border flex items-center justify-center text-sm font-medium rounded-full ${isTodayCol ? "border-adu-border bg-adu-surface-hover text-adu-text" : "border-adu-border bg-transparent text-adu-text-secondary"}`}>
+                      <div className={`w-6 h-6 border flex items-center justify-center text-sm font-medium rounded-full ${isTodayCol ? "border-adu-border bg-adu-surface-hover text-adu-text" : "border-adu-border bg-transparent text-adu-text-secondary"}`}>
                         {format(d, "d")}
                       </div>
                     </div>
@@ -1085,25 +1204,48 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
             </div>
 
             <div ref={gridRef} className="relative" style={{ height: `${gridHeight}px` }}>
+              {/* Diagonal stripes background pattern for buffer zones */}
+              <div 
+                className="absolute inset-y-0 right-0 z-0 pointer-events-none" 
+                style={{
+                  left: `${TIME_COL_WIDTH}px`,
+                  backgroundColor: `color-mix(in srgb, var(--adu-tint) 2.5%, transparent)`,
+                  backgroundImage: `repeating-linear-gradient(-45deg, color-mix(in srgb, var(--adu-tint) 8%, transparent), color-mix(in srgb, var(--adu-tint) 8%, transparent) 2px, transparent 2px, transparent 10px)`
+                }} 
+              />
+              {/* Solid background to mask business hours */}
+              <div 
+                className="absolute z-0 pointer-events-none"
+                style={{
+                  top: `${Math.max(0, openHour - gridStartHour) * HOUR_HEIGHT}px`,
+                  height: `${Math.max(0, closeHour - openHour) * HOUR_HEIGHT}px`,
+                  left: `${TIME_COL_WIDTH}px`,
+                  right: 0,
+                  backgroundColor: "var(--adu-surface)"
+                }}
+              />
               {/* Hour lines + labels */}
               {HOURS.map((hour, i) => (
-                <div key={hour} className="absolute left-0 right-0 pointer-events-none" style={{ top: `${i * HOUR_HEIGHT}px`, height: `${HOUR_HEIGHT}px` }}>
+                <div key={hour} className="absolute left-0 right-0 pointer-events-none z-10" style={{ top: `${i * HOUR_HEIGHT}px`, height: `${HOUR_HEIGHT}px` }}>
                   <div className="flex h-full w-full">
-                    <div className="flex items-start justify-end pr-3 pt-0.5 sticky left-0 bg-adu-background z-20 pointer-events-auto" style={{ width: `${TIME_COL_WIDTH}px` }}>
-                      <span className="text-caption2 text-adu-text-muted font-medium tracking-wider">
-                        {hour === 24 ? "12 AM" : hour > 12 ? `${hour - 12} PM` : hour === 12 ? "12 PM" : `${hour} AM`}
+                    <div className="flex flex-col items-end pr-3 pt-0 sticky left-0 z-20 pointer-events-auto border-r border-adu-border/20" style={{ width: `${TIME_COL_WIDTH}px`, backgroundColor: "var(--background)" }}>
+                      <span className="text-[13px] text-adu-text font-medium leading-none mt-1 tracking-tight">
+                        {hour === 24 ? "12:00" : hour > 12 ? `${hour - 12}:00` : `${hour}:00`}
+                      </span>
+                      <span className="text-[11px] text-adu-text/90 font-medium mt-[3px] tracking-tight leading-none">
+                        {hour === 24 ? "am" : hour >= 12 && hour !== 24 ? "pm" : "am"}
                       </span>
                     </div>
-                    <div className="flex-1 border-t border-adu-border/50 relative">
+                    <div className="flex-1 border-t border-adu-tint/[0.06] relative">
                       {snapInterval === 15 && (
                         <>
-                          <div className="absolute left-0 right-0 border-t border-adu-border/20" style={{ top: "25%" }} />
-                          <div className="absolute left-0 right-0 border-t border-adu-border/30" style={{ top: "50%" }} />
-                          <div className="absolute left-0 right-0 border-t border-adu-border/20" style={{ top: "75%" }} />
+                          <div className="absolute left-0 right-0 border-t border-adu-tint/[0.02]" style={{ top: "25%" }} />
+                          <div className="absolute left-0 right-0 border-t border-adu-tint/[0.04] border-dashed" style={{ top: "50%" }} />
+                          <div className="absolute left-0 right-0 border-t border-adu-tint/[0.02]" style={{ top: "75%" }} />
                         </>
                       )}
                       {snapInterval === 30 && (
-                        <div className="absolute left-0 right-0 border-t border-adu-border/30" style={{ top: "50%" }} />
+                        <div className="absolute left-0 right-0 border-t border-adu-tint/[0.04] border-dashed" style={{ top: "50%" }} />
                       )}
                     </div>
                   </div>
@@ -1133,6 +1275,11 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                     slotIsoStr.setHours(hour, minuteOffset, 0, 0)
                     const slotId = `slot:${staffIdToUse}:${slotIsoStr.toISOString()}`
 
+                    const isPopupActive = createPopup?.staffId === staffIdToUse && 
+                                          createPopup?.targetDate.getTime() === targetDateToUse.getTime() &&
+                                          createPopup?.hour === hour &&
+                                          createPopup?.minute === minuteOffset
+
                     return (
                       <CalendarDropZone
                         key={`cell-${columnId}-${hour}-${minuteOffset}`}
@@ -1143,6 +1290,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                         height={tileHeight}
                         hour={hour}
                         minuteOffset={minuteOffset}
+                        isActive={isPopupActive}
                         onClick={(e) => {
                           if (viewMode !== "day") {
                             setDate(targetDateToUse) // Switch local date for book-appointment prefill
@@ -1159,7 +1307,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
               {columns.map((_, i) => i > 0 && (
                 <div
                   key={`sep-${i}`}
-                  className="absolute top-0 bottom-0 w-px bg-adu-border/50"
+                  className="absolute top-0 bottom-0 w-[1px] bg-border"
                   style={{ left: `calc(${TIME_COL_WIDTH}px + ${colWidth} * ${i})` }}
                 />
               ))}
@@ -1227,7 +1375,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                       style={{ top: `${top}px`, left: leftPos, width: overlapWidth, height: `${height}px` }}
                     >
                       {appt.type === "blocked" ? (
-                        <div className="w-full h-full rounded-[20px] overflow-hidden cursor-default" onClick={() => handleSelectAppointment(appt)} role="button" tabIndex={0}>
+                        <div className="w-full h-full rounded-[12px] overflow-hidden cursor-default" onClick={() => handleSelectAppointment(appt)} role="button" tabIndex={0}>
                           <AppointmentCard appointment={appt} onUpdate={fetchData} onSelect={handleSelectAppointment} cardHeight={height} hasConflict={conflicts.some(c => c.ref.id === appt.id)} hasLiveFloor={hasLiveFloor} />
                         </div>
                       ) : (
@@ -1275,9 +1423,9 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
 
                   const overlapCount = (appt as { overlapCount?: number }).overlapCount || 1
                   const overlapIndex = (appt as { overlapIndex?: number }).overlapIndex || 0
-                  const startHour = block.startTime.getHours()
+                  const blockStartHour = block.startTime.getHours()
                   const startMin = block.startTime.getMinutes()
-                  const top = ((startHour - 7) * HOUR_HEIGHT) + ((startMin / 60) * HOUR_HEIGHT)
+                  const top = ((blockStartHour - gridStartHour) * HOUR_HEIGHT) + ((startMin / 60) * HOUR_HEIGHT)
                   let height = (block.durationMinutes / 60) * HOUR_HEIGHT
 
                   if (resizing && resizing.id === appt.id && blockIndex === blocks.length - 1) {
@@ -1366,19 +1514,60 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
                 })}
               </div>
 
+              {/* Ghost card — real-time booking preview */}
+              {pendingBooking && pendingBooking.services.length > 0 && (() => {
+                const ghostStart = new Date(pendingBooking.startsAt)
+                const ghostTop = (ghostStart.getHours() - gridStartHour) * HOUR_HEIGHT + (ghostStart.getMinutes() / 60) * HOUR_HEIGHT
+                const ghostHeight = Math.max(28, (pendingBooking.totalDuration / 60) * HOUR_HEIGHT - 2)
+                
+                // Find the column index for this staff member
+                let ghostColIdx = -1
+                if (viewMode === "day") {
+                  ghostColIdx = columns.findIndex((c: any) => c.id === pendingBooking.staffId)
+                  if (ghostColIdx < 0 && columns.length > 0) ghostColIdx = 0
+                } else {
+                  ghostColIdx = 0 // week view: place in today's column
+                }
+                if (ghostColIdx < 0) return null
+
+                const ghostLeft = `calc(${TIME_COL_WIDTH}px + ${colWidth} * ${ghostColIdx})`
+                
+                return (
+                  <div
+                    className="absolute z-[18] px-0.5 pointer-events-none animate-in fade-in duration-300"
+                    style={{ top: `${ghostTop}px`, left: ghostLeft, width: colWidth, height: `${ghostHeight}px` }}
+                  >
+                    <div 
+                      className="w-full h-full rounded-[12px] border-2 border-dashed flex flex-col justify-start p-2.5 overflow-hidden"
+                      style={{ 
+                        borderColor: 'var(--adu-periwinkle)',
+                        background: 'color-mix(in srgb, var(--adu-periwinkle) 10%, transparent)',
+                      }}
+                    >
+                      <span className="text-[11px] font-semibold truncate" style={{ color: 'var(--adu-periwinkle)' }}>
+                        {pendingBooking.services.map(s => s.name).join(" + ")}
+                      </span>
+                      {ghostHeight > 40 && (
+                        <span className="text-[10px] mt-0.5" style={{ color: 'var(--adu-periwinkle)', opacity: 0.7 }}>
+                          {pendingBooking.totalDuration}min · {pendingBooking.staffName || "No staff"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              })()}
+
               {/* Current time indicator (Red Line like Fresha) */}
-              {isMounted && timeLineTop > 0 && (
-                <div className="absolute left-0 right-0 z-[25] pointer-events-none flex items-center" style={{ top: `${timeLineTop}px`, transform: 'translateY(-50%)' }}>
-                  <div className="flex justify-end pr-2 sticky left-0 bg-adu-background z-30" style={{ width: `${TIME_COL_WIDTH}px` }}>
-                    <span className="relative text-[11px] font-bold tracking-widest text-[#e11d48] z-40 block">
-                      {format(now, "h:mm")}
-                    </span>
-                  </div>
-                  <div className="flex-1 h-[1px] bg-[#e11d48] relative">
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#e11d48]" />
-                  </div>
-                </div>
-              )}
+              <CurrentTimeIndicator 
+                viewMode={viewMode}
+                isToday={isToday}
+                monday={monday}
+                sunday={sunday}
+                gridStartHour={gridStartHour}
+                endHour={endHour}
+                HOUR_HEIGHT={HOUR_HEIGHT}
+                TIME_COL_WIDTH={TIME_COL_WIDTH}
+              />
             </div>
             </div>
           )}
@@ -1386,40 +1575,32 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
       </div>
 
       {/* ─── Click-to-create popup ──────────────────────── */}
-      {createPopup && (
+      {createPopup && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed z-50 bg-adu-background border border-adu-border shadow-2xl rounded-[16px] py-2 w-56 animate-in zoom-in-95 duration-100 overflow-hidden"
+          className="fixed z-50 bg-adu-surface border border-adu-border shadow-xl rounded-lg w-[200px] animate-in zoom-in-95 duration-100 overflow-hidden flex flex-col p-1"
           style={{ left: createPopup.x, top: createPopup.y }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center justify-between px-4 pb-2 mb-2 border-b border-adu-border/50">
-            <span className="text-[13px] font-semibold text-adu-text">
-              {format(new Date().setHours(createPopup.hour, createPopup.minute), "h:mma").toLowerCase()}
+          <div className="px-2 py-1.5 mb-0.5 flex items-center justify-between">
+            <span className="text-xs font-medium text-adu-text-muted tracking-tight">
+              {(() => {
+                const d = new Date(createPopup.targetDate)
+                d.setHours(createPopup.hour, createPopup.minute, 0, 0)
+                return format(d, "h:mma").toLowerCase()
+              })()}
             </span>
-            <button onClick={() => setCreatePopup(null)} className="text-adu-text-muted hover:text-adu-text transition-colors">
-              <X className="w-3.5 h-3.5" />
-            </button>
           </div>
-          <div className="flex flex-col px-1">
-            <button onClick={handleQuickBook}
-              className="w-full text-left px-3 py-2 text-[13px] font-medium text-adu-text hover:bg-adu-surface-hover rounded-[8px] transition-colors flex items-center gap-2.5" > 
-              <Plus className="w-4 h-4 text-adu-text-muted" /> Add appointment 
-            </button> 
-            <button onClick={() => { setGroupBookingOpen(true); setCreatePopup(null); }}
-              className="w-full text-left px-3 py-2 text-[13px] font-medium text-adu-text hover:bg-adu-surface-hover rounded-[8px] transition-colors flex items-center gap-2.5 mt-0.5" > 
-              <Users className="w-4 h-4 text-adu-text-muted" /> Add group appointment 
-            </button> 
-            <button onClick={handleQuickBlockTime} 
-              className="w-full text-left px-3 py-2 text-[13px] font-medium text-adu-text hover:bg-adu-surface-hover rounded-[8px] transition-colors flex items-center gap-2.5 mt-0.5" > 
-              <AlertTriangle className="w-4 h-4 text-adu-text-muted" /> Add blocked time 
-            </button> 
-            <div className="h-px w-full bg-adu-border/50 my-1.5" />
-            <button onClick={() => {}} 
-              className="w-full text-left px-3 py-2 text-[13px] font-medium text-adu-text hover:bg-adu-surface-hover rounded-[8px] transition-colors flex items-center gap-2.5" > 
-              <Settings className="w-4 h-4 text-adu-text-muted" /> Quick actions settings
-            </button>
-          </div>
-        </div> 
+          
+          <button onClick={handleQuickBook}
+            className="w-full text-left px-2 py-1.5 text-[13px] font-medium text-adu-text hover:bg-adu-surface-hover rounded-md transition-none flex items-center gap-2 outline-none cursor-pointer" > 
+            <CalendarDays className="w-3.5 h-3.5 text-adu-text-muted shrink-0" strokeWidth={2} /> Add appointment 
+          </button> 
+          <button onClick={handleQuickBlockTime} 
+            className="w-full text-left px-2 py-1.5 text-[13px] font-medium text-adu-text hover:bg-adu-surface-hover rounded-md transition-none flex items-center gap-2 outline-none cursor-pointer" > 
+            <Clock className="w-3.5 h-3.5 text-adu-text-muted shrink-0" strokeWidth={2} /> Add blocked time 
+          </button> 
+        </div>,
+        document.body
       )} 
       
       {/* ─── Sheets / Drawers ───────────────────────────── */} 
@@ -1431,18 +1612,26 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
             setPrefillCustomerId(undefined); 
             setPrefillCustomerName(undefined); 
             setPrefillServiceIds(undefined);
+            setPendingBooking(null);
           } 
         }} 
         onBooked={() => { 
           setBookingOpen(false); 
-          fetchData(); 
-        }} 
+          setPendingBooking(null);
+          silentRefresh(); 
+        }}
+        onBookedOptimistic={(optimisticAppt) => {
+          setBookingOpen(false);
+          setPendingBooking(null);
+          setAppointments(prev => [...prev, optimisticAppt]);
+        }}
         onCheckoutRequested={openCheckout}
         prefilledStaffId={prefillStaffId}
         prefilledTime={prefillTime}
         prefilledCustomerId={prefillCustomerId}
         prefilledCustomerName={prefillCustomerName}
         prefilledServiceIds={prefillServiceIds}
+        onBookingPreviewChange={setPendingBooking}
       />
       
       <BookGroupSheet
@@ -1468,8 +1657,9 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
         onUpdate={(optimisticAppt) => {
           if (optimisticAppt) {
             setAppointments(prev => prev.map(a => a.id === optimisticAppt.id ? { ...a, ...optimisticAppt } : a))
+          } else {
+            fetchData();
           }
-          fetchData();
           setDetailOpen(false)
         }}
         onCheckout={openCheckout}
@@ -1541,14 +1731,6 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
         onOpenChange={setCheckoutOpen}
         appointment={checkoutAppt}
         onComplete={fetchData}
-      />
-      
-      <QuickCheckoutSheet
-        open={quickCheckoutOpen}
-        onOpenChange={setQuickCheckoutOpen}
-        appointment={checkoutAppt}
-        onComplete={fetchData}
-        onOpenFullPOS={openFullPOS}
       />
 
       <DestructiveActionDialog

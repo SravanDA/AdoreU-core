@@ -124,7 +124,7 @@ export function StockOrdersView() {
     <div className="w-full h-full p-6 md:p-8 flex flex-col max-w-[1200px] mx-auto animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-adu-text">Stock Orders</h2>
+          <h2 className="text-lg tracking-tight font-medium tracking-tight text-adu-text">Stock Orders</h2>
           <p className="text-sm text-adu-text-secondary mt-1">Manage purchase orders and track incoming inventory.</p>
         </div>
         <Button onClick={() => setIsCreateOpen(true)} className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90">
@@ -170,12 +170,12 @@ export function StockOrdersView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search orders or suppliers..."
-            className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
+            className="w-full h-10 pl-9 pr-3 rounded-[12px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
           />
         </div>
       </div>
 
-      <div className="flex-1 bg-adu-surface rounded-[16px] border border-adu-border overflow-hidden min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 flex flex-col">
         <DataTable
           columns={columns}
           data={filtered}

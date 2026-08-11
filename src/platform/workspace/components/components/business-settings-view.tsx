@@ -30,7 +30,7 @@ import { FormBuilderView } from "@/domains/guest/components/form-builder-view"
 function StubView({ title, description, onBack }: { title: string, description: string, onBack: () => void }) {
   return (
     <div className="py-10 flex flex-col items-start min-h-[500px] w-full">
-      <button onClick={onBack} className="text-sm /60 hover: mb-6">← Back to Settings</button> <h2 className="text-3xl font-semibold mb-2 tracking-tight">{title}</h2> <div className="mt-8 w-full max-w-3xl"> <EmptyState heading="Configuration Locked"
+      <button onClick={onBack} className="text-sm /60 hover: mb-6">← Back to Settings</button> <h2 className="text-xl tracking-tight font-medium mb-2 tracking-tight">{title}</h2> <div className="mt-8 w-full max-w-3xl"> <EmptyState heading="Configuration Locked"
           body={description}
         />
       </div>
@@ -61,7 +61,6 @@ interface BusinessSettingsViewProps {
 
 export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
   const [activeItem, setActiveItem] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState("settings")
 
   const renderContent = () => {
     const onBack = () => setActiveItem(null)
@@ -99,59 +98,33 @@ export function BusinessSettingsView({ onSignOut }: BusinessSettingsViewProps) {
     <div className="w-full min-h-screen bg-adu-background text-adu-text p-8 md:p-12 animate-in fade-in">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-semibold mb-2">Workspace settings</h1>
+          <h1 className="text-xl tracking-tight md:text-xl tracking-tight font-medium mb-2">Workspace settings</h1>
           <p className="text-adu-text-secondary text-[15px]">Manage settings for AdoreU.</p>
         </div>
 
-        <div className="flex bg-adu-surface p-1 rounded-full w-fit mb-10 relative">
-          {["Settings", "Online presence", "Marketing", "Other"].map(tab => {
-            const isActive = activeTab === tab.toLowerCase()
-            return (
-              <button 
-                key={tab}
-                onClick={() => setActiveTab(tab.toLowerCase())}
-                className={`relative px-6 py-2 text-sm font-medium rounded-full transition-colors ${
-                  isActive ? "text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="settings-active-tab"
-                    className="absolute inset-0 bg-adu-neon text-white border-transparent  rounded-full"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                  />
-                )}
-                <span className="relative z-10">{tab}</span>
-              </button>
-            )
-          })}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {SETTINGS_CARDS.map(card => (
+            <Card 
+              key={card.id} 
+              className="cursor-pointer hover:bg-adu-surface-hover transition-colors bg-adu-background border-adu-border rounded-[12px] flex flex-col h-full"
+              onClick={() => setActiveItem(card.id)}
+            >
+              <CardHeader className="flex-1">
+                <div className="w-6 h-6 rounded-full flex items-center justify-center bg-adu-surface mb-4 text-adu-neon">
+                  <card.icon className="w-5 h-5" />
+                </div>
+                <CardTitle className="text-lg font-medium mb-2">{card.title}</CardTitle>
+                <CardDescription className="text-adu-text-secondary text-sm leading-relaxed">{card.desc}</CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
         </div>
-
-        {activeTab === "settings" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SETTINGS_CARDS.map(card => (
-              <Card 
-                key={card.id} 
-                className="cursor-pointer hover:bg-adu-surface-hover transition-colors bg-adu-background border-adu-border rounded-[24px] flex flex-col h-full"
-                onClick={() => setActiveItem(card.id)}
-              >
-                <CardHeader className="flex-1">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center bg-adu-surface mb-4 text-adu-neon">
-                    <card.icon className="w-5 h-5" />
-                  </div>
-                  <CardTitle className="text-lg font-semibold mb-2">{card.title}</CardTitle>
-                  <CardDescription className="text-adu-text-secondary text-sm leading-relaxed">{card.desc}</CardDescription>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
-        )}
 
         {/* Sign Out Action at Bottom of Settings */}
         <div className="mt-20 pt-8 border-t border-adu-border max-w-[200px]">
           <button 
             onClick={onSignOut}
-            className="w-full py-2.5 px-4 rounded-full border border-adu-border hover:bg-adu-neon text-white border-transparent transition-colors text-sm font-semibold text-adu-text hover:text-adu-text-inverse"
+            className="w-full py-2.5 px-4 rounded-full border border-adu-border hover:bg-adu-neon text-white border-transparent transition-colors text-sm font-medium text-adu-text hover:text-adu-text-inverse"
           >
             Sign Out
           </button>

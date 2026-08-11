@@ -69,12 +69,12 @@ function SalesMiniBar({ data }: { data: PerformanceInsightsData }) {
   }, [data, maxSale])
 
   return (
-    <div className="flex items-end gap-1 h-16 mt-2">
+    <div className="flex items-end gap-1 h-8 mt-2">
       {/* Current period bar */}
       <div className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
         <div
           ref={currentRef}
-          className="w-full bg-adu-periwinkle/40 rounded-[20px]"
+          className="w-full bg-adu-periwinkle/40 rounded-[12px]"
         />
         <span className="text-[9px] text-adu-text-muted mt-auto">Now</span>
       </div>
@@ -82,7 +82,7 @@ function SalesMiniBar({ data }: { data: PerformanceInsightsData }) {
       <div className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
         <div
           ref={prevRef}
-          className="w-full bg-adu-surface-hover rounded-[20px]"
+          className="w-full bg-adu-surface-hover rounded-[12px]"
         />
         <span className="text-[9px] text-adu-text-muted mt-auto">Prev</span>
       </div>
@@ -120,7 +120,7 @@ export function PerformanceInsightsPanel({ open, onOpenChange }: PerformanceInsi
       <SheetContent className="w-[420px] sm:w-[480px] p-0 bg-adu-background text-adu-text overflow-y-auto custom-scrollbar">
         <SheetHeader className="px-6 pt-6 pb-4">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-heading font-semibold text-adu-text">Performance insights</SheetTitle>
+            <SheetTitle className="text-heading font-medium text-adu-text">Performance insights</SheetTitle>
           </div>
           {data && (
             <p className="text-micro text-adu-text-muted mt-1">Updated just now</p>

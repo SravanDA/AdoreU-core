@@ -4,46 +4,53 @@
 // Hierarchy: Customer → Service → Time → Status
 // Includes Rapid Action Layer and Schedule Intelligence.
 
-import { useState, useRef, memo } from "react"
+import { memo } from "react"
 import { format } from "date-fns"
 import {
-  CheckCircle2, Play, Check, Move, UserPlus, CreditCard, Repeat, Star, Crown, AlertTriangle, Clock, Sparkles, MoreVertical, Zap
+  AlertTriangle, Clock, Star, CalendarCheck, ThumbsUp, MapPin, EyeOff, CalendarX2, Check, Play
 } from "lucide-react"
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import {
-  checkInAppointmentAction,
-  startServiceAction,
-  completeAppointmentAction,
-} from "../actions/appointment.actions"
 import type { AppointmentDetail } from "../types/appointment.types"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { CustomerHoverCardContent } from "@/domains/guest/components/customer-hover-card"
-import { LiveTimer } from "./live-timer"
 import { cn } from "@/lib/utils"
-import { toast } from "sonner"
 
-// Unified Status Color System (AdoreU UX Overhaul Phase 1.1)
-// Flow: Booked(unconfirmed) → Confirmed(solid) → Checked In(left-bar) → In Service(pulse) → Completed(muted)
+const STATUS_CARD_STYLES: Record<string, { bg: string; border: string; text: string }> = {
+  booked:           { bg: "var(--adu-sky)", border: "var(--adu-sky)", text: "var(--adu-surface)" },  // Blue
+  pending_deposit:  { bg: "var(--adu-sky)", border: "var(--adu-sky)", text: "var(--adu-surface)" },  // Blue
+  confirmed:        { bg: "var(--adu-lavender)", border: "var(--adu-lavender)", text: "var(--adu-surface)" },  // Lavender
+  checked_in:       { bg: "var(--adu-warning)", border: "var(--adu-warning)", text: "var(--adu-surface)" },  // Yellow
+  in_service:       { bg: "var(--adu-positive)", border: "var(--adu-positive)", text: "var(--adu-surface)" },  // Green (Started)
+  service_complete: { bg: "var(--adu-surface-active)", border: "var(--adu-surface-active)", text: "var(--adu-text)" },  // Gray
+  checkout_pending: { bg: "var(--adu-surface-active)", border: "var(--adu-surface-active)", text: "var(--adu-text)" },  // Gray
+  completed:        { bg: "var(--adu-surface-active)", border: "var(--adu-surface-active)", text: "var(--adu-text)" },  // Gray
+  no_show:          { bg: "var(--adu-critical)", border: "var(--adu-critical)", text: "var(--adu-surface)" },  // Red
+  cancelled:        { bg: "var(--adu-surface-hover)", border: "var(--adu-border)", text: "var(--adu-text)" },  // Muted
+}
 
-const STAFF_COLORS = [
-  { base: "bg-sky-500 text-white", light: "bg-sky-100 text-sky-900 border-sky-300", accent: "bg-sky-500" },
-  { base: "bg-violet-500 text-white", light: "bg-violet-100 text-violet-900 border-violet-300", accent: "bg-violet-500" },
-  { base: "bg-pink-500 text-white", light: "bg-pink-100 text-pink-900 border-pink-300", accent: "bg-pink-500" },
-  { base: "bg-emerald-500 text-white", light: "bg-emerald-100 text-emerald-900 border-emerald-300", accent: "bg-emerald-500" },
-  { base: "bg-amber-500 text-white", light: "bg-amber-100 text-amber-900 border-amber-300", accent: "bg-amber-500" },
-  { base: "bg-rose-500 text-white", light: "bg-rose-100 text-rose-900 border-rose-300", accent: "bg-rose-500" },
-  { base: "bg-indigo-500 text-white", light: "bg-indigo-100 text-indigo-900 border-indigo-300", accent: "bg-indigo-500" },
-  { base: "bg-teal-500 text-white", light: "bg-teal-100 text-teal-900 border-teal-300", accent: "bg-teal-500" },
-]
-
-function getStaffColor(staffId?: string) {
-  if (!staffId) return STAFF_COLORS[0]
-  let hash = 0
-  for (let i = 0; i < staffId.length; i++) {
-    hash = staffId.charCodeAt(i) + ((hash << 5) - hash)
+// Linear-inspired status progress icons — matching the dropdown
+function StatusIcon({ status }: { status: string }) {
+  const iconProps = { className: "w-[13px] h-[13px] stroke-[2.5]" }
+  switch (status) {
+    case "booked":
+    case "pending_deposit":
+      return <CalendarCheck {...iconProps} />
+    case "confirmed":
+      return <ThumbsUp {...iconProps} />
+    case "checked_in":
+      return <MapPin {...iconProps} />
+    case "in_service":
+      return <Play {...iconProps} className="w-[13px] h-[13px] fill-current stroke-[2]" />
+    case "service_complete":
+    case "checkout_pending":
+    case "completed":
+      return <Check {...iconProps} className="w-[14px] h-[14px] stroke-[3]" />
+    case "no_show":
+      return <EyeOff {...iconProps} />
+    case "cancelled":
+      return <CalendarX2 {...iconProps} />
+    default:
+      return null
   }
-  return STAFF_COLORS[Math.abs(hash) % STAFF_COLORS.length]
 }
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -57,16 +64,6 @@ export const STATUS_LABEL: Record<string, string> = {
   checkout_pending: "Service Done",
   cancelled: "Cancelled",
   no_show: "No Show",
-}
-
-export const PRIMARY_ACTION: Record<string, { label: string; color: string; bg: string }> = {
-  booked: { label: "Check In", color: "text-amber-600", bg: "bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20" },
-  pending_deposit: { label: "Deposit Paid", color: "text-amber-600", bg: "bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20" },
-  confirmed: { label: "Check In", color: "text-amber-600", bg: "bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20" },
-  checked_in: { label: "Start", color: "text-emerald-600", bg: "bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20" },
-  in_service: { label: "Done", color: "text-teal-600", bg: "bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/20" },
-  service_complete: { label: "Checkout", color: "text-violet-600", bg: "bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20" },
-  checkout_pending: { label: "Checkout", color: "text-violet-600", bg: "bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20" },
 }
 
 interface Props {
@@ -84,157 +81,30 @@ interface Props {
   customEndTime?: Date
 }
 
-export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelect, onCustomerClick, onResizeStart, cardHeight = 60, hasConflict = false, hasLiveFloor = false, subServices, customStartTime, customEndTime }: Props) {
-  const [acting, setActing] = useState(false)
-  
-  const staffColor = getStaffColor(appointment.primaryStaff?.id)
-  
-  // Apply Status Color Rules (AdoreU UX Overhaul Phase 1.1)
-  let cardStyles = staffColor.base
-  let cardBorders = ""
-  let isNoShow = false
-  
-  switch (appointment.status) {
-    case "booked":
-    case "pending_deposit":
-      cardStyles = staffColor.light
-      cardBorders = `border border-dashed ${staffColor.light.split(" ").find(c => c.startsWith("border-"))}`
-      break
-    case "confirmed":
-      cardStyles = staffColor.base
-      break
-    case "checked_in":
-    case "service_complete":
-    case "checkout_pending":
-      cardStyles = staffColor.base
-      cardBorders = "border-l-[3px] border-l-white"
-      break
-    case "in_service":
-      cardStyles = staffColor.base
-      cardBorders = "animate-pulse"
-      break
-    case "completed":
-      cardStyles = `${staffColor.base} opacity-70`
-      cardBorders = `border-l-4 border-l-violet-500`
-      break
-    case "no_show":
-      cardStyles = "bg-slate-50 text-slate-500 border-l-4 border-l-slate-400 opacity-80"
-      isNoShow = true
-      break
-    case "cancelled":
-      cardStyles = "bg-rose-50 text-rose-500 border-l-4 border-l-rose-400 opacity-80 line-through"
-      break
-  }
-  
-  // Swipe mechanics
-  const [swipeOffset, setSwipeOffset] = useState(0)
-  const [isSwiping, setIsSwiping] = useState(false)
-  const [swipeFlash, setSwipeFlash] = useState<string | null>(null)
-  const swipeStartX = useRef<number | null>(null)
-  
-  function handlePointerDown(e: React.PointerEvent) {
-    if (appointment.type === "blocked" || appointment.status === "completed" || appointment.status === "cancelled" || appointment.status === "no_show") return
-    swipeStartX.current = e.clientX
-    setIsSwiping(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-
-  function handlePointerMove(e: React.PointerEvent) {
-    if (!isSwiping || swipeStartX.current === null) return
-    const delta = e.clientX - swipeStartX.current
-    if (delta > 0 && delta < 100) {
-      setSwipeOffset(delta)
-    }
-  }
-
-  function handlePointerUp(e: React.PointerEvent) {
-    if (!isSwiping) return
-    setIsSwiping(false)
-    e.currentTarget.releasePointerCapture(e.pointerId)
-    
-    if (swipeOffset > 80) {
-      // Trigger action
-      setSwipeOffset(0)
-      handlePrimaryAction(e as unknown as React.MouseEvent)
-      
-      // Flash colors based on what the NEXT state is
-      const flashColor = 
-        appointment.status === "booked" || appointment.status === "confirmed" ? "bg-amber-400" :
-        appointment.status === "checked_in" ? "bg-emerald-400" :
-        appointment.status === "in_service" ? "bg-teal-400" :
-        "bg-violet-400"
-      
-      setSwipeFlash(flashColor)
-      setTimeout(() => setSwipeFlash(null), 400)
-    } else {
-      setSwipeOffset(0)
-    }
-    swipeStartX.current = null
-  }
-
-  const primary = PRIMARY_ACTION[appointment.status]
+export function AppointmentCardBase({ appointment, onSelect, onCustomerClick, onResizeStart, cardHeight = 60, subServices, customStartTime, customEndTime }: Props) {
+  // Status-based styling
+  const statusStyle = STATUS_CARD_STYLES[appointment.status] || STATUS_CARD_STYLES.booked
+  const isNoShow = appointment.status === "no_show"
+  const isCancelled = appointment.status === "cancelled"
+  const isCompleted = appointment.status === "completed"
 
   const isShort = cardHeight < 48
-  const isTall = cardHeight > 80
 
   const startTimeObj = customStartTime || new Date(appointment.startsAt)
   const startTime = format(startTimeObj, "h:mm")
   const endTimeObj = customEndTime || (appointment.endsAt ? new Date(appointment.endsAt) : null)
-  const endTime = endTimeObj ? format(endTimeObj, "h:mm a") : ""
-  const timeRange = endTime ? `${startTime} – ${endTime}` : format(startTimeObj, "h:mm a")
+  const endTime = endTimeObj ? format(endTimeObj, "h:mm") : ""
+  
+  // Fresha time format: "10:00 - 10:15"
+  const timeRange = endTime ? `${startTime} - ${endTime}` : startTime
   
   const targetServices = subServices || appointment.appointmentServices || []
   const services = targetServices.map((s: any) => s.service?.name).join(", ") || ""
 
   // Intelligence
   const isVip = appointment.customer?.isVip
-  const isFirstVisit = appointment.customer ? appointment.customer.totalVisits === 0 : false
-  const hasMembership = appointment.customer?.activeMemberships && appointment.customer.activeMemberships.length > 0
   const isCriticalHealth = appointment.customer?.relationshipHealth === "critical"
   const isLate = (appointment.status === "booked" || appointment.status === "confirmed") && new Date(appointment.startsAt) < new Date()
-
-  async function handleAction(action: () => Promise<any>, e: React.MouseEvent) {
-    e.stopPropagation()
-    if (acting) return
-    setActing(true)
-    try {
-      const res = await action()
-      if (res && !res.success) {
-        toast.error(res.error || "Action failed")
-      } else {
-        onUpdate()
-      }
-    } catch (err: any) {
-      toast.error(err.message || "An unexpected error occurred")
-    } finally {
-      setActing(false)
-    }
-  }
-
-  function handlePrimaryAction(e: React.MouseEvent) {
-    e.stopPropagation()
-    if (acting) return
-    switch (appointment.status) {
-      case "pending_deposit":
-        if (onCheckout) onCheckout(appointment)
-        return
-      case "booked":
-      case "confirmed":
-        return handleAction(() => checkInAppointmentAction(appointment.id), e)
-      case "checked_in":
-        return handleAction(() => startServiceAction(appointment.id), e)
-      case "in_service":
-        return handleAction(() => completeAppointmentAction(appointment.id), e)
-      case "service_complete":
-      case "checkout_pending":
-        if (onCheckout) onCheckout(appointment)
-        return
-      case "completed":
-        // Read-only — no action, just open detail view
-        if (onSelect) onSelect(appointment)
-        return
-    }
-  }
 
   function handleClick() {
     if (onSelect) onSelect(appointment)
@@ -249,18 +119,19 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
           tabIndex={0}
           onClick={handleClick}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick() }}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
           data-id={appointment.id}
-          style={{ transform: `translateX(${swipeOffset}px)` }}
-          className={`
-            w-full h-full rounded-[6px]
-            ${swipeFlash ? swipeFlash : appointment.type !== "blocked" ? `${cardStyles} ${cardBorders}` : "bg-adu-surface border border-adu-border"}
-            transition-all ${isSwiping ? "duration-0" : "duration-300"} cursor-pointer text-left overflow-hidden
-            relative group outline-none
-          `}
+          style={{
+            ...(appointment.type !== "blocked" ? {
+              backgroundColor: statusStyle.bg,
+              color: statusStyle.text,
+            } : {}),
+          }}
+          className={cn(
+            "w-full h-full rounded-[2px] transition-colors cursor-pointer text-left overflow-hidden relative group outline-none",
+            appointment.type === "blocked" ? "bg-adu-surface border border-adu-border" : "",
+            isCompleted && "opacity-70",
+            isCancelled && "line-through",
+          )}
         >
 
       {appointment.type === "blocked" ? (
@@ -271,109 +142,38 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
             {!isShort && (
               <>
                 <span className="text-micro text-adu-text-muted leading-tight truncate w-full">{appointment.notes?.replace("BLOCKED: ", "") || "Break"}</span>
-                <span className="text-micro text-adu-text-muted mt-0.5 leading-tight">{timeRange.toLowerCase().replace("am", "am").replace("pm", "pm")}</span>
+                <span className="text-micro text-adu-text-muted mt-0.5 leading-tight">{timeRange}</span>
               </>
             )}
           </div>
         </div>
       ) : (
-        <div className="px-3 py-2 h-full flex flex-col justify-start min-w-0 overflow-hidden relative z-10">
-          {isShort ? (
-            <div className="flex items-center gap-2 h-full min-w-0 w-full text-[11px] leading-tight">
-              <span className="font-medium opacity-80 shrink-0">{startTime}</span>
-              <div className="flex items-center gap-1 flex-1 min-w-0">
-                <span 
-                  className={`font-semibold truncate ${appointment.customer ? "hover:underline cursor-pointer" : ""} ${isNoShow ? "line-through opacity-70" : ""}`}
-                  onClick={(e) => {
-                    if (appointment.customer && onCustomerClick) {
-                      e.stopPropagation();
-                      onCustomerClick(appointment.customer.id);
-                    }
-                  }}
-                >
-                  {appointment.customer?.fullName || "Walk-In"}
-                </span>
-              </div>
-              <div className="flex items-center gap-1 opacity-80 shrink-0">
-                {isVip && <Star className="w-2.5 h-2.5 fill-current" />}
-                {isCriticalHealth && <AlertTriangle className="w-2.5 h-2.5" />}
-                {isLate && <Clock className="w-2.5 h-2.5" />}
-              </div>
+        <div className="px-2 py-1.5 h-full flex flex-col justify-start min-w-0 overflow-hidden relative z-10">
+          {/* Status indicator — top-right (Fresha-style) */}
+          <div className="absolute top-1.5 right-1.5 z-20">
+             <StatusIcon status={appointment.status} />
+          </div>
+          
+          <div className="flex flex-col h-full min-w-0 w-full text-[11px] leading-tight pr-5">
+            {/* Top Line: Time - Time Name */}
+            <div className="flex items-center gap-1 w-full min-w-0">
+               <span className="font-medium truncate">
+                 {timeRange} {appointment.customer?.fullName || "Quick Sale"}
+               </span>
+               <div className="flex items-center gap-1 shrink-0">
+                 {isVip && <Star className="w-2.5 h-2.5 fill-current" />}
+                 {isCriticalHealth && <AlertTriangle className="w-2.5 h-2.5" />}
+                 {isLate && <Clock className="w-2.5 h-2.5" />}
+               </div>
             </div>
-          ) : (
-            <>
-              {/* Time Range */}
-              <span className="text-[11px] font-medium opacity-80 mb-0.5 min-w-0 w-full block truncate">
-                {timeRange}
-              </span>
-              
-              {/* Customer Name */}
-              <div className="flex items-center gap-1.5 mb-0.5 min-w-0 w-full">
-                <span 
-                  className={`text-sm font-semibold truncate leading-tight ${appointment.customer ? "hover:underline cursor-pointer" : ""} ${isNoShow ? "line-through opacity-70" : ""}`}
-                  onClick={(e) => {
-                    if (appointment.customer && onCustomerClick) {
-                      e.stopPropagation();
-                      onCustomerClick(appointment.customer.id);
-                    }
-                  }}
-                >
-                  {appointment.customer?.fullName || "Walk-In"}
-                </span>
-                
-                <div className="flex items-center gap-1 shrink-0 opacity-80">
-                  {appointment.status === "pending_deposit" && <span title="Awaiting Deposit"><AlertTriangle className="w-2.5 h-2.5 text-amber-600" /></span>}
-                  {isVip && <Star className="w-2.5 h-2.5 fill-current" />}
-                  {isCriticalHealth && <AlertTriangle className="w-2.5 h-2.5" />}
-                  {isLate && <Clock className="w-2.5 h-2.5" />}
-                </div>
+            
+            {/* Second Line: Service Name */}
+            {!isShort && services && (
+              <div className="truncate w-full mt-1 font-normal opacity-90">
+                {services}
               </div>
-
-              {/* Service Name */}
-              {services && (
-                <p className="text-xs truncate leading-tight opacity-90 min-w-0 w-full">
-                  {services}
-                </p>
-              )}
-              
-              {/* Resource indicator */}
-              {appointment.resource && (
-                <p className="text-[10px] opacity-70 mt-0.5 truncate min-w-0 w-full">
-                  Resource: {appointment.resource.name}
-                </p>
-              )}
-            </>
-          )}
-
-          {/* Smart Action Button */}
-          {hasLiveFloor && primary && appointment.status !== "completed" && (appointment.type as string) !== "blocked" && (
-            <button
-              onClick={handlePrimaryAction}
-              disabled={acting}
-              className={cn(
-                "mt-auto text-[11px] font-semibold px-2 py-0.5 rounded-full transition-colors truncate self-start border",
-                appointment.status === 'booked' || appointment.status === 'pending_deposit'
-                  ? "bg-black/5 hover:bg-black/10 text-current border-black/10"
-                  : "bg-white/20 hover:bg-white/30 text-white border-white/20",
-                acting && "opacity-50"
-              )}
-            >
-              {acting ? "..." : primary.label}
-            </button>
-          )}
-
-          {/* Live Timer */}
-          {hasLiveFloor && appointment.status === "in_service" && appointment.serviceStartedAt && (
-            <div className="absolute top-2 right-2">
-              <LiveTimer startedAt={appointment.serviceStartedAt} />
-            </div>
-          )}
-
-          {acting && (
-            <div className="absolute inset-0 bg-adu-background/40 flex items-center justify-center">
-              <div className="w-4 h-4 border-2 border-adu-border border-t-white rounded-full animate-spin" />
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Resize handle */}
           <div className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize opacity-0 group-hover:opacity-100" data-resize-handle onPointerDown={(e) => { e.stopPropagation(); if (onResizeStart) onResizeStart(e, appointment); }} />
@@ -381,7 +181,7 @@ export function AppointmentCardBase({ appointment, onUpdate, onCheckout, onSelec
       )}
         </TooltipTrigger>
         {appointment.type !== "blocked" && appointment.customer && (
-          <TooltipContent side="right" align="start" className="p-0 border-0 bg-transparent  z-50">
+          <TooltipContent side="right" align="start" className="p-0 border-0 bg-transparent z-50">
             <CustomerHoverCardContent customerId={appointment.customer.id} appointment={appointment} />
           </TooltipContent>
         )}

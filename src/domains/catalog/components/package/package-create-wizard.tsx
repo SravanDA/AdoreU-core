@@ -61,8 +61,8 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
       benefits: formData.benefits.map(b => ({
         benefitType: b.benefitType,
         value: b.value,
-        serviceId: b.serviceId,
-        categoryId: b.categoryId
+        serviceId: b.serviceId || undefined,
+        categoryId: b.categoryId || undefined
       }))
     }
     await createPackageAction(submissionData)
@@ -231,7 +231,7 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
                     min={1}
                   />
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => removeSession(index)} className="text-adu-text-muted hover:text-red-400 mb-[2px]">
+                <Button variant="ghost" size="icon" onClick={() => removeSession(index)} className="text-adu-text-muted hover:text-adu-critical/70 mb-[2px]">
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
@@ -262,7 +262,7 @@ export function PackageCreateWizard({ onComplete, onCancel }: PackageCreateWizar
                   className="flex flex-col gap-3 cursor-pointer group"
                   onClick={() => setFormData({ ...formData, assetArtworkUrl: template.artworkUrl })}
                 >
-                  <div className={`aspect-[860/540] w-full relative rounded-[4%]/[6.5%] overflow-hidden border-2 transition-all duration-300 ${formData.assetArtworkUrl === template.artworkUrl ? 'border-adu-primary shadow-lg scale-105' : 'border-adu-border/50 opacity-80 group-hover:opacity-100 group-hover:border-adu-border'}`}>
+                  <div className={`aspect-[860/540] w-full relative rounded-[4%]/[6.5%] overflow-hidden border transition-all duration-300 ${formData.assetArtworkUrl === template.artworkUrl ? 'border-adu-primary shadow-subtle-2 scale-105' : 'border-adu-border/50 opacity-80 group-hover:opacity-100 group-hover:border-adu-border'}`}>
                     <img src={template.artworkUrl} alt={template.name} className="absolute inset-0 w-full h-full object-cover" />
                   </div>
                   <div className="px-1 text-center">

@@ -55,14 +55,25 @@ export const appointmentStateMachine = new StateMachine<AppointmentStatus, Appoi
       }
     ],
     "checked_in": [
+      { to: "booked" },
+      { to: "confirmed" },
       { to: "in_service" },
       { to: "service_complete" },
-      { to: "cancelled" } // Can still cancel if they walk out before service starts
+      { to: "cancelled" },
+      { to: "no_show" }
     ],
     "in_service": [
-      { to: "service_complete" }
+      { to: "booked" },
+      { to: "confirmed" },
+      { to: "checked_in" },
+      { to: "service_complete" },
+      { to: "cancelled" },
+      { to: "no_show" }
     ],
     "service_complete": [
+      { to: "in_service" },
+      { to: "checked_in" },
+      { to: "booked" },
       { to: "completed" }
     ],
     "completed": [],

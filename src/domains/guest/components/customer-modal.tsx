@@ -182,7 +182,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
         
         {/* Header */}
         <div className="flex items-center justify-between px-8 py-6 sticky top-0 bg-adu-background z-20">
-          <h1 className="text-3xl font-semibold text-adu-text tracking-tight">{isEdit ? "Edit client" : "Add a new client"}</h1>
+          <h1 className="text-xl tracking-tight font-medium text-adu-text tracking-tight">{isEdit ? "Edit client" : "Add a new client"}</h1>
           <div className="flex items-center gap-3">
             <Button className="hover:opacity-90 font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim() || !phone.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Customer"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
           </div>
@@ -193,8 +193,8 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
           
           {/* Left Sidebar */}
           <div className="w-[280px] shrink-0">
-            <div className="bg-adu-surface rounded-[24px] p-2 border border-adu-border">
-              <div className="px-4 py-3 text-caption font-semibold text-adu-text">Personal</div>
+            <div className="bg-adu-surface rounded-[12px] p-2 border border-adu-border">
+              <div className="px-4 py-3 text-caption font-medium text-adu-text">Personal</div>
               <nav className="space-y-1">
                 {[
                   { id: "profile", label: "Profile" },
@@ -205,8 +205,8 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                   <Button
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
-                      activeTab === item.id ? "text-adu-zoom font-medium" : "text-gray-400 font-medium hover:text-adu-text hover:bg-adu-surface-hover"
+                    className={`w-full text-left px-4 py-2.5 rounded-[12px] text-body transition-all duration-200 bg-transparent ${
+                      activeTab === item.id ? "text-adu-zoom font-medium" : "text-adu-text-muted font-medium hover:text-adu-text hover:bg-adu-surface-hover"
                     }`}
                   >
                     {item.label}
@@ -223,13 +223,13 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                 
                 {/* Profile Section */}
                 <div className="mb-12">
-                  <h2 className="text-xl font-semibold text-adu-text mb-1">Profile</h2>
-                  <p className="text-body text-gray-400 mb-8">Manage your client's personal profile</p>
+                  <h2 className="text-base font-medium text-adu-text mb-1">Profile</h2>
+                  <p className="text-body text-adu-text-muted mb-8">Manage your client's personal profile</p>
 
                   <div className="mb-8">
-                    <div className="relative w-24 h-24 rounded-full bg-[#25253B] flex items-center justify-center">
-                      <User className="w-10 h-10 text-gray-400" />
-                      <Button className="absolute bottom-0 right-0 w-7 border border-black flex items-center justify-center hover:bg-gray-700 transition"> <Pen className="w-3.5 h-3.5 text-adu-text" />
+                    <div className="relative w-24 h-24 rounded-full bg-adu-surface-active flex items-center justify-center">
+                      <User className="w-6 h-6 text-adu-text-muted" />
+                      <Button className="absolute bottom-0 right-0 w-7 border border-black flex items-center justify-center hover:bg-adu-background transition"> <Pen className="w-3.5 h-3.5 text-adu-text" />
                       </Button>
                     </div>
                   </div>
@@ -305,32 +305,32 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
 
                 {/* Additional Info Section */}
                 <div>
-                  <h2 className="text-xl font-semibold text-adu-text mb-1">Additional info</h2>
-                  <p className="text-body text-gray-400 mb-8">Edit additional information about the client</p>
+                  <h2 className="text-base font-medium text-adu-text mb-1">Additional info</h2>
+                  <p className="text-body text-adu-text-muted mb-8">Edit additional information about the client</p>
 
                   <StaggerContainer delay={0.2} className="grid grid-cols-2 gap-x-6 gap-y-6">
                     <StaggerItem className="space-y-2">
                       <Label className="text-caption font-medium text-adu-text">Client source</Label>
                       <Select value={source} onValueChange={(val) => setSource(val || "")}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Walk-In" />
+                          <SelectValue placeholder="Quick Sale" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="walk_in">Walk-In</SelectItem>
+                          <SelectItem value="walk_in">Quick Sale</SelectItem>
                           <SelectItem value="referral">Referral</SelectItem>
                           <SelectItem value="online">Online</SelectItem>
                           <SelectItem value="social">Social</SelectItem>
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-gray-400 mt-1">Choose how this client found your business. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p>
+                      <p className="text-xs text-adu-text-muted mt-1">Choose how this client found your business. <a href="#" className="text-primary hover:underline">Learn more</a></p>
                     </StaggerItem>
                     <StaggerItem className="space-y-2">
                       <Label className="text-caption font-medium text-adu-text">Referred by</Label>
                       <div className="relative">
                         <Input value={referredBy} onChange={e => setReferredBy(e.target.value)} placeholder="Select a customer" className="pl-10" />
-                        <User className="absolute left-3 top-3.5 w-5 h-5 text-[#FFFB56] bg-[#25253B] rounded-full p-0.5" />
-                        <Button className="absolute right-3 top-3 font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Choose who referred this client to your business. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <Label className="text-caption font-medium ">Preferred language</Label> <div className="relative"> <Input value={preferredLanguage} onChange={e => setPreferredLanguage(e.target.value)} placeholder="Select a language" />
-                        <Button className="absolute right-3 top-3 font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Set the language of automated client notifications. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <div className="flex justify-between items-center"> <Label className="text-caption font-medium ">Occupation</Label> <span className="text-micro ">{occupation.length}/255</span> </div> <Input value={occupation} onChange={e => setOccupation(e.target.value)} placeholder="Enter client job information" maxLength={255} />
+                        <User className="absolute left-3 top-3.5 w-5 h-5 text-primary bg-adu-surface-active rounded-full p-0.5" />
+                        <Button className="absolute right-3 top-3 font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Choose who referred this client to your business. <a href="#" className="text-primary hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <Label className="text-caption font-medium ">Preferred language</Label> <div className="relative"> <Input value={preferredLanguage} onChange={e => setPreferredLanguage(e.target.value)} placeholder="Select a language" />
+                        <Button className="absolute right-3 top-3 font-medium transition-colors">Add</Button> </div> <p className="text-xs mt-1">Set the language of automated client notifications. <a href="#" className="text-primary hover:underline">Learn more</a></p> </StaggerItem> <StaggerItem className="space-y-2"> <div className="flex justify-between items-center"> <Label className="text-caption font-medium ">Occupation</Label> <span className="text-micro ">{occupation.length}/255</span> </div> <Input value={occupation} onChange={e => setOccupation(e.target.value)} placeholder="Enter client job information" maxLength={255} />
                     </StaggerItem>
 
                     <StaggerItem className="space-y-2">
@@ -378,14 +378,14 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
                           <SelectItem value="vip">VIP</SelectItem>
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-gray-400 mt-1">Add tags to group clients and filter them across Fresha. Manage tags in <a href="#" className="text-[#FFFB56] hover:underline">client settings</a>.</p>
+                      <p className="text-xs text-adu-text-muted mt-1">Add tags to group clients and filter them across Fresha. Manage tags in <a href="#" className="text-primary hover:underline">client settings</a>.</p>
                     </StaggerItem>
                   </StaggerContainer>
 
                   {/* B2B Settings */}
                   <div className="mt-12 mb-8">
-                    <h2 className="text-xl font-semibold text-adu-text mb-1">Billing & B2B</h2>
-                    <p className="text-body text-gray-400 mb-6">Manage tax and business billing details</p>
+                    <h2 className="text-base font-medium text-adu-text mb-1">Billing & B2B</h2>
+                    <p className="text-body text-adu-text-muted mb-6">Manage tax and business billing details</p>
                     <StaggerContainer className="grid grid-cols-2 gap-x-6 gap-y-6">
                       <StaggerItem className="space-y-2">
                         <Label className="text-caption font-medium text-adu-text">GSTIN / Tax ID</Label>
@@ -399,7 +399,7 @@ export function CustomerModal({ open, onOpenChange, customerId, onSuccess }: Pro
             )}
             
             {activeTab !== "profile" && (
-              <div className="max-w-2xl py-12 flex items-center justify-center text-gray-500">
+              <div className="max-w-2xl py-12 flex items-center justify-center text-adu-text-muted">
                 This section is under construction.
               </div>
             )}

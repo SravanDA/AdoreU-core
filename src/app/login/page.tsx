@@ -9,6 +9,7 @@ import Image from "next/image"
 import { signIn } from "@/platform/workspace/actions/auth-actions"
 import { gsap } from "gsap"
 import { Button } from "@/components/ui/button"
+import { GoogleSignInButton } from "@/components/auth/google-signin-button"
 
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
@@ -35,16 +36,24 @@ export default function LoginPage() {
     setLoading(true)
     setError(null)
 
+    const formData = new FormData(e.currentTarget)
+    const email = (formData.get("email") as string)?.trim().toLowerCase()
+    const password = (formData.get("password") as string)?.trim()
+
     try {
-      const formData = new FormData(e.currentTarget)
       const result = await signIn(formData)
 
       if (result?.error) {
         setError(result.error)
         setLoading(false)
+        return
       }
+      
+      // If we reach here, Next.js redirect() should have been called and caught below,
+      // but just in case, we do nothing and wait for navigation.
     } catch (err: any) {
-      if (err.message === "NEXT_REDIRECT") {
+      // Next.js redirect() throws — let it propagate
+      if (err?.digest?.startsWith("NEXT_REDIRECT") || err?.message === "NEXT_REDIRECT") {
         throw err;
       }
       console.error("Login error:", err)
@@ -70,7 +79,7 @@ export default function LoginPage() {
             className="object-cover object-center opacity-70"
           />
           {/* Subtle gradient overlay to push image back slightly */}
-          <div className="absolute inset-0 bg-black/40" />
+          <div className="absolute inset-0 bg-adu-background" />
         </div>
       </div>
       
@@ -92,7 +101,7 @@ export default function LoginPage() {
       </div>
 
       {/* Right Panel: Interaction Form (Glassmorphism Blur) */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 xl:px-32 relative z-10 bg-black/40 backdrop-blur-xl border-l border-white/10 shadow-[-20px_0_40px_rgba(0,0,0,0.5)]">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 xl:px-32 relative z-10 bg-adu-surface border-l border-adu-tint/10 shadow-[-20px_0_40px_var(--surface)]">
         <div 
           ref={formRef}
           className="w-full max-w-[440px]"
@@ -110,10 +119,10 @@ export default function LoginPage() {
           </div>
 
           <div className="mb-12">
-            <h2 className="text-[28px] font-semibold text-adu-text tracking-tight leading-tight">
+            <h2 className="text-[28px] font-medium text-adu-text tracking-tight leading-tight">
               Welcome back
             </h2>
-            <p className="text-body text-adu-text-secondary mt-2 tracking-wide font-light">
+            <p className="text-body text-adu-text-secondary mt-2 tracking-tight font-light">
               Log in to access your operating floor.
             </p>
           </div>
@@ -122,12 +131,22 @@ export default function LoginPage() {
           {error && (
             <div 
               ref={errorRef}
-              className="mb-8 px-5 py-4 bg-[#FF4B4B]/10 border border-adu-border/20 rounded-2xl text-caption font-medium tracking-wide text-[#FF4B4B] flex items-center gap-3"
+              className="mb-8 px-5 py-4 bg-destructive/10 border border-adu-border/20 rounded-xl text-caption font-medium tracking-tight text-destructive flex items-center gap-3"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF4B4B] shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-destructive shrink-0" />
               {error}
             </div>
           )}
+
+          <div className="mb-6">
+            <GoogleSignInButton text="Continue with Google" />
+          </div>
+          
+          <div className="flex items-center gap-4 mb-6">
+            <div className="flex-1 h-px bg-adu-border" />
+            <span className="text-[12px] font-medium text-adu-text-muted uppercase tracking-wider">or continue with email</span>
+            <div className="flex-1 h-px bg-adu-border" />
+          </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -142,7 +161,7 @@ export default function LoginPage() {
               />
               <label 
                 htmlFor="login-email" 
-                className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-widest font-semibold"
+                className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-tight font-medium"
               >
                 Email Address
               </label>
@@ -159,28 +178,42 @@ export default function LoginPage() {
               />
               <label 
                 htmlFor="login-password" 
-                className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-widest font-semibold"
+                className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-tight font-medium"
               >
                 Password
               </label>
             </div>
 
-            <div className="pt-6">
+            <div className="pt-6 space-y-3">
               <Button
                 type="submit"
                 disabled={loading}
                 size="lg"
-                className="w-full text-[11px] uppercase tracking-widest font-semibold"
+                className="w-full text-[11px] uppercase tracking-tight font-medium"
               >
                 {loading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                    <div className="w-4 h-4 border border-black/20 border-t-black rounded-full animate-spin" />
                     Preparing Workspace...
                   </>
                 ) : (
                   "Continue to Dashboard"
                 )}
               </Button>
+              
+              {process.env.NODE_ENV !== "production" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    document.cookie = "adoreu_dev_bypass=ted@himym.com; path=/; max-age=86400"
+                    window.location.href = "/calendar"
+                  }}
+                  className="w-full text-[11px] uppercase tracking-tight font-medium border-adu-border text-adu-text hover:bg-adu-surface-hover"
+                >
+                  🚀 Developer Bypass
+                </Button>
+              )}
             </div>
           </form>
 

@@ -102,7 +102,7 @@ export function StaffProfileView({ staffId }: Props) {
       <div className="px-6 md:px-10 py-8 border-b border-adu-border bg-adu-surface relative group/header">
         <Button 
           onClick={() => setEditSheetOpen(true)}
-          className="absolute top-8 right-10 w-8 h-8 rounded-[20px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover/header:opacity-100"
+          className="absolute top-8 right-10 w-5 h-5 rounded-[12px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover/header:opacity-100"
         >
           <Edit2 className="w-4 h-4" />
         </Button>
@@ -128,22 +128,22 @@ export function StaffProfileView({ staffId }: Props) {
                 storagePath={`team-avatars/${profile.id}`}
                 size="xl"
                 fallbackText={profile.fullName}
-                className="w-24 h-24 rounded-[20px] border-adu-border bg-adu-surface"
+                className="w-24 h-24 rounded-[12px] border-adu-border bg-adu-surface"
               />
             </div>
             <div>
               <div className="flex items-center gap-4 mb-2">
-                <h1 className="text-2xl font-semibold text-adu-text tracking-tight">{profile.fullName}</h1>
+                <h1 className="text-lg tracking-tight font-medium text-adu-text tracking-tight">{profile.fullName}</h1>
                 {profile.status === "active" ? (
-                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-[20px] border border-adu-positive/20 bg-adu-positive/5">
+                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-[12px] border border-adu-positive/20 bg-adu-positive/5">
                     <div className="w-1.5 h-1.5 rounded-full bg-adu-positive" />
-                    <span className="text-micro font-semibold text-adu-positive uppercase tracking-widest">Active</span>
+                    <span className="text-micro font-medium text-adu-positive uppercase tracking-tight">Active</span>
                   </div>
                 ) : (
-                  <span className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest px-2 py-0.5 border border-adu-border rounded-[20px]">Inactive</span>
+                  <span className="text-micro font-medium text-adu-text-muted uppercase tracking-tight px-2 py-0.5 border border-adu-border rounded-[12px]">Inactive</span>
                 )}
                 {profile.employmentType && (
-                  <span className="text-micro font-semibold text-adu-text-secondary uppercase tracking-widest px-2 py-0.5 border border-adu-border rounded-[20px]">
+                  <span className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight px-2 py-0.5 border border-adu-border rounded-[12px]">
                     {profile.employmentType.replace('_', ' ')}
                   </span>
                 )}
@@ -165,19 +165,19 @@ export function StaffProfileView({ staffId }: Props) {
               
               <div className="flex gap-12">
                 <div>
-                  <p className="text-micro uppercase tracking-widest text-adu-text/30 mb-2 font-semibold">Utilization</p>
+                  <p className="text-micro uppercase tracking-tight text-adu-text/30 mb-2 font-medium">Utilization</p>
                   <p className="text-heading font-light text-adu-text">{metrics.utilizationRate}%</p>
                 </div>
                 <div>
-                  <p className="text-micro uppercase tracking-widest text-adu-text/30 mb-2 font-semibold">Revenue This Month</p>
+                  <p className="text-micro uppercase tracking-tight text-adu-text/30 mb-2 font-medium">Revenue This Month</p>
                   <p className="text-heading font-light text-adu-text"><CurrencyDisplay amount={metrics.revenueGenerated} /></p>
                 </div>
                 <div>
-                  <p className="text-micro uppercase tracking-widest text-adu-text/30 mb-2 font-semibold">Retail Attach</p>
+                  <p className="text-micro uppercase tracking-tight text-adu-text/30 mb-2 font-medium">Retail Attach</p>
                   <p className="text-heading font-light text-adu-text">{metrics.retailAttachRate}%</p>
                 </div>
                 <div>
-                  <p className="text-micro uppercase tracking-widest text-adu-text/30 mb-2 font-semibold">Avg. Rating</p>
+                  <p className="text-micro uppercase tracking-tight text-adu-text/30 mb-2 font-medium">Avg. Rating</p>
                   <p className="text-heading font-light text-adu-text">★ {intel.reputation.averageRating}</p>
                 </div>
               </div>
@@ -191,7 +191,7 @@ export function StaffProfileView({ staffId }: Props) {
         {/* ─── INTELLIGENCE LAYER (Risks & Growth) ─── */}
         <div className="grid grid-cols-2 gap-8">
           <div className="bg-adu-surface border border-adu-border p-8">
-            <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6 flex items-center gap-2">
+            <h3 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-6 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-adu-critical" /> Dependency Risk
             </h3>
             <div className="grid grid-cols-2 gap-y-6">
@@ -215,7 +215,7 @@ export function StaffProfileView({ staffId }: Props) {
           </div>
           
           <div className="bg-adu-surface border border-adu-border p-8">
-            <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6 flex items-center gap-2">
+            <h3 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-6 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-adu-sky" /> Growth & Coaching
             </h3>
             <div className="space-y-4">
@@ -240,8 +240,8 @@ export function StaffProfileView({ staffId }: Props) {
         </div>
 
         {/* ─── PILLAR 4: CUSTOMER RELATIONSHIPS (Reputation & Following) ─── */}
-        <div className="bg-adu-surface rounded-[20px] border border-adu-border p-10">
-          <h2 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-8">Professional Reputation</h2>
+        <div className="bg-adu-surface rounded-[12px] border border-adu-border p-10">
+          <h2 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-8">Professional Reputation</h2>
           <div className="grid grid-cols-4 gap-8 mb-8">
             <div>
               <p className="text-caption2 text-adu-text-muted mb-1">Requested By</p>
@@ -263,12 +263,12 @@ export function StaffProfileView({ staffId }: Props) {
           
           <div className="pt-8 border-t border-adu-border grid grid-cols-2 gap-8">
             <div>
-              <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-4">Guests</h3>
+              <h3 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-4">Guests</h3>
               {intel.following.topCustomers.length === 0 ? <p className="text-caption text-adu-text-muted">guest</p> : (
                 <div className="space-y-3">
                   {intel.following.topCustomers.map(c => (
                     <div key={c.id} className="flex justify-between text-caption">
-                      <span className="text-adu-text">{c.name} {c.isVip && <span className="text-adu-rose ml-2 text-micro uppercase font-semibold">VIP</span>}</span>
+                      <span className="text-adu-text">{c.name} {c.isVip && <span className="text-adu-rose ml-2 text-micro uppercase font-medium">VIP</span>}</span>
                       <span className="text-adu-text-muted">{c.visits} visits</span>
                     </div>
                   ))}
@@ -276,10 +276,10 @@ export function StaffProfileView({ staffId }: Props) {
               )}
             </div>
             <div>
-              <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-4">Review Mentions</h3>
+              <h3 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-4">Review Mentions</h3>
               <div className="flex flex-wrap gap-2">
                 {intel.reputation.reviewMentions.map((m, i) => (
-                  <span key={i} className="text-caption2 text-adu-text bg-adu-surface-hover px-3 py-1.5 rounded-[20px] border border-adu-border">"{m}"</span>
+                  <span key={i} className="text-caption2 text-adu-text bg-adu-surface-hover px-3 py-1.5 rounded-[12px] border border-adu-border">"{m}"</span>
                 ))}
               </div>
             </div>
@@ -287,14 +287,14 @@ export function StaffProfileView({ staffId }: Props) {
         </div>
 
         {/* ─── PILLAR 2: CAPABILITY ─── */}
-        <div className="bg-adu-surface rounded-[20px] border border-adu-border p-10 relative group">
+        <div className="bg-adu-surface rounded-[12px] border border-adu-border p-10 relative group">
           <Button 
             onClick={() => setServicesSheetOpen(true)}
-            className="absolute top-8 right-8 w-8 h-8 rounded-[20px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover:opacity-100"
+            className="absolute top-8 right-8 w-5 h-5 rounded-[12px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover:opacity-100"
           >
             <Edit2 className="w-4 h-4" />
           </Button>
-          <h2 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6">Professional Capabilities</h2>
+          <h2 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-6">Professional Capabilities</h2>
           
           <div className="grid grid-cols-2 gap-8">
             <div>
@@ -304,7 +304,7 @@ export function StaffProfileView({ staffId }: Props) {
               ) : (
                 <div className="flex flex-wrap gap-2 mb-6">
                   {services.filter(s => s.isSpecialty).map(s => (
-                    <span key={s.serviceId} className="px-4 py-2 rounded-[20px] bg-adu-periwinkle/10 text-micro font-semibold uppercase tracking-wider text-adu-periwinkle border border-adu-periwinkle/20">
+                    <span key={s.serviceId} className="px-4 py-2 rounded-[12px] bg-adu-periwinkle/10 text-micro font-medium uppercase tracking-tight text-adu-periwinkle border border-adu-periwinkle/20">
                       ★ {s.service.name}
                     </span>
                   ))}
@@ -317,12 +317,12 @@ export function StaffProfileView({ staffId }: Props) {
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {services.filter(s => !s.isSpecialty).slice(0, 8).map(s => (
-                    <span key={s.serviceId} className="px-3 py-1.5 rounded-[20px] bg-adu-surface text-micro font-medium uppercase tracking-wider text-adu-text border border-adu-border">
+                    <span key={s.serviceId} className="px-3 py-1.5 rounded-[12px] bg-adu-surface text-micro font-medium uppercase tracking-tight text-adu-text border border-adu-border">
                       {s.service.name}
                     </span>
                   ))}
                   {services.filter(s => !s.isSpecialty).length > 8 && (
-                    <span className="px-3 py-1.5 rounded-[20px] bg-transparent text-micro font-medium uppercase tracking-wider text-adu-text-muted border border-adu-border">
+                    <span className="px-3 py-1.5 rounded-[12px] bg-transparent text-micro font-medium uppercase tracking-tight text-adu-text-muted border border-adu-border">
                       +{services.filter(s => !s.isSpecialty).length - 8} more
                     </span>
                   )}
@@ -334,7 +334,7 @@ export function StaffProfileView({ staffId }: Props) {
               <div className="relative group/cert">
                 <Button 
                   onClick={() => setCertSheetOpen(true)}
-                  className="absolute -top-2 -right-2 w-6 h-6 rounded-[20px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover/cert:opacity-100"
+                  className="absolute -top-2 -right-2 w-6 h-6 rounded-[12px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover/cert:opacity-100"
                 >
                   <Edit2 className="w-3 h-3" />
                 </Button>
@@ -356,7 +356,7 @@ export function StaffProfileView({ staffId }: Props) {
               <div className="relative group/roster pt-8 border-t border-adu-border">
                 <Button 
                   onClick={() => setScheduleSheetOpen(true)}
-                  className="absolute top-6 -right-2 w-6 h-6 rounded-[20px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover/roster:opacity-100"
+                  className="absolute top-6 -right-2 w-6 h-6 rounded-[12px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover/roster:opacity-100"
                 >
                   <Edit2 className="w-3 h-3" />
                 </Button>
@@ -374,8 +374,8 @@ export function StaffProfileView({ staffId }: Props) {
         </div>
 
         {/* ─── HR & CONTACT INFORMATION ─── */}
-        <div className="bg-adu-surface rounded-[20px] border border-adu-border p-10">
-          <h2 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-8">HR & Contact Information</h2>
+        <div className="bg-adu-surface rounded-[12px] border border-adu-border p-10">
+          <h2 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-8">HR & Contact Information</h2>
           <div className="grid grid-cols-3 gap-8">
             <div className="space-y-6">
               <div>
@@ -422,8 +422,8 @@ export function StaffProfileView({ staffId }: Props) {
         <StaffMemoryPanel staffId={staffId} />
 
         {/* ─── PILLAR 3: PERFORMANCE ─── */}
-        <div className="bg-adu-surface rounded-[20px] border border-adu-border p-10">
-          <h2 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-8">Business Performance</h2>
+        <div className="bg-adu-surface rounded-[12px] border border-adu-border p-10">
+          <h2 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-8">Business Performance</h2>
           
           <div className="grid grid-cols-5 gap-4">
             <div>
@@ -450,13 +450,13 @@ export function StaffProfileView({ staffId }: Props) {
         </div>
 
         {/* ─── JOURNEY TIMELINE ─── */}
-        <div className="bg-adu-surface rounded-[20px] border border-adu-border p-10">
-          <h2 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-8">Professional Journey</h2>
+        <div className="bg-adu-surface rounded-[12px] border border-adu-border p-10">
+          <h2 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-8">Professional Journey</h2>
           <div className="relative border-l border-adu-border ml-3 space-y-8">
             {intel.timeline.map((event, i) => (
               <div key={i} className="relative pl-8">
                 <div className={`absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full ${event.type === 'milestone' ? 'bg-adu-periwinkle' : event.type === 'feedback' ? 'bg-adu-positive' : 'bg-adu-surface0'}`} />
-                <p className="text-micro uppercase tracking-widest text-adu-text-muted mb-1 font-medium">{format(new Date(event.date), "MMM d, yyyy")}</p>
+                <p className="text-micro uppercase tracking-tight text-adu-text-muted mb-1 font-medium">{format(new Date(event.date), "MMM d, yyyy")}</p>
                 <p className="text-body text-adu-text font-medium">{event.title}</p>
                 <p className="text-caption text-adu-text-secondary">{event.subtitle}</p>
               </div>
@@ -465,14 +465,14 @@ export function StaffProfileView({ staffId }: Props) {
         </div>
 
         {/* ─── COMMISSION CENTER ─── */}
-        <div className="bg-adu-surface rounded-[20px] border border-adu-border p-10 relative group">
+        <div className="bg-adu-surface rounded-[12px] border border-adu-border p-10 relative group">
           <Button 
             onClick={() => setCommissionSheetOpen(true)}
-            className="absolute top-8 right-8 w-8 h-8 rounded-[20px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover:opacity-100"
+            className="absolute top-8 right-8 w-5 h-5 rounded-[12px] bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors opacity-0 group-hover:opacity-100"
           >
             <ChevronRight className="w-4 h-4" />
           </Button>
-          <h2 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-8">Commission Center</h2>
+          <h2 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-8">Commission Center</h2>
           
           <div className="grid grid-cols-3 gap-8">
             <div className="col-span-1 border-r border-adu-border pr-8">
@@ -492,17 +492,17 @@ export function StaffProfileView({ staffId }: Props) {
             </div>
             
             <div className="col-span-2 grid grid-cols-2 gap-6">
-              <div className="bg-transparent border border-adu-border rounded-[20px] p-6">
+              <div className="bg-transparent border border-adu-border rounded-[12px] p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <AlertCircle className="w-4 h-4 text-adu-warning" />
-                  <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest">Pending</p>
+                  <p className="text-micro font-medium text-adu-text-muted uppercase tracking-tight">Pending</p>
                 </div>
                 <p className="text-lg font-medium text-adu-text tracking-tight"><CurrencyDisplay amount={pendingCommission.toLocaleString("en-IN")} /></p>
               </div>
-              <div className="bg-transparent border border-adu-border rounded-[20px] p-6">
+              <div className="bg-transparent border border-adu-border rounded-[12px] p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <CheckCircle2 className="w-4 h-4 text-adu-positive" />
-                  <p className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest">Paid Out</p>
+                  <p className="text-micro font-medium text-adu-text-muted uppercase tracking-tight">Paid Out</p>
                 </div>
                 <p className="text-lg font-medium text-adu-text tracking-tight"><CurrencyDisplay amount={paidCommission.toLocaleString("en-IN")} /></p>
               </div>

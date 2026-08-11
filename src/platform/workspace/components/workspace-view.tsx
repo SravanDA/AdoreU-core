@@ -40,7 +40,7 @@ export function WorkspaceView() {
   return (
     <div className="w-full h-full flex flex-col">
       <div className="border-b border-adu-border bg-adu-surface px-8 md:px-12 py-8">
-        <h1 className="text-xl font-semibold text-adu-text mb-4">Settings</h1>
+        <h1 className="text-base font-medium text-adu-text mb-4">Settings</h1>
 
         {/* Tab Bar */}
         <div className="flex gap-1 overflow-x-auto hide-scrollbar">
@@ -48,7 +48,7 @@ export function WorkspaceView() {
             <button
               key={t.id}
               onClick={() => handleTabChange(t.id)}
-              className={`px-4 py-2 rounded-[20px] text-sm transition-all whitespace-nowrap ${ tab === t.id ? "bg-adu-surface-hover text-adu-text font-medium" : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover" }`}
+              className={`px-4 py-2 rounded-[12px] text-sm transition-all whitespace-nowrap ${ tab === t.id ? "bg-adu-surface-hover text-adu-text font-medium" : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover" }`}
             >
               {t.label}
             </button>

@@ -76,7 +76,7 @@ export class ProviderContextService {
         appointments: todayAppointments.map(a => ({
           id: a.id,
           time: a.startsAt,
-          customerName: a.customer?.fullName || 'Walk-in',
+          customerName: a.customer?.fullName || 'Quick sale',
           isVip: a.customer?.isVip || false,
           status: a.status
         }))

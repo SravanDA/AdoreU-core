@@ -36,7 +36,6 @@ export async function createCategoryAction(input: unknown) {
     const session = await loadSession()
     const parsed = createCategorySchema.parse(input)
     const result = await serviceService.createCategory(session.workspace.id, parsed)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -46,7 +45,6 @@ export async function updateCategoryAction(id: string, input: unknown) {
     const session = await loadSession()
     const parsed = updateCategorySchema.parse(input)
     const result = await serviceService.updateCategory(session.workspace.id, id, parsed)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -55,7 +53,6 @@ export async function deleteCategoryAction(id: string) {
   try {
     const session = await loadSession()
     await serviceService.deleteCategory(session.workspace.id, id)
-    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -85,7 +82,6 @@ export async function createServiceAction(input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.create" })
     const parsed = createServiceSchema.parse(input)
     const result = await serviceService.createService(session.workspace.id, parsed, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -96,7 +92,6 @@ export async function updateServiceAction(id: string, input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.edit" })
     const parsed = updateServiceSchema.parse(input)
     const result = await serviceService.updateService(session.workspace.id, id, parsed, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -105,7 +100,6 @@ export async function deactivateServiceAction(id: string) {
   try {
     const session = await loadSession()
     const result = await serviceService.deactivateService(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -115,7 +109,6 @@ export async function deleteServiceAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.delete" })
     await serviceService.deleteService(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -125,7 +118,6 @@ export async function restoreServiceAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.edit" })
     const result = await serviceService.restoreService(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -135,7 +127,6 @@ export async function duplicateServiceAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.create" })
     const result = await serviceService.duplicateService(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -145,7 +136,6 @@ export async function bulkArchiveServicesAction(ids: string[]) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.edit" })
     const result = await serviceService.bulkArchiveServices(session.workspace.id, ids, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -155,7 +145,6 @@ export async function bulkDeleteServicesAction(ids: string[]) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.delete" })
     const result = await serviceService.bulkDeleteServices(session.workspace.id, ids, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -165,7 +154,6 @@ export async function bulkRestoreServicesAction(ids: string[]) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:service.edit" })
     const result = await serviceService.bulkRestoreServices(session.workspace.id, ids, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }

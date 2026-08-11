@@ -23,12 +23,12 @@ export function AnalyticsSummaryCards({ metrics }: AnalyticsSummaryCardsProps) {
           <div className="flex flex-col gap-1">
             <span className="text-caption1 text-adu-text-secondary">{metric.label}</span>
             <div className="flex items-end justify-between">
-              <span className="text-2xl font-medium text-adu-text">{metric.value}</span>
+              <span className="text-lg tracking-tight font-medium text-adu-text">{metric.value}</span>
               {metric.trend !== undefined && (
                 <span
                   className={cn(
                     "text-caption1 font-medium mb-1",
-                    metric.trend > 0 ? "text-emerald-400" : metric.trend < 0 ? "text-red-400" : "text-adu-text-muted"
+                    metric.trend > 0 ? "text-adu-success/70" : metric.trend < 0 ? "text-adu-critical/70" : "text-adu-text-muted"
                   )}
                 >
                   {metric.trend > 0 ? "+" : ""}

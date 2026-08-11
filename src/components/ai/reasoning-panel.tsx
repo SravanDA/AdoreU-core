@@ -13,10 +13,10 @@ export function ReasoningPanel({ reasoning }: ReasoningPanelProps) {
   if (!reasoning || reasoning.length === 0) return null
 
   return (
-    <div className="mt-3 bg-indigo-50/50 rounded-[20px] border border-indigo-100/50 overflow-hidden">
+    <div className="mt-3 bg-adu-accent/10/50 rounded-[12px] border border-adu-accent/50 overflow-hidden">
       <button 
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-50 transition-colors"
+        className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-adu-accent hover:bg-adu-accent/10 transition-colors"
       >
         <div className="flex items-center gap-2">
           <BrainCircuit className="w-3.5 h-3.5" />
@@ -26,8 +26,8 @@ export function ReasoningPanel({ reasoning }: ReasoningPanelProps) {
       </button>
       
       {isExpanded && (
-        <div className="px-3 pb-3 pt-1 text-sm text-indigo-900/80">
-          <ul className="space-y-1.5 list-disc pl-5 marker:text-indigo-300">
+        <div className="px-3 pb-3 pt-1 text-sm text-adu-accent/80">
+          <ul className="space-y-1.5 list-disc pl-5 marker:text-adu-accent/70">
             {reasoning.map((reason, index) => (
               <li key={index}>{reason}</li>
             ))}

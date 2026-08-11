@@ -16,14 +16,14 @@ interface HeatmapProps {
 }
 
 const COLORS = [
-  "#3b82f6", // blue-500
-  "#10b981", // emerald-500
-  "#f43f5e", // rose-500
-  "#f59e0b", // amber-500
-  "#8b5cf6", // purple-500
-  "#06b6d4", // cyan-500
-  "#ec4899", // pink-500
-  "#f97316"  // orange-500
+  "var(--primary)", // blue-500
+  "var(--adu-positive)", // emerald-500
+  "var(--adu-critical)", // rose-500
+  "var(--adu-warning)", // amber-500
+  "var(--primary)", // purple-500
+  "var(--adu-sky)", // cyan-500
+  "var(--adu-rose)", // pink-500
+  "var(--adu-warning)"  // orange-500
 ]
 
 export function DailyLeaderHeatmap({ data, staffData }: HeatmapProps) {
@@ -40,10 +40,10 @@ export function DailyLeaderHeatmap({ data, staffData }: HeatmapProps) {
   const activeDaysCount = data.filter(d => d.winnerId !== null && d.revenue > 0).length
 
   return (
-    <Card className="h-full  border-adu-border bg-adu-surface rounded-[24px] overflow-hidden flex flex-col">
+    <Card className="h-full  border-adu-border bg-adu-surface rounded-[12px] overflow-hidden flex flex-col">
       <div className="p-6 pb-0 flex flex-col gap-1">
         <span className="text-adu-text-secondary text-sm font-medium">Active Leader Days</span>
-        <span className="text-4xl font-normal tracking-tight text-foreground">
+        <span className="text-xl tracking-tight font-normal tracking-tight text-foreground">
           {activeDaysCount}+
         </span>
       </div>
@@ -61,7 +61,7 @@ export function DailyLeaderHeatmap({ data, staffData }: HeatmapProps) {
                     <TooltipTrigger
                       className={cn(
                         "w-[14px] h-[14px] rounded-full transition-all duration-300 hover:scale-125 cursor-crosshair border-0 focus:outline-none",
-                        isWinner ? "-[0_0_8px_rgba(0,0,0,0.5)]" : "bg-[#ffffff0a]"
+                        isWinner ? "-[0_0_8px_var(--surface)]" : "bg-adu-tint/[0.04]"
                       )}
                       style={isWinner ? { backgroundColor: staffColors[day.winnerId!] } : undefined}
                     />
@@ -69,7 +69,7 @@ export function DailyLeaderHeatmap({ data, staffData }: HeatmapProps) {
                       <span className="text-adu-text-secondary text-xs">{formattedDate}</span>
                       {isWinner ? (
                         <>
-                          <span className="text-foreground font-semibold text-sm">{day.winnerName}</span>
+                          <span className="text-foreground font-medium text-sm">{day.winnerName}</span>
                           <span className="text-adu-text text-xs tabular-nums tracking-normal normal-case">
                             Generated {formatCurrency(day.revenue)}
                           </span>

@@ -6,18 +6,24 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
-import {
-  Search,
+import { 
+  Search, 
+  Calendar, 
+  Settings, 
+  LogOut, 
+  ShoppingBag, 
+  Sparkles,
+  Users,
   User,
-  Calendar,
   Tag,
   Clock,
   ArrowRight,
   Scissors,
   Plus,
-  ShoppingBag,
   UserPlus,
 } from "lucide-react"
+import { motion } from "framer-motion"
+import { luxurySpring, luxuryVariants } from "@/lib/framer-motion"
 import { listCustomersAction } from "@/domains/guest/actions/customer.actions"
 import { listAppointmentsAction } from "@/domains/scheduling/actions/appointment.actions"
 import { cn } from "@/lib/utils"
@@ -27,7 +33,6 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void
   onNewAppointment?: () => void
   onQuickSale?: () => void
-  onWalkIn?: () => void
 }
 
 interface SearchResult {
@@ -51,18 +56,10 @@ const QUICK_ACTIONS: SearchResult[] = [
     action: undefined, // wired via props
   },
   {
-    id: "action-walkin",
+    id: "action-quicksale",
     type: "action",
-    title: "Walk-in",
-    subtitle: "Quick walk-in booking",
-    icon: <UserPlus className="w-4 h-4" />,
-    action: undefined,
-  },
-  {
-    id: "action-sale",
-    type: "action",
-    title: "Retail Sale",
-    subtitle: "Sell products",
+    title: "Quick sale",
+    subtitle: "New checkout session",
     icon: <ShoppingBag className="w-4 h-4" />,
     action: undefined,
   },
@@ -82,7 +79,6 @@ export function CommandPalette({
   onOpenChange,
   onNewAppointment,
   onQuickSale,
-  onWalkIn,
 }: CommandPaletteProps) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -97,8 +93,7 @@ export function CommandPalette({
   // Wire quick action callbacks
   const quickActions = QUICK_ACTIONS.map((a) => {
     if (a.id === "action-appointment") return { ...a, action: onNewAppointment }
-    if (a.id === "action-walkin") return { ...a, action: onWalkIn }
-    if (a.id === "action-sale") return { ...a, action: onQuickSale }
+    if (a.id === "action-quicksale") return { ...a, action: onQuickSale }
     return a
   })
 
@@ -217,7 +212,7 @@ export function CommandPalette({
           matched.map((a: any) => ({
             id: `appt-${a.id}`,
             type: "appointment" as const,
-            title: a.customer?.fullName || "Walk-in",
+            title: a.customer?.fullName || "Quick sale",
             subtitle: `${a.primaryStaff?.fullName || "Staff"} · ${a.status}`,
             icon: <Calendar className="w-4 h-4" />,
             href: `/calendar`,
@@ -230,7 +225,7 @@ export function CommandPalette({
       }
 
       setSearching(false)
-    }, 250) // 250ms debounce
+    }, 400) // 400ms debounce — reduces concurrent requests on slow networks
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -291,14 +286,14 @@ export function CommandPalette({
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh]">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150"
+        className="absolute inset-0 bg-black/60 animate-in fade-in duration-150"
         onClick={() => onOpenChange(false)}
       />
 
       {/* Palette */}
-      <div className="relative w-full max-w-[560px] mx-4 bg-adu-background border border-adu-border rounded-2xl  overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+      <div className="relative w-full max-w-[560px] mx-4 bg-adu-background border border-adu-border rounded-xl  overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
         {/* Search input */}
-        <div className="flex items-center gap-3 px-4 h-14 border-b border-adu-border">
+        <div className="flex items-center gap-3 px-4 h-8 border-b border-adu-border">
           <Search className="w-5 h-5 text-adu-text-muted shrink-0" />
           <input
             ref={inputRef}
@@ -318,7 +313,13 @@ export function CommandPalette({
         </div>
 
         {/* Results */}
-        <div ref={listRef} className="max-h-[360px] overflow-y-auto custom-scrollbar py-2">
+        <motion.div 
+          ref={listRef} 
+          variants={luxuryVariants.staggerContainer}
+          initial="hidden"
+          animate="visible"
+          className="max-h-[360px] overflow-y-auto custom-scrollbar py-2"
+        >
           {searching && (
             <div className="px-4 py-3 text-caption1 text-adu-text-muted">Searching...</div>
           )}
@@ -333,7 +334,7 @@ export function CommandPalette({
           {/* Group: Quick Actions (when no query) */}
           {!query.trim() && (
             <div className="px-3 pt-1 pb-1">
-              <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">
+              <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-tight text-adu-text-muted">
                 Quick Actions
               </p>
             </div>
@@ -349,20 +350,20 @@ export function CommandPalette({
               !query.trim() && result.type === "page" && (index === 0 || results[index - 1]?.type !== "page")
 
             return (
-              <div key={result.id}>
+              <motion.div key={result.id} variants={luxuryVariants.staggerItem}>
                 {showClientsHeader && (
                   <div className="px-5 pt-3 pb-1">
-                    <p className="text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">Clients</p>
+                    <p className="text-[10px] font-medium uppercase tracking-tight text-adu-text-muted">Clients</p>
                   </div>
                 )}
                 {showApptsHeader && (
                   <div className="px-5 pt-3 pb-1">
-                    <p className="text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">Today's Appointments</p>
+                    <p className="text-[10px] font-medium uppercase tracking-tight text-adu-text-muted">Today's Appointments</p>
                   </div>
                 )}
                 {showPagesHeader && (
                   <div className="px-3 pt-3 pb-1">
-                    <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-adu-text-muted">Navigate</p>
+                    <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-tight text-adu-text-muted">Navigate</p>
                   </div>
                 )}
 
@@ -379,8 +380,8 @@ export function CommandPalette({
                 >
                   <span
                     className={cn(
-                      "flex items-center justify-center w-8 h-8 rounded-xl shrink-0 transition-colors",
-                      index === selectedIndex ? "bg-adu-surface text-adu-text" : "bg-adu-surface/50 text-adu-text-muted"
+                      "flex items-center justify-center w-5 h-5 rounded-xl shrink-0 transition-colors",
+                      index === selectedIndex ? "bg-adu-surface text-adu-text" : "bg-adu-tint/[0.06] text-adu-text-muted"
                     )}
                   >
                     {result.icon}
@@ -395,10 +396,10 @@ export function CommandPalette({
                     <ArrowRight className="w-4 h-4 text-adu-text-muted shrink-0" />
                   )}
                 </button>
-              </div>
+              </motion.div>
             )
           })}
-        </div>
+        </motion.div>
 
         {/* Footer hints */}
         <div className="flex items-center gap-4 px-4 h-9 border-t border-adu-border text-[10px] text-adu-text-muted">

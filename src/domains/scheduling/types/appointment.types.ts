@@ -14,6 +14,7 @@ export type { Appointment, AppointmentServiceModel, AppointmentStatus, Appointme
 export interface AppointmentServiceItem {
   serviceId: string
   staffId: string
+  resourceId?: string
   durationMinutes?: number // override from StaffService if not provided
   price?: number           // override from Service if not provided
 }

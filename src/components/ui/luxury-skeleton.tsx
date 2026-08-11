@@ -7,7 +7,7 @@ export function LuxurySkeleton({
   return (
     <div
       className={cn(
-        "animate-pulse rounded-[20px] bg-transparent border border-adu-border relative",
+        "animate-pulse rounded-[12px] bg-transparent border border-adu-border relative",
         className
       )}
       {...props}

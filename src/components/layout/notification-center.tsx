@@ -121,7 +121,7 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 bg-adu-neon text-white border-transparent rounded-r-full" />
                 )}
                 <Icon className="w-5 h-5" />
-                <span className="text-[10px] font-medium tracking-wide">
+                <span className="text-[10px] font-medium tracking-tight">
                   {tab.label}
                 </span>
               </button>
@@ -132,15 +132,15 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
         {/* Right: Content */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <div className="flex items-center justify-between px-5 h-14 shrink-0 border-b border-adu-border">
-            <h2 className="text-lg font-semibold text-adu-text">
+          <div className="flex items-center justify-between px-5 h-8 shrink-0 border-b border-adu-border">
+            <h2 className="text-lg font-medium text-adu-text">
               {TABS.find((t) => t.id === activeTab)?.label}
             </h2>
             <div className="flex items-center gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <button className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover: hover:bg-adu-surface-hover transition-all ! ! !" />
+                    <button className="w-10 h-10 flex items-center justify-center rounded-[12px] text-adu-text-muted hover: hover:bg-adu-surface-hover transition-all ! ! !" />
                   }
                 >
                   <MoreVertical className="w-4 h-4" />
@@ -149,17 +149,17 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                   align="end"
                   className="bg-adu-background border border-adu-border text-adu-text rounded-[16px]  p-1"
                 >
-                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-adu-surface-hover">
+                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover">
                     Mark all as read
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[20px] focus:bg-adu-surface-hover">
+                  <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover">
                     Notification settings
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <button
                 onClick={() => onOpenChange(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all"
+                className="w-5 h-5 flex items-center justify-center rounded-[12px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -208,7 +208,7 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
                         </div>
                         <button
                           onClick={() => dismissItem(item.id)}
-                          className="w-7 h-7 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all opacity-0 group-hover:opacity-100 shrink-0 ml-3"
+                          className="w-7 h-7 flex items-center justify-center rounded-[12px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all opacity-0 group-hover:opacity-100 shrink-0 ml-3"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -219,10 +219,10 @@ export function NotificationPanel({ open, onOpenChange }: NotificationPanelProps
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center h-full py-20">
-                <div className="w-16 h-16 rounded-[24px] bg-adu-surface border border-adu-border flex items-center justify-center mb-5">
+                <div className="w-5 h-5 rounded-[12px] bg-adu-surface border border-adu-border flex items-center justify-center mb-5">
                   <Bell className="w-7 h-7 text-adu-text-muted" />
                 </div>
-                <p className="text-base font-semibold text-adu-text mb-1">
+                <p className="text-base font-medium text-adu-text mb-1">
                   All quiet on the floor.
                 </p>
                 <p className="text-sm text-adu-text-muted text-center max-w-[200px]">

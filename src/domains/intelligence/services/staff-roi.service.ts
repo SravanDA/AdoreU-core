@@ -37,7 +37,7 @@ export class StaffROIService {
       }
 
       const retailRatio = totalRevenue > 0 ? (retailRevenue / totalRevenue) * 100 : 0
-      const retentionRate = 0 // Remove dummy data, requires separate retention analysis query
+      const retentionRate = 0 // TODO: implement separate retention analysis query
 
       return {
         staffId: member.id,

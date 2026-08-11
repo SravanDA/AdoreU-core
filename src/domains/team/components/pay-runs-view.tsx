@@ -128,7 +128,7 @@ export function PayRunsView() {
       header: "Net Pay",
       headerClassName: "text-right",
       className: "text-right",
-      cell: (row) => <CurrencyDisplay amount={Number(row.totalNetPay)} className="text-sm font-semibold text-adu-text" />,
+      cell: (row) => <CurrencyDisplay amount={Number(row.totalNetPay)} className="text-sm font-medium text-adu-text" />,
     },
     {
       id: "actions",
@@ -137,12 +137,12 @@ export function PayRunsView() {
       cell: (row) => (
         <div className="flex items-center justify-end gap-1">
           {row.status === "draft" && (
-            <Button onClick={() => handleApprove(row.id)} className="px-2.5 py-1 rounded-[20px] text-micro font-semibold text-blue-400 border border-blue-400/20 bg-blue-400/5 hover:bg-blue-400/15 transition-colors">
+            <Button onClick={() => handleApprove(row.id)} className="px-2.5 py-1 rounded-[12px] text-micro font-medium text-adu-accent/70 border border-adu-accent/20 bg-adu-accent/10/5 hover:bg-adu-accent/10/15 transition-colors">
               Approve
             </Button>
           )}
           {row.status === "approved" && (
-            <Button onClick={() => handleMarkPaid(row.id)} className="px-2.5 py-1 rounded-[20px] text-micro font-semibold text-green-400 border border-green-400/20 bg-green-400/5 hover:bg-green-400/15 transition-colors">
+            <Button onClick={() => handleMarkPaid(row.id)} className="px-2.5 py-1 rounded-[12px] text-micro font-medium text-adu-success/70 border border-adu-success/20 bg-adu-success/10/5 hover:bg-adu-success/10/15 transition-colors">
               Mark Paid
             </Button>
           )}
@@ -157,15 +157,15 @@ export function PayRunsView() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-adu-text">Pay Runs</h1>
+            <h1 className="text-base font-medium text-adu-text">Pay Runs</h1>
             <p className="text-sm text-adu-text-muted mt-1">
               {payRuns.length} pay run{payRuns.length !== 1 ? "s" : ""}
-              {pendingCount > 0 && <span className="text-amber-400 ml-2">· {pendingCount} pending</span>}
+              {pendingCount > 0 && <span className="text-adu-warning/70 ml-2">· {pendingCount} pending</span>}
             </p>
           </div>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-2 h-9 px-4 rounded-[20px] text-sm font-semibold text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
+            className="flex items-center gap-2 h-10 px-4 rounded-[12px] text-sm font-medium text-adu-text-inverse bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             New pay run
@@ -176,20 +176,20 @@ export function PayRunsView() {
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="bg-adu-surface border border-adu-border rounded-[16px] p-4">
             <p className="text-xs text-adu-text-muted mb-1">Total Paid Out</p>
-            <CurrencyDisplay amount={totalPaid} className="text-lg font-semibold text-adu-text" />
+            <CurrencyDisplay amount={totalPaid} className="text-lg font-medium text-adu-text" />
           </div>
           <div className="bg-adu-surface border border-adu-border rounded-[16px] p-4">
             <p className="text-xs text-adu-text-muted mb-1">Pay Runs</p>
-            <p className="text-lg font-semibold text-adu-text">{payRuns.length}</p>
+            <p className="text-lg font-medium text-adu-text">{payRuns.length}</p>
           </div>
           <div className="bg-adu-surface border border-adu-border rounded-[16px] p-4">
             <p className="text-xs text-adu-text-muted mb-1">Pending</p>
-            <p className="text-lg font-semibold text-amber-400">{pendingCount}</p>
+            <p className="text-lg font-medium text-adu-warning/70">{pendingCount}</p>
           </div>
         </div>
 
         {/* Table */}
-        <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
+        <div >
           <DataTable
             columns={columns}
             data={payRuns}
@@ -205,7 +205,7 @@ export function PayRunsView() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="bg-adu-background border border-adu-border text-adu-text max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold">Create pay run</DialogTitle>
+            <DialogTitle className="text-lg font-medium">Create pay run</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <p className="text-sm text-adu-text-muted">
@@ -213,17 +213,17 @@ export function PayRunsView() {
             </p>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Period start</Label>
+                <Label className="text-xs text-adu-text-muted uppercase tracking-tight">Period start</Label>
                 <Input type="date" value={periodStart} onChange={e => setPeriodStart(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
               </div>
               <div>
-                <Label className="text-xs text-adu-text-muted uppercase tracking-wider">Period end</Label>
+                <Label className="text-xs text-adu-text-muted uppercase tracking-tight">Period end</Label>
                 <Input type="date" value={periodEnd} onChange={e => setPeriodEnd(e.target.value)} className="mt-1 bg-adu-surface border-adu-border" />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <Button onClick={() => setCreateOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-adu-border rounded-[20px] hover:bg-adu-surface-hover transition-colors">Cancel</Button>
-              <Button onClick={handleCreate} disabled={creating} className="font-semibold hover:opacity-90 transition-colors disabled:opacity-50 !">
+              <Button onClick={() => setCreateOpen(false)} className="px-4 py-2 text-sm text-adu-text-secondary border border-adu-border rounded-[12px] hover:bg-adu-surface-hover transition-colors">Cancel</Button>
+              <Button onClick={handleCreate} disabled={creating} className="font-medium hover:opacity-90 transition-colors disabled:opacity-50 !">
                 {creating ? "Creating..." : "Create pay run"}
               </Button>
             </div>

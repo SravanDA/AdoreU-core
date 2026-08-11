@@ -1,8 +1,7 @@
 "use client"
 
-import { useRef, useEffect, ReactNode } from "react"
-import { gsap } from "gsap"
-import { luxuryEase, luxuryDuration } from "@/lib/motion"
+import { ReactNode } from "react"
+import { cn } from "@/lib/utils"
 
 interface StaggerContainerProps {
   children?: ReactNode
@@ -10,21 +9,13 @@ interface StaggerContainerProps {
   delay?: number
 }
 
-export function StaggerContainer({ children, className, delay = 0 }: StaggerContainerProps) {
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!ref.current) return
-    const items = ref.current.querySelectorAll(":scope > *")
-    if (!items.length) return
-    gsap.fromTo(
-      items,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: luxuryDuration.fluid, ease: luxuryEase.ease, stagger: luxuryDuration.stagger, delay, overwrite: true }
-    )
-  }, [delay])
-
-  return <div ref={ref} className={className}>{children}</div>
+// ponytail: CSS-only stagger via nth-child animation-delay. No JS needed.
+export function StaggerContainer({ children, className }: StaggerContainerProps) {
+  return (
+    <div className={cn("[&>*]:adu-reveal [&>*:nth-child(2)]:![animation-delay:50ms] [&>*:nth-child(3)]:![animation-delay:100ms] [&>*:nth-child(4)]:![animation-delay:150ms] [&>*:nth-child(5)]:![animation-delay:200ms] [&>*:nth-child(6)]:![animation-delay:250ms]", className)}>
+      {children}
+    </div>
+  )
 }
 
 interface StaggerItemProps {
@@ -32,7 +23,6 @@ interface StaggerItemProps {
   className?: string
 }
 
-// StaggerItem is a transparent wrapper — animation is driven by StaggerContainer on its direct children
 export function StaggerItem({ children, className }: StaggerItemProps) {
   return <div className={className}>{children}</div>
 }

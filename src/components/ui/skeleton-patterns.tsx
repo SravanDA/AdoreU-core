@@ -15,9 +15,9 @@ export function Skeleton({
 // ─── Client Profile Card Skeleton ─────────────────────────────────────────────
 export function ClientProfileCardSkeleton() {
   return (
-    <div className="flex flex-col space-y-4 p-6 border border-adu-border rounded-[24px] bg-adu-background">
+    <div className="flex flex-col space-y-4 p-6 border border-adu-border rounded-[12px] bg-adu-background">
       <div className="flex items-center space-x-4">
-        <Skeleton className="h-16 w-16 rounded-full" />
+        <Skeleton className="h-8 w-8 rounded-full" />
         <div className="space-y-2 flex-1">
           <Skeleton className="h-5 w-[140px]" />
           <Skeleton className="h-4 w-[100px]" />
@@ -51,7 +51,7 @@ export function AppointmentDetailDrawerSkeleton() {
       </div>
       
       <div className="flex items-center space-x-4 mt-6">
-        <Skeleton className="h-12 w-12 rounded-full" />
+        <Skeleton className="h-8 w-8 rounded-full" />
         <div className="space-y-2">
           <Skeleton className="h-5 w-[160px]" />
           <Skeleton className="h-4 w-[120px]" />
@@ -60,17 +60,17 @@ export function AppointmentDetailDrawerSkeleton() {
 
       <div className="space-y-3 mt-8">
         <Skeleton className="h-4 w-[80px]" />
-        <Skeleton className="h-12 w-full rounded-[12px]" />
+        <Skeleton className="h-8 w-full rounded-[12px]" />
       </div>
 
       <div className="space-y-3 mt-6">
         <Skeleton className="h-4 w-[80px]" />
-        <Skeleton className="h-16 w-full rounded-[12px]" />
+        <Skeleton className="h-8 w-full rounded-[12px]" />
       </div>
 
       <div className="mt-auto space-y-3 pb-6">
-        <Skeleton className="h-12 w-full rounded-full" />
-        <Skeleton className="h-12 w-full rounded-full" />
+        <Skeleton className="h-8 w-full rounded-full" />
+        <Skeleton className="h-8 w-full rounded-full" />
       </div>
     </div>
   )
@@ -85,7 +85,7 @@ export function TableRowSkeleton({ columns = 4 }: { columns?: number }) {
           <Skeleton className="h-4 w-3/4" />
         </div>
       ))}
-      <div className="w-10">
+      <div className="w-6">
         <Skeleton className="h-8 w-8 rounded-full" />
       </div>
     </div>
@@ -105,7 +105,7 @@ export function TimelineEventCardSkeleton() {
           </div>
           <Skeleton className="h-3 w-[60px]" />
         </div>
-        <Skeleton className="h-10 w-full rounded-md" />
+        <Skeleton className="h-6 w-full rounded-md" />
       </div>
     </div>
   )

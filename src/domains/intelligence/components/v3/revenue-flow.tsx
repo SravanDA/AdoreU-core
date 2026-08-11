@@ -18,10 +18,10 @@ interface Props {
 }
 
 const STREAM_COLORS = {
-  services:    { bg: "#4ADE80", label: "Services" },
-  products:    { bg: "#3B82F6", label: "Products" },
-  memberships: { bg: "#A78BFA", label: "Memberships" },
-  packages:    { bg: "#FBBF24", label: "Packages" },
+  services:    { bg: 'var(--adu-positive)', label: "Services" },
+  products:    { bg: "var(--primary)", label: "Products" },
+  memberships: { bg: "var(--adu-lavender)", label: "Memberships" },
+  packages:    { bg: 'var(--adu-warning)', label: "Packages" },
 } as const
 
 export function RevenueFlow({ revenue, salesChart }: Props) {
@@ -61,7 +61,7 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-6">
+      <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-6">
         Where is the money coming from?
       </p>
 
@@ -85,7 +85,6 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
                   style={{
                     width: `${seg.pct * 100}%`,
                     background: seg.bg,
-                    transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                   }}
                 />
               ))}
@@ -100,7 +99,7 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
                 <span className="text-[12px] text-adu-text-muted font-medium">
                   {seg.label}
                 </span>
-                <span className="text-[12px] text-adu-text-secondary font-semibold tabular-nums">
+                <span className="text-[12px] text-adu-text-secondary font-medium tabular-nums">
                   ₹{seg.value.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -109,8 +108,8 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
 
           {/* Revenue at risk */}
           {revenue.revenueAtRisk > 0 && (
-            <div className="mt-6 flex items-center gap-2.5 px-4 py-3 rounded-lg border border-adu-border/10 bg-[#F87171]/[0.03]">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#F87171]" />
+            <div className="mt-6 flex items-center gap-2.5 px-4 py-3 rounded-md border border-adu-border/10 bg-coral-red/[0.03]">
+              <div className="w-1.5 h-1.5 rounded-full bg-coral-red" />
               <span className="text-[13px] text-adu-text-secondary">
                 ₹{revenue.revenueAtRisk.toLocaleString("en-IN")} at risk from overdue customers
               </span>
@@ -120,14 +119,14 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
 
         {/* Right: 7-Day Sparkline */}
         <div className="shrink-0 flex flex-col items-end">
-          <p className="text-[10px] font-semibold text-adu-text/20 uppercase tracking-[0.15em] mb-3">
+          <p className="text-[10px] font-medium text-adu-text/20 uppercase tracking-[0.15em] mb-3">
             Last 7 Days
           </p>
           <svg width={200} height={48} viewBox="0 -4 200 56" className="overflow-visible">
             <defs>
               <linearGradient id="rev-spark-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#4ADE80" stopOpacity="0.15" />
-                <stop offset="100%" stopColor="#4ADE80" stopOpacity="0" />
+                <stop offset="0%" stopColor='var(--adu-positive)' stopOpacity="0.15" />
+                <stop offset="100%" stopColor='var(--adu-positive)' stopOpacity="0" />
               </linearGradient>
             </defs>
             {sparkline && (
@@ -136,10 +135,10 @@ export function RevenueFlow({ revenue, salesChart }: Props) {
                 <path
                   d={sparkline}
                   fill="none"
-                  stroke="#4ADE80"
+                  stroke='var(--adu-positive)'
                   strokeWidth={1.5}
                   strokeLinecap="round"
-                  style={{ filter: "(0 0 4px rgba(74,222,128,0.2))" }}
+                  style={{ filter: "(0 0 4px var(--surface))" }}
                 />
               </>
             )}

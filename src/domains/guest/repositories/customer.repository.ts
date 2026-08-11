@@ -113,30 +113,31 @@ export const customerRepository = {
       where.memberships = { some: { status: "active" } }
     }
 
-    const customers = await db.customer.findMany({
-      where,
-      select: {
-        id: true,
-        fullName: true,
-        displayName: true,
-        phone: true,
-        email: true,
-        gender: true,
-        relationshipHealth: true,
-        isVip: true,
-        lastVisitDate: true,
-        totalVisits: true,
-        lifetimeValue: true,
-        status: true,
-        createdAt: true,
-        avatarUrl: true,
-      },
-      orderBy,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    })
-    
-    const total = await db.customer.count({ where })
+    const [customers, total] = await Promise.all([
+      db.customer.findMany({
+        where,
+        select: {
+          id: true,
+          fullName: true,
+          displayName: true,
+          phone: true,
+          email: true,
+          gender: true,
+          relationshipHealth: true,
+          isVip: true,
+          lastVisitDate: true,
+          totalVisits: true,
+          lifetimeValue: true,
+          status: true,
+          createdAt: true,
+          avatarUrl: true,
+        },
+        orderBy,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      db.customer.count({ where }),
+    ])
 
     return {
       customers: customers.map(toCustomerSummary),

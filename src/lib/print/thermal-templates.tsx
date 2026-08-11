@@ -17,10 +17,10 @@ const ThermalBase = ({ data, width }: { data: InvoiceData, width: '58mm' | '80mm
         margin: '0 auto',
         padding: '0',
         fontFamily: 'monospace', // Thermal printers use monospace fonts best
-        color: '#242021',
+        color: 'var(--surface)',
         lineHeight: 1.4,
         fontSize: fontSize,
-        background: '#ffffff'
+        background: 'var(--background)'
       }}
     >
       {/* Header */}
@@ -32,7 +32,7 @@ const ThermalBase = ({ data, width }: { data: InvoiceData, width: '58mm' | '80mm
       </div>
 
       {/* Meta */}
-      <div style={{ borderBottom: '1px dashed #242021', paddingBottom: '8px', marginBottom: '8px', fontSize: smallSize }}>
+      <div style={{ borderBottom: '1px dashed var(--surface)', paddingBottom: '8px', marginBottom: '8px', fontSize: smallSize }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>No:</span>
           <span>{data.invoiceNumber}</span>
@@ -49,7 +49,7 @@ const ThermalBase = ({ data, width }: { data: InvoiceData, width: '58mm' | '80mm
 
       {/* Items */}
       <div style={{ marginBottom: '8px' }}>
-        <div style={{ display: 'flex', borderBottom: '1px dashed #242021', paddingBottom: '4px', marginBottom: '4px', fontSize: smallSize }}>
+        <div style={{ display: 'flex', borderBottom: '1px dashed var(--surface)', paddingBottom: '4px', marginBottom: '4px', fontSize: smallSize }}>
           <span style={{ flex: 3 }}>Item</span>
           <span style={{ flex: 1, textAlign: 'center' }}>Qty</span>
           <span style={{ flex: 1, textAlign: 'right' }}>Amt</span>
@@ -64,7 +64,7 @@ const ThermalBase = ({ data, width }: { data: InvoiceData, width: '58mm' | '80mm
       </div>
 
       {/* Totals */}
-      <div style={{ borderTop: '1px dashed #242021', paddingTop: '8px', marginBottom: '12px' }}>
+      <div style={{ borderTop: '1px dashed var(--surface)', paddingTop: '8px', marginBottom: '12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>Subtotal</span>
           <span>{data.subtotal.toFixed(2)}</span>
@@ -91,7 +91,7 @@ const ThermalBase = ({ data, width }: { data: InvoiceData, width: '58mm' | '80mm
             ) : null}
           </>
         )}
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '1.2em', marginTop: '4px', borderTop: '1px solid #242021', paddingTop: '4px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '1.2em', marginTop: '4px', borderTop: '1px solid var(--surface)', paddingTop: '4px' }}>
           <span>TOTAL</span>
           <span>{data.total.toFixed(2)}</span>
         </div>

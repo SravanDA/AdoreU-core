@@ -62,7 +62,7 @@ export function GuestExperience() {
   }
 
   if (loading) {
-    return <div className="py-12 px-8 flex items-center justify-center text-adu-text-secondary text-[12px] uppercase tracking-widest font-semibold">Loading Experience...</div>
+    return <div className="py-12 px-8 flex items-center justify-center text-adu-text-secondary text-[12px] uppercase tracking-tight font-medium">Loading Experience...</div>
   }
 
   // Empty state simulation if online booking is completely off
@@ -71,7 +71,7 @@ export function GuestExperience() {
   if (!hasConfigured) {
     return (
       <div className="py-20 px-8 max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[500px]">
-        <h2 className="text-2xl font-light text-adu-text mb-2 tracking-tight">Guest Experience</h2>
+        <h2 className="text-lg tracking-tight font-light text-adu-text mb-2 tracking-tight">Guest Experience</h2>
         <EmptyState
           heading="Create a booking experience that feels as thoughtful as the service itself."
           body="Shape how guests discover, book, and return to your business."
@@ -87,7 +87,7 @@ export function GuestExperience() {
   return (
     <div className="py-12 px-8 md:px-12 max-w-5xl">
       <div className="mb-16 max-w-2xl">
-        <h2 className="text-xl font-semibold tracking-tight text-adu-text mb-4">Every guest interaction matters.</h2>
+        <h2 className="text-base font-medium tracking-tight text-adu-text mb-4">Every guest interaction matters.</h2>
         <p className="text-[14px] text-adu-text-secondary leading-relaxed">
           From the first booking to the next visit, create a seamless experience that feels personal, thoughtful, and effortless.
         </p>
@@ -97,7 +97,7 @@ export function GuestExperience() {
         {SECTIONS.map((section, idx) => (
           <div key={idx} className="flex flex-col md:flex-row gap-8 md:gap-16">
             <div className="w-48 max-md:w-full shrink-0 pt-1">
-              <h3 className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">
+              <h3 className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">
                 {section.title}
               </h3>
             </div>
@@ -107,7 +107,7 @@ export function GuestExperience() {
                 const isOn = isToggleable && data ? data[item.id as keyof GuestExperienceSettingsInput] : false
                 
                 return (
-                  <div key={i} className="group p-6 bg-adu-surface border border-adu-border rounded-[20px] hover:border-adu-border hover:bg-adu-surface-hover transition-colors cursor-pointer relative">
+                  <div key={i} className="group p-6 bg-adu-surface border border-adu-border rounded-[12px] hover:border-adu-border hover:bg-adu-surface-hover transition-colors cursor-pointer relative">
                     {isToggleable && (
                       <div className="absolute top-6 right-6">
                         <button 
@@ -115,7 +115,7 @@ export function GuestExperience() {
                             e.stopPropagation()
                             handleToggle(item.id as keyof GuestExperienceSettingsInput)
                           }}
-                          className={`w-10 h-5 rounded-full transition-colors flex items-center px-1 ${isOn ? "bg-adu-positive" : "bg-adu-surface0"}`}
+                          className={`w-6 h-5 rounded-full transition-colors flex items-center px-1 ${isOn ? "bg-adu-positive" : "bg-adu-surface0"}`}
                         >
                           <div className={`w-3.5 h-3.5 rounded-full bg-adu-neon text-white border-transparent transition-transform ${isOn ? "translate-x-4.5" : "translate-x-0"}`} />
                         </button>

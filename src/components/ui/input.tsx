@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
-import { luxuryPhysics } from "@/lib/motion"
 
 import { cn } from "@/lib/utils"
 
@@ -16,7 +15,7 @@ function Input({ className, type, value, ...props }: React.ComponentProps<"input
       render={<input />}
       value={displayValue}
       className={cn(
-        "h-12 w-full min-w-0 rounded-[12px] border border-adu-border bg-adu-surface hover:bg-adu-surface-hover px-4 py-2 text-body font-medium transition-all outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-caption file:font-medium file:text-adu-text placeholder:text-adu-text-muted hover:border-adu-border-subtle focus-visible:border-adu-border-subtle focus-visible:ring-4 focus-visible:ring-adu-surface-hover disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-adu-surface disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:_textfield]",
+        "h-8 w-full min-w-0 rounded-[12px] border border-adu-border bg-adu-surface hover:bg-adu-surface-hover px-4 py-2 text-body font-medium transition-[color,background-color,border-color,box-shadow] duration-150 outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-caption file:font-medium file:text-adu-text placeholder:text-adu-text-muted hover:border-adu-border-subtle focus-visible:border-adu-border-subtle focus-visible:ring-4 focus-visible:ring-adu-surface-hover disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-adu-surface disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:_textfield]",
         className
       )}
       {...props}

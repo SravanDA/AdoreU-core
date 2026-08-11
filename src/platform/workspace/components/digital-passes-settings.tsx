@@ -79,7 +79,7 @@ export function DigitalPassesSettings() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h2 className="text-3xl font-semibold mb-2 tracking-tight">Digital Passes</h2>
+        <h2 className="text-xl tracking-tight font-medium mb-2 tracking-tight">Digital Passes</h2>
         <p className="text-adu-text-secondary text-[15px]">Manage the visual designs for memberships, gift vouchers, and packages.</p>
       </div>
 
@@ -107,9 +107,9 @@ export function DigitalPassesSettings() {
         })}
       </div>
 
-      <div className="bg-adu-background border border-adu-border rounded-[24px] overflow-hidden">
+      <div className="bg-adu-background border border-adu-border rounded-[12px] overflow-hidden">
         <div className="p-6 border-b border-adu-border flex items-center justify-between">
-          <h3 className="font-semibold text-lg">{TABS.find(t => t.id === activeTab)?.label} Designs</h3>
+          <h3 className="font-medium text-lg">{TABS.find(t => t.id === activeTab)?.label} Designs</h3>
           <Button onClick={() => setIsAddModalOpen(true)} className="rounded-full gap-2 px-6">
             <Plus className="w-4 h-4" /> Add Design
           </Button>
@@ -136,14 +136,14 @@ export function DigitalPassesSettings() {
                     exit={{ opacity: 0, scale: 0.95 }}
                     className="flex flex-col gap-3"
                   >
-                    <div className="aspect-[860/540] relative rounded-[4%]/[6.5%] overflow-hidden border border-adu-border shadow-sm group">
+                    <div className="aspect-[860/540] relative rounded-[4%]/[6.5%] overflow-hidden border border-adu-border shadow-subtle group">
                       {/* Standard credit card aspect ratio from design is 860:540 */}
                       <img src={template.artworkUrl} alt={template.name} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
                         <Button 
                           variant="destructive" 
                           size="icon"
-                          className="rounded-full w-10 h-10"
+                          className="rounded-full w-6 h-6"
                           disabled={deletingId === template.id}
                           onClick={() => handleDeleteTemplate(template.id)}
                         >
@@ -165,12 +165,12 @@ export function DigitalPassesSettings() {
       <Sheet open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
         <SheetContent side="right" className="w-[400px] sm:w-[540px] bg-adu-background border-l border-adu-border p-6 flex flex-col">
           <SheetHeader className="mb-6">
-            <SheetTitle className="text-2xl font-semibold">Upload New Design</SheetTitle>
+            <SheetTitle className="text-lg tracking-tight font-medium">Upload New Design</SheetTitle>
           </SheetHeader>
           
           <div className="flex-1 overflow-y-auto space-y-6">
             <div className="space-y-2">
-              <label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">Design Name</label>
+              <label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">Design Name</label>
               <Input 
                 placeholder="e.g. Midnight Black VIP" 
                 value={newTemplateName}
@@ -180,8 +180,8 @@ export function DigitalPassesSettings() {
             </div>
             
             <div className="space-y-2">
-              <label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">Artwork File</label>
-              <div className="border-2 border-dashed border-adu-border rounded-[4%]/[6.5%] p-6 flex flex-col items-center justify-center min-h-[160px] bg-adu-surface/50">
+              <label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">Artwork File</label>
+              <div className="border border-dashed border-adu-border rounded-[4%]/[6.5%] p-6 flex flex-col items-center justify-center min-h-[160px] bg-adu-tint/[0.06]">
                 {newTemplateUrl ? (
                   <div className="relative w-full aspect-[860/540] rounded-[4%]/[6.5%] overflow-hidden">
                     <img src={newTemplateUrl} alt="Preview" className="w-full h-full object-cover" />
@@ -198,7 +198,7 @@ export function DigitalPassesSettings() {
                   </div>
                 ) : (
                   <div className="relative w-full h-full flex flex-col items-center justify-center cursor-pointer group">
-                    <div className="w-12 h-12 rounded-full bg-adu-surface flex items-center justify-center mb-3 group-hover:bg-adu-border transition-colors">
+                    <div className="w-5 h-5 rounded-full bg-adu-surface flex items-center justify-center mb-3 group-hover:bg-adu-border transition-colors">
                       <ImageIcon className="w-5 h-5 text-adu-text-secondary" />
                     </div>
                     <p className="text-sm text-adu-text-secondary mb-1">Click to upload artwork</p>

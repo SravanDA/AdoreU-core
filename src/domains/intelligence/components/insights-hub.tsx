@@ -225,10 +225,10 @@ export function InsightsHub() {
         <div className="max-w-7xl mx-auto flex flex-col min-h-full pb-20">
           
           <div className="mb-10">
-            <h1 className="text-[32px] font-semibold text-foreground tracking-tight mb-2">
+            <h1 className="text-[32px] font-medium text-foreground tracking-tight mb-2">
               {TABS.find(t => t.id === activeTab)?.label}
             </h1>
-            <p className="text-[13px] text-adu-text-secondary/70 font-medium tracking-wide">
+            <p className="text-[13px] text-adu-text-secondary/70 font-medium tracking-tight">
               Data for {format(filters.dateFrom, 'MMM d, yyyy')} — {format(filters.dateTo, 'MMM d, yyyy')}
             </p>
           </div>
@@ -244,10 +244,10 @@ export function InsightsHub() {
           />
 
           {error ? (
-            <div className="p-6 rounded-lg bg-adu-surface border border-adu-border flex items-start gap-4">
+            <div className="p-6 rounded-md bg-adu-surface border border-adu-border flex items-start gap-4">
               <AlertCircle className="w-5 h-5 text-adu-warning mt-0.5" />
               <div>
-                <h3 className="font-semibold text-adu-text">Error loading report</h3>
+                <h3 className="font-medium text-adu-text">Error loading report</h3>
                 <p className="text-adu-text-secondary mt-1">{error}</p>
               </div>
             </div>

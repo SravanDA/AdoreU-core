@@ -10,7 +10,7 @@ import { SalesRefundView } from "./sales-refund-view"
 // F4: Consolidated tabs — each one is clearly a different thing.
 // "Ready to Pay" = completed appointments awaiting payment (a list, not an action)
 // "Outstanding" = invoices with pending balance (a list, not an action)
-// "Retail Sale" = opens POS for product/walk-in sales (an action)
+// "Retail Sale" = opens POS for product/quick-sale sales (an action)
 // The checkout path for appointments is: Calendar → click appointment → "Checkout & Pay"
 const TABS = [
   { id: "recent-transactions", label: "Recent Transactions" },

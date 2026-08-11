@@ -19,18 +19,18 @@ export function MembershipPackagePanel({ customer }: Props) {
 
   return (
     <div className="bg-adu-surface border border-adu-border p-5">
-      <h3 className="text-body font-semibold text-adu-text mb-4">Memberships & Packages</h3>
+      <h3 className="text-body font-medium text-adu-text mb-4">Memberships & Packages</h3>
       
       <div className="space-y-4">
         {memberships.map((m: any) => (
           <div key={m.id} className="bg-gradient-to-r from-adu-rose/10 to-transparent border border-adu-rose/20 p-4 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-3 opacity-10">
-              <Crown className="w-16 h-16 text-adu-rose" />
+              <Crown className="w-5 h-5 text-adu-rose" />
             </div>
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-1">
                 <Crown className="w-4 h-4 text-adu-rose" />
-                <p className="text-body font-semibold text-adu-rose">{m.Membership?.name}</p>
+                <p className="text-body font-medium text-adu-rose">{m.Membership?.name}</p>
               </div>
               <p className="text-caption2 text-adu-rose/70 mb-3">Active Member</p>
               

@@ -28,7 +28,7 @@ export function ServiceNotes({ notes, onAddNote }: Props) {
   return (
     <div className="bg-adu-surface border border-adu-border p-5 flex flex-col h-[350px]">
       <div className="flex items-center justify-between mb-4 shrink-0">
-        <h3 className="text-body font-semibold text-adu-text flex items-center gap-2">
+        <h3 className="text-body font-medium text-adu-text flex items-center gap-2">
           <FileText className="w-4 h-4 text-adu-text-muted" /> Service Notes
         </h3>
       </div>

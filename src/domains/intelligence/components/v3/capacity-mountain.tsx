@@ -19,7 +19,7 @@ function UtilizationArc({ score }: { score: number }) {
   const arc = circumference * 0.75 // 270° arc
   const filled = arc * Math.min(score / 100, 1)
 
-  const color = score >= 70 ? "#4ADE80" : score >= 40 ? "#FBBF24" : "#F87171"
+  const color = score >= 70 ? 'var(--adu-positive)' : score >= 40 ? 'var(--adu-warning)' : 'var(--adu-critical)'
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -57,7 +57,7 @@ function UtilizationArc({ score }: { score: number }) {
         <span className="text-[36px] font-light text-adu-text tabular-nums tracking-tight" style={{ color }}>
           {score}%
         </span>
-        <span className="text-[10px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
+        <span className="text-[10px] text-adu-text/25 font-medium uppercase tracking-[0.15em]">
           Utilization
         </span>
       </div>
@@ -68,7 +68,7 @@ function UtilizationArc({ score }: { score: number }) {
 export function CapacityMountain({ team, operations }: Props) {
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         Where am I wasting capacity?
       </p>
 
@@ -85,7 +85,7 @@ export function CapacityMountain({ team, operations }: Props) {
               label="Top Performer"
               name={team.topPerformer.name}
               metric={team.topPerformer.metric}
-              color="#4ADE80"
+              color='var(--adu-positive)'
             />
           )}
           {team.capacityWarning && (
@@ -93,7 +93,7 @@ export function CapacityMountain({ team, operations }: Props) {
               label="Needs Balance"
               name={team.capacityWarning.name}
               metric={team.capacityWarning.metric}
-              color="#FBBF24"
+              color='var(--adu-warning)'
             />
           )}
           {team.needsAttention && (
@@ -101,7 +101,7 @@ export function CapacityMountain({ team, operations }: Props) {
               label="Underutilized"
               name={team.needsAttention.name}
               metric={team.needsAttention.metric}
-              color="#F87171"
+              color='var(--adu-critical)'
             />
           )}
         </div>
@@ -123,7 +123,7 @@ export function CapacityMountain({ team, operations }: Props) {
 function StaffCallout({ label, name, metric, color }: { label: string; name: string; metric: string; color: string }) {
   return (
     <div className="rounded-xl border border-adu-border bg-foreground/[0.015] p-4">
-      <p className="text-[10px] text-adu-text/25 font-semibold uppercase tracking-[0.15em] mb-2">{label}</p>
+      <p className="text-[10px] text-adu-text/25 font-medium uppercase tracking-[0.15em] mb-2">{label}</p>
       <p className="text-[16px] font-medium text-adu-text">{name}</p>
       <p className="text-[12px] font-medium mt-0.5 tabular-nums" style={{ color }}>{metric}</p>
     </div>
@@ -133,8 +133,8 @@ function StaffCallout({ label, name, metric, color }: { label: string; name: str
 function OpsStat({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] text-adu-text/20 font-semibold uppercase tracking-[0.15em]">{label}</span>
-      <span className={`text-[18px] font-light tabular-nums tracking-tight ${alert ? "text-[#F87171]" : "text-adu-text-secondary"}`}>
+      <span className="text-[10px] text-adu-text/20 font-medium uppercase tracking-[0.15em]">{label}</span>
+      <span className={`text-[18px] font-light tabular-nums tracking-tight ${alert ? "text-coral-red" : "text-adu-text-secondary"}`}>
         {value}
       </span>
     </div>

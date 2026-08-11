@@ -58,10 +58,10 @@ export function StaffPerformanceView() {
 
   if (error) {
     return (
-      <div className="p-6 rounded-[24px] bg-adu-surface border border-adu-border flex items-start gap-4 m-8">
+      <div className="p-6 rounded-[12px] bg-adu-surface border border-adu-border flex items-start gap-4 m-8">
         <AlertCircle className="w-5 h-5 text-adu-warning mt-0.5" />
         <div>
-          <h3 className="font-semibold text-adu-text">Error loading performance data</h3>
+          <h3 className="font-medium text-adu-text">Error loading performance data</h3>
           <p className="text-adu-text-secondary mt-1">{error}</p>
         </div>
       </div>
@@ -71,8 +71,8 @@ export function StaffPerformanceView() {
   return (
     <div className="p-8 max-w-7xl mx-auto">
       <div className="mb-8">
-        <h2 className="text-[28px] font-semibold text-foreground tracking-tight mb-2">Staff Performance</h2>
-        <p className="text-[14px] text-adu-text-secondary font-medium tracking-wide">
+        <h2 className="text-[28px] font-medium text-foreground tracking-tight mb-2">Staff Performance</h2>
+        <p className="text-[14px] text-adu-text-secondary font-medium tracking-tight">
           Monitor ROI, retail ratio, and retention metrics for your team this month.
         </p>
       </div>

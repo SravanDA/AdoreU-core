@@ -172,7 +172,7 @@ export async function getPerformanceInsights(period: "yesterday" | "today" | "we
     })
 
     // Default channels
-    const defaultChannels = ["Offline", "Online Booking", "Walk-in"]
+    const defaultChannels = ["Offline", "Online Booking", "Quick sale"]
     const allChannels = new Set([...channelMap.keys(), ...prevChannelMap.keys(), ...defaultChannels])
     const salesByChannel = Array.from(allChannels).map(channel => {
       const current = channelMap.get(channel) || 0

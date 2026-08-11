@@ -55,7 +55,7 @@ export function AuditHistoryPanel({ entityId, entityType }: AuditHistoryPanelPro
   if (logs.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-adu-text-muted text-center px-4">
-        <History className="w-8 h-8 mb-3 opacity-20" />
+        <History className="w-5 h-5 mb-3 opacity-20" />
         <p className="text-sm font-medium mb-1">No history yet</p>
         <p className="text-xs">Changes to this record will appear here.</p>
       </div>
@@ -67,9 +67,9 @@ export function AuditHistoryPanel({ entityId, entityType }: AuditHistoryPanelPro
       <div className="px-4 py-3 border-b border-adu-border/50 bg-adu-surface sticky top-0 z-10 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <History className="w-4 h-4 text-adu-text-secondary" />
-          <span className="text-sm font-semibold">Version History</span>
+          <span className="text-sm font-medium">Version History</span>
         </div>
-        <span className="text-[10px] uppercase tracking-wider text-adu-text-muted font-medium bg-adu-surface0 px-2 py-0.5 rounded-full">
+        <span className="text-[10px] uppercase tracking-tight text-adu-text-muted font-medium bg-adu-surface0 px-2 py-0.5 rounded-full">
           Immutable
         </span>
       </div>
@@ -101,7 +101,7 @@ export function AuditHistoryPanel({ entityId, entityType }: AuditHistoryPanelPro
               
               {/* Optional details */}
               {log.newValue && (
-                <div className="mt-2 text-[11px] font-mono text-adu-text-secondary bg-adu-surface0/50 p-2 rounded-lg border border-adu-border/30 overflow-x-auto max-w-full">
+                <div className="mt-2 text-[11px] font-mono text-adu-text-secondary bg-adu-surface0/50 p-2 rounded-md border border-adu-border/30 overflow-x-auto max-w-full">
                   {typeof log.newValue === 'string' && log.newValue.startsWith('{') 
                     ? JSON.stringify(JSON.parse(log.newValue), null, 2).substring(0, 150) + (log.newValue.length > 150 ? '...' : '')
                     : log.newValue}

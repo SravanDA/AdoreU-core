@@ -24,9 +24,9 @@ interface ImageCropUploadProps {
 }
 
 const SIZE_MAP = {
-  sm: "w-8 h-8 text-[10px]",
-  md: "w-10 h-10 text-[12px]",
-  lg: "w-16 h-16 text-[16px]",
+  sm: "w-5 h-5 text-[10px]",
+  md: "w-6 h-6 text-[12px]",
+  lg: "w-5 h-5 text-[16px]",
   xl: "w-24 h-24 text-[20px]",
 }
 
@@ -189,7 +189,7 @@ export function ImageCropUpload({
               e.stopPropagation()
               onRemove()
             }}
-            className="absolute top-0 right-0 bg-red-500/80 hover:bg-red-500 text-adu-text rounded-full p-1  z-10 transition-colors"
+            className="absolute top-0 right-0 bg-adu-critical/80 hover:bg-adu-critical text-adu-text rounded-full p-1  z-10 transition-colors"
             title="Remove Photo"
           >
             <X className="w-3 h-3" />
@@ -208,9 +208,9 @@ export function ImageCropUpload({
       </div>
 
       <Dialog open={!!imageSrc} onOpenChange={(open) => !open && setImageSrc(null)}>
-        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden bg-adu-background border-adu-border rounded-[20px]">
+        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden bg-adu-background border-adu-border rounded-[12px]">
           <div className="p-4 border-b border-adu-border flex items-center justify-between">
-            <h3 className="text-[12px] uppercase tracking-widest font-semibold text-adu-text">Crop Image</h3>
+            <h3 className="text-[12px] uppercase tracking-tight font-medium text-adu-text">Crop Image</h3>
             <button onClick={() => setImageSrc(null)} className="text-adu-text-muted hover:text-adu-text">
               <X className="w-4 h-4" />
             </button>
@@ -245,7 +245,7 @@ export function ImageCropUpload({
             />
             <button
               onClick={handleSaveCrop}
-              className="h-8 px-4 flex items-center justify-center bg-adu-neon text-white border-transparent text-[11px] font-semibold uppercase tracking-wider rounded-[20px] shrink-0 !"
+              className="h-10 px-4 flex items-center justify-center bg-adu-neon text-white border-transparent text-[11px] font-medium uppercase tracking-tight rounded-[12px] shrink-0 !"
             >
               Save
             </button>

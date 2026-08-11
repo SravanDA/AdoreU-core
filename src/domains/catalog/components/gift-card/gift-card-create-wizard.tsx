@@ -93,7 +93,7 @@ export function GiftCardCreateWizard({ onComplete, onCancel }: GiftCardCreateWiz
               <Input 
                 value={formData.code}
                 onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                className="bg-adu-surface border-adu-border text-adu-text font-mono tracking-wider uppercase"
+                className="bg-adu-surface border-adu-border text-adu-text font-mono tracking-tight uppercase"
               />
               <Button variant="outline" onClick={handleRegenerateCode} className="shrink-0 border-adu-border hover:bg-adu-surface-hover"> <RefreshCw className="w-4 h-4" />
               </Button>
@@ -184,7 +184,7 @@ export function GiftCardCreateWizard({ onComplete, onCancel }: GiftCardCreateWiz
                   className="flex flex-col gap-3 cursor-pointer group"
                   onClick={() => setFormData({ ...formData, assetArtworkUrl: template.artworkUrl })}
                 >
-                  <div className={`aspect-[860/540] w-full relative rounded-[4%]/[6.5%] overflow-hidden border-2 transition-all duration-300 ${formData.assetArtworkUrl === template.artworkUrl ? 'border-adu-primary shadow-lg scale-105' : 'border-adu-border/50 opacity-80 group-hover:opacity-100 group-hover:border-adu-border'}`}>
+                  <div className={`aspect-[860/540] w-full relative rounded-[4%]/[6.5%] overflow-hidden border transition-all duration-300 ${formData.assetArtworkUrl === template.artworkUrl ? 'border-adu-primary shadow-subtle-2 scale-105' : 'border-adu-border/50 opacity-80 group-hover:opacity-100 group-hover:border-adu-border'}`}>
                     <img src={template.artworkUrl} alt={template.name} className="absolute inset-0 w-full h-full object-cover" />
                   </div>
                   <div className="px-1 text-center">
@@ -206,11 +206,11 @@ export function GiftCardCreateWizard({ onComplete, onCancel }: GiftCardCreateWiz
         <div className="space-y-6 bg-adu-surface border border-adu-border rounded-xl p-6">
           <div className="flex justify-between border-b border-adu-border pb-4">
             <span className="text-adu-text-secondary">Code</span>
-            <span className="text-adu-text font-mono tracking-wider">{formData.code}</span>
+            <span className="text-adu-text font-mono tracking-tight">{formData.code}</span>
           </div>
           <div className="flex justify-between border-b border-adu-border pb-4">
             <span className="text-adu-text-secondary">Value</span>
-            <span className="text-emerald-400 font-medium text-lg">${formData.originalValue.toFixed(2)}</span>
+            <span className="text-adu-success/70 font-medium text-lg">${formData.originalValue.toFixed(2)}</span>
           </div>
           <div className="flex justify-between border-b border-adu-border pb-4">
             <span className="text-adu-text-secondary">To</span>

@@ -10,7 +10,7 @@ export function PeriodSelect({ value, options, onChange, accentText }: any) {
       const option = options.find((o: any) => o.label === val);
       if (option) onChange(option);
     }}>
-      <SelectTrigger className="h-7 text-xs" style={{ color: accentText }}>
+      <SelectTrigger className="h-10 text-xs" style={{ color: accentText }}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

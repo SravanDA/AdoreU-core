@@ -70,16 +70,16 @@ export function RevenuePulseOverlay({
             onMouseLeave={() => setHoveredGapId(null)}
           >
             <div 
-              className={`w-full h-full border-l-2 border-red-400/30 rounded-sm flex flex-col items-center transition-all duration-200 cursor-pointer overflow-hidden
-                ${isHovered ? 'bg-red-500/10 shadow-sm' : 'bg-red-500/[0.04]'}`}
+              className={`w-full h-full border border-adu-critical/20 rounded-sm flex flex-col items-center transition-all duration-200 cursor-pointer overflow-hidden
+                ${isHovered ? 'bg-adu-critical/10 shadow-subtle' : 'bg-adu-critical/[0.04]'}`}
               onClick={() => onBookGap(gap)}
             >
               <div className="flex-1 flex flex-col items-center justify-center min-h-[30px]">
-                <span className={`text-[10px] font-semibold transition-colors duration-200 ${isHovered ? 'text-red-500' : 'text-red-400/60'}`}>
+                <span className={`text-[10px] font-medium transition-colors duration-200 ${isHovered ? 'text-adu-critical' : 'text-adu-critical/70/60'}`}>
                   {currency}{(gap.revenueCost / 100).toFixed(0)} lost
                 </span>
                 {isHovered && gap.durationMinutes >= 30 && (
-                  <span className="text-[9px] text-red-500/70 mt-0.5 text-center px-1 leading-tight">
+                  <span className="text-[9px] text-adu-critical/70 mt-0.5 text-center px-1 leading-tight">
                     {gap.durationMinutes}m gap
                   </span>
                 )}
@@ -92,26 +92,26 @@ export function RevenuePulseOverlay({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 5 }}
-                    className="w-full bg-white/95 dark:bg-zinc-900/95 border-t border-red-200 dark:border-red-900/30 p-1 flex items-center justify-around"
+                    className="w-full bg-adu-surface/95 dark:bg-adu-background/95 border-t border-adu-critical dark:border-adu-critical/30 p-1 flex items-center justify-around"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button 
                       onClick={() => onFlashOffer && onFlashOffer(gap)}
-                      className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
+                      className="p-1.5 text-adu-critical hover:bg-adu-critical/10 dark:hover:bg-adu-critical/20 rounded-md transition-colors"
                       title="Send Flash Offer to past clients"
                     >
                       <Zap className="w-3.5 h-3.5" />
                     </button>
                     <button 
                       onClick={() => onWaitlist && onWaitlist(gap)}
-                      className="p-1.5 text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-md transition-colors"
+                      className="p-1.5 text-adu-warning hover:bg-adu-warning/10 dark:hover:bg-adu-warning/20 rounded-md transition-colors"
                       title="Notify waitlist matches"
                     >
                       <BellRing className="w-3.5 h-3.5" />
                     </button>
                     <button 
                       onClick={() => onBookGap(gap)}
-                      className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition-colors"
+                      className="p-1.5 text-adu-accent hover:bg-adu-accent/10 dark:hover:bg-adu-accent/20 rounded-md transition-colors"
                       title="Book slot"
                     >
                       <Ticket className="w-3.5 h-3.5" />
@@ -129,17 +129,17 @@ export function RevenuePulseOverlay({
 
 export function MoneyClock({ totalCost, currentRate, currency }: { totalCost: number, currentRate: number, currency: string }) {
   return (
-    <div className="flex items-center gap-3 px-3 py-1.5 bg-red-50/50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-lg">
+    <div className="flex items-center gap-3 px-3 py-1.5 bg-adu-critical/10/50 dark:bg-adu-critical/10 border border-adu-critical dark:border-adu-critical/20 rounded-md">
       <div className="flex items-center gap-1.5">
-        <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-        <span className="text-xs font-semibold text-red-600/80 dark:text-red-400/80">
+        <div className="w-1.5 h-1.5 rounded-full bg-adu-critical animate-pulse" />
+        <span className="text-xs font-medium text-adu-critical/80 dark:text-adu-critical/70/80">
           {currency}{(currentRate / 100).toFixed(1)}/min
         </span>
       </div>
-      <div className="w-px h-3 bg-red-200 dark:bg-red-900/30" />
+      <div className="w-px h-3 bg-adu-critical/10 dark:bg-adu-critical/30" />
       <div className="flex items-center gap-1.5">
-        <span className="text-xs font-medium text-red-500/70 dark:text-red-400/70">Lost Today:</span>
-        <span className="text-sm font-bold text-red-600 dark:text-red-400">
+        <span className="text-xs font-medium text-adu-critical/70 dark:text-adu-critical/70/70">Lost Today:</span>
+        <span className="text-sm font-medium text-adu-critical dark:text-adu-critical/70">
           {currency}{(totalCost / 100).toLocaleString()}
         </span>
       </div>

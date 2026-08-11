@@ -19,10 +19,10 @@ export const RoleSimulatorWidget: React.FC = () => {
   return (
     <div className="fixed bottom-6 left-6 z-[9999]">
       {isOpen ? (
-        <div className="bg-slate-900 rounded-[24px] p-4  border border-adu-border w-64 animate-in slide-in-from-bottom-5">
+        <div className="bg-adu-background rounded-[12px] p-4  border border-adu-border w-64 animate-in slide-in-from-bottom-5">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest">Pilot Simulator</h3>
-            <button onClick={() => setIsOpen(false)} className="text-slate-500 hover:text-adu-text">✕</button>
+            <h3 className="text-xs font-medium text-adu-text-muted uppercase tracking-tight">Pilot Simulator</h3>
+            <button onClick={() => setIsOpen(false)} className="text-adu-text-muted hover:text-adu-text">✕</button>
           </div>
           <div className="space-y-2">
             {roles.map(role => (
@@ -34,31 +34,31 @@ export const RoleSimulatorWidget: React.FC = () => {
                   logger.info(`[SIMULATOR] Switched to ${role.id}`);
                   // alert(`Switched to ${role.label} Mode`);
                 }}
-                className={`w-full flex items-center justify-between p-3 rounded-[20px] transition-colors ${
+                className={`w-full flex items-center justify-between p-3 rounded-[12px] transition-colors ${
                   activeRole === role.id 
-                    ? 'bg-emerald-500 text-emerald-950 font-semibold ' 
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    ? 'bg-adu-success text-adu-text-inverse font-medium ' 
+                    : 'bg-adu-background text-adu-text-muted hover:bg-adu-background'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <span className="text-lg">{role.icon}</span>
                   <span className="text-sm">{role.label}</span>
                 </div>
-                {activeRole === role.id && <span className="text-xs font-bold">ACTIVE</span>}
+                {activeRole === role.id && <span className="text-xs font-medium">ACTIVE</span>}
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-slate-500 mt-4 text-center">
+          <p className="text-[10px] text-adu-text-muted mt-4 text-center">
             Instantly forces Experience Mode re-evaluation across all loaded components.
           </p>
         </div>
       ) : (
         <button 
           onClick={() => setIsOpen(true)}
-          className="bg-slate-900 text-adu-text rounded-full p-4  border border-adu-border hover:bg-slate-800 transition-colors flex items-center gap-2 group"
+          className="bg-adu-background text-adu-text rounded-full p-4  border border-adu-border hover:bg-adu-background transition-colors flex items-center gap-2 group"
         >
-          <span className="text-xl">🎭</span>
-          <span className="text-xs font-semibold uppercase tracking-widest w-0 overflow-hidden group-hover:w-24 transition-all duration-300 whitespace-nowrap">
+          <span className="text-base">🎭</span>
+          <span className="text-xs font-medium uppercase tracking-tight w-0 overflow-hidden group-hover:w-24 transition-all duration-300 whitespace-nowrap">
             Simulate
           </span>
         </button>

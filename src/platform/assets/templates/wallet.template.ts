@@ -14,7 +14,7 @@ export const walletTemplate: AssetTemplateConfig = {
       fontWeight: "600",
       letterSpacing: "0.15em",
       textTransform: "uppercase",
-      color: "rgba(255, 255, 255, 0.6)",
+      color: "var(--surface)",
     },
     {
       key: "BALANCE",
@@ -23,7 +23,7 @@ export const walletTemplate: AssetTemplateConfig = {
       align: "left",
       fontSize: "28px",
       fontWeight: "600",
-      color: "#ffffff",
+      color: 'var(--foreground)',
     },
     {
       key: "OWNER_NAME",
@@ -32,7 +32,7 @@ export const walletTemplate: AssetTemplateConfig = {
       align: "left",
       fontSize: "16px",
       fontWeight: "500",
-      color: "#ffffff",
+      color: 'var(--foreground)',
     },
     {
       key: "REFERENCE",
@@ -42,14 +42,14 @@ export const walletTemplate: AssetTemplateConfig = {
       fontSize: "10px",
       fontWeight: "400",
       letterSpacing: "0.1em",
-      color: "rgba(255, 255, 255, 0.4)",
+      color: "var(--surface)",
     },
   ],
   qrZone: {
     x: "80%",
     y: "65%",
     size: "64px",
-    color: "#ffffff",
+    color: 'var(--foreground)',
     background: "transparent",
   },
 }

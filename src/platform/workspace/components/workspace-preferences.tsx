@@ -46,7 +46,7 @@ export function WorkspacePreferences() {
   return (
     <div className="w-full">
       <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">Workspace Preferences</h2>
+        <h2 className="text-base font-medium mb-2">Workspace Preferences</h2>
         <p className="text-adu-text-secondary text-sm">
           Manage appearance and display preferences for your workspace.
         </p>
@@ -61,13 +61,13 @@ export function WorkspacePreferences() {
             <button
               onClick={() => setTheme("dark")}
               className={cn(
-                "group relative flex items-start gap-4 p-4 rounded-[20px] text-left transition-all border outline-none",
+                "group relative flex items-start gap-4 p-4 rounded-[12px] text-left transition-all border outline-none",
                 theme === "dark" 
                   ? "bg-adu-surface border-adu-border  ring-1 ring-white/10" 
-                  : "bg-transparent border-transparent hover:bg-adu-surface/50"
+                  : "bg-transparent border-transparent hover:bg-adu-tint/[0.06]"
               )}
             >
-              <div className="w-12 h-12 shrink-0 rounded-full bg-[#191919] border border-[#262626] flex items-center justify-center ">
+              <div className="w-5 h-5 shrink-0 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center ">
                 <Moon className="w-5 h-5 text-foreground" />
               </div>
               <div>
@@ -80,17 +80,17 @@ export function WorkspacePreferences() {
             <button
               onClick={() => setTheme("light")}
               className={cn(
-                "group relative flex items-start gap-4 p-4 rounded-[20px] text-left transition-all border outline-none",
+                "group relative flex items-start gap-4 p-4 rounded-[12px] text-left transition-all border outline-none",
                 theme === "light" 
                   ? "bg-adu-surface border-adu-border  ring-1 ring-black/10" 
-                  : "bg-transparent border-transparent hover:bg-adu-surface/50"
+                  : "bg-transparent border-transparent hover:bg-adu-tint/[0.06]"
               )}
             >
-              <div className="w-12 h-12 shrink-0 rounded-full bg-[#FCFCFC] border border-[#E5E5E5] flex items-center justify-center ">
-                <Sun className="w-5 h-5 text-[#191919]" />
+              <div className="w-5 h-5 shrink-0 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center ">
+                <Sun className="w-5 h-5 text-foreground" />
               </div>
               <div>
-                <p className={cn("font-medium mb-1", theme === "light" ? "text-[#191919]" : "text-adu-text")}>Light Mode</p>
+                <p className={cn("font-medium mb-1", theme === "light" ? "text-foreground" : "text-adu-text")}>Light Mode</p>
                 <p className="text-sm text-adu-text-secondary">Crisp off-white canvas with dark accents. Clean, bright.</p>
               </div>
             </button>

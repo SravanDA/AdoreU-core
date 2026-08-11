@@ -37,7 +37,7 @@ export class ReportingRepository {
           id: item.id,
           date: invoice.createdAt,
           invoiceNumber: invoice.invoiceNumber,
-          clientName: invoice.customer ? `${invoice.customer.firstName} ${invoice.customer.lastName}` : 'Walk-in',
+          clientName: invoice.customer ? `${invoice.customer.firstName} ${invoice.customer.lastName}` : 'Quick sale',
           staffName: item.soldByStaffId || 'System', // Would map to real name ideally
           itemType: item.itemType,
           itemName: item.name,

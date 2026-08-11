@@ -11,11 +11,11 @@ import { Button } from "@/components/ui/button"
 
 interface PosClientSelectorProps {
   onSelectCustomer: (customer: any) => void
-  onWalkIn: () => void
+  onQuickSale: () => void
   onAddNewClient: () => void
 }
 
-export function PosClientSelector({ onSelectCustomer, onWalkIn, onAddNewClient }: PosClientSelectorProps) {
+export function PosClientSelector({ onSelectCustomer, onQuickSale, onAddNewClient }: PosClientSelectorProps) {
   const [search, setSearch] = useState("")
   const [customers, setCustomers] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
@@ -44,29 +44,29 @@ export function PosClientSelector({ onSelectCustomer, onWalkIn, onAddNewClient }
     <div className="flex-1 flex flex-col h-full bg-adu-background">
       <div className="p-6 shrink-0 border-b border-foreground/5">
         <div className="relative mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
           <Input 
             autoFocus
             placeholder="Search existing customers" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-12 pl-12 bg-adu-surface border border-adu-border text-[15px] text-adu-text rounded-full placeholder:text-adu-text-muted focus-visible:ring-1 focus-visible:ring-adu-neon/20 focus-visible:border-adu-neon transition-all "
+            className="h-8 pl-12 bg-adu-surface border border-adu-border text-[15px] text-adu-text rounded-full placeholder:text-adu-text-muted focus-visible:ring-1 focus-visible:ring-adu-neon/20 focus-visible:border-adu-neon transition-all "
           />
         </div>
 
         <div className="space-y-1">
           <button 
             onClick={onAddNewClient}
-            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-2xl bg-transparent hover:opacity-90 transition-colors text-left group" > <div className="w-12 h-12 rounded-full bg-adu-neon/10 group-hover:bg-adu-neon/20 flex items-center justify-center shrink-0 transition-colors"> <Plus className="w-5 h-5 text-adu-neon stroke-[1.5]" />
+            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-full bg-transparent hover:opacity-90 transition-colors text-left group" > <div className="w-5 h-5 rounded-full bg-adu-neon/10 group-hover:bg-adu-neon/20 flex items-center justify-center shrink-0 transition-colors"> <Plus className="w-5 h-5 text-adu-neon stroke-[1.5]" />
             </div>
-            <span className="text-[15px] font-medium text-adu-text tracking-wide">Add new client</span>
+            <span className="text-[15px] font-medium text-adu-text tracking-tight">Add new client</span>
           </button>
 
           <button 
-            onClick={onWalkIn}
-            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-2xl bg-transparent hover:opacity-90 transition-colors text-left group" > <div className="w-12 h-12 rounded-full bg-adu-neon/10 group-hover:bg-adu-neon/20 flex items-center justify-center shrink-0 transition-colors"> <PersonStanding className="w-5 h-5 text-adu-neon stroke-[1.5]" />
+            onClick={onQuickSale}
+            className="w-full flex items-center gap-4 p-3 -mx-3 rounded-full bg-transparent hover:opacity-90 transition-colors text-left group" > <div className="w-5 h-5 rounded-full bg-adu-neon/10 group-hover:bg-adu-neon/20 flex items-center justify-center shrink-0 transition-colors"> <PersonStanding className="w-5 h-5 text-adu-neon stroke-[1.5]" />
             </div>
-            <span className="text-[15px] font-medium text-adu-text tracking-wide">Walk-In</span>
+            <span className="text-[15px] font-medium text-adu-text tracking-tight">Quick Sale</span>
           </button>
         </div>
       </div>
@@ -90,16 +90,16 @@ export function PosClientSelector({ onSelectCustomer, onWalkIn, onAddNewClient }
               <button
                 key={c.id}
                 onClick={() => onSelectCustomer(c)}
-                className="w-full flex items-center gap-4 p-3 -mx-3 rounded-2xl bg-transparent hover:bg-adu-surface-hover transition-colors text-left group"
+                className="w-full flex items-center gap-4 p-3 -mx-3 rounded-xl bg-transparent hover:bg-adu-surface-hover transition-colors text-left group"
               >
-                <div className="w-12 h-12 rounded-full bg-adu-neon/10 flex flex-col items-center justify-center shrink-0 transition-colors">
+                <div className="w-5 h-5 rounded-full bg-adu-neon/10 flex flex-col items-center justify-center shrink-0 transition-colors">
                   <span className="text-adu-neon font-medium text-[16px]">
                     {c.fullName.charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div className="flex flex-col flex-1 min-w-0">
-                  <span className="text-[15px] font-medium text-foreground truncate tracking-wide">{c.fullName}</span>
-                  <span className="text-[13px] text-gray-500 truncate">{c.email || c.phone || "No contact info"}</span>
+                  <span className="text-[15px] font-medium text-foreground truncate tracking-tight">{c.fullName}</span>
+                  <span className="text-[13px] text-adu-text-muted truncate">{c.email || c.phone || "No contact info"}</span>
                 </div>
               </button>
             ))}

@@ -31,7 +31,6 @@ export async function createProductAction(input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.create" })
     const parsed = createProductSchema.parse(input)
     const result = await productService.createProduct(session.workspace.id, parsed as any, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -42,7 +41,6 @@ export async function updateProductAction(id: string, input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.edit" })
     const parsed = updateProductSchema.parse(input)
     const result = await productService.updateProduct(session.workspace.id, id, parsed as any, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -52,7 +50,6 @@ export async function deactivateProductAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.delete" })
     await productService.deactivateProduct(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -62,7 +59,6 @@ export async function deleteProductAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.delete" })
     await productService.deleteProduct(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -72,7 +68,6 @@ export async function duplicateProductAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.create" })
     const result = await productService.duplicateProduct(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -82,7 +77,6 @@ export async function bulkArchiveProductsAction(ids: string[]) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.edit" })
     const result = await productService.bulkArchiveProducts(session.workspace.id, ids, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -92,7 +86,6 @@ export async function bulkDeleteProductsAction(ids: string[]) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:product.delete" })
     const result = await productService.bulkDeleteProducts(session.workspace.id, ids, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }

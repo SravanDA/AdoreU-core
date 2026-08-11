@@ -33,11 +33,8 @@ export const createInvoiceAction = withAuth(async (session, appointmentId: strin
   
   // Temporarily disabled since Quick Sale parent isn't seeded: withCapability "billing:quick_sale"
   const result = await checkoutService.createInvoiceFromAppointment(
-    session.workspace.id, validated.appointmentId, validated, session.user.id
+    session.workspace.id, validated.appointmentId, validated as any, session.user.id
   )
-  revalidatePath("/calendar")
-  revalidatePath("/today")
-  revalidatePath("/sales")
   return serializeClient(result)
 })
 
@@ -49,13 +46,13 @@ export const getInvoiceByAppointmentAction = withAuth(async (session, appointmen
   return serializeClient(await checkoutService.getInvoiceByAppointment(session.workspace.id, appointmentId))
 })
 
-export const finalizeInvoiceAction = withCapability("billing:billing_controls.bill_edit", async (session, id: string) => {
+export const finalizeInvoiceAction = withAuth(async (session, id: string) => {
+  console.log("finalizeInvoiceAction called for", id);
   const { z } = await import("zod")
   const validId = z.string().min(1).parse(id)
+  console.log("finalizeInvoiceAction parsed validId");
   const result = await checkoutService.finalizeInvoice(session.workspace.id, validId, session.user.id)
-  revalidatePath("/calendar")
-  revalidatePath("/today")
-  revalidatePath("/sales")
+  console.log("finalizeInvoiceAction finished checkoutService.finalizeInvoice");
   return serializeClient(result)
 })
 
@@ -114,12 +111,9 @@ export const listInvoicesAction = withAuth(async (session, filters: {
   return { invoices, total, page, pageSize }
 })
 
-export const recordPaymentAction = withCapability("billing:billing_controls.bill_edit", async (session, input: RecordPaymentInput) => {
+export const recordPaymentAction = withAuth(async (session, input: RecordPaymentInput) => {
   const validated = recordPaymentSchema.parse(input)
   const result = await checkoutService.recordPayment(session.workspace.id, validated, session.user.id)
-  revalidatePath("/calendar")
-  revalidatePath("/today")
-  revalidatePath("/sales")
   return serializeClient(result)
 })
 

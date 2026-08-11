@@ -212,10 +212,12 @@ export const inventoryService = {
   },
 
   async consumeForInvoice(workspaceId: string, invoiceId: string, performedBy?: string, overrideNegative = false, tx: any = db) {
+    console.log("consumeForInvoice START", invoiceId);
     const invoice = await tx.invoice.findUnique({
       where: { id: invoiceId, workspaceId },
       include: { items: true }
     })
+    console.log("consumeForInvoice found invoice", invoice?.id);
 
     if (!invoice) return
 
@@ -223,10 +225,12 @@ export const inventoryService = {
 
     for (const item of invoice.items) {
       if (item.itemType === "service") {
+        console.log("consumeForInvoice checking service item", item.itemId);
         // Fetch the service's products
         const serviceProducts = await tx.serviceProduct.findMany({
           where: { serviceId: item.itemId, workspaceId }
         })
+        console.log("consumeForInvoice serviceProducts:", serviceProducts.length);
         
         for (const sp of serviceProducts) {
           // Multiply the consumed quantity per service by the invoice quantity!
@@ -237,13 +241,19 @@ export const inventoryService = {
       }
     }
 
+    console.log("consumeForInvoice consumptionMap entries:", consumptionMap.size);
     for (const [productId, qty] of consumptionMap.entries()) {
+      console.log("consumeForInvoice finding inventoryItem for productId", productId);
       const item = await tx.inventoryItem.findUnique({ 
         where: { productId },
         include: { product: true }
       })
-      if (!item) continue
+      if (!item) {
+        console.log("consumeForInvoice inventoryItem NOT FOUND");
+        continue
+      }
 
+      console.log("consumeForInvoice updating inventoryItem", item.id);
       const newStock = Number(item.currentStock) - qty
       if (newStock < 0 && !overrideNegative) {
         throw new NegativeInventoryError(item.product.name, qty, Number(item.currentStock))

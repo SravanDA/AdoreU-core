@@ -14,11 +14,11 @@ interface Props {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; glow: string }> = {
-  excellent: { label: "Excellent", color: "#4ADE80", glow: "0 0 40px rgba(74,222,128,0.15)" },
-  healthy:   { label: "Healthy",   color: "#4ADE80", glow: "0 0 40px rgba(74,222,128,0.1)" },
-  watch:     { label: "Watch",     color: "#FBBF24", glow: "0 0 40px rgba(251,191,36,0.12)" },
-  at_risk:   { label: "At Risk",   color: "#F87171", glow: "0 0 40px rgba(248,113,113,0.15)" },
-  critical:  { label: "Critical",  color: "#EF4444", glow: "0 0 40px rgba(239,68,68,0.2)" },
+  excellent: { label: "Excellent", color: 'var(--adu-positive)', glow: "0 0 40px var(--surface)" },
+  healthy:   { label: "Healthy",   color: 'var(--adu-positive)', glow: "0 0 40px var(--surface)" },
+  watch:     { label: "Watch",     color: 'var(--adu-warning)', glow: "0 0 40px var(--surface)" },
+  at_risk:   { label: "At Risk",   color: 'var(--adu-critical)', glow: "0 0 40px var(--surface)" },
+  critical:  { label: "Critical",  color: "var(--adu-critical)", glow: "0 0 40px var(--surface)" },
 }
 
 function HealthRingSVG({ score, color, glow }: { score: number; color: string; glow: string }) {
@@ -66,7 +66,7 @@ function HealthRingSVG({ score, color, glow }: { score: number; color: string; g
         >
           {score}
         </span>
-        <span className="text-[11px] text-adu-text/30 font-semibold uppercase tracking-[0.2em] mt-1">
+        <span className="text-[11px] text-adu-text/30 font-medium uppercase tracking-[0.2em] mt-1">
           out of 100
         </span>
       </div>
@@ -99,7 +99,7 @@ export function ExecutiveHealthRing({ fitness, revenue, healthStatus }: Props) {
       {/* Right: Context */}
       <div className="flex flex-col gap-6 text-center md:text-left">
         <div>
-          <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-3">
+          <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-3">
             Business Health
           </p>
           <h1
@@ -119,7 +119,7 @@ export function ExecutiveHealthRing({ fitness, revenue, healthStatus }: Props) {
         <div className="flex flex-wrap gap-8 mt-2">
           {forecast && (
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
+              <span className="text-[11px] text-adu-text/25 font-medium uppercase tracking-[0.15em]">
                 7-Day Forecast
               </span>
               <span className="text-[24px] font-light text-adu-text tabular-nums tracking-tight">
@@ -129,7 +129,7 @@ export function ExecutiveHealthRing({ fitness, revenue, healthStatus }: Props) {
           )}
           {targetPace && (
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
+              <span className="text-[11px] text-adu-text/25 font-medium uppercase tracking-[0.15em]">
                 Daily Target
               </span>
               <span className="text-[24px] font-light text-adu-text tabular-nums tracking-tight">
@@ -139,7 +139,7 @@ export function ExecutiveHealthRing({ fitness, revenue, healthStatus }: Props) {
             </div>
           )}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] text-adu-text/25 font-semibold uppercase tracking-[0.15em]">
+            <span className="text-[11px] text-adu-text/25 font-medium uppercase tracking-[0.15em]">
               Revenue Quality
             </span>
             <span className="text-[24px] font-light text-adu-text tabular-nums tracking-tight">

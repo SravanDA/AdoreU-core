@@ -114,27 +114,27 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
-        <div className="w-[500px] sm:max-w-[500px] h-full flex flex-col p-0 bg-adu-background/80 backdrop-blur-xl border-l border-adu-border/30 bg-clip-padding will-change-transform relative shadow-2xl">
+        <div className="w-[500px] sm:max-w-[500px] h-full flex flex-col p-0 bg-adu-background border-l border-adu-border/30 bg-clip-padding will-change-transform relative shadow-sm">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="w-6 h-6 rounded-full border-2 border-adu-periwinkle/30 border-t-adu-periwinkle animate-spin" />
+            <div className="w-6 h-6 rounded-full border border-adu-periwinkle/30 border-t-adu-periwinkle animate-spin" />
           </div>
         ) : profile ? (
           <>
-            <SheetHeader className="px-8 pt-10 pb-6 border-b border-adu-border/30 bg-adu-surface/10">
+            <SheetHeader className="px-8 pt-10 pb-6 border-b border-adu-border/30 bg-adu-tint/[0.08]">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-5">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-adu-surface to-adu-surface-hover flex items-center justify-center text-h4 font-medium text-adu-text-secondary border border-adu-border/50 shadow-inner">
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-adu-surface to-adu-surface-hover flex items-center justify-center text-h4 font-medium text-adu-text-secondary border border-adu-border/50 shadow-subtle">
                     {profile.fullName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
                   </div>
                   <div>
                     <div className="flex items-center gap-3">
-                      <SheetTitle className="text-[1.75rem] font-semibold text-adu-text tracking-tight flex items-center gap-2">
+                      <SheetTitle className="text-[1.75rem] font-medium text-adu-text tracking-tight flex items-center gap-2">
                         {profile.fullName}
                       </SheetTitle>
                       <Button 
                         onClick={() => setEditOpen(true)}
-                        className="text-adu-text/30 hover:text-adu-text transition-colors bg-transparent hover:bg-adu-surface/50 h-8 w-8 p-0 rounded-full"
+                        className="text-adu-text/30 hover:text-adu-text transition-colors bg-transparent hover:bg-adu-tint/[0.06] h-8 w-8 p-0 rounded-full"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </Button>
@@ -156,21 +156,21 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
               {/* Tags & Loyalty Ribbon */}
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 {profile.isVip && (
-                  <span className="flex items-center gap-1.5 px-3 py-1 bg-adu-rose/10 border border-adu-rose/20 text-adu-rose rounded-full text-caption2 font-semibold uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 px-3 py-1 bg-adu-rose/10 border border-adu-rose/20 text-adu-rose rounded-full text-caption2 font-medium uppercase tracking-tight">
                     <Star className="w-3 h-3 fill-current" /> VIP
                   </span>
                 )}
                 {profile.relationshipHealth === "critical" && (
-                  <span className="flex items-center gap-1.5 px-3 py-1 bg-red-500/10 border border-red-500/20 text-red-400 rounded-full text-caption2 font-semibold uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 px-3 py-1 bg-adu-critical/10 border border-adu-critical/20 text-adu-critical/70 rounded-full text-caption2 font-medium uppercase tracking-tight">
                     <AlertTriangle className="w-3 h-3" /> Churn Risk
                   </span>
                 )}
                 {profile.loyaltyMember && (
-                  <span className="flex items-center gap-1.5 px-3 py-1 bg-adu-periwinkle/10 border border-adu-periwinkle/20 text-adu-periwinkle rounded-full text-caption2 font-semibold uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 px-3 py-1 bg-adu-periwinkle/10 border border-adu-periwinkle/20 text-adu-periwinkle rounded-full text-caption2 font-medium uppercase tracking-tight">
                     <Sparkles className="w-3 h-3" /> {profile.loyaltyMember.currentPoints} Pts
                   </span>
                 )}
-                <span className="px-3 py-1 bg-adu-surface border border-adu-border/50 text-adu-text-secondary rounded-full text-caption2 font-semibold uppercase tracking-wider">
+                <span className="px-3 py-1 bg-adu-surface border border-adu-border/50 text-adu-text-secondary rounded-full text-caption2 font-medium uppercase tracking-tight">
                   {profile.totalVisits} Visits
                 </span>
               </div>
@@ -182,7 +182,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                 {/* Rebooking Intelligence Layer */}
                 {rebookingOpp && (
                   <div>
-                    <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight mb-4 flex items-center gap-2">
                       <Sparkles className="w-3.5 h-3.5 text-adu-periwinkle" /> Smart Rebooking
                     </h3>
                     <div className="bg-gradient-to-br from-adu-periwinkle/10 to-transparent border border-adu-periwinkle/30 rounded-[16px] p-4 relative overflow-hidden">
@@ -202,7 +202,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                                onOpenChange(false)
                              }
                           }}
-                          className="w-full bg-adu-periwinkle text-[#0A0A0A] hover:bg-adu-periwinkle/90 font-medium h-10 rounded-[12px] shadow-[0_0_15px_rgba(179,166,255,0.3)] transition-all flex items-center justify-center gap-2"
+                          className="w-full bg-adu-periwinkle text-adu-text hover:bg-adu-periwinkle/90 font-medium h-6 rounded-[12px] shadow-[0_0_15px_var(--surface)] transition-all flex items-center justify-center gap-2"
                         >
                           <Calendar className="w-4 h-4" /> Book Suggested Date
                         </Button>
@@ -214,15 +214,15 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                 {/* Formulas Section (Crucial for Salons) */}
                 {formulas.length > 0 && (
                   <div>
-                    <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight mb-4 flex items-center gap-2">
                       <Scissors className="w-3.5 h-3.5" /> Color & Service Formulas
                     </h3>
                     <div className="space-y-3">
                       {formulas.map((m: any) => (
-                        <div key={m.id} className="rounded-[16px] p-4 bg-black/40 border border-adu-border shadow-inner font-mono text-sm text-adu-text-secondary">
+                        <div key={m.id} className="rounded-[16px] p-4 bg-black/40 border border-adu-border shadow-subtle font-mono text-sm text-adu-text-secondary">
                           <p className="mb-2 text-adu-text font-sans font-medium text-sm flex justify-between items-center">
                             <span>{format(new Date(m.createdAt), "MMM d, yyyy")}</span>
-                            {m.isCritical && <span className="text-micro font-semibold bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full tracking-widest font-sans">CRITICAL</span>}
+                            {m.isCritical && <span className="text-micro font-medium bg-adu-critical/20 text-adu-critical/70 px-2 py-0.5 rounded-full tracking-tight font-sans">CRITICAL</span>}
                           </p>
                           <div className="whitespace-pre-wrap leading-relaxed opacity-90">{m.title}</div>
                         </div>
@@ -234,17 +234,17 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                 {/* Important Notes */}
                 {importantNotes.length > 0 && (
                   <div>
-                    <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-4">
+                    <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight mb-4">
                       Client Preferences
                     </h3>
                     <div className="space-y-3">
                       {importantNotes.map((m: any) => (
-                        <div key={m.id} className={`rounded-[16px] px-4 py-3 border backdrop-blur-sm ${ ["sensitivity", "allergy"].includes(m.category) ? "bg-red-500/5 border-red-500/20 text-red-200" : "bg-adu-surface/50 border-adu-border/50 text-adu-text" }`}>
+                        <div key={m.id} className={`rounded-[16px] px-4 py-3 border ${ ["sensitivity", "allergy"].includes(m.category) ? "bg-adu-critical/5 border-adu-critical/20 text-adu-critical/70" : "bg-adu-surface border-adu-border/50 text-adu-text" }`}>
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold opacity-70">
+                            <span className="text-[10px] uppercase tracking-tight font-medium opacity-70">
                               {m.category}
                             </span>
-                            {m.isCritical && <span className="text-[10px] font-semibold bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded-full tracking-widest">ALERT</span>}
+                            {m.isCritical && <span className="text-[10px] font-medium bg-adu-critical/20 text-adu-critical/70 px-1.5 py-0.5 rounded-full tracking-tight">ALERT</span>}
                           </div>
                           <p className="text-sm leading-relaxed">{m.title}</p>
                         </div>
@@ -255,7 +255,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
 
                 {/* Timeline Feed */}
                 <div>
-                  <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-4">
+                  <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight mb-4">
                     Activity Timeline
                   </h3>
                   <div className="relative space-y-6">
@@ -271,10 +271,10 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                         const appt = item.data
                         return (
                           <div key={`appt-${appt.id}`} className="relative pl-8">
-                            <div className="absolute left-[7px] top-1.5 w-2.5 h-2.5 rounded-full bg-adu-surface border-2 border-adu-border z-10" />
+                            <div className="absolute left-[7px] top-1.5 w-2.5 h-2.5 rounded-full bg-adu-surface border border-adu-border z-10" />
                             <div className="mb-1 flex items-baseline justify-between">
                               <p className="text-sm font-medium text-adu-text">{format(item.date, "MMMM d, yyyy")} • {format(item.date, "h:mm a")}</p>
-                              <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${appt.status === 'completed' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-adu-surface text-adu-text-muted'}`}>
+                              <span className={`text-[10px] font-medium uppercase tracking-tight px-2 py-0.5 rounded-full ${appt.status === 'completed' ? 'bg-adu-success/10 text-adu-success/70' : 'bg-adu-surface text-adu-text-muted'}`}>
                                 {appt.status.replace("_", " ")}
                               </span>
                             </div>
@@ -289,7 +289,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                               ))}
                             </div>
                             {appt.serviceNotes && appt.serviceNotes.length > 0 && (
-                               <div className="mt-2 text-xs text-adu-text-muted bg-adu-surface/30 p-2 rounded-lg border border-adu-border/30 italic">
+                               <div className="mt-2 text-xs text-adu-text-muted bg-adu-surface/30 p-2 rounded-md border border-adu-border/30 italic">
                                  "{appt.serviceNotes[0].content}"
                                </div>
                             )}
@@ -301,10 +301,10 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                         const inv = item.data
                         return (
                           <div key={`inv-${inv.id}`} className="relative pl-8">
-                            <div className="absolute left-[7px] top-1.5 w-2.5 h-2.5 rounded-full bg-adu-sky border-2 border-adu-sky/30 z-10" />
+                            <div className="absolute left-[7px] top-1.5 w-2.5 h-2.5 rounded-full bg-adu-sky border border-adu-sky/30 z-10" />
                             <div className="mb-1 flex items-baseline justify-between">
                               <p className="text-sm font-medium text-adu-text">{format(item.date, "MMMM d, yyyy")}</p>
-                              <span className="text-sm font-semibold text-adu-text">
+                              <span className="text-sm font-medium text-adu-text">
                                 <CurrencyDisplay amount={Number(inv.totalAmount)} />
                               </span>
                             </div>
@@ -327,15 +327,15 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                         const isCritical = m.isCritical || ["sensitivity", "allergy"].includes(m.category)
                         return (
                           <div key={`mem-${m.id}`} className="relative pl-8">
-                            <div className={`absolute left-[7px] top-1.5 w-2.5 h-2.5 rounded-full z-10 border-2 ${isCritical ? 'bg-red-500 border-red-500/30' : 'bg-adu-periwinkle border-adu-periwinkle/30'}`} />
+                            <div className={`absolute left-[7px] top-1.5 w-2.5 h-2.5 rounded-full z-10 border ${isCritical ? 'bg-adu-critical border-adu-critical/30' : 'bg-adu-periwinkle border-adu-periwinkle/30'}`} />
                             <div className="mb-1 flex items-baseline justify-between">
                               <p className="text-sm font-medium text-adu-text">{format(item.date, "MMMM d, yyyy")}</p>
                             </div>
-                            <p className={`text-xs mb-1 flex items-center gap-1.5 ${isCritical ? 'text-red-400' : 'text-adu-text-secondary'}`}>
+                            <p className={`text-xs mb-1 flex items-center gap-1.5 ${isCritical ? 'text-adu-critical/70' : 'text-adu-text-secondary'}`}>
                               {isCritical ? <AlertTriangle className="w-3.5 h-3.5" /> : <Edit2 className="w-3.5 h-3.5 opacity-50" />}
                               {m.category.toUpperCase()}
                             </p>
-                            <div className={`text-sm leading-relaxed p-3 rounded-xl border ${isCritical ? 'bg-red-500/10 border-red-500/20 text-red-200' : 'bg-adu-surface/40 border-adu-border/30 text-adu-text-secondary'}`}>
+                            <div className={`text-sm leading-relaxed p-3 rounded-xl border ${isCritical ? 'bg-adu-critical/10 border-adu-critical/20 text-adu-critical/70' : 'bg-adu-surface/40 border-adu-border/30 text-adu-text-secondary'}`}>
                               {m.title}
                             </div>
                           </div>
@@ -350,7 +350,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                 {/* Asset Value Portfolio */}
                 {((profile.memberships && profile.memberships.length > 0) || (profile.packages && profile.packages.length > 0)) && (
                   <div>
-                    <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest mb-4">
+                    <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight mb-4">
                       Active Programs
                     </h3>
                     <div className="space-y-3">
@@ -359,10 +359,10 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                         <div key={m.id} className="relative overflow-hidden bg-gradient-to-r from-adu-periwinkle/10 to-transparent border border-adu-periwinkle/20 rounded-[16px] p-4 group hover:border-adu-periwinkle/40 transition-colors">
                           <div className="relative z-10 flex justify-between items-start mb-1">
                             <div>
-                              <p className="text-sm font-semibold text-adu-text tracking-tight mb-0.5">{m.Membership?.name || "Membership"} Member</p>
-                              <p className="text-[11px] text-adu-periwinkle/80 font-medium uppercase tracking-wider">Renews {format(new Date(m.nextBillingDate), "MMM d")}</p>
+                              <p className="text-sm font-medium text-adu-text tracking-tight mb-0.5">{m.Membership?.name || "Membership"} Member</p>
+                              <p className="text-[11px] text-adu-periwinkle/80 font-medium uppercase tracking-tight">Renews {format(new Date(m.nextBillingDate), "MMM d")}</p>
                             </div>
-                            <span className="bg-adu-periwinkle text-[#0A0A0A] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-widest shadow-sm">Active</span>
+                            <span className="bg-adu-periwinkle text-adu-text text-[10px] font-medium px-2 py-0.5 rounded-full uppercase tracking-tight shadow-subtle">Active</span>
                           </div>
                         </div>
                       ))}
@@ -372,13 +372,13 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                         const total = p.package.packageServices.reduce((acc: number, ps: any) => acc + ps.sessionCount, 0)
                         const used = total - p.remainingSessions
                         return (
-                          <div key={p.id} className="bg-adu-surface/30 backdrop-blur-sm border border-adu-border/50 rounded-[16px] p-4 hover:border-adu-border transition-colors">
+                          <div key={p.id} className="bg-adu-surface border border-adu-border/50 rounded-[16px] p-4 hover:border-adu-border transition-colors">
                             <div className="flex justify-between items-start mb-3">
-                              <p className="text-sm font-semibold text-adu-text tracking-tight">{p.package.name}</p>
+                              <p className="text-sm font-medium text-adu-text tracking-tight">{p.package.name}</p>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                               {Array.from({ length: total }).map((_, i) => (
-                                <div key={i} className={`w-3 h-3 rounded-full border ${i < used ? 'bg-adu-sky/20 border-adu-sky text-adu-sky flex items-center justify-center shadow-[0_0_8px_rgba(56,189,248,0.3)]' : 'bg-transparent border-adu-border/50'}`}>
+                                <div key={i} className={`w-3 h-3 rounded-full border ${i < used ? 'bg-adu-sky/20 border-adu-sky text-adu-sky flex items-center justify-center shadow-[0_0_8px_var(--surface)]' : 'bg-transparent border-adu-border/50'}`}>
                                   {i < used && <div className="w-1.5 h-1.5 rounded-full bg-adu-sky" />}
                                 </div>
                               ))}
@@ -399,9 +399,9 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
 
       {/* Edit Profile Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="bg-adu-background border-adu-border rounded-[20px] max-w-md shadow-2xl backdrop-blur-xl">
+        <DialogContent className="bg-adu-background border-adu-border rounded-[12px] max-w-md shadow-sm">
           <DialogHeader>
-            <DialogTitle className="text-[1.2rem] font-semibold text-adu-text">Edit Profile</DialogTitle>
+            <DialogTitle className="text-[1.2rem] font-medium text-adu-text">Edit Profile</DialogTitle>
           </DialogHeader>
           <div className="space-y-5 pt-4">
             <div>
@@ -409,7 +409,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
               <Input
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="bg-adu-surface/50 border-adu-border/50 h-11 text-adu-text rounded-[12px] focus:bg-adu-surface focus:border-adu-periwinkle/50 transition-colors"
+                className="bg-adu-tint/[0.06] border-adu-border/50 h-11 text-adu-text rounded-[12px] focus:bg-adu-surface focus:border-adu-periwinkle/50 transition-colors"
               />
             </div>
             <div>
@@ -417,7 +417,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
               <Input
                 value={editPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
-                className="bg-adu-surface/50 border-adu-border/50 h-11 text-adu-text rounded-[12px] focus:bg-adu-surface focus:border-adu-periwinkle/50 transition-colors"
+                className="bg-adu-tint/[0.06] border-adu-border/50 h-11 text-adu-text rounded-[12px] focus:bg-adu-surface focus:border-adu-periwinkle/50 transition-colors"
               />
             </div>
             <div>
@@ -425,12 +425,12 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
               <Input
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
-                className="bg-adu-surface/50 border-adu-border/50 h-11 text-adu-text rounded-[12px] focus:bg-adu-surface focus:border-adu-periwinkle/50 transition-colors"
+                className="bg-adu-tint/[0.06] border-adu-border/50 h-11 text-adu-text rounded-[12px] focus:bg-adu-surface focus:border-adu-periwinkle/50 transition-colors"
               />
             </div>
             <Button variant="default" onClick={handleEditSubmit} 
               disabled={savingEdit || !editName || !editPhone}
-              className="w-full font-medium rounded-[12px] h-11"
+              className="w-full font-medium rounded-[12px] h-10"
             >
               {savingEdit ? "Saving..." : "Save Changes"}
             </Button>

@@ -51,36 +51,36 @@ export function ExceptionCard({ exception, onActionClick, reducedMotion = false 
   
   // High contrast mode & Pulse support
   const bgClass = isCritical 
-    ? "bg-red-50 border-red-200" 
+    ? "bg-adu-critical/10 border-adu-critical" 
     : isWarning 
-      ? "bg-amber-50 border-amber-200" 
+      ? "bg-adu-warning/10 border-adu-warning" 
       : "bg-adu-neon text-white border-transparent border-adu-border"
 
-  const textClass = isCritical ? "text-red-900" : isWarning ? "text-amber-900" : "text-slate-900"
+  const textClass = isCritical ? "text-adu-critical" : isWarning ? "text-adu-warning" : "text-adu-text"
   
   // Pulse animation disabled if reducedMotion is true
-  const pulseClass = isCritical && !reducedMotion ? "animate-pulse border-red-400" : ""
+  const pulseClass = isCritical && !reducedMotion ? "animate-pulse border-adu-critical" : ""
 
   return (
-    <div className={`p-5 rounded-[24px] border ${bgClass} ${textClass} ${pulseClass}  transition-all flex flex-col gap-3 relative overflow-hidden group cursor-pointer hover:`}
+    <div className={`p-5 rounded-[12px] border ${bgClass} ${textClass} ${pulseClass}  transition-all flex flex-col gap-3 relative overflow-hidden group cursor-pointer hover:`}
          onClick={() => onActionClick(exception.id)}>
       
       {/* Top Row: Icon, Title, and SLA */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-[20px] ${isCritical ? "bg-red-900 text-red-100" : isWarning ? "bg-amber-900 text-amber-100" : "bg-slate-800 text-adu-text"}`}>
+          <div className={`p-2 rounded-[12px] ${isCritical ? "bg-adu-critical text-adu-critical/70" : isWarning ? "bg-adu-warning text-adu-warning/70" : "bg-adu-background text-adu-text"}`}>
             <AlertCircle size={20} />
           </div>
           <div>
-            <h3 className="font-semibold text-lg">{exception.title}</h3>
-            <p className={`text-sm ${isCritical ? "text-red-700/80" : isWarning ? "text-amber-700/80" : "text-slate-500"}`}>
+            <h3 className="font-medium text-lg">{exception.title}</h3>
+            <p className={`text-sm ${isCritical ? "text-adu-critical/80" : isWarning ? "text-adu-warning/80" : "text-adu-text-muted"}`}>
               {exception.description}
             </p>
           </div>
         </div>
 
         {/* SLA Timer */}
-        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border ${isCritical ? "bg-red-900 border-red-700 text-red-100" : "bg-slate-800 border-adu-border text-adu-text"}`}>
+        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border ${isCritical ? "bg-adu-critical border-adu-critical text-adu-critical/70" : "bg-adu-background border-adu-border text-adu-text"}`}>
           <Clock size={14} />
           {minutesRemaining > 0 ? `${minutesRemaining}m left` : "Breached"}
         </div>
@@ -88,15 +88,15 @@ export function ExceptionCard({ exception, onActionClick, reducedMotion = false 
 
       {/* Impact Radius (Multi-Entity Display) */}
       {exception.impactSummary && (
-        <div className={`mt-2 p-3 rounded-[20px] text-sm ${isCritical ? "bg-red-100/50" : "bg-slate-50"} border border-black/5`}>
-          <span className="font-medium opacity-80 uppercase tracking-wider text-xs block mb-1">Downstream Impact</span>
+        <div className={`mt-2 p-3 rounded-[12px] text-sm ${isCritical ? "bg-adu-critical/10/50" : "bg-adu-surface-hover"} border border-black/5`}>
+          <span className="font-medium opacity-80 uppercase tracking-tight text-xs block mb-1">Downstream Impact</span>
           {exception.impactSummary}
         </div>
       )}
 
       {/* Action Row */}
       <div className="flex justify-end mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Button className={`flex items-center gap-1 text-sm font-medium ${isCritical ? "text-red-700" : ""}`}> 
+        <Button className={`flex items-center gap-1 text-sm font-medium ${isCritical ? "text-adu-critical" : ""}`}> 
           Mitigate Exception <ChevronRight size={16} />
         </Button>
       </div>

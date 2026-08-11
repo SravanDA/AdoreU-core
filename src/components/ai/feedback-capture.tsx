@@ -34,9 +34,9 @@ export function FeedbackCapture({ decisionId, onFeedbackRecorded }: FeedbackCapt
     return (
       <div className="flex items-center gap-2 text-xs font-medium text-adu-text-muted">
         {feedback === 'accepted' ? (
-          <><ThumbsUp className="w-3.5 h-3.5 text-green-500" /> Helpful</>
+          <><ThumbsUp className="w-3.5 h-3.5 text-adu-success" /> Helpful</>
         ) : (
-          <><ThumbsDown className="w-3.5 h-3.5 text-red-500" /> Not helpful</>
+          <><ThumbsDown className="w-3.5 h-3.5 text-adu-critical" /> Not helpful</>
         )}
       </div>
     )
@@ -48,7 +48,7 @@ export function FeedbackCapture({ decisionId, onFeedbackRecorded }: FeedbackCapt
       <button 
         onClick={() => handleFeedback('accepted')}
         disabled={isSubmitting}
-        className="p-1 text-adu-text-secondary hover:text-green-400 hover:bg-green-400/10 rounded transition-colors disabled:opacity-50"
+        className="p-1 text-adu-text-secondary hover:text-adu-success/70 hover:bg-adu-success/10/10 rounded transition-colors disabled:opacity-50"
         title="Yes, this is a good recommendation"
       >
         <ThumbsUp className="w-3.5 h-3.5" />
@@ -56,7 +56,7 @@ export function FeedbackCapture({ decisionId, onFeedbackRecorded }: FeedbackCapt
       <button 
         onClick={() => handleFeedback('rejected')}
         disabled={isSubmitting}
-        className="p-1 text-adu-text hover:text-red-300 hover:bg-adu-surface-hover rounded transition-colors disabled:opacity-50"
+        className="p-1 text-adu-text hover:text-adu-critical/70 hover:bg-adu-surface-hover rounded transition-colors disabled:opacity-50"
         title="No, this is incorrect or irrelevant"
       >
         <ThumbsDown className="w-3.5 h-3.5" />

@@ -213,7 +213,7 @@ export function HospitalityLoadingOverlay({ page = "default", greeting = true }:
           <p
             ref={greetingRef}
             style={{ opacity: 0 }}
-            className="text-adu-text text-[22px] font-semibold tracking-tight"
+            className="text-adu-text text-[22px] font-medium tracking-tight"
           >
             {getGreeting()}
           </p>
@@ -224,7 +224,7 @@ export function HospitalityLoadingOverlay({ page = "default", greeting = true }:
           <p
             ref={messageRef}
             style={{ opacity: 0, position: "absolute" }}
-            className="text-adu-text-muted text-[14px] font-normal tracking-wide"
+            className="text-adu-text-muted text-[14px] font-normal tracking-tight"
           >
             {message}
           </p>
@@ -235,7 +235,7 @@ export function HospitalityLoadingOverlay({ page = "default", greeting = true }:
           {[0, 1, 2].map(i => (
             <div
               key={i}
-              className="w-1 h-1 rounded-full bg-[#FFFB56]/25"
+              className="w-1 h-1 rounded-full bg-primary/25"
               style={{ opacity: 0.15 }}
             />
           ))}
@@ -246,7 +246,7 @@ export function HospitalityLoadingOverlay({ page = "default", greeting = true }:
           <p
             ref={insightRef}
             style={{ opacity: 0 }}
-            className="text-adu-text/18 text-[12px] font-normal leading-relaxed tracking-wide"
+            className="text-adu-text/18 text-[12px] font-normal leading-relaxed tracking-tight"
           >
             {HOSPITALITY_INSIGHTS[insightIndex]}
           </p>
@@ -362,7 +362,7 @@ export function InlinePreparation({ message = "Preparing...", className }: Inlin
       <span
         ref={msgRef}
         style={{ opacity: 0 }}
-        className="text-[12px] text-adu-text/30 tracking-wide transition-opacity duration-300"
+        className="text-[12px] text-adu-text/30 tracking-tight transition-opacity duration-300"
       >
         {message}
       </span>

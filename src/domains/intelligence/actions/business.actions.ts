@@ -431,7 +431,6 @@ export async function toggleAvailabilityRuleAction(ruleCode: string, isActive: b
   try {
     const { workspace } = await loadSession()
     await demandEngineService.toggleAvailabilityRule(workspace.id, ruleCode, isActive)
-    revalidatePath("/business/demand")
     return { success: true }
   } catch (error: any) {
     return { success: false, error: error.message }

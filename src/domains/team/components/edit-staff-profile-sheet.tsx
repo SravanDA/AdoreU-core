@@ -134,7 +134,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
         <div className="sm:max-w-md w-full overflow-y-auto h-full flex flex-col p-0 bg-adu-background border-l border-transparent bg-clip-padding  will-change-transform relative">
         <div className="p-8 pb-4">
           <SheetHeader>
-            <SheetTitle className="text-body font-medium text-adu-text tracking-wide">Edit Professional Profile</SheetTitle>
+            <SheetTitle className="text-body font-medium text-adu-text tracking-tight">Edit Professional Profile</SheetTitle>
             <SheetDescription className="text-caption text-adu-text-secondary">
               Update core operational and HR details for {profile.fullName}.
             </SheetDescription>
@@ -144,7 +144,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
         <div className="p-8 space-y-8 pt-4">
           
           <div className="space-y-6">
-            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Profile Photo</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight border-b border-adu-border pb-2">Profile Photo</h3>
             <div className="flex items-center gap-6">
               <ImageCropUpload
                 currentUrl={profile.avatarUrl}
@@ -169,7 +169,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
                 storagePath={`team-avatars/${profile.id}`}
                 size="lg"
                 fallbackText={profile.fullName}
-                className="w-20 h-20 rounded-[20px] border-adu-border bg-adu-surface"
+                className="w-20 h-20 rounded-[12px] border-adu-border bg-adu-surface"
               />
               <div className="space-y-1">
                 <p className="text-sm font-medium text-adu-text">Update Photo</p>
@@ -179,37 +179,37 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
           </div>
 
           <div className="space-y-6">
-            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Device Access (PIN)</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight border-b border-adu-border pb-2">Device Access (PIN)</h3>
             <div className="space-y-4">
               {pinMode === "entering" ? (
-                <div className="space-y-4 bg-adu-surface border border-adu-border p-4 rounded-[20px]">
-                  <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Enter 4-Digit PIN</Label>
+                <div className="space-y-4 bg-adu-surface border border-adu-border p-4 rounded-[12px]">
+                  <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Enter 4-Digit PIN</Label>
                   <div className="flex gap-4">
                     <Input 
                       type="password"
                       maxLength={4}
                       value={newPin}
                       onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
-                      className="bg-adu-background border-adu-border text-adu-text rounded-[20px] h-10 tracking-[0.5em] font-mono text-lg w-32"
+                      className="bg-adu-background border-adu-border text-adu-text rounded-[12px] h-6 tracking-[0.5em] font-mono text-lg w-32"
                       placeholder="••••"
                     />
-                    <Button onClick={handleSetPin} disabled={newPin.length !== 4 || loading} className="rounded-[20px]">Save</Button>
-                    <Button variant="ghost" onClick={() => { setPinMode("idle"); setNewPin("") }} className="rounded-[20px]">Cancel</Button>
+                    <Button onClick={handleSetPin} disabled={newPin.length !== 4 || loading} className="rounded-[12px]">Save</Button>
+                    <Button variant="ghost" onClick={() => { setPinMode("idle"); setNewPin("") }} className="rounded-[12px]">Cancel</Button>
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center justify-between bg-adu-surface border border-adu-border p-4 rounded-[20px]">
+                <div className="flex items-center justify-between bg-adu-surface border border-adu-border p-4 rounded-[12px]">
                   <div>
                     <p className="text-sm font-medium text-adu-text">{hasPin ? "PIN is active" : "No PIN set"}</p>
                     <p className="text-xs text-adu-text-muted">Used for fast-switching on salon devices.</p>
                   </div>
                   <div className="flex gap-2">
                     {hasPin && (
-                      <Button variant="outline" size="sm" onClick={handleResetPin} disabled={loading} className="rounded-[20px] border-adu-error/20 text-adu-error hover:bg-adu-error/10">
+                      <Button variant="outline" size="sm" onClick={handleResetPin} disabled={loading} className="rounded-[12px] border-adu-error/20 text-adu-error hover:bg-adu-error/10">
                         Remove
                       </Button>
                     )}
-                    <Button variant="outline" size="sm" onClick={() => setPinMode("entering")} disabled={loading} className="rounded-[20px]">
+                    <Button variant="outline" size="sm" onClick={() => setPinMode("entering")} disabled={loading} className="rounded-[12px]">
                       {hasPin ? "Change PIN" : "Set PIN"}
                     </Button>
                   </div>
@@ -219,7 +219,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
           </div>
 
           <div className="space-y-6">
-            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Passkeys (Biometrics)</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight border-b border-adu-border pb-2">Passkeys (Biometrics)</h3>
             <div className="space-y-4">
               {profile.passkeys?.length > 0 && (
                 <div className="space-y-2">
@@ -239,7 +239,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
                   ))}
                 </div>
               )}
-              <Button variant="outline" onClick={handleRegisterPasskey} disabled={loading} className="w-full rounded-[20px] h-12 flex items-center gap-2">
+              <Button variant="outline" onClick={handleRegisterPasskey} disabled={loading} className="w-full rounded-[12px] h-10 flex items-center gap-2">
                 <KeyRound className="w-4 h-4" />
                 Register New Passkey
               </Button>
@@ -247,11 +247,11 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
           </div>
 
           <div className="space-y-6">
-            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Employment</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight border-b border-adu-border pb-2">Employment</h3>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Employment Type</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Employment Type</Label>
               <Select value={data.employmentType} onValueChange={(v) => setData({ ...data, employmentType: v })}>
-                <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] h-10">
+                <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] h-10">
                   <SelectValue>
                     {data.employmentType === "FULL_TIME" ? "Full Time" :
                      data.employmentType === "PART_TIME" ? "Part Time" :
@@ -259,7 +259,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
                      data.employmentType === "BOOTH_RENT" ? "Booth Rent" : "Select Employment Type"}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="bg-adu-background border-adu-border rounded-[20px]">
+                <SelectContent className="bg-adu-background border-adu-border rounded-[12px]">
                   <SelectItem value="FULL_TIME">Full Time</SelectItem>
                   <SelectItem value="PART_TIME">Part Time</SelectItem>
                   <SelectItem value="CONTRACTOR">Contractor</SelectItem>
@@ -268,40 +268,40 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Joining Date</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Joining Date</Label>
               <Input 
                 type="date" 
                 value={data.joiningDate}
                 onChange={(e) => setData({ ...data, joiningDate: e.target.value })}
-                className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] h-10" 
+                className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] h-6" 
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Bio / Intro</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Bio / Intro</Label>
               <Textarea 
                 value={data.bio}
                 onChange={(e) => setData({ ...data, bio: e.target.value })}
-                className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] min-h-[80px]" 
+                className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] min-h-[80px]" 
                 placeholder="Brief professional bio..."
               />
             </div>
           </div>
 
           <div className="space-y-6">
-            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Personal & Contact</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight border-b border-adu-border pb-2">Personal & Contact</h3>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Date of Birth</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Date of Birth</Label>
               <Input 
                 type="date" 
                 value={data.dateOfBirth}
                 onChange={(e) => setData({ ...data, dateOfBirth: e.target.value })}
-                className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] h-10" 
+                className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] h-6" 
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Preferred Communication</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Preferred Communication</Label>
               <Select value={data.communicationPreference} onValueChange={(v) => setData({ ...data, communicationPreference: v })}>
-                <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] h-10">
+                <SelectTrigger className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] h-10">
                   <SelectValue>
                     {data.communicationPreference === "whatsapp" ? "WhatsApp" :
                      data.communicationPreference === "sms" ? "SMS" :
@@ -309,7 +309,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
                      data.communicationPreference === "none" ? "Do Not Contact" : "Select Preference"}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="bg-adu-background border-adu-border rounded-[20px]">
+                <SelectContent className="bg-adu-background border-adu-border rounded-[12px]">
                   <SelectItem value="whatsapp">WhatsApp</SelectItem>
                   <SelectItem value="sms">SMS</SelectItem>
                   <SelectItem value="email">Email</SelectItem>
@@ -320,33 +320,33 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
           </div>
 
           <div className="space-y-6">
-            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Emergency</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight border-b border-adu-border pb-2">Emergency</h3>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Emergency Contact Name</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Emergency Contact Name</Label>
               <Input 
                 value={data.emergencyContactName}
                 onChange={(e) => setData({ ...data, emergencyContactName: e.target.value })}
-                className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] h-10" 
+                className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] h-6" 
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Emergency Contact Phone</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Emergency Contact Phone</Label>
               <Input 
                 value={data.emergencyContactPhone}
                 onChange={(e) => setData({ ...data, emergencyContactPhone: e.target.value })}
-                className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] h-10" 
+                className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] h-6" 
               />
             </div>
           </div>
 
           <div className="space-y-6">
-            <h3 className="text-micro font-semibold text-adu-text-muted uppercase tracking-widest border-b border-adu-border pb-2">Internal (Manager Only)</h3>
+            <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight border-b border-adu-border pb-2">Internal (Manager Only)</h3>
             <div className="space-y-2">
-              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-wider">Internal Notes</Label>
+              <Label className="text-micro font-medium text-adu-text-secondary uppercase tracking-tight">Internal Notes</Label>
               <Textarea 
                 value={data.internalNotes}
                 onChange={(e) => setData({ ...data, internalNotes: e.target.value })}
-                className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] min-h-[100px]" 
+                className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] min-h-[100px]" 
                 placeholder="Manager notes, performance flags..."
               />
             </div>
@@ -355,7 +355,7 @@ export function EditStaffProfileSheet({ open, onOpenChange, staffId, profile, on
           <div className="pt-6">
             <Button variant="ghost" onClick={handleSave} 
               disabled={loading}
-              className="w-full hover:bg-adu-surface-hover text-caption font-semibold tracking-wider uppercase !"
+              className="w-full hover:bg-adu-surface-hover text-caption font-medium tracking-tight uppercase !"
             >
               {loading ? "Saving..." : "Save Profile"}
             </Button>

@@ -61,7 +61,7 @@ export function StaffCertificationsSheet({ open, onOpenChange, staffId, certific
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="bg-adu-background w-full sm:max-w-md p-0 flex flex-col rounded-[20px]">
+      <SheetContent className="bg-adu-background w-full sm:max-w-md p-0 flex flex-col rounded-[12px]">
         <SheetHeader className="px-8 py-6 border-b border-adu-border">
           <SheetTitle className="text-adu-text text-subtitle1 font-medium flex items-center gap-2">
             <Award className="w-5 h-5 text-adu-periwinkle" /> Certifications
@@ -97,44 +97,44 @@ export function StaffCertificationsSheet({ open, onOpenChange, staffId, certific
           )}
 
           <div className="pt-8 border-t border-adu-border">
-            <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-6">Add New</h3>
+            <h3 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-6">Add New</h3>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label className="text-micro uppercase text-adu-text-muted tracking-widest">Certification Name *</Label>
+                <Label className="text-micro uppercase text-adu-text-muted tracking-tight">Certification Name *</Label>
                 <Input 
                   value={formData.name}
                   onChange={(e) => setFormData(p => ({ ...p, name: e.target.value }))}
                   required
                   placeholder="e.g. Master Colorist"
-                  className="bg-transparent border-adu-border rounded-[20px] text-adu-text h-10"
+                  className="bg-transparent border-adu-border rounded-[12px] text-adu-text h-6"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-micro uppercase text-adu-text-muted tracking-widest">Issuing Organization</Label>
+                <Label className="text-micro uppercase text-adu-text-muted tracking-tight">Issuing Organization</Label>
                 <Input 
                   value={formData.issuedBy}
                   onChange={(e) => setFormData(p => ({ ...p, issuedBy: e.target.value }))}
                   placeholder="e.g. L'Oréal Professionnel"
-                  className="bg-transparent border-adu-border rounded-[20px] text-adu-text h-10"
+                  className="bg-transparent border-adu-border rounded-[12px] text-adu-text h-6"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase text-adu-text-muted tracking-widest">Issue Date</Label>
+                  <Label className="text-micro uppercase text-adu-text-muted tracking-tight">Issue Date</Label>
                   <Input 
                     type="date"
                     value={formData.issuedAt}
                     onChange={(e) => setFormData(p => ({ ...p, issuedAt: e.target.value }))}
-                    className="bg-transparent border-adu-border rounded-[20px] text-adu-text h-10"
+                    className="bg-transparent border-adu-border rounded-[12px] text-adu-text h-6"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-micro uppercase text-adu-text-muted tracking-widest">Expiry Date</Label>
+                  <Label className="text-micro uppercase text-adu-text-muted tracking-tight">Expiry Date</Label>
                   <Input 
                     type="date"
                     value={formData.expiresAt}
                     onChange={(e) => setFormData(p => ({ ...p, expiresAt: e.target.value }))}
-                    className="bg-transparent border-adu-border rounded-[20px] text-adu-text h-10"
+                    className="bg-transparent border-adu-border rounded-[12px] text-adu-text h-6"
                   />
                 </div>
               </div>

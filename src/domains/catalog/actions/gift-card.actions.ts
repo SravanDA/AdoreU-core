@@ -31,7 +31,6 @@ export async function createGiftCardAction(input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.create" })
     const parsed = createGiftCardSchema.parse(input)
     const result = await giftCardService.createGiftCard(session.workspace.id, parsed as any, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -42,7 +41,6 @@ export async function updateGiftCardAction(id: string, input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.edit" })
     const parsed = updateGiftCardSchema.parse(input)
     const result = await giftCardService.updateGiftCard(session.workspace.id, id, parsed as any, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -52,7 +50,6 @@ export async function deactivateGiftCardAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.delete" })
     await giftCardService.deactivateGiftCard(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -62,7 +59,6 @@ export async function duplicateGiftCardAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.create" })
     const result = await giftCardService.duplicateGiftCard(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -72,7 +68,6 @@ export async function bulkArchiveGiftCardsAction(ids: string[]) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:gift_card.edit" })
     const result = await giftCardService.bulkArchiveGiftCards(session.workspace.id, ids, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }

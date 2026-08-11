@@ -24,7 +24,7 @@ export function CampaignsView() {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-semibold text-adu-text mb-2 tracking-tight">Campaigns</h1>
+          <h1 className="text-xl tracking-tight font-medium text-adu-text mb-2 tracking-tight">Campaigns</h1>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Manage your marketing initiatives, track performance, and drive revenue.</p>
         </div>
         <ActionButton className="text-adu-text-inverse hover:bg-adu-surface-hover rounded-xl">
@@ -44,10 +44,10 @@ export function CampaignsView() {
                 </div>
               </div>
               <div>
-                <p className="text-2xl font-semibold text-adu-text tracking-tight">{metric.value}</p>
+                <p className="text-lg tracking-tight font-medium text-adu-text tracking-tight">{metric.value}</p>
                 <p className="text-[13px] text-adu-text-secondary font-medium">{metric.label}</p>
               </div>
-              <p className="text-[11px] text-[#4ADE80] font-medium tracking-wide">{metric.trend}</p>
+              <p className="text-[11px] text-pulse-green font-medium tracking-tight">{metric.trend}</p>
             </CardContent>
           </Card>
         ))}
@@ -67,8 +67,8 @@ export function CampaignsView() {
             <div key={campaign.id} className="px-6 py-4 flex items-center justify-between hover:bg-adu-surface-hover transition-colors cursor-pointer group">
               <div className="flex items-center gap-4 min-w-[300px]">
                 <div className={`w-2 h-2 rounded-full ${
-                  campaign.status === 'Active' ? 'bg-[#4ADE80]' : 
-                  campaign.status === 'Scheduled' ? 'bg-[#FBBF24]' : 'bg-adu-surface0'
+                  campaign.status === 'Active' ? 'bg-pulse-green' : 
+                  campaign.status === 'Scheduled' ? 'bg-acid-lime' : 'bg-adu-surface0'
                 }`} />
                 <div>
                   <p className="text-[14px] font-medium text-adu-text group-hover:text-adu-text transition-colors">{campaign.name}</p>
@@ -91,7 +91,7 @@ export function CampaignsView() {
                 </div>
                 <div className="flex flex-col items-end min-w-[80px]">
                   <span className="text-adu-text-muted mb-1">Revenue</span>
-                  <span className="text-[#4ADE80] font-medium">{campaign.revenue}</span>
+                  <span className="text-pulse-green font-medium">{campaign.revenue}</span>
                 </div>
               </div>
             </div>

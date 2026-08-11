@@ -56,7 +56,7 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-16 lg:px-24">
-      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         Where am I strong? Where am I weak?
       </p>
 
@@ -105,11 +105,11 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
             {/* Current Polygon */}
             <polygon
               points={currentPoly}
-              fill="rgba(74,222,128,0.08)"
-              stroke="#4ADE80"
+              fill="var(--surface)"
+              stroke='var(--adu-positive)'
               strokeWidth={1.5}
               style={{
-                filter: "(0 0 6px rgba(74,222,128,0.15))",
+                filter: "(0 0 6px var(--surface))",
                 transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
               }}
             />
@@ -129,12 +129,12 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
                     cx={dotPos.x}
                     cy={dotPos.y}
                     r={isSelected ? 5 : 3.5}
-                    fill={isSelected ? "#4ADE80" : "#fff"}
-                    stroke="#4ADE80"
+                    fill={isSelected ? 'var(--adu-positive)' : "var(--background)"}
+                    stroke='var(--adu-positive)'
                     strokeWidth={1}
                     className="cursor-pointer transition-all duration-200"
                     onClick={() => setSelectedAxis(isSelected ? null : i)}
-                    style={{ filter: isSelected ? "(0 0 6px rgba(74,222,128,0.4))" : "none" }}
+                    style={{ filter: isSelected ? "(0 0 6px var(--surface))" : "none" }}
                   />
                   {/* Label */}
                   <text
@@ -184,12 +184,12 @@ export function HealthRadar({ dimensions, biggestGain, biggestRisk }: Props) {
 
 function AxisDetail({ dim }: { dim: BusinessFitnessDimension }) {
   const delta = dim.currentScore - dim.previousScore
-  const deltaColor = delta > 0 ? "#4ADE80" : delta < 0 ? "#F87171" : "color-mix(in srgb, var(--foreground) 40%, transparent)"
+  const deltaColor = delta > 0 ? 'var(--adu-positive)' : delta < 0 ? 'var(--adu-critical)' : "color-mix(in srgb, var(--foreground) 40%, transparent)"
   const deltaLabel = delta > 0 ? `+${delta}` : `${delta}`
 
   return (
     <div className="animate-in fade-in duration-300">
-      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-2">
+      <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-2">
         {dim.name}
       </p>
       <div className="flex items-baseline gap-3">
@@ -206,7 +206,7 @@ function AxisDetail({ dim }: { dim: BusinessFitnessDimension }) {
           className="absolute inset-y-0 left-0 w-full rounded-full origin-left"
           style={{
             transform: `scaleX(${dim.currentScore / 100})`,
-            background: dim.currentScore >= 70 ? "#4ADE80" : dim.currentScore >= 40 ? "#FBBF24" : "#F87171",
+            background: dim.currentScore >= 70 ? 'var(--adu-positive)' : dim.currentScore >= 40 ? 'var(--adu-warning)' : 'var(--adu-critical)',
             transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         />
@@ -221,12 +221,12 @@ function InsightRow({ type, insight }: { type: "gain" | "risk"; insight: Busines
       <div
         className="w-2 h-2 rounded-full shrink-0 mt-1.5"
         style={{
-          background: type === "gain" ? "#4ADE80" : "#F87171",
-          boxShadow: type === "gain" ? "0 0 6px rgba(74,222,128,0.3)" : "0 0 6px rgba(248,113,113,0.3)",
+          background: type === "gain" ? 'var(--adu-positive)' : 'var(--adu-critical)',
+          boxShadow: type === "gain" ? "0 0 6px var(--surface)" : "0 0 6px var(--surface)",
         }}
       />
       <div>
-        <p className="text-[13px] font-semibold text-adu-text-secondary uppercase tracking-wide">
+        <p className="text-[13px] font-medium text-adu-text-secondary uppercase tracking-tight">
           {type === "gain" ? "Biggest Gain" : "Biggest Risk"} · {insight.dimension}
         </p>
         <p className="text-[14px] text-adu-text/45 font-light mt-0.5 leading-relaxed">

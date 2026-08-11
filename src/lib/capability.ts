@@ -21,17 +21,7 @@ export function requireScope(resolution: CapabilityResolution, recordStaffId: st
 }
 
 export async function resolveCapability(ctx: CapabilityContext): Promise<CapabilityResolution> {
-  // DEV_BYPASS_AUTH for mock admin
-  // SECURITY: Double-guarded — only active when both NODE_ENV and VERCEL_ENV are non-production.
-  // Accidentally setting DEV_BYPASS_AUTH=true in a production environment has NO effect.
-  const isProductionEnv = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production"
-  if (
-    !isProductionEnv &&
-    process.env.DEV_BYPASS_AUTH === "true" &&
-    (ctx.userId === "dev-admin-001" || ctx.userId === "dev-auth-001")
-  ) {
-    return { granted: true, scope: "all", requiresApproval: false, reason: "Dev Admin Bypass" }
-  }
+  // DEV_BYPASS_AUTH check removed
 
   const membership = await db.userWorkspaceMembership.findFirst({
     where: { userId: ctx.userId, workspaceId: ctx.workspaceId, status: "active" },

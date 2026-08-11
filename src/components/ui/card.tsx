@@ -6,7 +6,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     ref={ref}
     className={cn(
       // Modern Luxury Card
-      "rounded-[16px] border border-adu-border bg-adu-surface text-adu-text transition-all duration-300 ease-out hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-adu-border/80 hover:-translate-y-0.5",
+      "rounded-[16px] border border-adu-border bg-adu-surface text-adu-text transition-all duration-300 ease-out hover:shadow-[0_8px_30px_var(--surface)] hover:border-adu-border/80 hover:-translate-y-0.5",
       className
     )}
     {...props}
@@ -20,12 +20,12 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 CardHeader.displayName = "CardHeader"
 
 const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h3 ref={ref} className={cn("text-[15px] font-semibold leading-none tracking-tight", className)} {...props} />
+  <h3 ref={ref} className={cn("text-[15px] font-medium leading-none tracking-tight", className)} {...props} />
 ))
 CardTitle.displayName = "CardTitle"
 
 const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-[13px] font-medium tracking-wide text-adu-text-muted", className)} {...props} />
+  <p ref={ref} className={cn("text-[13px] font-medium tracking-tight text-adu-text-muted", className)} {...props} />
 ))
 CardDescription.displayName = "CardDescription"
 

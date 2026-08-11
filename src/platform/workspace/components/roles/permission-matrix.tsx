@@ -34,11 +34,11 @@ export function PermissionMatrix({ capabilities, selectedCodes, onToggle, onTogg
   const renderTierBadge = (tier: string) => {
     switch (tier) {
       case "HIGH":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/10 text-red-500"><ShieldAlert className="w-3 h-3"/> HIGH RISK</span>
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-adu-critical/10 text-adu-critical"><ShieldAlert className="w-3 h-3"/> HIGH RISK</span>
       case "MID":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-500"><Shield className="w-3 h-3"/> MID RISK</span>
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-adu-warning/10 text-adu-warning"><Shield className="w-3 h-3"/> MID RISK</span>
       default:
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-500"><ShieldCheck className="w-3 h-3"/> LOW RISK</span>
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-adu-success/10 text-adu-success"><ShieldCheck className="w-3 h-3"/> LOW RISK</span>
     }
   }
 
@@ -61,7 +61,7 @@ export function PermissionMatrix({ capabilities, selectedCodes, onToggle, onTogg
           <div key={moduleName} className="border border-adu-border rounded-[16px] overflow-hidden bg-adu-surface">
             {/* Module Header */}
             <div className="bg-adu-background/50 px-5 py-4 border-b border-adu-border flex justify-between items-center">
-              <h3 className="text-sm font-semibold tracking-wider text-adu-text uppercase">{moduleName}</h3>
+              <h3 className="text-sm font-medium tracking-tight text-adu-text uppercase">{moduleName}</h3>
               {onToggleMultiple && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-adu-text-secondary">{allSelected ? "All access" : someSelected ? "Partial access" : "No access"}</span>
@@ -81,7 +81,7 @@ export function PermissionMatrix({ capabilities, selectedCodes, onToggle, onTogg
                   <h4 className="text-[13px] font-medium text-adu-text-secondary mb-4">{subHeading}</h4>
                   <div className="space-y-1 bg-adu-background/30 rounded-xl p-2 border border-adu-border/30">
                     {caps.map(cap => (
-                      <div key={cap.code} className="flex items-start justify-between p-3 hover:bg-adu-background/50 rounded-lg transition-colors">
+                      <div key={cap.code} className="flex items-start justify-between p-3 hover:bg-adu-background/50 rounded-md transition-colors">
                         <div className="pr-8">
                           <div className="flex items-center gap-3 mb-1">
                             <p className="text-sm font-medium text-adu-text">{cap.displayName}</p>

@@ -137,7 +137,7 @@ export function GrowthAutomationsView() {
     <div className="flex-1 flex flex-col p-8 md:p-12 h-full overflow-hidden">
       <div className="flex items-center justify-between mb-8 shrink-0">
         <div>
-          <h1 className="text-3xl font-semibold text-adu-text tracking-tight mb-2">Automations</h1>
+          <h1 className="text-xl tracking-tight font-medium text-adu-text tracking-tight mb-2">Automations</h1>
           <p className="text-sm text-adu-text-muted font-light">
             Set up "set and forget" workflows to nurture clients automatically.
           </p>

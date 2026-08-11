@@ -8,7 +8,7 @@ export function AssetCard({ snapshot, qrValue }: AssetCardProps) {
 
   return (
     <div
-      className="relative w-full drop-shadow-[0_8px_20px_rgba(0,0,0,0.08)]"
+      className="relative w-full drop-shadow-[0_8px_20px_var(--surface)]"
       style={{
         aspectRatio: template.aspectRatio || 1.586,
       }}
@@ -52,7 +52,7 @@ export function AssetCard({ snapshot, qrValue }: AssetCardProps) {
       {/* QR Code Zone */}
       {template.qrZone && qrValue && (
         <div
-          className="absolute z-10 bg-white p-1.5 rounded-lg shadow-sm"
+          className="absolute z-10 bg-adu-surface p-1.5 rounded-md shadow-subtle"
           style={{
             left: template.qrZone.x,
             top: template.qrZone.y,
@@ -65,7 +65,7 @@ export function AssetCard({ snapshot, qrValue }: AssetCardProps) {
             size={256} // intrinsic resolution
             style={{ height: "100%", width: "100%" }}
             bgColor={template.qrZone.background || "transparent"}
-            fgColor={template.qrZone.color || "#000000"}
+            fgColor={template.qrZone.color || "var(--adu-tint)"}
           />
         </div>
       )}

@@ -169,7 +169,7 @@ export function ServiceCreateWizard({ onComplete, onCancel }: ServiceCreateWizar
                 />
                 <p className="text-adu-text-muted text-sm italic">Guests must pay this amount to confirm their booking.</p>
                 {formData.depositAmount > formData.price && (
-                  <p className="text-red-500 text-sm mt-1">Deposit cannot exceed service price.</p>
+                  <p className="text-adu-critical text-sm mt-1">Deposit cannot exceed service price.</p>
                 )}
               </div>
             )}

@@ -108,7 +108,7 @@ export function AudienceBuilder({ value, onChange }: AudienceBuilderProps) {
                 />
               )}
 
-              <Button variant="ghost" size="icon" onClick={() => removeRule(i)} className="text-red-500 hover:text-red-600 hover:bg-red-500/10">
+              <Button variant="ghost" size="icon" onClick={() => removeRule(i)} className="text-adu-critical hover:text-adu-critical hover:bg-adu-critical/10">
                 <Trash2 className="w-4 h-4" />
               </Button>
             </div>

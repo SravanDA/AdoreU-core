@@ -101,7 +101,7 @@ export function StocktakesView() {
         return (
           <span className={cn(
             "font-medium", 
-            discrepancies > 0 ? "text-amber-500" : "text-green-500"
+            discrepancies > 0 ? "text-adu-warning" : "text-adu-success"
           )}>
             {discrepancies}
           </span>
@@ -121,7 +121,7 @@ export function StocktakesView() {
     <div className="w-full h-full p-6 md:p-8 flex flex-col max-w-[1200px] mx-auto animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-adu-text">Stocktakes</h2>
+          <h2 className="text-lg tracking-tight font-medium tracking-tight text-adu-text">Stocktakes</h2>
           <p className="text-sm text-adu-text-secondary mt-1">Audit your inventory counts to maintain accurate stock levels.</p>
         </div>
         <Button onClick={handleStartStocktake} disabled={isStarting} className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90">
@@ -131,15 +131,15 @@ export function StocktakesView() {
       </div>
 
       {inProgressAudit && (
-        <div className="bg-blue-500/10 border border-blue-500/20 rounded-[16px] p-4 mb-6 flex items-center justify-between">
+        <div className="bg-adu-accent/10 border border-adu-accent/20 rounded-[16px] p-4 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-400" />
+            <AlertCircle className="w-5 h-5 text-adu-accent/70" />
             <div>
-              <h3 className="text-sm font-semibold text-blue-400">Stocktake in progress</h3>
+              <h3 className="text-sm font-medium text-adu-accent/70">Stocktake in progress</h3>
               <p className="text-sm text-adu-text-secondary">You have an active stocktake started on {format(new Date(inProgressAudit.startedAt), "MMM d, yyyy")}.</p>
             </div>
           </div>
-          <Button size="sm" onClick={() => setViewingId(inProgressAudit.id)} className="bg-blue-500 text-foreground hover:bg-blue-600">
+          <Button size="sm" onClick={() => setViewingId(inProgressAudit.id)} className="bg-adu-accent text-foreground hover:bg-adu-accent">
             Continue Counting
           </Button>
         </div>
@@ -154,12 +154,12 @@ export function StocktakesView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search stocktakes..."
-            className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
+            className="w-full h-10 pl-9 pr-3 rounded-[12px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
           />
         </div>
       </div>
 
-      <div className="flex-1 bg-adu-surface rounded-[16px] border border-adu-border overflow-hidden min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 flex flex-col">
         <DataTable
           columns={columns}
           data={filtered}

@@ -56,10 +56,10 @@ export function CheckinClient({ initialAppointments, workspaceSlug }: { initialA
 
   if (appointments.length === 0) {
     return (
-      <div className="bg-adu-surface border border-adu-border p-8 text-center animate-in fade-in zoom-in duration-500 rounded-lg">
-        <Clock className="w-12 h-12 text-adu-text-muted mx-auto mb-4 opacity-50" strokeWidth={1} />
+      <div className="bg-adu-surface border border-adu-border p-8 text-center animate-in fade-in zoom-in duration-500 rounded-md">
+        <Clock className="w-5 h-5 text-adu-text-muted mx-auto mb-4 opacity-50" strokeWidth={1} />
         <p className="text-body font-light text-adu-text-secondary">No upcoming appointments right now.</p>
-        <p className="text-caption text-adu-text-muted mt-2">Walk-ins? Please see the front desk.</p>
+        <p className="text-caption text-adu-text-muted mt-2">Quick sales? Please see the front desk.</p>
       </div>
     )
   }
@@ -76,34 +76,34 @@ export function CheckinClient({ initialAppointments, workspaceSlug }: { initialA
             onClick={() => handleCheckIn(apt.id)}
             disabled={isCheckedIn || isChecking}
             className={`
-              w-full text-left flex items-center justify-between p-6 rounded-lg transition-all duration-300
+              w-full text-left flex items-center justify-between p-6 rounded-md transition-all duration-300
               ${isCheckedIn 
-                ? "bg-emerald-500/10 border border-emerald-500/20" 
+                ? "bg-adu-success/10 border border-adu-success/20" 
                 : "bg-adu-surface border border-adu-border hover:border-adu-text/30 active:scale-[0.98]"
               }
             `}
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <p className={`text-subtitle1 font-medium ${isCheckedIn ? "text-emerald-500" : "text-adu-text"}`}>
+                <p className={`text-subtitle1 font-medium ${isCheckedIn ? "text-adu-success" : "text-adu-text"}`}>
                   {apt.firstName}
                 </p>
                 <span className="text-caption text-adu-text-muted mt-1">
                   • {format(new Date(apt.startsAt), "h:mm a")}
                 </span>
               </div>
-              <p className={`text-body font-light ${isCheckedIn ? "text-emerald-500/70" : "text-adu-text-secondary"}`}>
+              <p className={`text-body font-light ${isCheckedIn ? "text-adu-success/70" : "text-adu-text-secondary"}`}>
                 {apt.serviceName}
               </p>
             </div>
             
-            <div className="flex items-center justify-center w-12 h-12 shrink-0">
+            <div className="flex items-center justify-center w-5 h-5 shrink-0">
               {isCheckedIn ? (
-                <CheckCircle2 className="w-8 h-8 text-emerald-500 animate-in zoom-in" strokeWidth={1.5} />
+                <CheckCircle2 className="w-5 h-5 text-adu-success animate-in zoom-in" strokeWidth={1.5} />
               ) : isChecking ? (
                 <Loader2 className="w-6 h-6 text-adu-text-secondary animate-spin" />
               ) : (
-                <div className="w-8 h-8 rounded-full border border-adu-border flex items-center justify-center text-adu-text-muted group-hover:border-adu-text/30 transition-colors">
+                <div className="w-5 h-5 rounded-full border border-adu-border flex items-center justify-center text-adu-text-muted group-hover:border-adu-text/30 transition-colors">
                   <User className="w-4 h-4" />
                 </div>
               )}

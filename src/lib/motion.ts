@@ -24,8 +24,7 @@ export const luxuryDuration = {
   stagger: 0.05,
 } as const
 
-// Legacy alias — keeps old call-sites that reference luxuryPhysics compiling
-export const luxuryPhysics = luxuryEase
+// Legacy alias removed.
 
 // GSAP config for page transitions (used by template.tsx via useGSAP)
 export const pageTransitionConfig = {

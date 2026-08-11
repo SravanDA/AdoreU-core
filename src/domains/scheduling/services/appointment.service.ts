@@ -36,7 +36,9 @@ export const appointmentService = {
   async book(workspaceId: string, input: BookAppointmentInput, performedBy: string, overrideConflict: boolean = false) {
     const appointment = await appointmentRepository.book(workspaceId, input, performedBy, overrideConflict)
 
-    await eventBus.emit(EventTypes.APPOINTMENT_BOOKED, {
+    // Fire-and-forget: automation confirmation, intelligence, and audit listeners
+    // don't need to block the booking response. They still run and enqueue to Redis.
+    eventBus.emit(EventTypes.APPOINTMENT_BOOKED, {
       type: EventTypes.APPOINTMENT_BOOKED,
       workspaceId,
       entityType: "appointment",
@@ -48,7 +50,7 @@ export const appointmentService = {
         startsAt: appointment.startsAt,
         type: appointment.type,
       },
-    })
+    }).catch(err => console.error("[EventBus] Fire-and-forget error for APPOINTMENT_BOOKED:", err))
 
     return appointment
   },

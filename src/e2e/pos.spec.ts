@@ -3,64 +3,79 @@ import { test, expect } from "@playwright/test"
 test.describe("POS and Checkout End-to-End Tests", () => {
 
   test.beforeEach(async ({ page }) => {
-    // Already authenticated via auth.setup.ts
+    page.on('console', msg => console.log('BROWSER_CONSOLE:', msg.text()));
+    page.on('pageerror', error => console.log('BROWSER_ERROR:', error.message));
+    page.on('requestfailed', request => console.log('REQUEST_FAILED:', request.url(), request.failure()?.errorText));
+    // Authenticated session
     await page.goto("/calendar")
-    await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 })
+    await expect(page.locator('button[aria-label="Quick Actions"]')).toBeVisible({ timeout: 15000 })
   })
 
-  test("brutally tests end-to-end checkout with walk-in, mixed cart, and split payment", async ({ page }) => {
-    // 1. Initiate Walk-In Sale
-    const quickActionsBtn = page.getByRole('button', { name: 'Quick Actions' })
+  test("runs end-to-end checkout with quick-sale, cart items, tip selection, and cash settlement", async ({ page }) => {
+    // 1. Initiate Quick Sale from TopBar Quick Actions
+    const quickActionsBtn = page.locator('button[aria-label="Quick Actions"]')
     await expect(quickActionsBtn).toBeVisible({ timeout: 15000 })
     await quickActionsBtn.click()
 
-    const newSaleBtn = page.getByRole('menuitem', { name: /Retail Sale/i })
-    await expect(newSaleBtn).toBeVisible({ timeout: 10000 })
-    await newSaleBtn.click()
+    const quickSaleMenuItem = page.getByRole('menuitem', { name: /Quick sale/i })
+    await expect(quickSaleMenuItem).toBeVisible({ timeout: 10000 })
+    await quickSaleMenuItem.click()
 
-    // Wait for POS UI to mount
+    // 2. Wait for POS Checkout Sheet to mount
     const sheet = page.locator('[role="dialog"]').first()
     await expect(sheet).toBeVisible({ timeout: 15000 })
 
-    // Select Walk-in guest
-    const walkInBtn = page.getByRole('button', { name: 'Walk-In' }).first()
-    await expect(walkInBtn).toBeVisible({ timeout: 10000 })
-    await walkInBtn.click()
+    // Verify Add to cart header
+    await expect(page.getByRole('heading', { name: 'Current Cart' })).toBeVisible({ timeout: 10000 })
 
-    // 2. Add items to cart
-    const servicesTab = page.getByRole('button', { name: 'Services' }).first()
-    await expect(servicesTab).toBeVisible({ timeout: 10000 })
+    // 3. Add an item from the catalog or quick sale items list
+    // Ensure we are viewing Services
+    const servicesTab = page.getByRole('button', { name: 'Services' })
+    await expect(servicesTab).toBeVisible()
     await servicesTab.click()
-    
-    // Find first service and click (wait for list to render)
-    // The list cards use bg-adu-surface and hover:bg-adu-surface-hover, we can click the first button that has a price
-    const firstService = page.locator('button').filter({ hasText: '₹' }).first()
-    await expect(firstService).toBeVisible({ timeout: 10000 })
-    await firstService.click()
 
-    // Ensure item was added (cart should show Subtotal > 0)
-    await expect(page.getByText(/Subtotal/i)).toBeVisible()
-    
-    // 3. Process Payment (Split: Cash + Card)
-    const checkoutBtn = page.getByRole('button', { name: /Collect Payment/i }).first()
-    await expect(checkoutBtn).toBeEnabled({ timeout: 10000 })
-    await checkoutBtn.click()
+    // Click the first service/product button in the catalog list
+    const firstItem = page.locator('[data-testid="pos-catalog-item"]').first()
+    await expect(firstItem).toBeVisible({ timeout: 15000 })
+    await firstItem.click({ force: true })
 
-    // Assuming PosPaymentPanel opens
+    // Verify cart subtotal is updated
+    await expect(page.getByText('To pay')).toBeVisible()
+
+    // 4. Progress to Payment selection (new UI skips tip selection step)
+    // Verify cart has items (Checkout button becomes enabled)
+    const continueToPaymentBtn = page.getByRole('button', { name: 'Checkout' })
+    await expect(continueToPaymentBtn).toBeEnabled({ timeout: 15000 })
+    await continueToPaymentBtn.click({ force: true })
+
+    // Verify Select Payment view
+    await expect(page.getByRole('heading', { name: /Payment/i })).toBeVisible({ timeout: 10000 })
+
+    // 5. Select Cash tender
     const cashBtn = page.getByRole('button', { name: /Cash/i }).first()
     await expect(cashBtn).toBeVisible({ timeout: 10000 })
-    await cashBtn.click()
+    await cashBtn.click({ force: true })
 
-    // Keypad pops up
-    const keypad = page.getByRole('dialog').filter({ hasText: /Add Cash Payment/i })
+    // Keypad dialog appears
+    const keypad = page.getByRole('dialog').filter({ hasText: /Add Cash Tender/i })
     await expect(keypad).toBeVisible({ timeout: 10000 })
-    
-    // Accept the prefilled exact amount
-    await keypad.getByRole('button', { name: /Add Payment|Settle Payment|Confirm/i }).click()
 
-    // 4. Verify Success Overlay
-    const successText = page.locator('text=/Payment Successful|Transaction Complete/i')
-    await expect(successText).toBeVisible({ timeout: 15000 })
+    // Settle payment with exact prefilled amount
+    const settleBtn = keypad.getByRole('button', { name: /Settle Payment/i })
+    await expect(settleBtn).toBeVisible({ timeout: 10000 })
+    await settleBtn.click({ force: true })
+
+    // 6. Verify Success Overlay
+    const overlay = page.locator('[data-testid="transaction-success-overlay"]')
+    await expect(overlay).toBeAttached({ timeout: 45000 })
+    
+    // Verify receipt actions exist
+    const doneBtn = page.getByRole('button', { name: /Done|Skip & Close/i }).first()
+    await expect(doneBtn).toBeVisible({ timeout: 15000 })
+    await doneBtn.click()
+
+    // Verify sheet closes
+    await expect(page.getByRole('heading', { name: 'Current Cart' })).not.toBeVisible({ timeout: 10000 })
   })
 
 })

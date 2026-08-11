@@ -114,7 +114,7 @@ export function DataTable<T>({
           <thead>
             <tr className="border-b border-adu-border bg-adu-surface">
               {selectable && (
-                <th className="w-10 px-6 py-5">
+                <th className="w-6 px-6 py-5">
                   <input
                     type="checkbox"
                     checked={paginatedData.length > 0 && paginatedData.every((row) => selectedIds?.has(keyAccessor(row)))}
@@ -127,7 +127,7 @@ export function DataTable<T>({
                 <th
                   key={col.id}
                   className={cn(
-                    "text-left text-[11px] font-semibold uppercase tracking-wider text-adu-text-muted px-6 py-5",
+                    "text-left text-[11px] font-medium uppercase tracking-tight text-adu-text-muted px-6 py-5",
                     col.sortable && "cursor-pointer select-none hover:text-adu-text transition-colors",
                     col.headerClassName
                   )}
@@ -203,7 +203,7 @@ export function DataTable<T>({
                     )}
                   >
                     {selectable && (
-                      <td className="w-10 px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                      <td className="w-6 px-6 py-4" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -245,7 +245,7 @@ export function DataTable<T>({
             <button
               onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
               disabled={currentPage === 0}
-              className="w-8 h-8 flex items-center justify-center rounded-xl text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-5 h-5 flex items-center justify-center rounded-xl text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -255,7 +255,7 @@ export function DataTable<T>({
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={currentPage >= totalPages - 1}
-              className="w-8 h-8 flex items-center justify-center rounded-xl text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-5 h-5 flex items-center justify-center rounded-xl text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

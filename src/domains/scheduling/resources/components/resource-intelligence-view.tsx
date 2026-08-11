@@ -33,10 +33,10 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
         <section className="flex flex-col p-8 md:p-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="flex flex-col gap-2">
-              <span className="text-micro uppercase tracking-widest font-medium text-adu-text-muted">
+              <span className="text-micro uppercase tracking-tight font-medium text-adu-text-muted">
                 Business Capability
               </span>
-              <h1 className="text-4xl md:text-5xl font-light tracking-tight text-adu-text leading-none">
+              <h1 className="text-xl tracking-tight md:text-xl tracking-tight font-light tracking-tight text-adu-text leading-none">
                 Resource Intelligence
               </h1>
             </div>
@@ -49,7 +49,7 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
                     <button
                       key={t}
                       onClick={() => setActiveTab(t)}
-                      className={`relative px-6 py-2 text-micro uppercase tracking-widest font-semibold rounded-full transition-colors ${
+                      className={`relative px-6 py-2 text-micro uppercase tracking-tight font-medium rounded-full transition-colors ${
                         isActive 
                           ? "text-adu-text-inverse" 
                           : "text-adu-text-secondary hover:text-adu-text"
@@ -70,7 +70,7 @@ export function ResourceIntelligenceView({ resources, heatmap, opportunities }: 
 
               <Button
                 onClick={() => setCreateOpen(true)}
-                className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 rounded-full h-10 px-6 text-micro uppercase tracking-wider font-semibold transition-colors "
+                className="bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 rounded-full h-6 px-6 text-micro uppercase tracking-tight font-medium transition-colors "
               >
                 + Create Resource
               </Button>

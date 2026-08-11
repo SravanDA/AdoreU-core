@@ -64,10 +64,10 @@ export function StaffROIChart({ data }: StaffROIChartProps) {
   // Find max for background bar height mapping if needed, Recharts handles this automatically with background prop on Bar
 
   return (
-    <Card className="h-full  border-adu-border bg-adu-surface rounded-[24px] overflow-hidden flex flex-col">
+    <Card className="h-full  border-adu-border bg-adu-surface rounded-[12px] overflow-hidden flex flex-col">
       <div className="p-6 pb-0 flex flex-col gap-1">
         <span className="text-adu-text-secondary text-sm font-medium">Total Team Revenue</span>
-        <span className="text-4xl font-normal tracking-tight text-foreground">
+        <span className="text-xl tracking-tight font-normal tracking-tight text-foreground">
           {formatCurrency(totalRevenue)}+
         </span>
       </div>
@@ -79,19 +79,19 @@ export function StaffROIChart({ data }: StaffROIChartProps) {
               <Bar 
                 dataKey="totalRevenue" 
                 name="Total Revenue" 
-                fill="#ec4899" // AdoreU pink
+                fill="var(--adu-rose)" // AdoreU pink
                 radius={100}
-                background={{ fill: '#ffffff0a', radius: 100 }}
+                background={{ fill: 'color-mix(in srgb, var(--adu-tint) 4%, transparent)', radius: 100 }}
               />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
         
         <div className="flex justify-between items-center mt-3 px-2">
-          <span className="text-[10px] text-adu-text-secondary font-medium tracking-wider uppercase">
+          <span className="text-[10px] text-adu-text-secondary font-medium tracking-tight uppercase">
             {chartData[0]?.staffName.split(' ')[0]}
           </span>
-          <span className="text-[10px] text-adu-text-secondary font-medium tracking-wider uppercase">
+          <span className="text-[10px] text-adu-text-secondary font-medium tracking-tight uppercase">
             {chartData[Math.min(chartData.length - 1, 6)]?.staffName.split(' ')[0]}
           </span>
         </div>

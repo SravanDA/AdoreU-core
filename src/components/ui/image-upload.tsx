@@ -29,9 +29,9 @@ interface ImageUploadProps {
 }
 
 const SIZE_MAP = {
-  sm: "w-8 h-8 text-[10px]",
-  md: "w-10 h-10 text-[12px]",
-  lg: "w-16 h-16 text-[16px]",
+  sm: "w-5 h-5 text-[10px]",
+  md: "w-6 h-6 text-[12px]",
+  lg: "w-5 h-5 text-[16px]",
   xl: "w-24 h-24 text-[20px]",
 }
 

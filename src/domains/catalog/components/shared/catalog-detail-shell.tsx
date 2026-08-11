@@ -57,7 +57,7 @@ export function CatalogDetailShell({
             <ChevronLeft className="w-5 h-5" />
           </Button>
           <div className="flex items-center gap-3 flex-1">
-            <h1 className="text-2xl font-medium text-adu-text">{title}</h1>
+            <h1 className="text-lg tracking-tight font-medium text-adu-text">{title}</h1>
             {status && <StatusBadge status={status.label as any}  />}
           </div>
           <div className="flex items-center gap-3">
@@ -69,7 +69,7 @@ export function CatalogDetailShell({
             
             {(actions?.onDuplicate || actions?.onArchive || actions?.onDelete || actions?.customActions) && (
               <DropdownMenu>
-                <DropdownMenuTrigger className="inline-flex shrink-0 items-center justify-center rounded-md w-9 h-9 hover:bg-adu-surface-hover text-adu-text-secondary">
+                <DropdownMenuTrigger className="inline-flex shrink-0 items-center justify-center rounded-full w-10 h-10 hover:bg-adu-surface-hover text-adu-text-secondary">
                   <MoreHorizontal className="w-4 h-4" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48 bg-adu-surface border-adu-border">
@@ -87,7 +87,7 @@ export function CatalogDetailShell({
                   {actions.onDelete && (
                     <>
                       <DropdownMenuSeparator className="bg-adu-surface0" />
-                      <DropdownMenuItem onClick={actions.onDelete} className="text-red-400 hover:bg-red-400/10 hover:text-red-300">
+                      <DropdownMenuItem onClick={actions.onDelete} className="text-adu-critical/70 hover:bg-adu-critical/10/10 hover:text-adu-critical/70">
                         Delete
                       </DropdownMenuItem>
                     </>

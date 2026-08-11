@@ -30,57 +30,57 @@ export function MembershipAnalytics() {
   }, [])
 
   if (loading) {
-    return <div className="h-40 bg-adu-surface animate-pulse rounded-[24px]"></div>
+    return <div className="h-40 bg-adu-surface animate-pulse rounded-[12px]"></div>
   }
 
   return (
     <div className="grid grid-cols-4 gap-4 mb-8">
-      <Card className="rounded-[20px] shadow-sm border-adu-border">
+      <Card className="rounded-[12px] shadow-subtle border-adu-border">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium text-adu-text-secondary">Active Members</CardTitle>
           <Users className="h-4 w-4 text-adu-text-muted" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{analytics.activeMembers}</div>
-          <p className="text-xs text-green-500 font-medium mt-1">
+          <div className="text-lg tracking-tight font-medium">{analytics.activeMembers}</div>
+          <p className="text-xs text-adu-success font-medium mt-1">
             +12 this month
           </p>
         </CardContent>
       </Card>
 
-      <Card className="rounded-[20px] shadow-sm border-adu-border">
+      <Card className="rounded-[12px] shadow-subtle border-adu-border">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium text-adu-text-secondary">Monthly Recurring Revenue (MRR)</CardTitle>
           <CreditCard className="h-4 w-4 text-adu-text-muted" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">₹{analytics.mrr.toLocaleString()}</div>
-          <p className="text-xs text-green-500 font-medium mt-1">
+          <div className="text-lg tracking-tight font-medium">₹{analytics.mrr.toLocaleString()}</div>
+          <p className="text-xs text-adu-success font-medium mt-1">
             +8.4% from last month
           </p>
         </CardContent>
       </Card>
 
-      <Card className="rounded-[20px] shadow-sm border-adu-border">
+      <Card className="rounded-[12px] shadow-subtle border-adu-border">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium text-adu-text-secondary">Churn Rate</CardTitle>
           <TrendingUp className="h-4 w-4 text-adu-text-muted" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{analytics.churnRate}%</div>
-          <p className="text-xs text-green-500 font-medium mt-1">
+          <div className="text-lg tracking-tight font-medium">{analytics.churnRate}%</div>
+          <p className="text-xs text-adu-success font-medium mt-1">
             -0.2% from last month
           </p>
         </CardContent>
       </Card>
 
-      <Card className="rounded-[20px] shadow-sm border-adu-border">
+      <Card className="rounded-[12px] shadow-subtle border-adu-border">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium text-adu-text-secondary">Benefit Utilization</CardTitle>
           <RefreshCcw className="h-4 w-4 text-adu-text-muted" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{analytics.utilization}%</div>
+          <div className="text-lg tracking-tight font-medium">{analytics.utilization}%</div>
           <p className="text-xs text-adu-text-muted mt-1">
             of credits/services used
           </p>

@@ -51,7 +51,7 @@ export function GrowthBroadcastsView() {
       accessorKey: "name",
       cell: (row) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-adu-surface0 flex items-center justify-center">
+          <div className="w-5 h-5 rounded-full bg-adu-surface0 flex items-center justify-center">
             {row.type === "email" ? (
               <Mail className="w-4 h-4 text-adu-text-secondary" />
             ) : (
@@ -141,7 +141,7 @@ export function GrowthBroadcastsView() {
     <div className="flex-1 flex flex-col p-8 md:p-12 h-full overflow-hidden">
       <div className="flex items-center justify-between mb-8 shrink-0">
         <div>
-          <h1 className="text-3xl font-semibold text-adu-text tracking-tight mb-2">Broadcasts</h1>
+          <h1 className="text-xl tracking-tight font-medium text-adu-text tracking-tight mb-2">Broadcasts</h1>
           <p className="text-sm text-adu-text-muted font-light">
             Send one-off mass emails or SMS updates to your clients.
           </p>

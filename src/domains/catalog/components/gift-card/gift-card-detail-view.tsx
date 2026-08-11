@@ -64,7 +64,7 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
   if (loading || !giftCard) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
+        <Loader2 className="w-5 h-5 animate-spin text-adu-text-secondary" />
       </div>
     )
   }
@@ -95,14 +95,14 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
             >
               <h3 className="text-lg font-medium text-adu-text">Card Design</h3>
               {giftCard.assetArtworkUrl ? (
-                <div className="aspect-[860/540] w-full relative bg-adu-surface rounded-[4%]/[6.5%] overflow-hidden shadow-lg border border-adu-border/50 group">
+                <div className="aspect-[860/540] w-full relative bg-adu-surface rounded-[4%]/[6.5%] overflow-hidden shadow-subtle-2 border border-adu-border/50 group">
                   <img src={giftCard.assetArtworkUrl} alt="Gift Card" className="absolute inset-0 w-full h-full object-cover" />
                   {/* Glossy reflection overlay */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
                 </div>
               ) : (
-                <div className="aspect-[860/540] w-full relative bg-adu-surface/50 rounded-[4%]/[6.5%] border border-dashed border-adu-border flex items-center justify-center">
-                  <span className="text-adu-text-muted text-sm font-medium uppercase tracking-widest">No design selected</span>
+                <div className="aspect-[860/540] w-full relative bg-adu-tint/[0.06] rounded-[4%]/[6.5%] border border-dashed border-adu-border flex items-center justify-center">
+                  <span className="text-adu-text-muted text-sm font-medium uppercase tracking-tight">No design selected</span>
                 </div>
               )}
             </motion.div>
@@ -116,23 +116,23 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
                   <Info className="w-5 h-5 text-adu-neon" />
                   <h3 className="text-lg font-medium">Gift Card Details</h3>
                 </div>
-                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all">
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[12px] p-6 shadow-subtle hover:shadow-md hover:border-adu-text-muted/30 transition-all">
                   <div>
-                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Card Code</Label>
-                    <div className="flex items-center gap-2 bg-adu-background border border-adu-border rounded-lg p-2 group w-fit">
-                      <p className="text-adu-text text-xl font-mono tracking-wider pl-2">{giftCard.code}</p>
-                      <Button variant="ghost" size="icon" onClick={handleCopyCode} className="opacity-50 hover:opacity-100 transition-opacity h-8 w-8 rounded-md"> 
+                    <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-1 block">Card Code</Label>
+                    <div className="flex items-center gap-2 bg-adu-background border border-adu-border rounded-md p-2 group w-fit">
+                      <p className="text-adu-text text-base font-mono tracking-tight pl-2">{giftCard.code}</p>
+                      <Button variant="ghost" size="icon" onClick={handleCopyCode} className="opacity-50 hover:opacity-100 transition-opacity h-10 w-10 rounded-full"> 
                         <Copy className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Issued On</Label>
+                      <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-1 block">Issued On</Label>
                       <p className="text-adu-text text-[15px] font-medium">{format(new Date(giftCard.createdAt), "MMM d, yyyy")}</p>
                     </div>
                     <div>
-                      <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Expires On</Label>
+                      <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-1 block">Expires On</Label>
                       <p className="text-adu-text text-[15px] font-medium">
                         {giftCard.expiresAt ? format(new Date(giftCard.expiresAt), "MMM d, yyyy") : "No expiration"}
                       </p>
@@ -149,15 +149,15 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
                   <CreditCard className="w-5 h-5 text-adu-neon" />
                   <h3 className="text-lg font-medium">Value & Balance</h3>
                 </div>
-                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all h-[calc(100%-44px)] flex flex-col justify-center relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-400/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[12px] p-6 shadow-subtle hover:shadow-md hover:border-adu-text-muted/30 transition-all h-[calc(100%-44px)] flex flex-col justify-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-adu-success/10/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
                   <div className="flex items-center justify-between border-b border-adu-border/50 pb-4">
-                    <span className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">Original Value</span>
-                    <CurrencyDisplay amount={Number(giftCard.initialValue)} className="text-adu-text font-semibold text-lg" />
+                    <span className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">Original Value</span>
+                    <CurrencyDisplay amount={Number(giftCard.initialValue)} className="text-adu-text font-medium text-lg" />
                   </div>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">Remaining Balance</span>
-                    <CurrencyDisplay amount={Number(giftCard.remainingValue)} className="text-emerald-400 font-bold text-3xl tracking-tight [text-shadow:0_0_15px_rgba(52,211,153,0.3)]" />
+                    <span className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">Remaining Balance</span>
+                    <CurrencyDisplay amount={Number(giftCard.remainingValue)} className="text-adu-success/70 font-medium text-xl tracking-tight tracking-tight [text-shadow:0_0_15px_var(--surface)]" />
                   </div>
                 </div>
               </motion.div>
@@ -174,9 +174,9 @@ export function GiftCardDetailView({ giftCardId, onBack }: GiftCardDetailViewPro
                 <h3 className="text-lg font-medium">Recipient Information</h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all">
-                  <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-3 block">To</Label>
-                  <div className="flex justify-between items-center bg-adu-surface0/50 rounded-lg p-3">
+                <div className="bg-adu-surface border border-adu-border rounded-[12px] p-6 shadow-subtle hover:shadow-md hover:border-adu-text-muted/30 transition-all">
+                  <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-3 block">To</Label>
+                  <div className="flex justify-between items-center bg-adu-surface0/50 rounded-md p-3">
                     <span className="text-adu-text-secondary text-sm">Purchaser ID</span>
                     <span className="text-adu-text font-medium text-[15px] truncate max-w-[200px]">
                       {giftCard.purchaserId}

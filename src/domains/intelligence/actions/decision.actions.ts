@@ -33,7 +33,6 @@ export const executeDecisionAction = withCapability("intelligence:decision.edit"
   }
 
   // 3. We trigger revalidation so the UI knows to update (e.g., to fetch active decisions)
-  revalidatePath("/business")
   
   // 4. Return the created record ID and the executor result
   return { recordId: record.id, result: executorResult }
@@ -58,7 +57,6 @@ export const dismissDecisionAction = withCapability("intelligence:decision.edit"
     }
   })
 
-  revalidatePath("/business")
 })
 
 export const confirmIntentAction = withCapability("intelligence:decision.edit", async (session, interactionId: string, actionId?: string) => {
@@ -80,9 +78,6 @@ export const confirmIntentAction = withCapability("intelligence:decision.edit", 
   }
 
   // 3. Revalidate paths
-  revalidatePath("/business")
-  revalidatePath("/customers")
-  revalidatePath("/today")
 
   return { success: true }
 })

@@ -1,10 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRef } from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import gsap from "gsap"
-import { luxuryDuration, luxuryEase } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
 
@@ -46,7 +43,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[12px] bg-adu-surface p-1 text-adu-text border border-adu-border/60 shadow-xl outline-none",
+            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[12px] bg-adu-surface-hover p-1 text-adu-text border border-white/[0.08] shadow-[0_12px_32px_var(--surface),0_0_1px_color-mix(in srgb, var(--adu-tint) 5%, transparent)] outline-none",
             className
           )}
           {...props}
@@ -72,7 +69,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        "px-1.5 py-1 text-[11px] uppercase tracking-widest font-medium text-adu-text-secondary data-inset:pl-7",
+        "px-2 py-1.5 text-[11px] font-medium text-white/40 capitalize data-inset:pl-7",
         className
       )}
       {...props}
@@ -89,20 +86,15 @@ function DropdownMenuItem({
   inset?: boolean
   variant?: "default" | "destructive"
 }) {
-  const ref = useRef<HTMLDivElement>(null)
   return (
     <MenuPrimitive.Item
-      ref={ref}
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] font-medium tracking-wide outline-hidden select-none focus:bg-adu-surface-hover focus:text-adu-text not-data-[variant=destructive]:focus:**:text-adu-text data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+        "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-[8px] px-2 py-1.5 text-[13px] font-medium tracking-tight outline-hidden select-none active:scale-[0.95] transition-[color,background-color,transform] duration-150 focus:bg-adu-tint/[0.06] focus:text-adu-text not-data-[variant=destructive]:focus:**:text-adu-text data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
         className
       )}
-      onMouseDown={() => gsap.to(ref.current, { scale: 0.95, duration: 0.1, ease: "power2.out", overwrite: true })}
-      onMouseUp={() => gsap.to(ref.current, { scale: 1, duration: luxuryDuration.snappy, ease: luxuryEase.snappy, overwrite: true })}
-      onMouseLeave={() => gsap.to(ref.current, { scale: 1, duration: luxuryDuration.snappy, ease: luxuryEase.snappy, overwrite: true })}
       {...props}
     />
   )
@@ -125,7 +117,7 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "flex cursor-default items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] font-medium tracking-wide outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex cursor-default items-center gap-2 rounded-[8px] px-2 py-1.5 text-[13px] font-medium tracking-tight outline-hidden select-none focus:bg-adu-tint/[0.06] focus:text-white not-data-[variant=destructive]:focus:**:text-white data-inset:pl-7 data-popup-open:bg-adu-tint/[0.06] data-popup-open:text-white data-open:bg-adu-tint/[0.06] data-open:text-white [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -147,7 +139,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn("w-auto min-w-[96px] rounded-[12px] bg-adu-surface p-1 text-adu-text border border-adu-border/60 shadow-xl", className )}
+      className={cn("w-auto min-w-[96px] rounded-[12px] bg-adu-surface-hover p-1 text-adu-text border border-white/[0.08] shadow-[0_12px_32px_var(--surface),0_0_1px_color-mix(in srgb, var(--adu-tint) 5%, transparent)]", className )}
       align={align}
       alignOffset={alignOffset}
       side={side}
@@ -171,7 +163,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-[20px] py-1 pr-8 pl-1.5 text-[13px] font-medium tracking-wide outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-1.5 rounded-[8px] py-1.5 pr-8 pl-8 text-[13px] font-medium tracking-tight outline-hidden select-none focus:bg-adu-tint/[0.06] focus:text-white focus:**:text-white data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       checked={checked}
@@ -215,7 +207,7 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-[12px] py-2 pr-8 pl-8 text-[13px] font-medium tracking-wide outline-hidden select-none hover:bg-adu-surface-hover focus:bg-adu-surface-hover focus:text-adu-text data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-1.5 rounded-[8px] py-1.5 pr-8 pl-8 text-[13px] font-medium tracking-tight outline-hidden select-none hover:bg-adu-tint/[0.06] focus:bg-adu-tint/[0.06] focus:text-adu-text data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       closeOnClick={closeOnClick ?? true}
@@ -243,7 +235,7 @@ function DropdownMenuSeparator({
     <div
       role="separator"
       data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-adu-surface0", className)}
+      className={cn("-mx-1 my-1 h-px bg-adu-tint/5", className)}
       {...props}
     />
   )
@@ -257,7 +249,7 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ml-auto text-[11px] uppercase tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        "ml-auto text-[10px] font-medium text-adu-tint/50 bg-adu-tint/[0.02] border border-adu-tint/10 rounded-[4px] px-1.5 py-0.5 uppercase tracking-tight group-focus/dropdown-menu-item:text-adu-tint/70",
         className
       )}
       {...props}

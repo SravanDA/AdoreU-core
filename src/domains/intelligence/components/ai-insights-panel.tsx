@@ -68,7 +68,7 @@ export function AIInsightsPanel({ open, onOpenChange, reportType, reportData }: 
         <div className="flex flex-col h-full pb-20">
           {loading ? (
             <div className="flex flex-col items-center justify-center flex-1 py-12 text-adu-text-secondary space-y-4">
-              <Loader2 className="w-8 h-8 animate-spin text-adu-neon" />
+              <Loader2 className="w-5 h-5 animate-spin text-adu-neon" />
               <p>Analyzing {reportType} data...</p>
             </div>
           ) : error ? (

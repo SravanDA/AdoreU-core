@@ -11,34 +11,49 @@ import { toast } from "sonner"
 import { useDraft } from "@/lib/hooks/use-draft"
 import { showDraftRecoveryToast } from "@/components/ui/draft-recovery-toast"
 import { useCatalog } from "@/lib/catalog-context"
+import { ClientDetailPanel } from "./appointment-detail/client-detail-panel"
+import { format } from "date-fns"
+
+export interface BookingPreview {
+  staffId: string
+  staffName: string
+  startsAt: Date
+  totalDuration: number
+  services: { name: string; durationMinutes: number; price: number }[]
+}
 
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
   onBooked: () => void
+  onBookedOptimistic?: (optimisticAppointment: any) => void
   prefilledCustomerId?: string
   prefilledCustomerName?: string
   prefilledStaffId?: string
   prefilledTime?: Date
   prefilledServiceIds?: string[]
   onCheckoutRequested?: (appointment: any) => void
+  onBookingPreviewChange?: (preview: BookingPreview | null) => void
 }
 
 export function BookAppointmentSheet({ 
   open, 
   onOpenChange, 
   onBooked, 
+  onBookedOptimistic,
   prefilledCustomerId, 
   prefilledCustomerName, 
   prefilledStaffId, 
   prefilledTime, 
   prefilledServiceIds,
-  onCheckoutRequested
+  onCheckoutRequested,
+  onBookingPreviewChange
 }: Props) {
   // Data from Global Cache
   const { customers, services, staff: allStaff, resources, loading, hasLoaded, reloadCatalog } = useCatalog()
   const staffMembers = allStaff.filter(m => m.roleLegacy === "professional" || m.roleLegacy === "owner")
-  
+
+
   useEffect(() => {
     if (open && !hasLoaded && !loading) {
       reloadCatalog()
@@ -47,13 +62,14 @@ export function BookAppointmentSheet({
   
   // Selections
   const [selectedCustomer, setSelectedCustomer] = useState<ClientData | null>(null)
+  const [isSelectingClient, setIsSelectingClient] = useState(false)
   const [selectedServices, setSelectedServices] = useState<SelectedService[]>([])
-  const [selectedResourceId, setSelectedResourceId] = useState<string | null>(null)
   const [baseStartTime, setBaseStartTime] = useState<Date>(new Date())
 
-  // Recurrence
+  // Recurrence & Notes
   const [recurrenceFrequency, setRecurrenceFrequency] = useState("none")
   const [recurrenceCount, setRecurrenceCount] = useState(1)
+  const [appointmentNote, setAppointmentNote] = useState("")
 
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
@@ -103,7 +119,7 @@ export function BookAppointmentSheet({
           draftPromptedRef.current = true
           showDraftRecoveryToast({
             type: "booking",
-            summary: `${currentDraft.selectedCustomer?.fullName || "Walk-In"} — ${currentDraft.selectedServices.length} service(s)`,
+            summary: `${currentDraft.selectedCustomer?.fullName || "Quick Sale"} — ${currentDraft.selectedServices.length} service(s)`,
             onResume: () => {
               if (currentDraft.selectedCustomer) setSelectedCustomer(currentDraft.selectedCustomer)
               if (currentDraft.baseStartTime) setBaseStartTime(new Date(currentDraft.baseStartTime))
@@ -170,8 +186,75 @@ export function BookAppointmentSheet({
     })
   }, [baseStartTime, selectedServices.length, selectedServices.map(s => s.durationMinutes).join(',')])
 
+  // Phase 3: Emit real-time preview to calendar
+  useEffect(() => {
+    if (!onBookingPreviewChange) return
+    if (!open || selectedServices.length === 0) {
+      onBookingPreviewChange(null)
+      return
+    }
+    const firstStaff = selectedServices[0]
+    const totalDuration = selectedServices.reduce((sum, s) => sum + s.durationMinutes, 0)
+    onBookingPreviewChange({
+      staffId: firstStaff.staffId,
+      staffName: firstStaff.staffName,
+      startsAt: baseStartTime,
+      totalDuration,
+      services: selectedServices.map(s => ({ name: s.serviceName, durationMinutes: s.durationMinutes, price: s.price }))
+    })
+  }, [open, selectedServices, baseStartTime, onBookingPreviewChange])
+
+  // Clear preview on unmount/close
+  useEffect(() => {
+    if (!open && onBookingPreviewChange) {
+      onBookingPreviewChange(null)
+    }
+  }, [open, onBookingPreviewChange])
+
   const handleAddService = (svc: ServiceData) => {
-    const defaultStaff = prefilledStaffId ? staffMembers.find(m => m.id === prefilledStaffId) || staffMembers[0] : staffMembers[0]
+    // Smart staff assignment: prefilled > previous service > first eligible
+    let assignedStaff: { id: string; fullName: string } | null = null
+
+    if (prefilledStaffId) {
+      const found = staffMembers.find(m => m.id === prefilledStaffId)
+      if (found) assignedStaff = found
+    }
+
+    if (!assignedStaff && selectedServices.length > 0) {
+      const prevStaffId = selectedServices[selectedServices.length - 1].staffId
+      if (prevStaffId) {
+        // Check if the previous staff is eligible for this new service
+        const isEligible = svc.staffServices?.some((ss: any) => ss.staffId === prevStaffId)
+        if (isEligible) {
+          const found = staffMembers.find(m => m.id === prevStaffId)
+          if (found) assignedStaff = found
+        }
+      }
+    }
+
+    if (!assignedStaff && svc.staffServices?.length) {
+      const eligibleIds = new Set(svc.staffServices.map((ss: any) => ss.staffId))
+      const eligible = staffMembers.filter(s => eligibleIds.has(s.id))
+      if (eligible.length > 0) assignedStaff = eligible[0]
+    }
+
+    if (!assignedStaff && staffMembers.length > 0) {
+      assignedStaff = staffMembers[0]
+    }
+
+    // Smart resource assignment: auto-assign if exactly one required resource
+    let autoResourceId: string | null = null
+    let autoResourceName: string | null = null
+    if (svc.serviceResources?.length) {
+      const required = svc.serviceResources.filter((sr: any) => sr.isRequired)
+      if (required.length === 1) {
+        const res = resources.find(r => r.id === required[0].resourceId)
+        if (res) {
+          autoResourceId = res.id
+          autoResourceName = res.name
+        }
+      }
+    }
     
     let startTime = new Date(baseStartTime)
     if (selectedServices.length > 0) {
@@ -183,8 +266,10 @@ export function BookAppointmentSheet({
       id: Math.random().toString(36).substring(7),
       serviceId: svc.id,
       serviceName: svc.name,
-      staffId: defaultStaff?.id || "",
-      staffName: defaultStaff?.fullName || "Any Team Member",
+      staffId: assignedStaff?.id || "",
+      staffName: assignedStaff?.fullName || "",
+      resourceId: autoResourceId,
+      resourceName: autoResourceName,
       durationMinutes: svc.durationMinutes + (svc.extraTimeMinutes || 0),
       price: svc.price,
       depositRequired: svc.depositRequired,
@@ -202,47 +287,84 @@ export function BookAppointmentSheet({
   const handleBook = async (isCheckout: boolean = false) => {
     if (submitting) return;
     
-    if (!selectedCustomer) {
-      toast.error("Please select a client or select Walk-In")
-      return
-    }
+    // Auto-assign Quick Sale if left empty
+    const effectiveCustomer = selectedCustomer || { id: "quick-sale", fullName: "Quick Sale" } as ClientData;
 
     if (selectedServices.length === 0) {
       toast.error("Please select at least one service")
       return
     }
 
-    // Use the user-selected resource, falling back to auto-suggested required resource
-    let finalResourceId: string | undefined = selectedResourceId || undefined;
-    if (!finalResourceId) {
-      for (const s of selectedServices) {
-        const fullServiceData = services.find(svc => svc.id === s.serviceId);
-        if (fullServiceData?.serviceResources?.length) {
-          const requiredResource = fullServiceData.serviceResources.find((sr: any) => sr.isRequired);
-          if (requiredResource) {
-            finalResourceId = requiredResource.resourceId;
-            break;
-          }
-        }
+    // Use per-service resource if available, falling back to first service's resource for appointment-level
+    let finalResourceId: string | undefined = undefined;
+    for (const s of selectedServices) {
+      if (s.resourceId) {
+        finalResourceId = s.resourceId;
+        break;
       }
     }
 
     const baseInput = {
-      customerId: selectedCustomer?.id === "walk-in" ? undefined : selectedCustomer?.id,
+      customerId: effectiveCustomer.id === "quick-sale" ? undefined : effectiveCustomer.id,
       primaryStaffId: selectedServices[0].staffId,
       resourceId: finalResourceId,
       startsAt: baseStartTime,
-      type: selectedCustomer?.id === "walk-in" ? "walk_in" : "scheduled",
+      type: effectiveCustomer.id === "quick-sale" ? "walk_in" : "scheduled",
       services: selectedServices.map((s) => ({
         serviceId: s.serviceId,
         staffId: s.staffId,
+        resourceId: s.resourceId || undefined,
       })),
+      notes: appointmentNote.trim() || undefined,
       overrideConflict: true 
     }
 
-    // --- REALTIME INSTANT UI RESPONSE (0ms delay) ---
+    // --- INSTANT OPTIMISTIC INSERT (0ms perceived delay) ---
+    const totalDuration = selectedServices.reduce((sum, s) => sum + s.durationMinutes, 0)
+    const optimisticEndsAt = addMinutes(baseStartTime, totalDuration)
+    const optimisticId = `optimistic-${Date.now()}`
+    const optimisticAppointment = {
+      id: optimisticId,
+      workspaceId: "", // will be filled by server
+      customerId: effectiveCustomer.id === "quick-sale" ? null : effectiveCustomer.id,
+      customer: effectiveCustomer.id === "quick-sale" ? null : {
+        id: effectiveCustomer.id,
+        fullName: effectiveCustomer.fullName,
+        phone: (effectiveCustomer as any).phone || null,
+        isVip: (effectiveCustomer as any).isVip || false,
+        avatarUrl: (effectiveCustomer as any).avatarUrl || null,
+      },
+      primaryStaffId: selectedServices[0].staffId,
+      primaryStaff: {
+        id: selectedServices[0].staffId,
+        fullName: selectedServices[0].staffName,
+        avatarUrl: null,
+      },
+      resourceId: finalResourceId || null,
+      resource: null,
+      status: "booked",
+      startsAt: baseStartTime,
+      endsAt: optimisticEndsAt,
+      estimatedDurationMinutes: totalDuration,
+      type: effectiveCustomer.id === "quick-sale" ? "walk_in" : "scheduled",
+      notes: appointmentNote.trim() || null,
+      appointmentServices: selectedServices.map((s, idx) => ({
+        id: `optimistic-svc-${idx}`,
+        serviceId: s.serviceId,
+        service: { id: s.serviceId, name: s.serviceName, price: s.price },
+        durationMinutes: s.durationMinutes,
+        price: s.price,
+        sortOrder: idx,
+        staff: [{ id: `optimistic-staff-${idx}`, staffId: s.staffId, staff: { id: s.staffId, fullName: s.staffName } }],
+      })),
+      _optimistic: true,
+    }
+
     clearDraft()
-    onBooked()
+    // Inject optimistic card into calendar instantly — no network call
+    if (onBookedOptimistic) {
+      onBookedOptimistic(optimisticAppointment)
+    }
     onOpenChange(false)
     toast.success("Appointment created!")
 
@@ -262,85 +384,99 @@ export function BookAppointmentSheet({
         if (isCheckout && onCheckoutRequested && appointmentData) {
           onCheckoutRequested(appointmentData)
         }
-        // Refresh UI state to ensure total sync with server ID
+        // Silent reconciliation — replace optimistic card with real server data
         onBooked()
       } else {
         toast.error(result.error || "Failed to persist appointment")
+        // Reconcile to remove the optimistic card
         onBooked()
       }
     } catch (err: any) {
       toast.error("Error creating appointment")
+      // Reconcile to remove the optimistic card
       onBooked()
     }
   }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side="right"
-          showCloseButton={false}
-          className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full"
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="!w-fit flex flex-col h-full outline-none p-0 transition-all duration-300"
+        style={{ background: 'var(--background)' }}
+      >
+        {/* Header */}
+        <div 
+          className="flex items-center justify-between px-6 py-4 shrink-0"
+          style={{ borderBottom: '0.5px solid var(--border)', background: 'var(--background)' }}
         >
-        {loading ? (
-          <div className="w-[720px] h-full flex flex-col items-center justify-center bg-adu-background border-l border-transparent bg-clip-padding will-change-transform">
+          <h2 style={{ fontSize: '15px', fontWeight: 510, color: 'var(--foreground)', letterSpacing: '-0.011em' }}>
+            New Appointment
+          </h2>
+          <button 
+            onClick={() => onOpenChange(false)}
+            className="w-5 h-5 flex items-center justify-center transition-colors hover:opacity-80"
+            style={{ borderRadius: '6px', border: '1px solid var(--border)', color: 'var(--muted-foreground)' }}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {!hasLoaded ? (
+          <div className="flex-1 flex flex-col items-center justify-center">
             <Loader2 className="w-6 h-6 animate-spin text-adu-text-secondary" />
           </div>
         ) : (
-          <div className="flex h-full bg-adu-background border-l border-transparent bg-clip-padding will-change-transform">
-            {/* ─── Left Icon Strip (Fresha pattern) ─── */}
-            <div className="w-[56px] h-full flex flex-col items-center pt-6 gap-3 shrink-0">
-              <button
-                onClick={() => onOpenChange(false)}
-                className="w-10 h-10 rounded-full border border-adu-border flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-colors"
-                aria-label="Close"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <button
-                className="w-10 h-10 rounded-full border border-adu-border flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-colors"
-                aria-label="Expand"
-              >
-                <Minimize2 className="w-4 h-4" />
-              </button>
-              <button
-                className="w-10 h-10 rounded-full border border-adu-border flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-surface-hover transition-colors"
-                aria-label="Settings"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
+          <div className="flex-1 flex flex-row min-h-0">
+            {/* Left Panel (Dynamic Width) — Client Context or Selection */}
+            <div 
+              className={`shrink-0 h-full flex flex-col border-r transition-[width] duration-300 ease-in-out overflow-hidden ${!selectedCustomer && !isSelectingClient ? 'w-[160px]' : 'w-[320px]'}`} 
+              style={{ borderColor: 'var(--border)', background: 'var(--background)' }}
+            >
+              {!selectedCustomer ? (
+                <ClientSelectionPanel 
+                  customers={customers}
+                  selectedCustomer={selectedCustomer}
+                  onSelectCustomer={setSelectedCustomer}
+                  isSelecting={isSelectingClient}
+                  setIsSelecting={setIsSelectingClient}
+                />
+              ) : (
+                <ClientDetailPanel 
+                  customer={selectedCustomer} 
+                  onClearClient={() => setSelectedCustomer(null)}
+                />
+              )}
             </div>
-
-            {/* ─── Client Panel ─── */}
-            <ClientSelectionPanel 
-              customers={customers}
-              selectedCustomer={selectedCustomer}
-              onSelectCustomer={setSelectedCustomer}
-            />
             
-            {/* ─── Service Panel ─── */}
-            <ServiceSelectionPanel 
-              services={services}
-              selectedServices={selectedServices}
-              selectedCustomer={selectedCustomer}
-              baseStartTime={baseStartTime}
-              onAddService={handleAddService}
-              onRemoveService={handleRemoveService}
-              onUpdateService={(id, updates) => {
-                setSelectedServices(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s))
-              }}
-              staffMembers={staffMembers}
-              resources={resources}
-              selectedResourceId={selectedResourceId}
-              onSelectResource={setSelectedResourceId}
-              onClose={() => onOpenChange(false)}
-              onSave={() => handleBook(false)}
-              onCheckout={() => handleBook(true)}
-              submitting={submitting}
-              recurrenceFrequency={recurrenceFrequency}
-              recurrenceCount={recurrenceCount}
-              onChangeRecurrenceFrequency={setRecurrenceFrequency}
-              onChangeRecurrenceCount={setRecurrenceCount}
-            />
+            {/* Right Panel (Fixed Width) — Catalog or Summary */}
+            <div className="w-[420px] shrink-0 flex flex-col h-full min-w-0 bg-background">
+              <ServiceSelectionPanel 
+                services={services}
+                selectedServices={selectedServices}
+                selectedCustomer={selectedCustomer}
+                baseStartTime={baseStartTime}
+                onAddService={handleAddService}
+                onRemoveService={handleRemoveService}
+                onUpdateService={(id, updates) => {
+                  setSelectedServices(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s))
+                }}
+                staffMembers={staffMembers}
+                resources={resources}
+                onClose={() => onOpenChange(false)}
+                onSave={() => handleBook(false)}
+                onCheckout={() => handleBook(true)}
+                submitting={submitting}
+                recurrenceFrequency={recurrenceFrequency}
+                recurrenceCount={recurrenceCount}
+                onChangeRecurrenceFrequency={setRecurrenceFrequency}
+                onChangeRecurrenceCount={setRecurrenceCount}
+                appointmentNote={appointmentNote}
+                onChangeAppointmentNote={setAppointmentNote}
+                title="Services"
+              />
+            </div>
           </div>
         )}
       </SheetContent>

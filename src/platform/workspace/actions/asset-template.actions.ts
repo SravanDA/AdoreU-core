@@ -46,7 +46,6 @@ export async function createAssetTemplateAction(data: {
       }
     })
 
-    revalidatePath("/settings")
     return { success: true, data: template }
   } catch (error: any) {
     console.error("[createAssetTemplateAction]", error)
@@ -66,7 +65,6 @@ export async function deleteAssetTemplateAction(id: string) {
       }
     })
 
-    revalidatePath("/settings")
     return { success: true }
   } catch (error: any) {
     console.error("[deleteAssetTemplateAction]", error)

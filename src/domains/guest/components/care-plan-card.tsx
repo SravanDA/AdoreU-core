@@ -59,7 +59,7 @@ export function CarePlanCard({ customerId, initialPlan }: CarePlanCardProps) {
 
   if (loading) {
     return (
-      <div className="border border-adu-border bg-adu-surface rounded-[20px] p-10 flex items-center justify-center">
+      <div className="border border-adu-border bg-adu-surface rounded-[12px] p-10 flex items-center justify-center">
         <Loader2 className="w-5 h-5 animate-spin text-adu-text-muted" />
       </div>
     )
@@ -67,13 +67,13 @@ export function CarePlanCard({ customerId, initialPlan }: CarePlanCardProps) {
 
   if (!plan || plan.items.length === 0) {
     return (
-      <div className="border border-dashed border-adu-border p-10 bg-adu-surface/30 rounded-[24px] flex flex-col items-center justify-center text-center transition-colors hover:bg-adu-surface/50">
-        <div className="w-12 h-12 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 text-adu-text/20 ">
+      <div className="border border-dashed border-adu-border p-10 bg-adu-surface/30 rounded-[12px] flex flex-col items-center justify-center text-center transition-colors hover:bg-adu-tint/[0.06]">
+        <div className="w-5 h-5 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 text-adu-text/20 ">
           <CheckCircle2 className="w-5 h-5" />
         </div>
         <p className="text-body font-medium text-adu-text-muted tracking-tight">No active care plan</p>
         <p className="text-caption2 text-adu-text/40 mt-1 mb-6 max-w-[200px] leading-relaxed">Create a structured journey for this guest's goals.</p>
-        <Button variant="ghost" className="h-9 px-6 rounded-full bg-adu-surface hover:bg-adu-surface-hover text-micro uppercase tracking-wider font-semibold text-adu-text transition-all border border-adu-border/60"> 
+        <Button variant="ghost" className="h-10 px-6 rounded-full bg-adu-surface hover:bg-adu-surface-hover text-micro uppercase tracking-tight font-medium text-adu-text transition-all border border-adu-border/60"> 
           Create Plan 
         </Button> 
       </div> 
@@ -85,7 +85,7 @@ export function CarePlanCard({ customerId, initialPlan }: CarePlanCardProps) {
   const nextItem = plan.items.find(i => i.status !== "COMPLETED"); 
   
   return ( 
-    <div className="border border-adu-border bg-adu-surface rounded-[20px] p-6 relative overflow-hidden"> 
+    <div className="border border-adu-border bg-adu-surface rounded-[12px] p-6 relative overflow-hidden"> 
       <div className="absolute top-0 left-0 w-1 h-full bg-adu-periwinkle" />
       
       <div className="flex items-start justify-between mb-6 pl-3">
@@ -93,13 +93,13 @@ export function CarePlanCard({ customerId, initialPlan }: CarePlanCardProps) {
           <div className="flex items-center gap-2 mb-1">
             <h3 className="text-body1 font-medium text-adu-text tracking-tight">Active Care plan</h3>
             {plan.status === "completed" && (
-              <span className="px-2 py-0.5 rounded-full bg-adu-positive/10 text-adu-positive text-micro uppercase tracking-widest font-semibold">Completed</span>
+              <span className="px-2 py-0.5 rounded-full bg-adu-positive/10 text-adu-positive text-micro uppercase tracking-tight font-medium">Completed</span>
             )}
             {plan.status === "expired" && (
-              <span className="px-2 py-0.5 rounded-full bg-adu-critical/10 text-adu-critical text-micro uppercase tracking-widest font-semibold">Expired</span>
+              <span className="px-2 py-0.5 rounded-full bg-adu-critical/10 text-adu-critical text-micro uppercase tracking-tight font-medium">Expired</span>
             )}
           </div>
-          <p className="text-micro font-semibold uppercase tracking-widest text-adu-periwinkle flex items-center gap-2">
+          <p className="text-micro font-medium uppercase tracking-tight text-adu-periwinkle flex items-center gap-2">
             {completedCount} of {totalCount} Steps Completed
             {plan.expiresAt && (
               <span className="text-adu-text/40 flex items-center gap-1 normal-case tracking-normal">
@@ -142,7 +142,7 @@ export function CarePlanCard({ customerId, initialPlan }: CarePlanCardProps) {
                 <Button 
                   size="sm" 
                   variant="outline" 
-                  className="h-7 text-micro"
+                  className="h-10 text-micro"
                   disabled={isCompleting}
                   onClick={() => handleCompleteSession(item.id, plan.id)}
                 >
@@ -158,7 +158,7 @@ export function CarePlanCard({ customerId, initialPlan }: CarePlanCardProps) {
       </div>
 
       <div className="pl-3 pt-4 border-t border-adu-border">
-        <Button className="w-full text-micro uppercase tracking-wider font-semibold hover:opacity-90 transition-colors">
+        <Button className="w-full text-micro uppercase tracking-tight font-medium hover:opacity-90 transition-colors">
           View Full plan
         </Button>
       </div>

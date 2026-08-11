@@ -60,7 +60,7 @@ export function ProductDetailView({ productId, onBack }: ProductDetailViewProps)
   if (loading || !product) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
+        <Loader2 className="w-5 h-5 animate-spin text-adu-text-secondary" />
       </div>
     )
   }
@@ -121,7 +121,7 @@ export function ProductDetailView({ productId, onBack }: ProductDetailViewProps)
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-adu-text-secondary">Margin</span>
-                  <span className="text-emerald-400 font-medium">
+                  <span className="text-adu-success/70 font-medium">
                     {product.costPrice && Number(product.costPrice) > 0 
                       ? `${(((Number(product.price) - Number(product.costPrice)) / Number(product.price)) * 100).toFixed(1)}%`
                       : "100%"}

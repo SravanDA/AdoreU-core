@@ -65,7 +65,7 @@ export const todayFloorService = {
         inService.push({
           id: appt.id,
           time: timeStr,
-          customerName: appt.customer?.fullName ?? "Walk-in",
+          customerName: appt.customer?.fullName ?? "Quick sale",
           customerInitials: getInitials(appt.customer?.fullName),
           flags,
           serviceName: appt.services[0]?.name ?? "Service",
@@ -83,7 +83,7 @@ export const todayFloorService = {
 
         waiting.push({
           id: appt.id,
-          customerName: appt.customer?.fullName ?? "Walk-in",
+          customerName: appt.customer?.fullName ?? "Quick sale",
           flags,
           waitingMinutes: waitTime,
           assignedStaff: appt.primaryStaff.fullName,
@@ -93,7 +93,7 @@ export const todayFloorService = {
         nextUp.push({
           id: appt.id,
           time: timeStr,
-          customerName: appt.customer?.fullName ?? "Walk-in",
+          customerName: appt.customer?.fullName ?? "Quick sale",
           customerInitials: getInitials(appt.customer?.fullName),
           flags,
           serviceName: appt.services[0]?.name ?? "Service",

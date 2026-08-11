@@ -147,7 +147,7 @@ export function ServiceOperatingProfile({ open, onOpenChange, serviceId }: Props
             <SheetHeader className="px-8 pt-8 pb-6 border-b border-adu-border bg-adu-surface">
               <SheetTitle className="text-[1.5rem] font-light text-adu-text tracking-tight">{service.name}</SheetTitle>
               <div className="flex items-center gap-4 mt-2">
-                <span className="text-caption2 uppercase tracking-widest text-adu-periwinkle font-semibold bg-adu-periwinkle/10 px-2 py-0.5 rounded-[20px]">
+                <span className="text-caption2 uppercase tracking-tight text-adu-periwinkle font-medium bg-adu-periwinkle/10 px-2 py-0.5 rounded-[12px]">
                   {service.category?.name || "Uncategorized"}
                 </span>
                 <span className="text-caption text-adu-text-secondary">{service.durationMinutes} min</span>
@@ -159,18 +159,18 @@ export function ServiceOperatingProfile({ open, onOpenChange, serviceId }: Props
               
               {/* DELIVERY */}
               <section className="space-y-4">
-                <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest pb-2 border-b border-adu-border">Delivery</h3>
+                <h3 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight pb-2 border-b border-adu-border">Delivery</h3>
                 
                 <div className="flex flex-col gap-6">
                   {/* Eligible staff */}
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <p className="text-caption text-adu-text-secondary font-medium">Eligible staff</p>
-                      <Button onClick={handleAssignAllStaff} disabled={saving} className="text-micro text-adu-periwinkle transition-colors">Assign to All</Button> </div> {service.staffServices?.length === 0 ? ( <p className="text-caption /40 italic mb-4">No staff assigned</p> ) : ( <div className="flex flex-wrap gap-2 mb-4"> {service.staffServices?.map((ss: any) => ( <div key={ss.staff.id} className="flex items-center gap-2 bg-adu-surface px-3 py-1.5 border border-adu-border"> <div className="w-5 h-5 bg-adu-surface flex items-center justify-center text-micro font-medium"> {ss.staff.fullName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()} </div> <span className="text-caption2">{ss.staff.displayName || ss.staff.fullName}</span> <Button onClick={() => handleRemoveStaff(ss.staff.id)} className="text-caption2 text-adu-critical/60 hover:text-adu-critical">&times;</Button> </div> ))} </div> )} <div className="flex gap-2"> <div className="flex-1"> <Select value={newStaffId} onValueChange={(val) => setNewStaffId(val || "")}> <SelectTrigger className="h-10 bg-transparent border border-adu-border rounded-[20px] text-caption2"> <SelectValue placeholder="Add specific staff..."> {newStaffId === "none" ? "Add specific staff..." : teamMembers.find(tm => tm.id === newStaffId)?.displayName || teamMembers.find(tm => tm.id === newStaffId)?.fullName || "Add specific staff..."} </SelectValue> </SelectTrigger> <SelectContent className="bg-adu-background border border-adu-border rounded-[20px]  max-h-64"> <SelectItem value="none">Add specific staff...</SelectItem> {teamMembers.filter(tm => !service.staffServices?.find((ss: any) => ss.staff.id === tm.id)).map(tm => ( <SelectItem key={tm.id} value={tm.id}>{tm.displayName || tm.fullName}</SelectItem> ))} </SelectContent> </Select> </div> <Button onClick={handleAddStaff} disabled={saving || newStaffId === "none"} className="hover:opacity-90 text-caption2 uppercase tracking-widest font-semibold">Add</Button> </div> </div> {/* Required Resources */} <div> <p className="text-caption /60 font-medium mb-3">Required Resources</p> <div className="p-4 bg-transparent border border-adu-border"> <p className="text-caption /40 italic">None configured</p> </div> </div> </div> </section> {/* CONSUMPTION */} <section className="space-y-4"> <h3 className="text-micro font-semibold /30 uppercase tracking-widest pb-2 border-b border-adu-border">Inventory Consumption</h3> <div className="border border-adu-border bg-transparent"> {consumption.length === 0 ? ( <div className="p-6 text-center border-b border-adu-border"> <p className="text-caption /40 italic">No products consumed during this service.</p> </div> ) : ( <div className="divide-y divide-white/[0.04]"> {consumption.map((c, i) => { const product = products.find(p => p.id === c.productId); return ( <div key={i} className="p-4 flex items-center justify-between hover:bg-adu-surface-hover transition-colors"> <div> <p className="text-caption font-medium">{product?.name || "Unknown Product"}</p> <p className="text-micro">~<CurrencyDisplay amount={product ? (Number(product.costPrice) * parseFloat(c.quantity)).toFixed(2) : 0} /></p>
+                      <Button onClick={handleAssignAllStaff} disabled={saving} className="text-micro text-adu-periwinkle transition-colors">Assign to All</Button> </div> {service.staffServices?.length === 0 ? ( <p className="text-caption /40 italic mb-4">No staff assigned</p> ) : ( <div className="flex flex-wrap gap-2 mb-4"> {service.staffServices?.map((ss: any) => ( <div key={ss.staff.id} className="flex items-center gap-2 bg-adu-surface px-3 py-1.5 border border-adu-border"> <div className="w-5 h-5 bg-adu-surface flex items-center justify-center text-micro font-medium"> {ss.staff.fullName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()} </div> <span className="text-caption2">{ss.staff.displayName || ss.staff.fullName}</span> <Button onClick={() => handleRemoveStaff(ss.staff.id)} className="text-caption2 text-adu-critical/60 hover:text-adu-critical">&times;</Button> </div> ))} </div> )} <div className="flex gap-2"> <div className="flex-1"> <Select value={newStaffId} onValueChange={(val) => setNewStaffId(val || "")}> <SelectTrigger className="h-10 bg-transparent border border-adu-border rounded-[12px] text-caption2"> <SelectValue placeholder="Add specific staff..."> {newStaffId === "none" ? "Add specific staff..." : teamMembers.find(tm => tm.id === newStaffId)?.displayName || teamMembers.find(tm => tm.id === newStaffId)?.fullName || "Add specific staff..."} </SelectValue> </SelectTrigger> <SelectContent className="bg-adu-background border border-adu-border rounded-[12px]  max-h-104"> <SelectItem value="none">Add specific staff...</SelectItem> {teamMembers.filter(tm => !service.staffServices?.find((ss: any) => ss.staff.id === tm.id)).map(tm => ( <SelectItem key={tm.id} value={tm.id}>{tm.displayName || tm.fullName}</SelectItem> ))} </SelectContent> </Select> </div> <Button onClick={handleAddStaff} disabled={saving || newStaffId === "none"} className="hover:opacity-90 text-caption2 uppercase tracking-tight font-medium">Add</Button> </div> </div> {/* Required Resources */} <div> <p className="text-caption /60 font-medium mb-3">Required Resources</p> <div className="p-4 bg-transparent border border-adu-border"> <p className="text-caption /40 italic">None configured</p> </div> </div> </div> </section> {/* CONSUMPTION */} <section className="space-y-4"> <h3 className="text-micro font-medium /30 uppercase tracking-tight pb-2 border-b border-adu-border">Inventory Consumption</h3> <div className="border border-adu-border bg-transparent"> {consumption.length === 0 ? ( <div className="p-6 text-center border-b border-adu-border"> <p className="text-caption /40 italic">No products consumed during this service.</p> </div> ) : ( <div className="divide-y divide-white/[0.04]"> {consumption.map((c, i) => { const product = products.find(p => p.id === c.productId); return ( <div key={i} className="p-4 flex items-center justify-between hover:bg-adu-surface-hover transition-colors"> <div> <p className="text-caption font-medium">{product?.name || "Unknown Product"}</p> <p className="text-micro">~<CurrencyDisplay amount={product ? (Number(product.costPrice) * parseFloat(c.quantity)).toFixed(2) : 0} /></p>
                             </div>
                             <div className="flex items-center gap-4">
                               <span className="text-caption text-adu-text">{c.quantity} {product?.unitOfMeasure || "unit"}</span>
-                              <Button onClick={() => removeConsumption(i)} className="text-micro uppercase tracking-widest font-semibold text-adu-critical/60 hover:text-adu-critical transition-colors">Remove</Button>
+                              <Button onClick={() => removeConsumption(i)} className="text-micro uppercase tracking-tight font-medium text-adu-critical/60 hover:text-adu-critical transition-colors">Remove</Button>
                             </div>
                           </div>
                         )
@@ -180,14 +180,14 @@ export function ServiceOperatingProfile({ open, onOpenChange, serviceId }: Props
                   
                   <div className="p-4 flex gap-3 items-end">
                     <div className="flex-1">
-                      <label className="text-micro text-adu-text-muted uppercase tracking-widest mb-2 block">Product</label>
+                      <label className="text-micro text-adu-text-muted uppercase tracking-tight mb-2 block">Product</label>
                       <Select value={newProductId} onValueChange={(val) => setNewProductId(val || "")}>
-                        <SelectTrigger className="h-10 bg-transparent border border-adu-border text-adu-text rounded-[20px] text-caption2">
+                        <SelectTrigger className="h-10 bg-transparent border border-adu-border text-adu-text rounded-[12px] text-caption2">
                           <SelectValue placeholder="Select product...">
                             {newProductId === "none" ? "Select product..." : products.find(p => p.id === newProductId)?.name || "Select product..."}
                           </SelectValue>
                         </SelectTrigger>
-                        <SelectContent className="bg-adu-background border border-adu-border rounded-[20px]  max-h-64">
+                        <SelectContent className="bg-adu-background border border-adu-border rounded-[12px]  max-h-64">
                           <SelectItem value="none">Select product...</SelectItem>
                           {products.map(p => (
                             <SelectItem key={p.id} value={p.id}>{p.name} ({p.unitOfMeasure})</SelectItem>
@@ -196,24 +196,24 @@ export function ServiceOperatingProfile({ open, onOpenChange, serviceId }: Props
                       </Select>
                     </div>
                     <div className="w-24">
-                      <label className="text-micro text-adu-text-muted uppercase tracking-widest mb-2 block">Quantity</label>
+                      <label className="text-micro text-adu-text-muted uppercase tracking-tight mb-2 block">Quantity</label>
                       <Input 
                         type="number" 
                         value={newQuantity} 
                         onChange={e => setNewQuantity(e.target.value)} 
-                        className="h-10 bg-transparent border border-adu-border text-adu-text rounded-[20px] text-caption2 text-center" 
+                        className="h-6 bg-transparent border border-adu-border text-adu-text rounded-[12px] text-caption2 text-center" 
                       />
                     </div>
-                    <Button onClick={addConsumption} disabled={newProductId === "none" || !newQuantity} className="hover:opacity-90 text-caption2 uppercase tracking-widest font-semibold">Add</Button> </div> </div> </section> {/* CUSTOMER JOURNEY */} <section className="space-y-4"> <h3 className="text-micro font-semibold /30 uppercase tracking-widest pb-2 border-b border-adu-border">Guest</h3> <div className="grid grid-cols-2 gap-6"> <div> <label className="text-micro /60 font-medium mb-3 block">Recommended Rebook</label> <div className="flex items-center gap-3"> <Input type="number" value={rebookWeeks} onChange={e => setRebookWeeks(e.target.value)} 
+                    <Button onClick={addConsumption} disabled={newProductId === "none" || !newQuantity} className="hover:opacity-90 text-caption2 uppercase tracking-tight font-medium">Add</Button> </div> </div> </section> {/* CUSTOMER JOURNEY */} <section className="space-y-4"> <h3 className="text-micro font-medium /30 uppercase tracking-tight pb-2 border-b border-adu-border">Guest</h3> <div className="grid grid-cols-2 gap-6"> <div> <label className="text-micro /60 font-medium mb-3 block">Recommended Rebook</label> <div className="flex items-center gap-3"> <Input type="number" value={rebookWeeks} onChange={e => setRebookWeeks(e.target.value)} 
                         placeholder="e.g. 6"
-                        className="h-10 bg-transparent border border-adu-border text-adu-text rounded-[20px] text-caption flex-1" 
+                        className="h-6 bg-transparent border border-adu-border text-adu-text rounded-[12px] text-caption flex-1" 
                       />
-                      <span className="text-caption text-adu-text-muted w-12">weeks</span>
+                      <span className="text-caption text-adu-text-muted w-8">weeks</span>
                     </div>
                   </div>
                   <div>
                     <label className="text-micro text-adu-text-secondary font-medium mb-3 block">Membership Eligible</label>
-                    <div className="h-10 bg-transparent border border-adu-border rounded-[20px] flex items-center px-4">
+                    <div className="h-6 bg-transparent border border-adu-border rounded-[12px] flex items-center px-4">
                       <p className="text-caption text-adu-text-secondary">Yes (Default)</p>
                     </div>
                   </div>
@@ -223,8 +223,8 @@ export function ServiceOperatingProfile({ open, onOpenChange, serviceId }: Props
             </div>
 
             <div className="px-8 py-4 border-t border-adu-border bg-adu-background flex gap-3">
-              <Button onClick={() => onOpenChange(false)} variant="outline" className="flex-1 rounded-[20px] h-11 border-adu-border text-caption">Cancel</Button>
-              <ActionButton onClick={handleSave} disabled={saving} className="flex-1 bg-adu-periwinkle text-adu-text-inverse text-caption font-semibold">Save Profile</ActionButton>
+              <Button onClick={() => onOpenChange(false)} variant="outline" className="flex-1 rounded-[12px] h-11 border-adu-border text-caption">Cancel</Button>
+              <ActionButton onClick={handleSave} disabled={saving} className="flex-1 bg-adu-periwinkle text-adu-text-inverse text-caption font-medium">Save Profile</ActionButton>
             </div>
           </>
         )}

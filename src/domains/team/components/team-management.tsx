@@ -33,10 +33,10 @@ const ROLE_LABELS: Record<string, string> = {
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  owner: "text-adu-lavender bg-adu-lavender/5 border border-adu-lavender/20 -[0_0_10px_rgba(201,202,239,0.05)]",
-  manager: "text-adu-periwinkle bg-adu-periwinkle/5 border border-adu-periwinkle/20 -[0_0_10px_rgba(194,219,233,0.05)]",
-  receptionist: "text-adu-sky bg-adu-sky/5 border border-adu-sky/20 -[0_0_10px_rgba(135,206,235,0.05)]",
-  professional: "text-adu-mint bg-adu-mint/5 border border-adu-mint/20 -[0_0_10px_rgba(152,255,152,0.05)]",
+  owner: "text-adu-lavender bg-adu-lavender/5 border border-adu-lavender/20 -[0_0_10px_var(--surface)]",
+  manager: "text-adu-periwinkle bg-adu-periwinkle/5 border border-adu-periwinkle/20 -[0_0_10px_var(--surface)]",
+  receptionist: "text-adu-sky bg-adu-sky/5 border border-adu-sky/20 -[0_0_10px_var(--surface)]",
+  professional: "text-adu-mint bg-adu-mint/5 border border-adu-mint/20 -[0_0_10px_var(--surface)]",
 }
 
 interface TeamMember {
@@ -73,14 +73,20 @@ export function TeamManagement() {
   const [isRemoving, setIsRemoving] = useState(false)
 
   const loadData = useCallback(async () => {
+    console.log("loadData START")
     setLoading(true)
-    const [membersRes, invitesRes] = await Promise.all([
-      listTeamMembersAction(),
-      listPendingInvitationsAction(),
-    ])
-    if (membersRes.success) setMembers(membersRes.data)
-    if (invitesRes.success) setInvites(invitesRes.data)
-    setLoading(false)
+    try {
+      const membersRes = await listTeamMembersAction()
+      const invitesRes = await listPendingInvitationsAction()
+      console.log("loadData PROMISES RESOLVED", membersRes.success, invitesRes.success)
+      if (membersRes.success) setMembers(membersRes.data)
+      if (invitesRes.success) setInvites(invitesRes.data)
+    } catch (e) {
+      console.error("loadData ERROR", e)
+    } finally {
+      setLoading(false)
+      console.log("loadData FINALLY (loading set to false)")
+    }
   }, [])
 
   useEffect(() => {
@@ -184,17 +190,17 @@ export function TeamManagement() {
     {
       id: "actions",
       header: "",
-      className: "w-10",
+      className: "w-6",
       cell: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="ghost" onClick={(e) => e.stopPropagation()} className="w-8 h-8 flex items-center justify-center rounded-[20px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all" />
+              <Button variant="ghost" onClick={(e) => e.stopPropagation()} className="w-5 h-5 flex items-center justify-center rounded-[12px] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-all" />
             }
           >
             <MoreVertical className="w-4 h-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px]  p-1">
+          <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[12px]  p-1">
             <DropdownMenuItem
               onClick={(e) => { e.stopPropagation(); setEditId(row.id); }}
               className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover"
@@ -220,7 +226,7 @@ export function TeamManagement() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-adu-text">Team members</h1>
+            <h1 className="text-base font-medium text-adu-text">Team members</h1>
             <p className="text-sm text-adu-text-muted mt-1">
               {members.length} member{members.length !== 1 ? "s" : ""}
               {invites.length > 0 && ` · ${invites.length} pending invite${invites.length !== 1 ? "s" : ""}`}
@@ -236,7 +242,7 @@ export function TeamManagement() {
                 Options
                 <ChevronDown className="w-4 h-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[20px]  p-1">
+              <DropdownMenuContent align="end" className="bg-adu-background border border-adu-border text-adu-text rounded-[12px]  p-1">
                 <DropdownMenuItem className="px-3 py-2 text-sm cursor-pointer rounded-[12px] focus:bg-adu-surface-hover">
                   <Mail className="w-4 h-4 mr-2 opacity-60" /> Invite via email
                 </DropdownMenuItem>
@@ -246,7 +252,7 @@ export function TeamManagement() {
               </DropdownMenuContent>
             </DropdownMenu>
             <Button 
-              className="hover:opacity-90 rounded-xl transition-transform active:scale-95" onClick={() => { setEditId(undefined); setCreateOpen(true); }} > <Plus className="w-4 h-4 mr-2" />
+              className="hover:opacity-90 rounded-full transition-transform active:scale-95" onClick={() => { setEditId(undefined); setCreateOpen(true); }} > <Plus className="w-4 h-4 mr-2" />
               Add Team Member
             </Button>
           </div>
@@ -267,7 +273,7 @@ export function TeamManagement() {
         </div>
 
         {/* Data Table */}
-        <div className="border border-adu-border bg-adu-surface rounded-xl overflow-hidden">
+        <div >
           <DataTable
             columns={columns}
             data={filteredMembers}
@@ -285,7 +291,7 @@ export function TeamManagement() {
         {/* Pending Invitations */}
         {invites.length > 0 && (
           <div className="mt-6">
-            <h2 className="text-sm font-semibold text-adu-text-secondary mb-3">Pending invitations</h2>
+            <h2 className="text-sm font-medium text-adu-text-secondary mb-3">Pending invitations</h2>
             <div className="space-y-2">
               {invites.map(invite => (
                 <div key={invite.id} className="flex items-center justify-between px-4 py-3 border border-adu-border bg-adu-surface rounded-xl">

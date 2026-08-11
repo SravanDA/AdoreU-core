@@ -40,10 +40,10 @@ export default function AudiencesPage() {
         {audiences.map(audience => (
           <Link key={audience.id} href={`/admin/${workspaceSlug}/marketing/audiences/${audience.id}`}>
             <div className="bg-adu-surface border border-adu-border rounded-xl p-6 hover:border-adu-text/20 transition-colors group cursor-pointer h-full flex flex-col">
-              <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center mb-4">
-                <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <div className="w-6 h-6 rounded-full bg-adu-accent/10 flex items-center justify-center mb-4">
+                <Users className="w-5 h-5 text-adu-accent dark:text-adu-accent/70" />
               </div>
-              <h3 className="text-subtitle1 font-semibold text-adu-text mb-1">{audience.name}</h3>
+              <h3 className="text-subtitle1 font-medium text-adu-text mb-1">{audience.name}</h3>
               <p className="text-body text-adu-text-secondary mb-4 flex-1 line-clamp-2">
                 {audience.description || "No description provided."}
               </p>
@@ -57,8 +57,8 @@ export default function AudiencesPage() {
         ))}
 
         {audiences.length === 0 && (
-          <div className="col-span-full border border-dashed border-adu-border rounded-2xl p-12 text-center flex flex-col items-center">
-            <Users className="w-12 h-12 text-adu-text-muted mb-4" />
+          <div className="col-span-full border border-dashed border-adu-border rounded-xl p-12 text-center flex flex-col items-center">
+            <Users className="w-5 h-5 text-adu-text-muted mb-4" />
             <h3 className="text-subtitle1 text-adu-text mb-2">No audiences yet</h3>
             <p className="text-body text-adu-text-secondary mb-6 max-w-sm">
               Create your first audience to segment your clients based on their visit history, spending, and more.

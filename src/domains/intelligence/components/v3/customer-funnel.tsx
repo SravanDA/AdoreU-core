@@ -19,12 +19,12 @@ interface Props {
 }
 
 const STAGES = [
-  { key: "active",  label: "Active",  color: "#4ADE80" },
-  { key: "healthy", label: "Healthy", color: "#34D399" },
-  { key: "new",     label: "New",     color: "#3B82F6" },
-  { key: "atRisk",  label: "At Risk", color: "#FBBF24" },
-  { key: "overdue", label: "Overdue", color: "#F97316" },
-  { key: "lost",    label: "Lost",    color: "#EF4444" },
+  { key: "active",  label: "Active",  color: 'var(--adu-positive)' },
+  { key: "healthy", label: "Healthy", color: "var(--adu-positive)" },
+  { key: "new",     label: "New",     color: "var(--primary)" },
+  { key: "atRisk",  label: "At Risk", color: 'var(--adu-warning)' },
+  { key: "overdue", label: "Overdue", color: "var(--adu-warning)" },
+  { key: "lost",    label: "Lost",    color: "var(--adu-critical)" },
 ] as const
 
 export function CustomerFunnel({ funnel, vipCount }: Props) {
@@ -52,11 +52,11 @@ export function CustomerFunnel({ funnel, vipCount }: Props) {
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
       <div className="flex items-baseline justify-between mb-6">
-        <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em]">
+        <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em]">
           How healthy is my customer base?
         </p>
         {vipCount > 0 && (
-          <span className="text-[11px] font-semibold text-[#A78BFA]/70 uppercase tracking-wider">
+          <span className="text-[11px] font-medium text-lavender/70 uppercase tracking-tight">
             {vipCount} VIPs
           </span>
         )}
@@ -82,21 +82,21 @@ export function CustomerFunnel({ funnel, vipCount }: Props) {
           <div className="space-y-2">
             {stages.map((stage) => (
               <div key={stage.key} className="flex items-center gap-4">
-                <span className="text-[11px] text-adu-text/30 font-semibold w-16 text-right uppercase tracking-wide shrink-0">
+                <span className="text-[11px] text-adu-text/30 font-medium w-8 text-right uppercase tracking-tight shrink-0">
                   {stage.label}
                 </span>
                 <div className="flex-1 h-[20px] relative">
                   <div
-                    className="h-full rounded-sm origin-left"
+                    className="h-full rounded-sm origin-left w-full"
                     style={{
-                      width: `${Math.max(stage.pct * 100, 2)}%`,
+                      transform: `scaleX(${Math.max(stage.pct, 0.02)})`,
                       background: stage.color,
                       opacity: 0.7,
-                      transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+                      transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                     }}
                   />
                 </div>
-                <span className="text-[13px] text-adu-text-secondary font-medium tabular-nums w-10 text-right shrink-0">
+                <span className="text-[13px] text-adu-text-secondary font-medium tabular-nums w-6 text-right shrink-0">
                   {stage.count}
                 </span>
               </div>

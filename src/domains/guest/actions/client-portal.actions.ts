@@ -53,7 +53,6 @@ export async function getClientPortalDataAction(token: string) {
 export async function updateClientProfileAction(token: string, payload: { phone?: string, email?: string }) {
   try {
     const result = await ClientPortalService.updateClientProfile(token, payload)
-    revalidatePath("/customers")
     return { success: true, data: result }
   } catch (error: any) {
     return { success: false, error: error.message }
@@ -63,7 +62,6 @@ export async function updateClientProfileAction(token: string, payload: { phone?
 export async function cancelPortalAppointmentAction(token: string, appointmentId: string, reason: string) {
   try {
     const result = await ClientPortalService.cancelAppointment(token, appointmentId, reason)
-    revalidatePath("/calendar")
     return { success: true, data: result }
   } catch (error: any) {
     return { success: false, error: error.message }

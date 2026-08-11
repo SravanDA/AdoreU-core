@@ -45,7 +45,7 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
 
         <div className="p-6">
           <DialogHeader className="text-left mb-6">
-            <DialogTitle className="text-xl font-semibold text-adu-text">Add cart discount</DialogTitle>
+            <DialogTitle className="text-base font-medium text-adu-text">Add cart discount</DialogTitle>
             <DialogDescription className="text-sm text-adu-text-secondary mt-1.5">
               Taxes and service charges will be recalculated after the discount has been applied.
             </DialogDescription>
@@ -66,11 +66,11 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
                     className="pl-8 bg-transparent border-adu-border focus-visible:ring-1 focus-visible:ring-white/[0.2] h-11 text-subheading"
                   />
                 </div>
-                <div className="flex items-center h-11 p-1 rounded-[20px] border border-adu-border bg-adu-surface">
+                <div className="flex items-center h-11 p-1 rounded-[12px] border border-adu-border bg-adu-surface">
                   <Button
                     onClick={() => setType("fixed")}
                     className={cn(
-                      "flex items-center justify-center w-12 h-full rounded transition-colors text-body",
+                      "flex items-center justify-center w-8 h-full rounded transition-colors text-body",
                       type === "fixed" ? "bg-foreground/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
                     )}
                   >
@@ -79,7 +79,7 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
                   <Button
                     onClick={() => setType("percentage")}
                     className={cn(
-                      "flex items-center justify-center w-12 h-full rounded transition-colors text-body",
+                      "flex items-center justify-center w-8 h-full rounded transition-colors text-body",
                       type === "percentage" ? "bg-foreground/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
                     )}
                   >
@@ -89,7 +89,7 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
                     <Button
                       onClick={() => setType("points")}
                       className={cn(
-                        "flex items-center justify-center w-12 h-full rounded transition-colors text-body",
+                        "flex items-center justify-center w-8 h-full rounded transition-colors text-body",
                         type === "points" ? "bg-foreground/[0.1] text-adu-text" : "text-adu-text-secondary hover:text-adu-text"
                       )}
                       title="Points"
@@ -100,7 +100,7 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
                 </div>
               </div>
               {isInvalid && (
-                <p className="text-red-400 text-caption mt-2">Discount amount exceeds the total for eligible services and products. Packages cannot be discounted.</p>
+                <p className="text-adu-critical/70 text-caption mt-2">Discount amount exceeds the total for eligible services and products. Packages cannot be discounted.</p>
               )}
             </div>
 
@@ -126,14 +126,14 @@ export function PosDiscountModal({ open, onOpenChange, currentTotal, eligibleTot
         <div className="flex items-center justify-between p-6 bg-adu-surface border-t border-adu-border">
           <div className="flex flex-col">
             <span className="text-caption text-adu-text-secondary mb-0.5">Total after discount</span>
-            <span className="text-[17px] font-semibold text-adu-text">
+            <span className="text-[17px] font-medium text-adu-text">
               <CurrencyDisplay amount={newTotal} />
             </span>
           </div>
           <Button 
             onClick={handleApply}
             disabled={isInvalid || discountAmount <= 0}
-            className="font-semibold text-body hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed !"
+            className="font-medium text-body hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed !"
           >
             Add
           </Button>

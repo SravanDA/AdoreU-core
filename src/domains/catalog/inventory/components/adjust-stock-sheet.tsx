@@ -62,7 +62,7 @@ export function AdjustStockSheet({ open, onOpenChange, product, onSuccess }: Adj
       <SheetContent side="right" className="w-[400px] sm:w-[540px] bg-adu-background border-l border-adu-border p-0 flex flex-col">
         <div className="p-6 border-b border-adu-border">
           <SheetHeader>
-            <SheetTitle className="text-xl font-medium text-adu-text">Adjust Stock</SheetTitle>
+            <SheetTitle className="text-base font-medium text-adu-text">Adjust Stock</SheetTitle>
             <SheetDescription className="text-adu-text-secondary">
               Update inventory levels for {product.name}
             </SheetDescription>
@@ -114,11 +114,11 @@ export function AdjustStockSheet({ open, onOpenChange, product, onSuccess }: Adj
           </div>
         </form>
 
-        <SheetFooter className="p-6 border-t border-adu-border bg-adu-surface/50">
+        <SheetFooter className="p-6 border-t border-adu-border bg-adu-tint/[0.06]">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading} className="bg-transparent text-adu-text border-adu-border">
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={loading} className="bg-white text-black hover:bg-white/90 font-medium">
+          <Button onClick={handleSubmit} disabled={loading} className="bg-adu-surface text-adu-text-inverse hover:bg-adu-surface/90 font-medium">
             {loading ? "Saving..." : "Save Adjustment"}
           </Button>
         </SheetFooter>

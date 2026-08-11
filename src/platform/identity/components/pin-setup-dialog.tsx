@@ -55,7 +55,7 @@ export function PinSetupDialog() {
       />
       <DialogContent className="sm:max-w-[400px] bg-adu-background border-adu-border text-adu-text">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl font-normal">Secure your account</DialogTitle>
+          <DialogTitle className="font-serif text-lg tracking-tight font-normal">Secure your account</DialogTitle>
         </DialogHeader>
         <p className="text-adu-text-secondary text-sm">
           A 4-digit PIN allows you to quickly log in on shared devices in the salon.
@@ -71,7 +71,7 @@ export function PinSetupDialog() {
                   maxLength={4}
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                  className="bg-adu-surface border border-adu-border text-center text-2xl tracking-widest rounded-[16px] w-40 h-16 text-adu-text focus:outline-none focus:border-adu-border"
+                  className="bg-adu-surface border border-adu-border text-center text-lg tracking-tight tracking-tight rounded-[16px] w-40 h-8 text-adu-text focus:outline-none focus:border-adu-border"
                   required
                 />
               </div>
@@ -86,7 +86,7 @@ export function PinSetupDialog() {
                   maxLength={4}
                   value={confirmPin}
                   onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ''))}
-                  className="bg-adu-surface border border-adu-border text-center text-2xl tracking-widest rounded-[16px] w-40 h-16 text-adu-text focus:outline-none focus:border-adu-border"
+                  className="bg-adu-surface border border-adu-border text-center text-lg tracking-tight tracking-tight rounded-[16px] w-40 h-8 text-adu-text focus:outline-none focus:border-adu-border"
                   required
                 />
               </div>

@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 export const createInvoiceSchema = z.object({
-  customerId: z.string().min(1, "Customer ID is required"),
+  customerId: z.string().optional(),
   appointmentId: z.string().optional(),
   idempotencyKey: z.string().optional(),
   items: z.array(z.object({

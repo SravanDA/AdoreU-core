@@ -31,13 +31,13 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback
       return (
-        <div className="flex flex-col items-center justify-center p-6 border border-rose-500/20 bg-rose-500/5 rounded-xl gap-2 text-center h-full w-full min-h-[150px]">
-          <AlertTriangle className="w-8 h-8 text-rose-500 mb-2" />
-          <h3 className="font-medium text-rose-100">{this.props.title || "Component Error"}</h3>
-          <p className="text-sm text-rose-200/70">{this.state.error?.message || "Failed to render this section"}</p>
+        <div className="flex flex-col items-center justify-center p-6 border border-adu-critical/20 bg-adu-critical/5 rounded-xl gap-2 text-center h-full w-full min-h-[150px]">
+          <AlertTriangle className="w-5 h-5 text-adu-critical mb-2" />
+          <h3 className="font-medium text-adu-critical/70">{this.props.title || "Component Error"}</h3>
+          <p className="text-sm text-adu-critical/70/70">{this.state.error?.message || "Failed to render this section"}</p>
           <button 
             onClick={() => this.setState({ hasError: false, error: undefined })}
-            className="text-xs font-medium text-rose-400 hover:text-rose-300 underline mt-4 transition-colors"
+            className="text-xs font-medium text-adu-critical/70 hover:text-adu-critical/70 underline mt-4 transition-colors"
           >
             Retry Component
           </button>

@@ -24,9 +24,9 @@ function classify(opp: Opportunity): Quadrant {
 }
 
 const QUADRANT_CONFIG = {
-  quick_wins: { label: "Quick Wins", sublabel: "High ROI · Low Effort", color: "#4ADE80", bg: "rgba(74,222,128,0.04)" },
-  big_bets:   { label: "Big Bets",   sublabel: "High ROI · High Effort", color: "#3B82F6", bg: "rgba(59,130,246,0.03)" },
-  easy_fills: { label: "Easy Fills", sublabel: "Low ROI · Quick",        color: "#FBBF24", bg: "rgba(251,191,36,0.03)" },
+  quick_wins: { label: "Quick Wins", sublabel: "High ROI · Low Effort", color: 'var(--adu-positive)', bg: "var(--surface)" },
+  big_bets:   { label: "Big Bets",   sublabel: "High ROI · High Effort", color: "var(--primary)", bg: "var(--surface)" },
+  easy_fills: { label: "Easy Fills", sublabel: "Low ROI · Quick",        color: 'var(--adu-warning)', bg: "var(--surface)" },
   skip:       { label: "Later",      sublabel: "Low ROI · High Effort",  color: "color-mix(in srgb, var(--foreground) 20%, transparent)", bg: "color-mix(in srgb, var(--foreground) 1%, transparent)" },
 } as const
 
@@ -50,7 +50,7 @@ export function OpportunityMatrix({ opportunities }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         What should I act on first?
       </p>
 
@@ -73,7 +73,7 @@ export function OpportunityMatrix({ opportunities }: Props) {
               >
                 <div className="flex items-center gap-2 mb-4">
                   <div className="w-2 h-2 rounded-full" style={{ background: config.color }} />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: config.color }}>
+                  <span className="text-[11px] font-medium uppercase tracking-[0.15em]" style={{ color: config.color }}>
                     {config.label}
                   </span>
                   <span className="text-[10px] text-adu-text/20 ml-auto">{config.sublabel}</span>
@@ -93,7 +93,7 @@ export function OpportunityMatrix({ opportunities }: Props) {
                           <span className="text-[14px] text-adu-text-secondary font-medium group-hover:text-adu-text transition-colors leading-snug">
                             {opp.title}
                           </span>
-                          <span className="text-[13px] font-semibold tabular-nums shrink-0 ml-3" style={{ color: config.color }}>
+                          <span className="text-[13px] font-medium tabular-nums shrink-0 ml-3" style={{ color: config.color }}>
                             ₹{opp.potentialRevenue.toLocaleString("en-IN")}
                           </span>
                         </div>
@@ -102,7 +102,7 @@ export function OpportunityMatrix({ opportunities }: Props) {
                             <span className="text-[11px] text-adu-text/30 tabular-nums">
                               {opp.confidence}% confidence
                             </span>
-                            <span className="text-[12px] font-semibold px-3 py-1 rounded-md bg-adu-surface-hover text-adu-text-secondary hover:bg-adu-surface-hover transition-colors cursor-pointer">
+                            <span className="text-[12px] font-medium px-3 py-1 rounded-md bg-adu-surface-hover text-adu-text-secondary hover:bg-adu-surface-hover transition-colors cursor-pointer">
                               {opp.cta}
                             </span>
                           </div>

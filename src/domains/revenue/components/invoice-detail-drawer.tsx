@@ -61,7 +61,7 @@ export function InvoiceDetailDrawer({ open, onOpenChange, invoiceId }: Props) {
                 </Button>
                 {invoice.status === "paid" && (
                   <RequirePermission code="billing:billing_controls.bill_edit">
-                    <Button variant="outline" size="sm" className="flex-1 hover:text-[#F87171] hover:bg-[#F87171]/10 border-adu-border">
+                    <Button variant="outline" size="sm" className="flex-1 hover:text-coral-red hover:bg-coral-red/10 border-adu-border">
                       <RefreshCcw className="w-4 h-4 mr-2" />
                       Refund
                     </Button>
@@ -74,8 +74,8 @@ export function InvoiceDetailDrawer({ open, onOpenChange, invoiceId }: Props) {
               {/* Customer */}
               <div>
                 <h3 className="text-caption2 text-adu-text-secondary mb-3">Customer</h3>
-                <div className="flex items-center justify-between p-3 rounded-lg border border-adu-border">
-                  <span className="text-body2 text-adu-text font-medium">{invoice.customer?.fullName || "Walk-In"}</span>
+                <div className="flex items-center justify-between p-3 rounded-md border border-adu-border">
+                  <span className="text-body2 text-adu-text font-medium">{invoice.customer?.fullName || "Quick Sale"}</span>
                   <span className="text-caption2 text-adu-text-secondary">{invoice.customer?.phone || ""}</span>
                 </div>
               </div>
@@ -106,7 +106,7 @@ export function InvoiceDetailDrawer({ open, onOpenChange, invoiceId }: Props) {
                   <span className="text-adu-text"><CurrencyDisplay amount={invoice.subtotal} /></span>
                 </div>
                 {Number(invoice.totalDiscount) > 0 && (
-                  <div className="flex justify-between text-body2 text-[#5B9BFF]">
+                  <div className="flex justify-between text-body2 text-primary">
                     <span className="flex items-center gap-1"><Tag className="w-3 h-3" /> Discount</span>
                     <span>-<CurrencyDisplay amount={invoice.totalDiscount} /></span>
                   </div>
@@ -145,7 +145,7 @@ export function InvoiceDetailDrawer({ open, onOpenChange, invoiceId }: Props) {
                   invoiceNumber: invoice.invoiceNumber,
                   date: new Date(invoice.createdAt).toLocaleDateString(),
                   business: { brandName: "AdoreU Salon" },
-                  guest: { name: invoice.customer?.fullName || "Walk-In Guest", phone: invoice.customer?.phone || "" },
+                  guest: { name: invoice.customer?.fullName || "Quick Sale Guest", phone: invoice.customer?.phone || "" },
                   items: invoice.items?.map((i: any) => ({
                     name: i.itemName,
                     quantity: i.quantity,

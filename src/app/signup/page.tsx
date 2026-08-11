@@ -1,5 +1,5 @@
-// AdoreU — Luxury Signup Experience
-// V3: Split-Screen Architecture (Fresha-inspired, AdoreU aesthetic)
+// AdoreU — Welcoming Signup Experience
+// V4: Split-Screen Architecture (Fresha-inspired, Dark Mode)
 
 "use client"
 
@@ -10,6 +10,7 @@ import { signUp } from "@/platform/workspace/actions/auth-actions"
 import { gsap } from "gsap"
 import { useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
+import { GoogleSignInButton } from "@/components/auth/google-signin-button"
 
 export default function SignupPage() {
   const [error, setError] = useState<string | null>(null)
@@ -20,9 +21,9 @@ export default function SignupPage() {
   const errorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (heroRef.current) gsap.to(heroRef.current, { scale: 1, opacity: 1, duration: 1.5, ease: "power2.out" })
-    if (logoRef.current) gsap.to(logoRef.current, { y: 0, opacity: 1, duration: 1, delay: 0.6, ease: "power2.out" })
-    if (formRef.current) gsap.to(formRef.current, { x: 0, opacity: 1, duration: 0.8, delay: 0.2, ease: "power2.out" })
+    if (heroRef.current) gsap.to(heroRef.current, { x: 0, opacity: 1, duration: 1.2, ease: "power2.out" })
+    if (logoRef.current) gsap.to(logoRef.current, { y: 0, opacity: 1, duration: 0.8, delay: 0.3, ease: "power2.out" })
+    if (formRef.current) gsap.to(formRef.current, { y: 0, opacity: 1, duration: 0.8, delay: 0.4, ease: "power2.out" })
   }, [])
 
   useEffect(() => {
@@ -37,133 +38,100 @@ export default function SignupPage() {
     setError(null)
 
     const formData = new FormData(e.currentTarget)
-    const result = await signUp(formData)
+    // Add default values for removed fields to satisfy auth-actions temporarily
+    formData.append("fullName", "New Owner")
+    formData.append("mobileNumber", "0000000000")
 
-    if (result?.error) {
-      setError(result.error)
+    try {
+      const result = await signUp(formData)
+
+      if (result?.error) {
+        setError(result.error)
+        setLoading(false)
+      }
+    } catch (err: any) {
+      if (err?.digest?.startsWith("NEXT_REDIRECT") || err?.message === "NEXT_REDIRECT") {
+        throw err;
+      }
+      console.error("Signup error:", err)
+      setError("An unexpected error occurred. Please try again.")
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-adu-background flex selection:bg-adu-surface0">
+    <div className="min-h-screen bg-adu-background flex selection:bg-adu-neon/20">
       
       {/* Left Panel: High-Impact Visual */}
-      <div className="hidden lg:flex w-[45%] relative bg-adu-background items-center justify-center overflow-hidden">
-        <div 
-          ref={heroRef}
-          className="absolute inset-0 z-0"
-          style={{ transform: "scale(1.05)", opacity: 0 }}
-        >
+      <div 
+        ref={heroRef}
+        className="hidden lg:flex w-[45%] relative items-center justify-center overflow-hidden bg-adu-surface border-r border-adu-border z-10"
+        style={{ transform: "translateX(-20px)", opacity: 0 }}
+      >
+        <div className="absolute inset-0 z-0">
           <Image 
             src="/signup-hero.png" 
-            alt="Luxury Spa Interior" 
+            alt="Bright, welcoming salon interior" 
             fill
             priority
-            className="object-cover object-center opacity-70"
+            className="object-cover object-center opacity-80 mix-blend-luminosity"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/20" />
-        </div>
-        
-        {/* Branding & Evocative Text */}
-        <div 
-          ref={logoRef}
-          className="relative z-10 flex flex-col items-start justify-end w-full h-full p-16 pb-24"
-          style={{ opacity: 0, transform: "translateY(30px)" }}
-        >
-          <Image 
-            src="/logo-aU.png" 
-            alt="AdoreU Logo" 
-            width={72} 
-            height={72} 
-            priority
-            className="opacity-90 mix-blend-screen  mb-8"
-          />
-          <h1 className="text-adu-text text-4xl font-medium tracking-tight leading-tight max-w-[400px]">
-            Elevate your <br/>guest experience.
-          </h1>
-          <p className="text-adu-text-secondary text-subheading mt-4 font-light max-w-[360px] leading-relaxed">
-            The definitive operating floor for luxury salons, spas, and wellness centers. Unapologetic perfection.
-          </p>
+          {/* Dark gradient to sit well with the theme */}
+          <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-transparent to-transparent" />
         </div>
       </div>
 
       {/* Right Panel: Interaction Form */}
-      <div className="w-full lg:w-[55%] flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 py-12 relative z-10 bg-adu-background/95 backdrop-blur-xl lg:bg-adu-background -[-20px_0_40px_rgba(0,0,0,0.5)] overflow-y-auto">
+      <div className="w-full lg:w-[55%] flex flex-col justify-center items-center px-8 sm:px-16 lg:px-24 py-12 relative z-0 bg-adu-background overflow-y-auto text-adu-text">
+        
+        <div 
+          ref={logoRef}
+          className="w-full max-w-[440px] mb-8"
+          style={{ opacity: 0, transform: "translateY(10px)" }}
+        >
+          <Image 
+            src="/logo-aU.png" 
+            alt="AdoreU Logo" 
+            width={48} 
+            height={48} 
+            priority
+            className="mb-8 opacity-90 mix-blend-screen"
+          />
+          <h1 className="text-[40px] font-medium tracking-tight leading-[1.1] mb-4 text-adu-text">
+            Your salon.<br/>Beautifully managed.
+          </h1>
+          <p className="text-[15px] font-normal text-adu-text-secondary max-w-[360px] leading-relaxed">
+            Join 2,000+ salons using AdoreU to simplify bookings, manage their team, and grow revenue.
+          </p>
+        </div>
+
         <div 
           ref={formRef}
-          className="w-full max-w-[500px] py-12"
-          style={{ opacity: 0, transform: "translateX(20px)" }}
+          className="w-full max-w-[440px]"
+          style={{ opacity: 0, transform: "translateY(15px)" }}
         >
-          {/* Mobile Logo (hidden on desktop) */}
-          <div className="lg:hidden mb-12 flex justify-center">
-            <Image 
-              src="/logo-aU.png" 
-              alt="AdoreU Logo" 
-              width={64} 
-              height={64} 
-              priority
-              className="opacity-90 mix-blend-screen"
-            />
-          </div>
-
-          <div className="mb-12">
-            <h2 className="text-[28px] font-semibold text-adu-text tracking-tight leading-tight">
-              Create your workspace
-            </h2>
-            <p className="text-body text-adu-text-secondary mt-2 tracking-wide font-light">
-              Just a few details to personalize your environment.
-            </p>
-          </div>
-
           {/* Error State */}
           {error && (
             <div 
               ref={errorRef}
-              className="mb-8 px-5 py-4 bg-[#FF4B4B]/10 border border-adu-border/20 rounded-2xl text-caption font-medium tracking-wide text-[#FF4B4B] flex items-center gap-3"
+              className="mb-6 px-4 py-3 bg-adu-critical/10 border border-adu-critical/20 rounded-xl text-[13px] font-medium tracking-tight text-adu-critical flex items-center gap-3"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF4B4B] shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-adu-critical shrink-0" />
               {error}
             </div>
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="group relative">
-                <input
-                  id="signup-name"
-                  name="fullName"
-                  type="text"
-                  placeholder=" "
-                  required
-                  className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
-                />
-                <label 
-                  htmlFor="signup-name" 
-                  className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-widest font-semibold"
-                >
-                  Owner Name
-                </label>
-              </div>
-
-              <div className="group relative">
-                <input
-                  id="signup-mobile"
-                  name="mobileNumber"
-                  type="tel"
-                  placeholder=" "
-                  required
-                  className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
-                />
-                <label 
-                  htmlFor="signup-mobile" 
-                  className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-widest font-semibold"
-                >
-                  Mobile Number
-                </label>
-              </div>
+            <div className="mb-6">
+              <GoogleSignInButton text="Continue with Google" />
+            </div>
+            
+            <div className="flex items-center gap-4 mb-6">
+              <div className="flex-1 h-px bg-adu-border" />
+              <span className="text-[12px] font-medium text-adu-text-muted uppercase tracking-wider">or sign up with email</span>
+              <div className="flex-1 h-px bg-adu-border" />
             </div>
 
             <div className="group relative">
@@ -173,11 +141,11 @@ export default function SignupPage() {
                 type="text"
                 placeholder=" "
                 required
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[12px] text-[16px] font-normal focus:outline-none focus:border-adu-border focus:ring-1 focus:ring-adu-border transition-all appearance-none shadow-sm"
               />
               <label 
                 htmlFor="signup-business" 
-                className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-widest font-semibold"
+                className="absolute text-[13px] text-adu-text-muted duration-200 transform -translate-y-3 scale-85 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-3 peer-focus:text-adu-neon cursor-text font-medium"
               >
                 Business Name
               </label>
@@ -190,13 +158,13 @@ export default function SignupPage() {
                 type="email"
                 placeholder=" "
                 required
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[12px] text-[16px] font-normal focus:outline-none focus:border-adu-border focus:ring-1 focus:ring-adu-border transition-all appearance-none shadow-sm"
               />
               <label 
                 htmlFor="signup-email" 
-                className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-widest font-semibold"
+                className="absolute text-[13px] text-adu-text-muted duration-200 transform -translate-y-3 scale-85 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-3 peer-focus:text-adu-neon cursor-text font-medium"
               >
-                Business Email
+                Email Address
               </label>
             </div>
 
@@ -208,40 +176,48 @@ export default function SignupPage() {
                 placeholder=" "
                 required
                 minLength={8}
-                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[16px] text-subheading font-light focus:outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all appearance-none "
+                className="peer w-full bg-adu-surface hover:bg-adu-surface-hover border border-adu-border text-adu-text px-5 pt-7 pb-3 rounded-[12px] text-[16px] font-normal focus:outline-none focus:border-adu-border focus:ring-1 focus:ring-adu-border transition-all appearance-none shadow-sm"
               />
               <label 
                 htmlFor="signup-password" 
-                className="absolute text-caption text-adu-text-muted duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-adu-text-secondary cursor-text uppercase tracking-widest font-semibold"
+                className="absolute text-[13px] text-adu-text-muted duration-200 transform -translate-y-3 scale-85 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-85 peer-focus:-translate-y-3 peer-focus:text-adu-neon cursor-text font-medium"
               >
-                Create Password
+                Create a Password
               </label>
             </div>
 
-            <div className="pt-6">
+            <div className="pt-4">
               <Button
                 type="submit"
                 disabled={loading}
                 size="lg"
-                className="w-full text-[11px] uppercase tracking-widest font-semibold"
+                className="w-full text-[15px] font-medium bg-adu-neon text-white hover:bg-adu-neon/90 rounded-[12px] h-[56px] shadow-sm transition-all"
               >
                 {loading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
-                    Preparing Environment...
+                    <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin mr-2" />
+                    Creating your account...
                   </>
                 ) : (
-                  "Create Workspace"
+                  "Create my account"
                 )}
               </Button>
             </div>
+            
+            <div className="flex items-center justify-center gap-2 pt-4 text-[12px] text-adu-text-muted font-medium">
+              <span>No credit card needed</span>
+              <span>·</span>
+              <span>Free 14-day trial</span>
+              <span>·</span>
+              <span>Cancel anytime</span>
+            </div>
           </form>
 
-          <div className="mt-12 text-center">
-            <p className="text-caption2 font-medium text-adu-text-muted">
+          <div className="mt-12 text-left border-t border-adu-border pt-8">
+            <p className="text-[14px] font-medium text-adu-text-muted">
               Already have a workspace?{" "}
-              <Link href="/login" className="text-adu-text hover:text-adu-text transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-[-2px] after:w-full after:h-px after:bg-adu-surface0 hover:after:bg-adu-neon text-white border-transparent">
-                Sign in securely
+              <Link href="/login" className="text-adu-text hover:text-adu-neon transition-colors font-semibold">
+                Sign in securely →
               </Link>
             </p>
           </div>

@@ -37,7 +37,7 @@ export function StaffCreateModal({
   const [title, setTitle] = useState("")
   const [employmentStartDate, setEmploymentStartDate] = useState("")
   const [employmentEndDate, setEmploymentEndDate] = useState("")
-  const [bookingColor, setBookingColor] = useState("#4f46e5") // Default indigo
+  const [bookingColor, setBookingColor] = useState("var(--adu-periwinkle)") // Default indigo
 
   useEffect(() => {
     if (!open) {
@@ -51,7 +51,7 @@ export function StaffCreateModal({
       setTitle("")
       setEmploymentStartDate("")
       setEmploymentEndDate("")
-      setBookingColor("#4f46e5")
+      setBookingColor("var(--adu-periwinkle)")
     } else {
       setTempId(crypto.randomUUID())
     }
@@ -90,7 +90,7 @@ export function StaffCreateModal({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="bg-adu-background text-adu-text sm:max-w-md w-[400px] flex flex-col p-0">
         <div className="p-6 pb-4 border-b border-adu-border">
-          <SheetTitle className="text-lg font-semibold text-adu-text">Add Team Member</SheetTitle>
+          <SheetTitle className="text-lg font-medium text-adu-text">Add Team Member</SheetTitle>
         </div>
         
         <div className="flex-1 overflow-y-auto">
@@ -113,7 +113,7 @@ export function StaffCreateModal({
                     storagePath={`team-avatars/tmp_${tempId}`}
                     size="lg"
                     fallbackText={fullName || "?"}
-                    className="w-16 h-16 rounded-[20px] border-adu-border bg-adu-surface"
+                    className="w-5 h-5 rounded-[12px] border-adu-border bg-adu-surface"
                   />
                   <p className="text-xs text-adu-text-muted">Upload a clear photo to help clients recognize you.</p>
                 </div>
@@ -162,7 +162,7 @@ export function StaffCreateModal({
               <div className="space-y-1 pt-2">
                 <Label className="text-xs text-adu-text-muted">Calendar Color</Label>
                 <div className="flex items-center gap-3 mt-1">
-                  <Input type="color" value={bookingColor} onChange={(e) => setBookingColor(e.target.value)} className="w-12 h-10 p-1 bg-adu-surface border-adu-border rounded-[20px] cursor-pointer" />
+                  <Input type="color" value={bookingColor} onChange={(e) => setBookingColor(e.target.value)} className="w-8 h-10 p-1 bg-adu-surface border-adu-border rounded-[12px] cursor-pointer" />
                   <span className="text-sm text-adu-text-secondary">Displayed on the appointment calendar</span>
                 </div>
               </div>

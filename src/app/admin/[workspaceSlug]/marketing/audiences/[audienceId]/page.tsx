@@ -51,18 +51,18 @@ export default function AudienceDetailPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-adu-surface border border-adu-border rounded-xl p-6 flex flex-col items-start">
-          <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mb-4">
-            <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+          <div className="w-5 h-5 rounded-full bg-adu-accent/10 flex items-center justify-center mb-4">
+            <Users className="w-6 h-6 text-adu-accent dark:text-adu-accent/70" />
           </div>
           <p className="text-body text-adu-text-secondary mb-1">Total Matched</p>
-          <span className="text-h3 font-semibold text-adu-text">{customers.length}</span>
+          <span className="text-h3 font-medium text-adu-text">{customers.length}</span>
         </div>
         {/* Additional stats could go here */}
       </div>
 
       <div className="bg-adu-surface border border-adu-border rounded-xl overflow-hidden">
         <div className="p-6 border-b border-adu-border flex justify-between items-center bg-adu-background/50">
-          <h2 className="text-subtitle1 font-semibold text-adu-text">Customer List</h2>
+          <h2 className="text-subtitle1 font-medium text-adu-text">Customer List</h2>
         </div>
         <div className="divide-y divide-adu-border">
           {customers.length === 0 ? (
@@ -76,7 +76,7 @@ export default function AudienceDetailPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-body text-adu-text">Visits: {c.totalVisits}</p>
-                  <p className="text-caption1 text-emerald-600 dark:text-emerald-400">LTV: ${c.lifetimeValue?.toString()}</p>
+                  <p className="text-caption1 text-adu-success dark:text-adu-success/70">LTV: ${c.lifetimeValue?.toString()}</p>
                 </div>
               </div>
             ))

@@ -55,14 +55,14 @@ export function PreparedActionCard({
   if (isExpired) return null
 
   return (
-    <div className="bg-adu-surface border border-adu-border rounded-[20px] p-4  relative overflow-hidden transition-all hover:">
+    <div className="bg-adu-surface border border-adu-border rounded-[12px] p-4  relative overflow-hidden transition-all hover:">
       <div className="absolute top-0 left-0 w-1 h-full bg-adu-neon text-white border-transparent" />
       
       <div className="flex items-start justify-between">
         <div className="flex-1 pr-4">
           <div className="flex items-center gap-2 mb-1">
             <Sparkles className="w-4 h-4 text-adu-text" />
-            <h4 className="font-semibold text-adu-text text-sm">{title}</h4>
+            <h4 className="font-medium text-adu-text text-sm">{title}</h4>
             <div className={`text-xs px-2 py-0.5 rounded-full font-medium ${
               confidence >= 90 ? 'bg-adu-positive/10 text-adu-positive border border-adu-positive/20' :
               confidence >= 75 ? 'bg-adu-zoom/10 text-adu-zoom border border-adu-zoom/20' :
@@ -111,7 +111,7 @@ export function PreparedActionCard({
             <button
               onClick={() => onModify(id)}
               disabled={isApproving || isRejecting}
-              className="flex items-center justify-center p-1.5 text-slate-400 hover:text-adu-text hover:bg-adu-surface-hover rounded-[20px] transition-colors disabled:opacity-50"
+              className="flex items-center justify-center p-1.5 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover rounded-[12px] transition-colors disabled:opacity-50"
               title="Modify action"
             >
               <Edit className="w-4 h-4" />
@@ -120,12 +120,12 @@ export function PreparedActionCard({
           <button
             onClick={handleReject}
             disabled={isApproving || isRejecting}
-            className="flex items-center justify-center p-1.5 text-adu-text-muted hover:text-red-400 hover:bg-adu-surface-hover rounded-[20px] transition-colors disabled:opacity-50" title="Reject action" > <X className="w-4 h-4" />
+            className="flex items-center justify-center p-1.5 text-adu-text-muted hover:text-adu-critical/70 hover:bg-adu-surface-hover rounded-[12px] transition-colors disabled:opacity-50" title="Reject action" > <X className="w-4 h-4" />
           </button>
           <button
             onClick={handleApprove}
             disabled={isApproving || isRejecting}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-adu-neon text-white border-transparent text-adu-text-inverse text-sm font-medium rounded-[20px] hover:opacity-90 transition-colors disabled:opacity-50" > {isApproving ? ( <div className="w-4 h-4 border-2 border-adu-border border-t-adu-text-inverse rounded-full animate-spin" />
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-adu-neon text-white border-transparent text-adu-text-inverse text-sm font-medium rounded-[12px] hover:opacity-90 transition-colors disabled:opacity-50" > {isApproving ? ( <div className="w-4 h-4 border border-adu-border border-t-adu-text-inverse rounded-full animate-spin" />
             ) : (
               <Check className="w-4 h-4" />
             )}

@@ -18,10 +18,10 @@ export default async function InviteLandingPage({ params }: { params: { token: s
   if (invitation.status !== "pending" || invitation.expiresAt < new Date()) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-adu-background p-4">
-        <div className="max-w-md w-full bg-adu-surface border border-adu-border p-8 rounded-3xl  text-center">
-          <h1 className="text-2xl text-adu-text font-semibold mb-2 tracking-tight">Invitation Invalid</h1>
+        <div className="max-w-md w-full bg-adu-surface border border-adu-border p-8 rounded-xl  text-center">
+          <h1 className="text-lg tracking-tight text-adu-text font-medium mb-2 tracking-tight">Invitation Invalid</h1>
           <p className="text-adu-text-muted mb-8">This invitation is either expired or has already been used.</p>
-          <Button render={<a href="/" />} className="rounded-full w-full h-12 bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 font-semibold text-subheading">
+          <Button render={<a href="/" />} className="rounded-full w-full h-8 bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 font-medium text-subheading">
             Return to AdoreU
           </Button>
         </div>
@@ -53,7 +53,7 @@ export default async function InviteLandingPage({ params }: { params: { token: s
       <div className="max-w-md w-full bg-adu-surface border border-adu-border p-10 rounded-[2rem]  text-center flex flex-col items-center">
         <Image src="/logo-aU.png" alt="AdoreU" width={48} height={48} className="mb-8" />
         
-        <h1 className="text-3xl font-semibold tracking-tight text-adu-text mb-2">
+        <h1 className="text-xl tracking-tight font-medium tracking-tight text-adu-text mb-2">
           Join {invitation.workspace.name}
         </h1>
         <p className="text-adu-text-secondary mb-8">
@@ -62,10 +62,10 @@ export default async function InviteLandingPage({ params }: { params: { token: s
 
         {session ? (
           <form action={handleAccept} className="w-full">
-            <Button variant="ghost" type="submit" className="w-full hover:bg-adu-surface-hover text-body1 font-semibold"> Accept Invitation </Button> <p className="text-caption text-adu-text-muted mt-4"> Signed in as {session.user.email} </p> </form> ) : ( <div className="w-full space-y-4"> <Button render={<a href={`/login?returnTo=/invite/${token}`} />} size="lg" className="w-full text-body1 font-semibold h-14">
+            <Button variant="ghost" type="submit" className="w-full hover:bg-adu-surface-hover text-body1 font-medium"> Accept Invitation </Button> <p className="text-caption text-adu-text-muted mt-4"> Signed in as {session.user.email} </p> </form> ) : ( <div className="w-full space-y-4"> <Button render={<a href={`/login?returnTo=/invite/${token}`} />} size="lg" className="w-full text-body1 font-medium h-8">
               Sign In to Accept
             </Button>
-            <Button variant="outline" size="lg" render={<a href={`/signup?returnTo=/invite/${token}&email=${encodeURIComponent(invitation.email)}`} />} className="w-full h-14 text-body1 font-semibold border-adu-border text-adu-text hover:bg-adu-surface-hover">
+            <Button variant="outline" size="lg" render={<a href={`/signup?returnTo=/invite/${token}&email=${encodeURIComponent(invitation.email)}`} />} className="w-full h-8 text-body1 font-medium border-adu-border text-adu-text hover:bg-adu-surface-hover">
               Create Account
             </Button>
           </div>

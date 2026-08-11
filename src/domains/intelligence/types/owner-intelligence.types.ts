@@ -31,7 +31,7 @@ export interface DashboardMetrics {
   businessHealth: BusinessHealthCard
   todayRevenue: MetricCard
   appointmentsToday: MetricCard
-  walkIns: MetricCard
+  quickSales: MetricCard
   avgRating: MetricCard
 }
 

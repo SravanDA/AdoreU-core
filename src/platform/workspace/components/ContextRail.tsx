@@ -7,7 +7,7 @@ import { RecentActivitySummary } from './RecentActivitySummary';
 
 export const ContextRail: React.FC = () => {
   return (
-    <div className="flex flex-col h-full bg-slate-50">
+    <div className="flex flex-col h-full bg-adu-surface-hover">
       <RelationshipHeader />
       <CriticalMemoryBlock />
       <RecentActivitySummary />

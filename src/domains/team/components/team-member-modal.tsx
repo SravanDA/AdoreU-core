@@ -22,8 +22,8 @@ interface Props {
 }
 
 const CALENDAR_COLORS = [
-  "#FFFB56", "#4B6BFF", "#6B8CFF", "#8B4CFF", "#A817D4", "#F472B6", "#FB923C",
-  "#FBBF24", "#FCD34D", "#D9F99D", "#86EFAC", "#6EE7B7", "#5EEAD4"
+  'var(--primary)', "var(--primary)", "var(--primary)", "var(--adu-lavender)", "var(--adu-lavender)", "var(--adu-rose)", "var(--adu-warning)",
+  'var(--adu-warning)', "var(--adu-warning)", "var(--adu-positive)", "var(--adu-positive)", "var(--adu-positive)", "var(--adu-sky)"
 ]
 
 export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }: Props) {
@@ -166,7 +166,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
         
         {/* Header */}
         <div className="flex items-center justify-between px-8 py-6 sticky top-0 bg-adu-background z-20">
-          <h1 className="text-3xl font-semibold text-adu-text tracking-tight">{isEdit ? "Edit team member" : "Add team member"}</h1>
+          <h1 className="text-xl tracking-tight font-medium text-adu-text tracking-tight">{isEdit ? "Edit team member" : "Add team member"}</h1>
           <div className="flex items-center gap-3">
             <Button variant="ghost" className="hover:bg-adu-surface-hover font-medium disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSave} disabled={saving || loading || !firstName.trim()}> {saving ? "Saving changes..." : isEdit ? "Save Changes" : "Add Team Member"} </Button> <CloseButton onClick={() => onOpenChange(false)} />
           </div>
@@ -177,11 +177,11 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
           
           {/* Left Sidebar Navigation */}
           <div className="w-[280px] shrink-0 pb-10 overflow-y-auto hide-scrollbar">
-            <div className="bg-adu-surface rounded-[24px] border border-adu-border p-3 flex flex-col gap-6">
+            <div className="bg-adu-surface rounded-[12px] border border-adu-border p-3 flex flex-col gap-6">
               
               {/* Personal Group */}
               <div>
-                <div className="px-4 py-2 text-caption font-semibold text-adu-text">Personal</div>
+                <div className="px-4 py-2 text-caption font-medium text-adu-text">Personal</div>
                 <nav className="space-y-0.5">
                   {[
                     { id: "profile", label: "Profile" },
@@ -191,7 +191,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                     <Button variant="ghost"
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setActiveGroup("Personal"); }}
-                      className={`w-full text-left px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
+                      className={`w-full text-left px-4 py-2.5 rounded-[12px] text-body transition-all duration-200 bg-transparent ${
                         activeTab === item.id ? "text-adu-zoom font-medium" : "text-adu-text-secondary font-medium hover:text-adu-text hover:bg-adu-surface-hover"
                       }`}
                     >
@@ -203,7 +203,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
 
               {/* Workspace Group */}
               <div>
-                <div className="px-4 py-2 text-caption font-semibold text-adu-text">Workspace</div>
+                <div className="px-4 py-2 text-caption font-medium text-adu-text">Workspace</div>
                 <nav className="space-y-0.5">
                   {[
                     { id: "services", label: "Services", badge: "3" },
@@ -213,13 +213,13 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                     <Button variant="ghost"
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setActiveGroup("Workspace"); }}
-                      className={`w-full flex items-center justify-between px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
+                      className={`w-full flex items-center justify-between px-4 py-2.5 rounded-[12px] text-body transition-all duration-200 bg-transparent ${
                         activeTab === item.id ? "text-adu-zoom font-medium" : "text-adu-text-secondary font-medium hover:text-adu-text hover:bg-adu-surface-hover"
                       }`}
                     >
                       {item.label}
                       {item.badge && (
-                        <span className="bg-adu-surface text-adu-text-secondary text-micro font-semibold px-2 py-0.5 rounded-full border border-adu-border">
+                        <span className="bg-adu-surface text-adu-text-secondary text-micro font-medium px-2 py-0.5 rounded-full border border-adu-border">
                           {item.badge}
                         </span>
                       )}
@@ -230,7 +230,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
 
               {/* Pay Group */}
               <div>
-                <div className="px-4 py-2 text-caption font-semibold text-adu-text">Pay</div>
+                <div className="px-4 py-2 text-caption font-medium text-adu-text">Pay</div>
                 <nav className="space-y-0.5">
                   {[
                     { id: "wages", label: "Wages and timesheets" },
@@ -240,7 +240,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                     <Button variant="ghost"
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setActiveGroup("Pay"); }}
-                      className={`w-full text-left px-4 py-2.5 rounded-[20px] text-body transition-all duration-200 bg-transparent ${
+                      className={`w-full text-left px-4 py-2.5 rounded-[12px] text-body transition-all duration-200 bg-transparent ${
                         activeTab === item.id ? "text-adu-zoom font-medium" : "text-adu-text-secondary font-medium hover:text-adu-text hover:bg-adu-surface-hover"
                       }`}
                     >
@@ -259,7 +259,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
             {/* PROFILE TAB */}
             {activeTab === "profile" && (
               <div className="max-w-3xl">
-                <h2 className="text-xl font-semibold text-adu-text mb-1">Profile</h2>
+                <h2 className="text-base font-medium text-adu-text mb-1">Profile</h2>
                 <p className="text-body text-adu-text-secondary mb-8">Manage your team member's personal profile</p>
 
                 <div className="mb-10">
@@ -346,14 +346,14 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
 
                 {/* Calendar Color */}
                 <div className="mb-10 mt-10">
-                  <h3 className="text-body font-semibold text-adu-text mb-3">Calendar color</h3>
+                  <h3 className="text-body font-medium text-adu-text mb-3">Calendar color</h3>
                   <div className="flex flex-wrap gap-3">
                     {CALENDAR_COLORS.map(color => (
                       <Button
                         key={color}
                         onClick={() => setCalendarColor(color)}
-                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                          calendarColor === color ? "ring-2 ring-white ring-offset-2 ring-offset-[#101010]" : ""
+                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                          calendarColor === color ? "ring-2 ring-white ring-offset-2 ring-offset-background" : ""
                         }`}
                         style={{ backgroundColor: color }}
                       />
@@ -372,7 +372,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
 
                 {/* Work Details */}
                 <div>
-                  <h3 className="text-xl font-semibold text-adu-text mb-1">Work details</h3>
+                  <h3 className="text-base font-medium text-adu-text mb-1">Work details</h3>
                   <p className="text-body text-adu-text-secondary mb-6">Manage your team member's start date, and employment details</p>
 
                   <StaggerContainer delay={0.2} className="grid grid-cols-2 gap-x-8 gap-y-6">
@@ -432,7 +432,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                         onChange={e => setNotes(e.target.value)} 
                         maxLength={1000}
                         rows={4}
-                        className="w-full bg-adu-surface border border-adu-border text-subheading rounded-[20px] text-adu-text p-3 resize-none outline-none focus:border-adu-border"
+                        className="w-full bg-adu-surface border border-adu-border text-subheading rounded-[12px] text-adu-text p-3 resize-none outline-none focus:border-adu-border"
                       />
                     </StaggerItem>
                   </StaggerContainer>
@@ -443,36 +443,36 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
             {/* SERVICES TAB */}
             {activeTab === "services" && (
               <div className="max-w-2xl">
-                <h2 className="text-xl font-semibold text-adu-text mb-1">Services</h2>
+                <h2 className="text-base font-medium text-adu-text mb-1">Services</h2>
                 <p className="text-body text-adu-text-secondary mb-8">Choose the services this team member provides</p>
                 
                 <div className="relative mb-8">
-                  <Input placeholder="Search services" className="w-full pl-11" />
+                  <Input placeholder="Search services" className="h-10 w-full pl-11" />
                   <Search className="absolute left-4 top-3 w-5 h-5 text-adu-text-secondary" />
                 </div>
 
                 <div className="space-y-6">
                   {/* Mock services matching screenshot */}
                   <div className="flex items-center gap-4 py-2">
-                    <div className="w-5 h-5 rounded-[4px] bg-[#FFFB56] flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center">
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     </div>
-                    <span className="text-subheading font-semibold text-adu-text">All services</span>
-                    <span className="bg-adu-surface0 text-adu-text text-caption2 font-semibold px-2 py-0.5 rounded-full">3</span>
+                    <span className="text-subheading font-medium text-adu-text">All services</span>
+                    <span className="bg-adu-surface0 text-adu-text text-caption2 font-medium px-2 py-0.5 rounded-full">3</span>
                   </div>
                   
                   <div className="flex items-center gap-4 py-2">
-                    <div className="w-5 h-5 rounded-[4px] bg-[#FFFB56] flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center">
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     </div>
-                    <span className="text-subheading font-semibold text-adu-text">Hair & styling</span>
-                    <span className="bg-adu-surface0 text-adu-text text-caption2 font-semibold px-2 py-0.5 rounded-full">3</span>
+                    <span className="text-subheading font-medium text-adu-text">Hair & styling</span>
+                    <span className="bg-adu-surface0 text-adu-text text-caption2 font-medium px-2 py-0.5 rounded-full">3</span>
                   </div>
 
                   <div className="pl-9 space-y-5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="w-5 h-5 rounded-[4px] bg-[#FFFB56] flex items-center justify-center shrink-0">
+                        <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center shrink-0">
                           <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                         </div>
                         <div>
@@ -485,7 +485,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                     
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="w-5 h-5 rounded-[4px] bg-[#FFFB56] flex items-center justify-center shrink-0">
+                        <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center shrink-0">
                           <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                         </div>
                         <div>
@@ -498,7 +498,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="w-5 h-5 rounded-[4px] bg-[#FFFB56] flex items-center justify-center shrink-0">
+                        <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center shrink-0">
                           <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                         </div>
                         <div>
@@ -516,20 +516,20 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
             {/* LOCATIONS TAB */}
             {activeTab === "locations" && (
               <div className="max-w-2xl">
-                <h2 className="text-xl font-semibold text-adu-text mb-1">Works at</h2>
+                <h2 className="text-base font-medium text-adu-text mb-1">Works at</h2>
                 <p className="text-body text-adu-text-secondary mb-8">Choose the locations where this team member works</p>
                 
-                <div className="flex items-center justify-between p-4 rounded-[20px] hover:bg-adu-surface-hover transition cursor-pointer">
+                <div className="flex items-center justify-between p-4 rounded-[12px] hover:bg-adu-surface-hover transition cursor-pointer">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-[#25253B] rounded-[20px] flex items-center justify-center text-[#FFFB56]">
+                    <div className="w-5 h-5 bg-adu-surface-active rounded-[12px] flex items-center justify-center text-primary">
                       <Store className="w-6 h-6" />
                     </div>
                     <div>
-                      <div className="text-subheading font-semibold text-adu-text">Aurion Nails</div>
+                      <div className="text-subheading font-medium text-adu-text">Aurion Nails</div>
                       <div className="text-caption text-adu-text-secondary">No business address added</div>
                     </div>
                   </div>
-                  <div className="bg-[#FFFB56]/20 text-[#FFFB56] text-caption2 font-semibold px-3 py-1 rounded-full">
+                  <div className="bg-primary/20 text-primary text-caption2 font-medium px-3 py-1 rounded-full">
                     Primary
                   </div>
                 </div>
@@ -540,13 +540,13 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
             {activeTab === "settings" && (
               <div className="max-w-3xl">
                 <div className="mb-10">
-                  <h2 className="text-xl font-semibold text-adu-text mb-1">Appointment settings</h2>
+                  <h2 className="text-base font-medium text-adu-text mb-1">Appointment settings</h2>
                   <p className="text-body text-adu-text-secondary mb-6">Choose if this team member is bookable on the calendar</p>
 
                   <div className="flex gap-4">
                     <Button 
                       onClick={() => setIsBookable(!isBookable)}
-                      className={`w-6 h-6 rounded-[4px] mt-0.5 flex items-center justify-center shrink-0 border ${isBookable ? "bg-[#FFFB56] border-adu-border" : "bg-transparent border-adu-border"}`}
+                      className={`w-6 h-6 rounded-[4px] mt-0.5 flex items-center justify-center shrink-0 border ${isBookable ? "bg-primary border-adu-border" : "bg-transparent border-adu-border"}`}
                     >
                       {isBookable && <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                     </Button>
@@ -560,7 +560,7 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                 <div className="w-full h-px bg-adu-surface-hover mb-10" />
 
                 <div>
-                  <h2 className="text-xl font-semibold text-adu-text mb-1">Permission role</h2>
+                  <h2 className="text-base font-medium text-adu-text mb-1">Permission role</h2>
                   <p className="text-body text-adu-text-secondary mb-6">Choose the access level this team member has to the workspace</p>
 
                   <Select value={role} onValueChange={(val) => setRole(val || "")}>

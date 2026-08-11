@@ -21,10 +21,10 @@ export default async function FeedbackPage({ params }: { params: Promise<{ id: s
   if (!appointment) return notFound()
 
   return (
-    <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center p-6 text-adu-text font-sans">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-adu-text font-sans">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h1 className="text-2xl font-light tracking-tight">{appointment.workspace.name}</h1>
+          <h1 className="text-lg tracking-tight font-light tracking-tight">{appointment.workspace.name}</h1>
         </div>
         
         {existing ? (

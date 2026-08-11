@@ -94,7 +94,7 @@ export function CreateProductSheet({ open, onOpenChange, onSuccess }: CreateProd
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="bg-adu-background text-adu-text sm:max-w-md w-[400px] flex flex-col p-0">
         <div className="p-6 pb-4 border-b border-adu-border">
-          <SheetTitle className="text-lg font-semibold text-adu-text">Add New Product</SheetTitle>
+          <SheetTitle className="text-lg font-medium text-adu-text">Add New Product</SheetTitle>
         </div>
         
         <div className="flex-1 overflow-y-auto">
@@ -147,7 +147,7 @@ export function CreateProductSheet({ open, onOpenChange, onSuccess }: CreateProd
                 <Label className="text-xs text-adu-text-muted">Supply Price (Cost)</Label>
                 <Input type="number" step="0.01" value={costPrice} onChange={(e) => setCostPrice(e.target.value)} placeholder="0.00" className="bg-adu-surface border-adu-border" />
               </div>
-              <div className="flex items-center justify-between p-3 mt-4 border border-adu-border rounded-[20px] bg-adu-surface">
+              <div className="flex items-center justify-between p-3 mt-4 border border-adu-border rounded-[12px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Enable Commission</Label>
                   <p className="text-xs text-adu-text-muted">Team Member earns commission on this item</p>
@@ -169,7 +169,7 @@ export function CreateProductSheet({ open, onOpenChange, onSuccess }: CreateProd
                 <Label className="text-xs text-adu-text-muted">Supplier</Label>
                 <Input value={supplier} onChange={(e) => setSupplier(e.target.value)} className="bg-adu-surface border-adu-border" />
               </div>
-              <div className="flex items-center justify-between p-3 mt-2 border border-adu-border rounded-[20px] bg-adu-surface">
+              <div className="flex items-center justify-between p-3 mt-2 border border-adu-border rounded-[12px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Track Inventory</Label>
                   <p className="text-xs text-adu-text-muted">Monitor stock levels</p>

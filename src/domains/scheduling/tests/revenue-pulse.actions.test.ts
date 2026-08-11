@@ -56,10 +56,13 @@ describe('Revenue Pulse Actions', () => {
       
       expect(res.success).toBe(true)
       expect(res.data).toMatchObject({
-        totalGapCost: 35000, // 5000 * 7 days (temporarily mocked for MVP logic till further backend scaling)
+        totalGapCost: 35000, // 5000 * 7 days (now real aggregates)
         autoRecovered: 1500, // Real DB sum
         utilization: 65
       })
+
+      // Ensure we queried getGapAnalysis 7 times + 1 for todayData
+      expect(gapAnalysisService.getGapAnalysis).toHaveBeenCalledTimes(8)
 
       // Ensure we queried for the last 7 days
       expect(db.aIDecisionLog.aggregate).toHaveBeenCalledWith(expect.objectContaining({

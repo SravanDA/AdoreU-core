@@ -4,18 +4,15 @@
 
 "use client"
 
-import { useState, useEffect, Suspense, useRef } from "react"
-import { useRouter, usePathname } from "next/navigation"
-import { Sidebar, type NavItemConfig } from "@/components/layout/sidebar"
-import { SubNavigationPanel } from "@/components/layout/sub-navigation-panel"
+import { useState, useEffect, useRef } from "react"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
+import Link from "next/link"
+import dynamic from "next/dynamic"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+import { luxurySpring, luxuryVariants } from "@/lib/framer-motion"
+import { Sidebar, NAV_SECTIONS } from "@/components/layout/sidebar"
 import { TopBar } from "@/components/layout/top-bar"
-import { BookAppointmentSheet } from "@/domains/scheduling/components/book-appointment-sheet"
-import { BlockTimeDialog } from "@/domains/scheduling/components/block-time-dialog"
-import { TransactionWorkspaceSheet } from "@/domains/revenue/components/transaction-workspace-sheet"
-import { PerformanceInsightsPanel } from "@/components/layout/performance-insights-panel"
-import { NotificationPanel } from "@/components/layout/notification-center"
-import { ActiveServicesFooter } from "@/components/layout/active-services-footer"
-import { QuickWalkInSheet } from "@/domains/scheduling/components/quick-walk-in-sheet"
 import { CommandPalette } from "@/components/layout/command-palette"
 import { LockScreen } from "@/components/layout/lock-screen"
 import { lockScreenAction } from "@/domains/team/actions/staff-switch.actions"
@@ -24,6 +21,14 @@ import {
   type WorkspaceContextValue,
 } from "@/lib/workspace-context"
 import { signOut } from "@/platform/workspace/actions/auth-actions"
+
+// Lazy-load heavy modal components — only loaded when user triggers them
+const BookAppointmentSheet = dynamic(() => import("@/domains/scheduling/components/book-appointment-sheet").then(mod => mod.BookAppointmentSheet), { ssr: false, loading: () => null })
+const BlockTimeDialog = dynamic(() => import("@/domains/scheduling/components/block-time-dialog").then(mod => mod.BlockTimeDialog), { ssr: false, loading: () => null })
+const TransactionWorkspaceSheet = dynamic(() => import("@/domains/revenue/components/transaction-workspace-sheet").then(mod => mod.TransactionWorkspaceSheet), { ssr: false, loading: () => null })
+const PerformanceInsightsPanel = dynamic(() => import("@/components/layout/performance-insights-panel").then(m => ({ default: m.PerformanceInsightsPanel })), { ssr: false, loading: () => null })
+const NotificationPanel = dynamic(() => import("@/components/layout/notification-center").then(m => ({ default: m.NotificationPanel })), { ssr: false, loading: () => null })
+
 
 
 interface PlatformShellProps {
@@ -34,73 +39,34 @@ interface PlatformShellProps {
 export function PlatformShell({ session, children }: PlatformShellProps) {
   const router = useRouter()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const [bookingOpen, setBookingOpen] = useState(false)
   const [blockTimeOpen, setBlockTimeOpen] = useState(false)
   const [quickSaleOpen, setQuickSaleOpen] = useState(false)
-  const [walkInOpen, setWalkInOpen] = useState(false)
   const [checkoutAppt, setCheckoutAppt] = useState<any>(null)
   const [insightsOpen, setInsightsOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-
-  // Sub-navigation state
-  const [subNavItem, setSubNavItem] = useState<NavItemConfig | null>(null)
-  const [subNavOpen, setSubNavOpen] = useState(false)
+  const [submenuCollapsed, setSubmenuCollapsed] = useState(false)
 
   // Lock screen state
   const [localLocked, setLocalLocked] = useState(session.isLocked)
 
   const prevPathnameRef = useRef(pathname)
 
-  // Sync sub-navigation with current route
   useEffect(() => {
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname
-      
-      if (subNavOpen && subNavItem) {
-        const isStillActive = 
-          pathname === subNavItem.href || 
-          pathname.startsWith(`${subNavItem.href}/`) ||
-          (subNavItem.subItems?.some(sub => pathname === sub.href || pathname.startsWith(`${sub.href}/`)))
-          
-        if (!isStillActive) {
-          // Add a small delay for smoother transitions
-          const timer = setTimeout(() => {
-            setSubNavOpen(false)
-            setSubNavItem(null)
-          }, 150)
-          return () => clearTimeout(timer)
-        }
-      }
     }
-  }, [pathname, subNavOpen, subNavItem])
-
-  function handleSubNavOpen(item: NavItemConfig | null) {
-    if (!item) {
-      setSubNavOpen(false)
-      setSubNavItem(null)
-      return
-    }
-    // F3 fix: always open sub-nav for items with children (no toggle-close)
-    // Users can close via the panel's chevron/close button
-    setSubNavItem(item)
-    setSubNavOpen(true)
-  }
-
-  function handleSubNavClose() {
-    setSubNavOpen(false)
-    setSubNavItem(null)
-  }
+  }, [pathname])
 
   useEffect(() => {
     const handleOpenQuickSale = () => setQuickSaleOpen(true)
     const handleOpenBooking = () => setBookingOpen(true)
-    const handleOpenWalkIn = () => setWalkInOpen(true)
     const handleOpenBlockTime = () => setBlockTimeOpen(true)
     
     window.addEventListener("open-quick-sale", handleOpenQuickSale)
     window.addEventListener("open-booking", handleOpenBooking)
-    window.addEventListener("open-walk-in", handleOpenWalkIn)
     window.addEventListener("open-block-time", handleOpenBlockTime)
 
     // F7: Global keyboard shortcuts
@@ -113,7 +79,6 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
         setBookingOpen(false)
         setBlockTimeOpen(false)
         setQuickSaleOpen(false)
-        setWalkInOpen(false)
         setInsightsOpen(false)
         setNotificationsOpen(false)
         return
@@ -125,7 +90,7 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
       switch (e.key.toLowerCase()) {
         case "n": setBookingOpen(true); e.preventDefault(); break
         case "s": setQuickSaleOpen(true); e.preventDefault(); break
-        case "w": setWalkInOpen(true); e.preventDefault(); break
+        case "w": setQuickSaleOpen(true); e.preventDefault(); break
         case "b": setBlockTimeOpen(true); e.preventDefault(); break
         case "/": setSearchOpen(true); e.preventDefault(); break
         case "l": 
@@ -160,14 +125,13 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
       }
     }
 
-    const activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart']
+    const activityEvents = ['mousedown', 'keypress', 'touchstart'] as const
     activityEvents.forEach(e => document.addEventListener(e, onActivity, { capture: true, passive: true }))
     resetIdleTimer() // Start timer initially
     
     return () => {
       window.removeEventListener("open-quick-sale", handleOpenQuickSale)
       window.removeEventListener("open-booking", handleOpenBooking)
-      window.removeEventListener("open-walk-in", handleOpenWalkIn)
       window.removeEventListener("open-block-time", handleOpenBlockTime)
       window.removeEventListener("keydown", handleKeyDown)
       
@@ -188,8 +152,6 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onNewAppointment={() => setBookingOpen(true)}
           onBlockTime={() => setBlockTimeOpen(true)}
           onQuickSale={() => setQuickSaleOpen(true)}
-          onWalkIn={() => setWalkInOpen(true)}
-          onInsightsOpen={() => setInsightsOpen(true)}
           onNotificationsOpen={() => setNotificationsOpen(true)}
           onSearchOpen={() => setSearchOpen(true)}
         />
@@ -207,19 +169,111 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
               name: session.workspace.name,
             }}
             onSignOut={() => signOut()}
-            onSubNavOpen={handleSubNavOpen}
-            activeSubNavId={subNavOpen ? subNavItem?.id : null}
           />
           </div>
 
-          {/* Sub-Navigation Panel (slides out when clicking sidebar icons with children) */}
-          <Suspense fallback={null}>
-            <SubNavigationPanel
-              item={subNavItem}
-              open={subNavOpen}
-              onClose={handleSubNavClose}
-            />
-          </Suspense>
+          {/* Sub-navigation Panel */}
+          {(() => {
+            let activeMainItem = null
+            for (const section of NAV_SECTIONS) {
+              for (const item of section.items) {
+                const basePath = item.href.split('?')[0]
+                if (pathname === basePath || pathname.startsWith(`${basePath}/`)) {
+                  activeMainItem = item
+                  break
+                }
+              }
+              if (activeMainItem) break
+            }
+
+            if (activeMainItem?.subItems && activeMainItem.subItems.length > 0) {
+              const currentTab = searchParams?.get("tab")
+              const currentPathAndQuery = currentTab ? `${pathname}?tab=${currentTab}` : pathname
+
+              return (
+                <motion.div 
+                  initial={false}
+                  animate={{ width: submenuCollapsed ? 56 : 220 }}
+                  transition={luxurySpring.fluid}
+                  className="hidden md:flex flex-col shrink-0 border-r border-border/50 bg-adu-background z-40 relative whitespace-nowrap overflow-hidden"
+                >
+                  {/* Circular Collapse Toggle Button on the border */}
+                  <button 
+                    onClick={() => setSubmenuCollapsed(!submenuCollapsed)}
+                    className="absolute -right-[12px] top-6 w-6 h-6 bg-adu-background border border-border/20 rounded-full flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-tint/[0.04] transition-colors z-50 shadow-sm"
+                    aria-label="Toggle Submenu"
+                  >
+                    {submenuCollapsed ? <ChevronRight size={14} strokeWidth={2.5} /> : <ChevronLeft size={14} strokeWidth={2.5} />}
+                  </button>
+
+                  <div className="px-5 py-4 border-b border-border/10 shrink-0 flex items-center min-h-[53px]">
+                    <AnimatePresence mode="wait">
+                      {!submenuCollapsed && (
+                        <motion.h2 
+                          variants={luxuryVariants.fadeSlide}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          className="text-[13px] font-medium text-adu-text tracking-tight uppercase truncate"
+                        >
+                          {activeMainItem.label}
+                        </motion.h2>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                  <nav className="flex-1 overflow-y-auto py-3 px-3 flex flex-col gap-1 hide-scrollbar">
+                    {activeMainItem.subItems.map((sub) => {
+                      const isActive = currentPathAndQuery === sub.href || 
+                        (sub.href.includes('?') ? currentPathAndQuery.startsWith(sub.href) : currentPathAndQuery.startsWith(sub.href + '?'))
+                      
+                      return (
+                        <Link
+                          key={sub.id}
+                          href={sub.href}
+                          prefetch={true}
+                          title={submenuCollapsed ? sub.label : undefined}
+                          className={`py-2 text-[13px] font-medium rounded-[8px] transition-colors duration-150 flex items-center ${
+                            submenuCollapsed ? "justify-center px-0" : "px-3"
+                          } ${
+                            isActive 
+                              ? "bg-adu-tint/[0.08] text-adu-text shadow-sm" 
+                              : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-tint/[0.04]"
+                          }`}
+                        >
+                          <AnimatePresence mode="wait">
+                            {submenuCollapsed ? (
+                              <motion.span 
+                                key="icon"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.8 }}
+                                transition={luxurySpring.snappy}
+                                className="w-6 h-6 flex items-center justify-center font-bold text-[14px]"
+                              >
+                                {sub.label.charAt(0)}
+                              </motion.span>
+                            ) : (
+                              <motion.span 
+                                key="label"
+                                variants={luxuryVariants.fadeSlide}
+                                initial="hidden"
+                                animate="visible"
+                                exit="exit"
+                                className="truncate block w-full"
+                              >
+                                {sub.label}
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </Link>
+                      )
+                    })}
+                  </nav>
+                </motion.div>
+              )
+            }
+            return null
+          })()}
 
           {/* Main Content Area */}
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -228,11 +282,10 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
             role="main"
             aria-label="Application content"
             data-lenis-prevent="true"
-            className="flex-1 flex flex-col min-h-0 overflow-y-auto px-0 pb-0 bg-adu-background custom-scrollbar relative"
+            className="flex-1 flex flex-col min-h-0 overflow-y-auto px-0 pb-0 bg-adu-surface custom-scrollbar relative"
           >
             {children}
           </main>
-            <ActiveServicesFooter />
           </div>
         </div>
 
@@ -283,23 +336,12 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onOpenChange={setNotificationsOpen}
         />
 
-        {/* Walk-in Quick Sheet */}
-        <QuickWalkInSheet
-          open={walkInOpen}
-          onOpenChange={setWalkInOpen}
-          onSuccess={() => {
-            setWalkInOpen(false)
-            router.refresh()
-          }}
-        />
-
         {/* Global Command Palette / Search */}
         <CommandPalette
           open={searchOpen}
           onOpenChange={setSearchOpen}
           onNewAppointment={() => { setSearchOpen(false); setBookingOpen(true) }}
           onQuickSale={() => { setSearchOpen(false); setQuickSaleOpen(true) }}
-          onWalkIn={() => { setSearchOpen(false); setWalkInOpen(true) }}
         />
       </div>
     </WorkspaceProvider>

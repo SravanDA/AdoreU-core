@@ -35,7 +35,7 @@ export function BulkActionBar({
             <span className="text-adu-text text-sm font-medium">Selected</span>
             <button
               onClick={onClearSelection}
-              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-adu-surface-hover transition-colors shrink-0" > <X className="w-4 h-4" />
+              className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-adu-surface-hover transition-colors shrink-0" > <X className="w-4 h-4" />
             </button>
           </div>
           
@@ -51,7 +51,7 @@ export function BulkActionBar({
               </Button>
             )}
             {onDelete && (
-              <Button variant="ghost" size="sm" onClick={onDelete} className="text-red-400 hover:text-red-300 hover:bg-red-400/10"> <Trash2 className="w-4 h-4" />
+              <Button variant="ghost" size="sm" onClick={onDelete} className="text-adu-critical/70 hover:text-adu-critical/70 hover:bg-adu-critical/10/10"> <Trash2 className="w-4 h-4" />
                 Delete
               </Button>
             )}

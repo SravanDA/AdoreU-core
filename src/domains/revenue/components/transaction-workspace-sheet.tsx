@@ -30,11 +30,9 @@ import { useWorkspaceId } from "@/lib/workspace-context"
 import { PosClientSelector as PosClientPanel } from "./pos-client-selector"
 import { PosRightPanel } from "./pos-right-panel"
 
-// ponytail: PosLeftPanel was referenced but never imported/created. Stub it inline.
-function PosLeftPanel(props: any) { return <div className="h-full p-4 text-adu-text-secondary text-sm">Catalog browser</div> }
+import { PosLeftPanel } from "./pos-left-panel"
 type PosViewState = "home" | "services" | "products" | "packages" | "memberships" | "gift_cards"
 import { PosDiscountModal } from "./pos-discount-modal"
-import { PosEditItemModal } from "./pos-edit-item-modal"
 import { PosPaymentPanel } from "./pos-payment-panel"
 import { CreateCustomerSheet } from "@/domains/guest/components/create-customer-sheet"
 import { PosPaymentKeypadModal } from "./pos-payment-keypad-modal"
@@ -369,7 +367,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
 
   const { workspaceId: contextWorkspaceId } = useWorkspaceId ? { workspaceId: useWorkspaceId() } : { workspaceId: "demo-workspace" }
 
-  async function executeSettlement() {
+  async function executeSettlement(overridePayments?: any[]) {
     if (loading) return
     if (!selectedCustomer && !isWalkIn) {
       toast.error("Please select a client or Walk-In")
@@ -378,6 +376,7 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
 
     try {
       setLoading(true)
+      console.log("executeSettlement START")
       const workspaceId = contextWorkspaceId
       const invoiceData = {
         workspaceId,
@@ -400,13 +399,15 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         tipAllocations: tipAllocations
       }
 
+      console.log("executeSettlement creating invoice")
       const invoiceResult = await createInvoiceAction(appointment?.id, invoiceData)
       if (!invoiceResult.success) throw new Error(invoiceResult.error)
       
       const invoiceId = invoiceResult.data.id
 
       // Record all payments taken in the UI
-      for (const p of payments) {
+      const finalPayments = overridePayments || payments
+      for (const p of finalPayments) {
         const payRes = await recordPaymentAction({
           invoiceId,
           amount: p.amount,
@@ -415,17 +416,22 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         if (!payRes.success) throw new Error(payRes.error)
       }
 
+      // 4. Finalize the invoice (which deducts inventory, etc.)
+      console.log("executeSettlement calling finalizeInvoiceAction", invoiceId);
       await finalizeInvoiceAction(invoiceId)
       
-      if (appointment?.id) {
-        await markAppointmentPaidAction(appointment.id)
-      }
+      console.log("executeSettlement completed successfully, setting done");
 
       setCompletedInvoiceId(invoiceId)
       setCompletedInvoiceNumber(invoiceResult.data.invoiceNumber)
       setDone(true)
       clearDraft()
       ValidationLibrary.success.paymentReceived()
+
+      if (appointment?.id) {
+        console.log("executeSettlement calling markAppointmentPaidAction");
+        await markAppointmentPaidAction(appointment.id)
+      }
     } catch (e: any) {
       console.error("Checkout Error:", e)
       toast.error(e.message || "Transaction failed")
@@ -523,16 +529,15 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
             {!settlementView && (
               <div className="w-[450px] border-r border-adu-border hidden md:block shrink-0 bg-adu-background">
                 <PosLeftPanel 
-                  search={search}
-                  setSearch={setSearch}
-                  viewState={viewState}
-                  setViewState={setViewState}
-                  services={services}
-                  products={products}
-                  packagesList={packagesList}
-                  membershipsList={membershipsList}
-                  giftCardsList={giftCardsList}
-                  onAddItem={addItem}
+                  selectedCustomer={selectedCustomer}
+                  isQuickSale={isWalkIn}
+                  onSelectCustomer={setSelectedCustomer}
+                  onQuickSale={() => setIsWalkIn(true)}
+                  onAddNewClient={() => setIsCreatingNewCustomer(true)}
+                  onRemoveCustomer={() => {
+                    setSelectedCustomer(null)
+                    setIsWalkIn(false)
+                  }}
                 />
               </div>
             )}
@@ -548,15 +553,13 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
                   <PosRightPanel 
                     cart={cart}
                     onRemoveItem={removeItem}
-                    selectedCustomer={selectedCustomer}
-                    isWalkIn={isWalkIn}
-                    onRemoveCustomer={() => {
-                      setSelectedCustomer(null)
-                      setIsWalkIn(false)
-                    }}
-                    onSelectCustomer={setSelectedCustomer}
-                    onWalkIn={() => setIsWalkIn(true)}
-                    onAddNewClient={() => setIsCreatingNewCustomer(true)}
+                    search={search}
+                    setSearch={setSearch}
+                    services={services}
+                    products={products}
+                    viewState={viewState}
+                    setViewState={setViewState}
+                    onAddItem={addItem as (item: any, type: "service" | "product") => void}
                     subtotal={subtotal}
                     taxAmount={taxAmount}
                     discountAmount={discountAmount}
@@ -635,31 +638,19 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         staffName={tipAllocations.length > 0 ? staffList.find(s => s.id === tipAllocations[0].staffId)?.fullName : undefined}
         onAddPayment={(amount) => {
           if (paymentKeypadMethod) {
+            const newPayments = [...payments, { method: paymentKeypadMethod, amount }]
             addPayment(paymentKeypadMethod, amount)
             setPaymentKeypadMethod(null)
             
             // If balance is met, auto-settle (mimicking Fresha flow)
             if (balanceDue - amount <= 0) {
-              executeSettlement()
+              executeSettlement(newPayments)
             }
           }
         }}
       />
 
 
-
-      <PosEditItemModal
-        open={!!editingItemId}
-        onOpenChange={(open) => !open && setEditingItemId(null)}
-        item={cart.find(i => i.id === editingItemId) || null}
-        staffList={staffList}
-        onApply={(updated) => {
-          if (editingItemId) handleApplyEdit(editingItemId, updated)
-        }}
-        onRemove={() => {
-          if (editingItemId) removeItem(editingItemId)
-        }}
-      />
 
       <PinEntryDialog
         open={pinOpen}

@@ -73,7 +73,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
     const headers = ["Ref", "Customer", "Staff", "Date", "Status", "Total"]
     const rows = items.map(i => [
       i.ref,
-      i.clientName || "Walk-In",
+      i.clientName || "Quick Sale",
       i.staffName || "—",
       format(new Date(i.date), "dd MMM yyyy, hh:mm a"),
       i.status,
@@ -107,13 +107,13 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
       sortable: true,
       cell: (row) => (
         <div className="flex items-center gap-3">
-          <Avatar className="w-8 h-8">
+          <Avatar className="w-5 h-5">
             <AvatarFallback className="bg-adu-surface text-caption1 text-adu-text-secondary">
               {row.clientName?.charAt(0)?.toUpperCase() || "?"}
             </AvatarFallback>
           </Avatar>
           <span className="text-body2 text-adu-text truncate max-w-[150px]">
-            {row.clientName || "Walk-In"}
+            {row.clientName || "Quick Sale"}
           </span>
         </div>
       ),
@@ -172,14 +172,14 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
           </div>
           {/* Actions */}
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover rounded-xl" onClick={handleDownload}>
+            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover rounded-full" onClick={handleDownload}>
               <Download className="w-4 h-4 mr-2" />
               Download
             </Button>
-            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-[#F87171] rounded-xl" onClick={() => setWorkspaceOpen(true)}>
+            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-coral-red rounded-full" onClick={() => setWorkspaceOpen(true)}>
               Refund
             </Button>
-            <Button className="rounded-xl" onClick={() => setWorkspaceOpen(true)}>
+            <Button className="rounded-full" onClick={() => setWorkspaceOpen(true)}>
               New Sale
             </Button>
           </div>
@@ -187,10 +187,10 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <SummaryCard label="Total Sales" value={<CurrencyDisplay amount={summary.totalRevenue} className="text-2xl font-semibold text-adu-text" />} />
-          <SummaryCard label="Transactions" value={<span className="text-2xl font-semibold text-adu-text">{summary.count}</span>} />
-          <SummaryCard label="Total Discount" value={<CurrencyDisplay amount={summary.totalDiscount} className="text-2xl font-semibold text-adu-text-secondary" />} />
-          <SummaryCard label="Total Tips" value={<CurrencyDisplay amount={summary.totalTips} className="text-2xl font-semibold text-adu-text-secondary" />} />
+          <SummaryCard label="Total Sales" value={<CurrencyDisplay amount={summary.totalRevenue} className="text-lg tracking-tight font-medium text-adu-text" />} />
+          <SummaryCard label="Transactions" value={<span className="text-lg tracking-tight font-medium text-adu-text">{summary.count}</span>} />
+          <SummaryCard label="Total Discount" value={<CurrencyDisplay amount={summary.totalDiscount} className="text-lg tracking-tight font-medium text-adu-text-secondary" />} />
+          <SummaryCard label="Total Tips" value={<CurrencyDisplay amount={summary.totalTips} className="text-lg tracking-tight font-medium text-adu-text-secondary" />} />
         </div>
 
         {/* Filters Bar */}
@@ -210,7 +210,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <select
               value={filters.status || "all"}
               onChange={(e) => setFilters(f => ({ ...f, status: e.target.value }))}
-              className="h-10 pl-5 pr-10 rounded-xl bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
+              className="h-10  border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
             >
               <option value="all">All statuses</option>
               <option value="paid">Completed</option>
@@ -225,7 +225,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
             <select
               value={filters.staffId || ""}
               onChange={(e) => setFilters(f => ({ ...f, staffId: e.target.value || undefined }))}
-              className="h-10 pl-5 pr-10 rounded-xl bg-transparent border border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
+              className="h-10  border-adu-border text-body text-adu-text outline-none appearance-none cursor-pointer hover:border-adu-border transition-colors"
             >
               <option value="">All staff</option>
               {staffOptions.map(s => (
@@ -253,7 +253,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
         </div>
 
         {/* Data Table */}
-        <div className="bg-transparent border border-adu-border rounded-xl overflow-hidden p-2">
+        <div className="p-2">
           <DataTable
             columns={columns}
             data={items}
@@ -302,7 +302,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
 function SummaryCard({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="bg-transparent border border-adu-border p-6 rounded-xl">
-      <p className="text-micro font-semibold uppercase tracking-widest text-adu-text-secondary mb-3">{label}</p>
+      <p className="text-micro font-medium uppercase tracking-tight text-adu-text-secondary mb-3">{label}</p>
       {value}
     </div>
   )

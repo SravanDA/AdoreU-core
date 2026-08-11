@@ -24,8 +24,8 @@ export function ActionQueue({
   
   if (actions.length === 0) {
     return (
-      <div className="bg-adu-surface border border-adu-border rounded-[20px] p-8 flex flex-col items-center justify-center text-center">
-        <div className="w-12 h-12 bg-adu-surface-hover rounded-full flex items-center justify-center mb-3">
+      <div className="bg-adu-surface border border-adu-border rounded-[12px] p-8 flex flex-col items-center justify-center text-center">
+        <div className="w-5 h-5 bg-adu-surface-hover rounded-full flex items-center justify-center mb-3">
           <CheckCircle2 className="w-6 h-6 text-adu-positive" />
         </div>
         <h3 className="text-adu-text font-medium">{emptyMessage}</h3>
@@ -41,9 +41,9 @@ export function ActionQueue({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-adu-text" />
-          <h2 className="text-lg font-semibold text-adu-text">{title}</h2>
+          <h2 className="text-lg font-medium text-adu-text">{title}</h2>
         </div>
-        <div className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-2.5 py-0.5 rounded-full text-xs font-semibold">
+        <div className="bg-adu-neon text-white border-transparent text-adu-text-inverse px-2.5 py-0.5 rounded-full text-xs font-medium">
           {actions.length} Pending
         </div>
       </div>

@@ -64,11 +64,11 @@ export function CatalogCreateWizard({
         showCloseButton={false}
         className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full"
       >
-        <div className="flex h-full bg-adu-background border-l border-adu-border shadow-2xl w-full max-w-[900px]">
+        <div className="flex h-full bg-adu-background border-l border-adu-border shadow-sm w-full max-w-[900px]">
           
           {/* Sidebar Steps */}
           <div className="w-[280px] border-r border-adu-border bg-adu-background/50 p-8 shrink-0 hidden md:block">
-            <h2 className="text-xl font-bold text-adu-text mb-8">{title}</h2>
+            <h2 className="text-base font-medium text-adu-text mb-8">{title}</h2>
             <div className="space-y-6">
               {steps.map((step, index) => {
                 const isPast = index < currentStepIndex
@@ -79,7 +79,7 @@ export function CatalogCreateWizard({
                     <div className="flex flex-col items-center mt-1">
                       <div
                         className={cn(
-                          "w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors",
+                          "w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors",
                           isCurrent
                             ? "bg-adu-zoom text-adu-background"
                             : isPast
@@ -92,7 +92,7 @@ export function CatalogCreateWizard({
                       {index !== steps.length - 1 && (
                         <div
                           className={cn(
-                            "w-px h-10 mt-2 transition-colors",
+                            "w-px h-6 mt-2 transition-colors",
                             isPast ? "bg-adu-zoom/50" : "bg-adu-border"
                           )}
                         />
@@ -117,9 +117,9 @@ export function CatalogCreateWizard({
           {/* Form Content Area */}
           <div className="flex-1 flex flex-col min-w-0 bg-adu-surface">
             {/* Header / Top actions */}
-            <div className="flex items-center justify-between px-8 py-5 border-b border-adu-border shrink-0 bg-adu-surface/80 backdrop-blur-md sticky top-0 z-10">
+            <div className="flex items-center justify-between px-8 py-5 border-b border-adu-border shrink-0 bg-adu-surface sticky top-0 z-10">
               <div className="flex items-center gap-2">
-                <span className="text-caption1 text-adu-text-secondary uppercase tracking-wider font-semibold">
+                <span className="text-caption1 text-adu-text-secondary uppercase tracking-tight font-medium">
                   Step {currentStepIndex + 1} of {steps.length}
                 </span>
               </div>
@@ -141,7 +141,7 @@ export function CatalogCreateWizard({
 
             <div className="flex-1 overflow-y-auto p-10">
               <div className="max-w-2xl mx-auto">
-                <h3 className="text-3xl font-bold text-adu-text mb-2 tracking-tight">{currentStep.title}</h3>
+                <h3 className="text-xl tracking-tight font-medium text-adu-text mb-2 tracking-tight">{currentStep.title}</h3>
                 {currentStep.description && (
                   <p className="text-lg text-adu-text-secondary mb-10">{currentStep.description}</p>
                 )}
@@ -153,12 +153,12 @@ export function CatalogCreateWizard({
             </div>
 
             {/* Footer Actions */}
-            <div className="p-6 border-t border-adu-border flex items-center justify-between bg-adu-surface/90 backdrop-blur-md shrink-0">
+            <div className="p-6 border-t border-adu-border flex items-center justify-between bg-adu-surface shrink-0">
               <Button
                 variant="outline"
                 onClick={handleBack}
                 disabled={currentStepIndex === 0 || isSubmitting}
-                className="h-12 px-6 rounded-xl border-adu-border hover:bg-adu-surface-hover text-adu-text" 
+                className="h-10 px-6 rounded-full border-adu-border hover:bg-adu-surface-hover text-adu-text" 
               > 
                 <ChevronLeft className="w-4 h-4 mr-2" />
                 Back
@@ -169,7 +169,7 @@ export function CatalogCreateWizard({
                   variant="default"
                   onClick={onComplete}
                   disabled={!currentStep.isValid || isSubmitting}
-                  className="h-12 px-8 rounded-xl bg-adu-zoom hover:bg-adu-zoom/90 text-adu-background font-medium shadow-[0_0_20px_rgba(255,255,255,0.15)] transition-all hover:scale-[1.02]" 
+                  className="h-10 px-8 rounded-full bg-adu-zoom hover:bg-adu-zoom/90 text-adu-background font-medium shadow-[0_0_20px_color-mix(in srgb, var(--adu-tint) 15%, transparent)] transition-all hover:scale-[1.02]" 
                 > 
                   Complete Setup 
                 </Button> 
@@ -178,7 +178,7 @@ export function CatalogCreateWizard({
                   variant="default" 
                   onClick={handleNext} 
                   disabled={!currentStep.isValid} 
-                  className="h-12 px-8 rounded-xl bg-adu-text hover:bg-adu-text/90 text-adu-background font-medium" 
+                  className="h-10 px-8 rounded-full bg-adu-text hover:bg-adu-text/90 text-adu-background font-medium" 
                 > 
                   Continue 
                   <ChevronRight className="w-4 h-4 ml-2" />

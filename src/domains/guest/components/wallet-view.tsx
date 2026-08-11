@@ -84,34 +84,34 @@ export function WalletView({ customerId }: { customerId: string }) {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-[1.1rem] font-semibold text-adu-text">Guest</h2>
+          <h2 className="text-[1.1rem] font-medium text-adu-text">Guest</h2>
           <p className="text-caption text-adu-text-secondary mt-1">Active memberships and prepaid packages.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={() => setSellPkgOpen(true)} className="bg-adu-surface-hover text-adu-text hover:bg-adu-surface-hover rounded-[20px] h-9 px-4 text-caption2 font-semibold transition-colors">
+          <Button onClick={() => setSellPkgOpen(true)} className="bg-adu-surface-hover text-adu-text hover:bg-adu-surface-hover rounded-[12px] h-9 px-4 text-caption2 font-medium transition-colors">
             Sell Package
           </Button>
-          <Button onClick={() => setSellPlanOpen(true)} className="bg-adu-surface-hover text-adu-text hover:bg-adu-surface-hover rounded-[20px] h-9 px-4 text-caption2 font-semibold transition-colors">
+          <Button onClick={() => setSellPlanOpen(true)} className="bg-adu-surface-hover text-adu-text hover:bg-adu-surface-hover rounded-[12px] h-9 px-4 text-caption2 font-medium transition-colors">
             Sell Membership
           </Button>
         </div>
       </div>
 
       {isEmpty && giftVouchers.length === 0 ? (
-        <div className="bg-adu-surface rounded-[20px] p-8 text-center border border-dashed border-adu-border">
+        <div className="bg-adu-surface rounded-[12px] p-8 text-center border border-dashed border-adu-border">
           <p className="text-body text-adu-text-secondary mb-3">Wallet is empty.</p>
           <p className="text-caption2 text-adu-text-muted">No active memberships, packages, or gift cards.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4">
           {memberships.map((m) => (
-            <div key={m.id} className="bg-adu-surface rounded-[20px] p-5 border border-adu-periwinkle/30">
+            <div key={m.id} className="bg-adu-surface rounded-[12px] p-5 border border-adu-periwinkle/30">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="text-subheading font-semibold text-adu-text">{m.Membership.name}</h3>
+                  <h3 className="text-subheading font-medium text-adu-text">{m.Membership.name}</h3>
                   <p className="text-caption2 text-adu-text-muted mt-0.5">Membership • Renews {new Date(m.endDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}</p>
                 </div>
-                <span className="bg-adu-periwinkle/10 text-adu-periwinkle text-micro font-semibold uppercase tracking-wider px-2 py-1 rounded-full">
+                <span className="bg-adu-periwinkle/10 text-adu-periwinkle text-micro font-medium uppercase tracking-tight px-2 py-1 rounded-full">
                   Active
                 </span>
               </div>
@@ -135,13 +135,13 @@ export function WalletView({ customerId }: { customerId: string }) {
             const remaining = totalSessions - redeemed
 
             return (
-              <div key={p.id} className="bg-adu-surface rounded-[20px] p-5 border border-adu-sky/30">
+              <div key={p.id} className="bg-adu-surface rounded-[12px] p-5 border border-adu-sky/30">
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-subheading font-semibold text-adu-text">{p.package.name}</h3>
+                    <h3 className="text-subheading font-medium text-adu-text">{p.package.name}</h3>
                     <p className="text-caption2 text-adu-text-muted mt-0.5">Package • Expires {new Date(p.expiryDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}</p>
                   </div>
-                  <span className="bg-adu-sky/10 text-adu-sky text-micro font-semibold uppercase tracking-wider px-2 py-1 rounded-full">
+                  <span className="bg-adu-sky/10 text-adu-sky text-micro font-medium uppercase tracking-tight px-2 py-1 rounded-full">
                     Active
                   </span>
                 </div>
@@ -160,20 +160,20 @@ export function WalletView({ customerId }: { customerId: string }) {
           })}
 
           {giftVouchers.map((gv) => (
-            <div key={gv.id} className="bg-adu-surface rounded-[20px] p-5 border border-adu-border">
+            <div key={gv.id} className="bg-adu-surface rounded-[12px] p-5 border border-adu-border">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="text-subheading font-semibold text-adu-text">Gift Card</h3>
+                  <h3 className="text-subheading font-medium text-adu-text">Gift Card</h3>
                   <p className="text-caption2 text-adu-text-muted mt-0.5">Code • {gv.code}</p>
                 </div>
-                <span className="bg-adu-surface0 text-adu-text text-micro font-semibold uppercase tracking-wider px-2 py-1 rounded-full">
+                <span className="bg-adu-surface0 text-adu-text text-micro font-medium uppercase tracking-tight px-2 py-1 rounded-full">
                   {gv.status === 'purchased' ? 'Active' : 'Partially Redeemed'}
                 </span>
               </div>
               <div className="mt-4 flex justify-between items-end">
                 <div>
                   <p className="text-caption2 text-adu-text-muted mb-1">Available Balance</p>
-                  <CurrencyDisplay amount={Number(gv.remainingValue)} className="text-subtitle1 font-semibold text-adu-text" />
+                  <CurrencyDisplay amount={Number(gv.remainingValue)} className="text-subtitle1 font-medium text-adu-text" />
                 </div>
                 {gv.expiresAt && (
                   <p className="text-caption2 text-adu-text-muted">Expires {new Date(gv.expiresAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}</p>
@@ -185,33 +185,33 @@ export function WalletView({ customerId }: { customerId: string }) {
       )}
 
       <Dialog open={sellPlanOpen} onOpenChange={setSellPlanOpen}>
-        <DialogContent className="bg-adu-surface border-adu-border text-adu-text rounded-[20px]">
+        <DialogContent className="bg-adu-surface border-adu-border text-adu-text rounded-[12px]">
           <DialogHeader>
             <DialogTitle className="text-[1.1rem]">Sell Membership</DialogTitle>
           </DialogHeader>
           <div className="py-4 space-y-4">
             <Label className="text-caption2 text-adu-text-secondary">Select Membership</Label>
             <Select value={selectedPlanId} onValueChange={(v) => { if (v) setSelectedPlanId(v) }}>
-              <SelectTrigger className="bg-adu-background border-adu-border h-11 rounded-[20px]">
+              <SelectTrigger className="bg-adu-background border-adu-border h-10 rounded-[12px]">
                 <SelectValue placeholder="Select plan..." />
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border-adu-border rounded-[20px] text-adu-text">
+              <SelectContent className="bg-adu-background border-adu-border rounded-[12px] text-adu-text">
                 {availablePlans.map(p => (
                   <SelectItem key={p.id} value={p.id}>{p.name} - <CurrencyDisplay amount={Number(p.price).toLocaleString("en-IN")} /></SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          <ActionButton onClick={handleSellPlan} disabled={!selectedPlanId || submitting} className="w-full bg-adu-periwinkle font-semibold text-adu-background"> Confirm Sale </ActionButton> </DialogContent> </Dialog> <Dialog open={sellPkgOpen} onOpenChange={setSellPkgOpen}> <DialogContent className="bg-adu-surface border-adu-border rounded-[20px]"> <DialogHeader> <DialogTitle className="text-[1.1rem]">Sell Package</DialogTitle> </DialogHeader> <div className="py-4 space-y-4"> <Label className="text-caption2 text-adu-text-secondary">Select Package</Label> <Select value={selectedPkgId} onValueChange={(v) => { if (v) setSelectedPkgId(v) }}> <SelectTrigger className="bg-adu-background border-adu-border h-11 rounded-[20px]"> <SelectValue placeholder="Select package..." />
+          <ActionButton onClick={handleSellPlan} disabled={!selectedPlanId || submitting} className="w-full bg-adu-periwinkle font-medium text-adu-background"> Confirm Sale </ActionButton> </DialogContent> </Dialog> <Dialog open={sellPkgOpen} onOpenChange={setSellPkgOpen}> <DialogContent className="bg-adu-surface border-adu-border rounded-[12px]"> <DialogHeader> <DialogTitle className="text-[1.1rem]">Sell Package</DialogTitle> </DialogHeader> <div className="py-4 space-y-4"> <Label className="text-caption2 text-adu-text-secondary">Select Package</Label> <Select value={selectedPkgId} onValueChange={(v) => { if (v) setSelectedPkgId(v) }}> <SelectTrigger className="bg-adu-background border-adu-border h-10 rounded-[12px]"> <SelectValue placeholder="Select package..." />
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border-adu-border rounded-[20px] text-adu-text">
+              <SelectContent className="bg-adu-background border-adu-border rounded-[12px] text-adu-text">
                 {availablePackages.map(p => (
                   <SelectItem key={p.id} value={p.id}>{p.name} - <CurrencyDisplay amount={Number(p.price).toLocaleString("en-IN")} /></SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          <ActionButton onClick={handleSellPackage} disabled={!selectedPkgId || submitting} className="w-full bg-adu-periwinkle font-semibold text-adu-background">
+          <ActionButton onClick={handleSellPackage} disabled={!selectedPkgId || submitting} className="w-full bg-adu-periwinkle font-medium text-adu-background">
             Confirm Sale
           </ActionButton>
         </DialogContent>

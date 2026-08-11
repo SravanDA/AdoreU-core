@@ -48,7 +48,7 @@ export function MemoryPanel({ customerId }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-body font-semibold text-adu-text flex items-center gap-2 tracking-tight">
+        <h3 className="text-body font-medium text-adu-text flex items-center gap-2 tracking-tight">
           <Brain className="w-4 h-4 text-adu-text-secondary" />Guest</h3>
         <Button 
           onClick={() => setShowCapture(!showCapture)}
@@ -73,11 +73,11 @@ export function MemoryPanel({ customerId }: Props) {
 
       {loading ? (
         <div className="h-20 flex items-center justify-center">
-          <div className="w-5 h-5 rounded-full border-2 border-adu-border border-t-white/60 animate-spin" />
+          <div className="w-5 h-5 rounded-full border border-adu-border border-t-white/60 animate-spin" />
         </div>
       ) : memories.length === 0 ? (
         <div className="border border-dashed border-adu-border p-6 flex flex-col items-center justify-center text-center">
-          <Brain className="w-8 h-8 text-adu-text/10 mb-2" />
+          <Brain className="w-5 h-5 text-adu-text/10 mb-2" />
           <p className="text-caption text-adu-text-muted">No active memories.</p>
           <p className="text-micro text-adu-text/30 mt-1">Capture formulas, preferences, and conversations.</p>
         </div>
@@ -90,7 +90,7 @@ export function MemoryPanel({ customerId }: Props) {
             return (
               <div 
                 key={memory.id} 
-                className={`p-4 border rounded-[20px] ${IMPORTANCE_COLORS[memory.importance] || "border-adu-border bg-adu-surface"}`}
+                className={`p-4 border rounded-[12px] ${IMPORTANCE_COLORS[memory.importance] || "border-adu-border bg-adu-surface"}`}
               >
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -98,11 +98,11 @@ export function MemoryPanel({ customerId }: Props) {
                     {memory.category === "formula" && <Sparkles className="w-3.5 h-3.5" />}
                     {memory.category === "conversation" && <MessageSquare className="w-3.5 h-3.5" />}
                     
-                    <h4 className={`text-caption font-semibold uppercase tracking-wider ${isCritical ? "" : isImportant ? "text-adu-text" : "text-adu-text-secondary"}`}>
+                    <h4 className={`text-caption font-medium uppercase tracking-tight ${isCritical ? "" : isImportant ? "text-adu-text" : "text-adu-text-secondary"}`}>
                       {memory.title}
                     </h4>
                   </div>
-                  <span className="text-micro font-semibold uppercase tracking-widest opacity-50 px-2 py-0.5 border border-current rounded-[20px]">
+                  <span className="text-micro font-medium uppercase tracking-tight opacity-50 px-2 py-0.5 border border-current rounded-[12px]">
                     {memory.category}
                   </span>
                 </div>
@@ -114,7 +114,7 @@ export function MemoryPanel({ customerId }: Props) {
                 {memory.expiresAt && (
                   <div className="mt-3 flex items-center gap-1.5 opacity-50">
                     <Clock className="w-3 h-3" />
-                    <span className="text-micro uppercase tracking-wider font-medium">
+                    <span className="text-micro uppercase tracking-tight font-medium">
                       Expires {new Date(memory.expiresAt).toLocaleDateString()}
                     </span>
                   </div>

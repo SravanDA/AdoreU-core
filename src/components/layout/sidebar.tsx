@@ -8,9 +8,9 @@
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
-import { useState, useEffect, useRef } from "react"
-import { gsap } from "gsap"
-import { motion } from "framer-motion"
+import { useState, useEffect } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { luxurySpring } from "@/lib/framer-motion"
 import {
   Home,
   Calendar,
@@ -25,6 +25,7 @@ import {
   HelpCircle,
   LogOut,
   BrainCircuit,
+  ChevronDown,
 } from "lucide-react"
 
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
@@ -66,7 +67,7 @@ export interface NavSection {
   items: NavItemConfig[]
 }
 
-const NAV_SECTIONS: NavSection[] = [
+export const NAV_SECTIONS: NavSection[] = [
   {
     title: "RUN",
     items: [
@@ -250,168 +251,141 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
 
   function isActive(item: NavItemConfig): boolean {
     if (activeSubNavId) return activeSubNavId === item.id
-    return pathname === item.href || pathname.startsWith(`${item.href}/`)
+    
+    // strip query string from item.href for comparison
+    const basePath = item.href.split('?')[0]
+    return pathname === basePath || pathname.startsWith(`${basePath}/`)
   }
 
   function handleNavClick(item: NavItemConfig, e: React.MouseEvent) {
     if (item.subItems && onSubNavOpen) {
-      e.preventDefault()
       onSubNavOpen(item)
-      router.push(item.href)
     } else if (onSubNavOpen) {
       onSubNavOpen(null)
     }
   }
 
-  // Stagger-in nav items on mount
-  const navRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    if (!navRef.current) return
-    const items = navRef.current.querySelectorAll("[data-nav-item]")
-    gsap.fromTo(items, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out", stagger: 0.05, overwrite: true })
-  }, [])
 
   return (
-    <TooltipProvider>
-      <aside
-        className="flex flex-col h-full w-[80px] shrink-0 border-r border-sidebar-border bg-sidebar z-50 relative"
-        role="navigation"
-        aria-label="Main navigation"
-      >
-        {/* Logo moved to TopBar */}
-        <div className="h-4 shrink-0" /> {/* Spacer */}
-
-        {/* Navigation Icons */}
-        <nav ref={navRef} className="flex-1 flex flex-col items-center gap-0.5 pt-2 pb-6 overflow-y-auto hide-scrollbar w-full">
-          {visibleSections.map((section, sIdx) => (
-            <div key={section.title} className="w-full flex flex-col items-center mb-2 last:mb-0">
-              <div className="flex flex-col items-center gap-2 w-full">
-                {section.items.map((item, index) => {
-                  const active = isActive(item)
-                  const Icon = item.icon
-
-                  const innerContent = (
-                    <div className="flex flex-col items-center justify-center h-full w-full relative">
-                      {active && (
-                        <motion.div
-                          layoutId="sidebar-active-tab"
-                          className="absolute inset-0 bg-adu-neon rounded-[14px]"
-                          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                        />
-                      )}
-                      <Icon
-                        className={cn(
-                          "w-6 h-6 transition-colors relative z-10",
-                          active ? "text-white" : "text-sidebar-foreground/55 group-hover/icon:text-sidebar-foreground"
-                        )}
-                      />
-                    </div>
-                  )
-
-                  const linkClass = cn(
-                    "relative flex items-center justify-center w-12 h-12 rounded-[14px] transition-all duration-200 group/icon outline-none bg-transparent",
-                    !active && "hover:bg-sidebar-accent"
-                  )
-
-                  return (
-                    <Tooltip key={item.id}>
-                      <TooltipTrigger
-                        render={
-                          item.subItems ? (
-                            <button
-                              data-nav-item
-                              onClick={(e: React.MouseEvent) => handleNavClick(item, e)}
-                              className={linkClass}
-                            >
-                              {innerContent}
-                            </button>
-                          ) : (
-                            <a
-                              data-nav-item
-                              href={item.href}
-                              onClick={(e: React.MouseEvent) => {
-                                e.preventDefault()
-                                router.push(item.href)
-                                handleNavClick(item, e)
-                              }}
-                              onMouseEnter={() => router.prefetch(item.href)}
-                              className={linkClass}
-                            >
-                              {innerContent}
-                            </a>
-                          )
-                        }
-                      />
-                      <TooltipContent
-                        side="right"
-                        sideOffset={12}
-                        className="bg-sidebar !text-white text-caption1 py-1.5 px-3 border border-sidebar-border  rounded-[14px]"
-                        style={{ color: "white" }}
-                      >
-                        {item.label}
-                      </TooltipContent>
-                    </Tooltip>
-                  )
-                })}
+    <aside
+      className="flex flex-col h-full w-[230px] shrink-0 border-r border-border/50 bg-sidebar z-50 relative"
+      role="navigation"
+      aria-label="Main navigation"
+    >
+      {/* Top Section: Workspace / User Dropdown */}
+      <div className="px-2.5 py-2.5 w-full shrink-0 border-b border-border/10 mb-1">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button className="flex items-center justify-between w-full h-10 px-2 rounded-[6px] hover:bg-adu-tint/[0.04] transition-colors outline-none" />
+            }
+          >
+              <div className="flex items-center gap-2.5 overflow-hidden pointer-events-none">
+                <Avatar className="w-5 h-5 rounded-[4px]">
+                  <AvatarImage src={user?.avatarUrl || undefined} />
+                  <AvatarFallback className="rounded-[4px] text-[10px] bg-adu-tint/[0.08]">{initials}</AvatarFallback>
+                </Avatar>
+                <span className="text-[13px] font-medium text-foreground truncate">
+                  {workspace?.name || "AdoreU"}
+                </span>
               </div>
+              <ChevronDown className="w-4 h-4 text-muted-foreground opacity-70 pointer-events-none" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-[220px] bg-sidebar border border-border/40 text-sidebar-foreground rounded-[12px] p-1 shadow-sm"
+          >
+            <div className="px-3 py-2 border-b border-border/40 mb-1">
+              <p className="text-[13px] font-medium text-foreground truncate">{user?.fullName}</p>
+              <p className="text-[12px] text-muted-foreground truncate">{workspace?.name}</p>
             </div>
-          ))}
-        </nav>
+            <DropdownMenuItem
+              onClick={() => router.push("/settings")}
+              className="px-3 py-2 text-[13px] text-muted-foreground hover:text-foreground cursor-pointer rounded-[6px]"
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => router.push("/settings?tab=help")}
+              className="px-3 py-2 text-[13px] text-muted-foreground hover:text-foreground cursor-pointer rounded-[6px]"
+            >
+              <HelpCircle className="w-4 h-4 mr-2" />
+              Help & Support
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-border/40 my-1" />
+            <DropdownMenuItem
+              onClick={onSignOut}
+              className="px-3 py-2 text-[13px] text-muted-foreground hover:text-foreground cursor-pointer rounded-[6px]"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
-        {/* Bottom Section: User Avatar */}
-        <div className="flex items-center justify-center h-[60px] w-full shrink-0 border-t border-sidebar-border">
-          {/* User Avatar with Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button className="flex items-center justify-center w-12 h-12 rounded-[16px] hover:bg-sidebar-accent transition-all" />
-              }
-            >
-              <Avatar className="w-8 h-8">
-                <AvatarImage src={user?.avatarUrl || undefined} />
-                <AvatarFallback>{user?.fullName || "user"}</AvatarFallback>
-              </Avatar>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              side="right"
-              align="end"
-              sideOffset={8}
-              className="w-56 bg-sidebar border border-sidebar-border text-sidebar-foreground rounded-[24px]  p-0"
-            >
-              <div className="px-4 py-3 border-b border-sidebar-border">
-                <p className="text-subtitle2 text-sidebar-foreground truncate">{user?.fullName}</p>
-                <p className="text-caption2 text-sidebar-foreground/55 truncate mt-0.5">{workspace?.name}</p>
-              </div>
-              <div className="py-1">
-                <DropdownMenuItem
-                  onClick={() => router.push("/settings")}
-                  className="px-4 py-2.5 text-body2 text-sidebar-foreground/60 hover:text-sidebar-foreground focus:text-sidebar-foreground focus:bg-sidebar-accent cursor-pointer rounded-[14px]"
-                >
-                  <Settings className="w-4 h-4 mr-3 opacity-60" />
-                  Settings
-                </DropdownMenuItem>
-              </div>
-              <DropdownMenuSeparator className="bg-sidebar-accent m-0" />
-              <div className="py-1">
-                <DropdownMenuItem
-                  onClick={() => router.push("/settings?tab=help")}
-                  className="px-4 py-2.5 text-body2 text-sidebar-foreground/60 hover:text-sidebar-foreground focus:text-sidebar-foreground focus:bg-sidebar-accent cursor-pointer rounded-[14px]"
-                >
-                  <HelpCircle className="w-4 h-4 mr-3 opacity-60" />
-                  Help & Support
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={onSignOut}
-                  className="px-4 py-2.5 text-body2 text-sidebar-foreground/60 hover:text-sidebar-foreground focus:text-sidebar-foreground focus:bg-sidebar-accent cursor-pointer rounded-[14px]"
-                >
-                  <LogOut className="w-4 h-4 mr-3 opacity-60" />
-                  Sign out
-                </DropdownMenuItem>
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </aside>
-    </TooltipProvider>
+      {/* Navigation Links */}
+      <nav className="flex-1 flex flex-col px-2.5 py-1 overflow-y-auto hide-scrollbar w-full gap-6">
+        {visibleSections.map((section) => (
+          <div key={section.title} className="w-full flex flex-col">
+            <h3 className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-tight px-2 mb-1.5">
+              {section.title}
+            </h3>
+            <div className="flex flex-col gap-1">
+              {section.items.map((item) => {
+                const active = isActive(item)
+                const Icon = item.icon
+
+                const content = (
+                  <>
+                    <Icon
+                      className={cn(
+                        "w-[16px] h-[16px] mr-2.5 transition-colors relative z-10 shrink-0",
+                        active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+                      )}
+                    />
+                    <span className={cn(
+                      "text-[13px] font-medium relative z-10 truncate",
+                      active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+                    )}>
+                      {item.label}
+                    </span>
+                    {active && (
+                      <motion.div
+                        layoutId="sidebar-active-pill"
+                        className="absolute inset-0 bg-adu-tint/[0.06] rounded-[6px]"
+                        transition={luxurySpring.snappy}
+                      />
+                    )}
+                  </>
+                )
+
+                const linkClass = "relative flex items-center w-full h-[32px] px-2 rounded-[6px] transition-colors group outline-none cursor-pointer"
+
+                return (
+                  <motion.a
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={luxurySpring.snappy}
+                    key={item.id}
+                    data-nav-item
+                    href={item.href}
+                    onClick={(e: React.MouseEvent) => {
+                      e.preventDefault()
+                      router.push(item.href)
+                      handleNavClick(item, e)
+                    }}
+                    className={linkClass}
+                  >
+                    {content}
+                  </motion.a>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+    </aside>
   )
 }

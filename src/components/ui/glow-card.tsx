@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 export interface GlowCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** The hex color for the glow (e.g., "#4ADE80"). An alpha channel will be appended automatically. */
+  /** The hex color for the glow (e.g., 'var(--adu-positive)'). An alpha channel will be appended automatically. */
   glowColor?: string
   /** Where the permanent ambient glow originates from. Default: 'bottom right' */
   glowOrigin?: "top left" | "top right" | "bottom left" | "bottom right" | "center"
@@ -16,7 +16,7 @@ export const GlowCard = React.forwardRef<HTMLDivElement, GlowCardProps>(
   (
     {
       className,
-      glowColor = "#ffffff",
+      glowColor = 'var(--foreground)',
       glowOrigin = "bottom right",
       interactive = true,
       glowIntensityHex = "15",

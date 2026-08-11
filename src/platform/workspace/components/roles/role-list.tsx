@@ -84,15 +84,15 @@ export function RoleList() {
         {roles.map(role => (
           <div 
             key={role.id} 
-            className="bg-adu-surface border border-adu-border p-5 rounded-[20px] flex flex-col gap-4 relative group"
+            className="bg-adu-surface border border-adu-border p-5 rounded-[12px] flex flex-col gap-4 relative group"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${role.isSystem ? 'bg-adu-neon/10 text-adu-neon' : 'bg-adu-background border border-adu-border text-adu-text'}`}>
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center ${role.isSystem ? 'bg-adu-neon/10 text-adu-neon' : 'bg-adu-background border border-adu-border text-adu-text'}`}>
                   {role.isSystem ? <Shield className="w-5 h-5" /> : <Settings2 className="w-5 h-5" />}
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-adu-text">{role.displayName}</h4>
+                  <h4 className="text-sm font-medium text-adu-text">{role.displayName}</h4>
                   <p className="text-[11px] text-adu-text-secondary capitalize mt-0.5">
                     {role.isSystem ? "System Role" : "Custom Role"}
                   </p>
@@ -111,12 +111,12 @@ export function RoleList() {
 
             <div className="flex items-center gap-4 mt-2">
               <div className="flex flex-col">
-                <span className="text-[11px] text-adu-text-secondary uppercase tracking-wider mb-1">Capabilities</span>
+                <span className="text-[11px] text-adu-text-secondary uppercase tracking-tight mb-1">Capabilities</span>
                 <span className="text-sm font-medium">{role.capabilities?.length || 0}</span>
               </div>
               <div className="w-px h-8 bg-adu-border" />
               <div className="flex flex-col">
-                <span className="text-[11px] text-adu-text-secondary uppercase tracking-wider mb-1">Team Members</span>
+                <span className="text-[11px] text-adu-text-secondary uppercase tracking-tight mb-1">Team Members</span>
                 <div className="flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-adu-text-secondary" />
                   <span className="text-sm font-medium">{role._count?.memberships || 0}</span>

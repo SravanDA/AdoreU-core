@@ -125,14 +125,14 @@ export function LockScreen({ open, onUnlock }: LockScreenProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[9999] bg-black/40 backdrop-blur-2xl backdrop-saturate-150 flex flex-col items-center justify-center overflow-hidden select-none"
+        className="fixed inset-0 z-[9999] bg-adu-background flex flex-col items-center justify-center overflow-hidden select-none"
       >
         <div className="w-full max-w-2xl px-6 flex flex-col items-center">
           
           {/* Logo / Header */}
           <div className="mb-12 flex flex-col items-center">
             <Image src="/logo-aU.png" alt="AdoreU" width={64} height={64} className="opacity-80 mix-blend-screen mb-6" />
-            <h1 className="text-3xl font-semibold text-adu-text tracking-tight">
+            <h1 className="text-xl tracking-tight font-medium text-adu-text tracking-tight">
               {selectedStaff ? "Enter PIN" : "Select User"}
             </h1>
             <p className="text-adu-text-muted mt-2">
@@ -155,23 +155,23 @@ export function LockScreen({ open, onUnlock }: LockScreenProps) {
                     key={staff.id}
                     onClick={() => handleStaffSelect(staff)}
                     disabled={!staff.hasPin && !staff.hasPasskey}
-                    className="flex flex-col items-center gap-3 p-4 rounded-2xl hover:bg-adu-surface/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
+                    className="flex flex-col items-center gap-3 p-4 rounded-xl hover:bg-adu-tint/[0.06] transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
                   >
-                    <div className="w-20 h-20 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
+                    <div className="w-20 h-20 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center overflow-hidden shadow-subtle group-hover:scale-105 transition-transform duration-300">
                       {staff.avatarUrl ? (
                         <Image src={staff.avatarUrl} alt={staff.fullName} width={80} height={80} className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-xl font-medium text-adu-text-secondary">
+                        <span className="text-base font-medium text-adu-text-secondary">
                           {staff.fullName.charAt(0)}
                         </span>
                       )}
                     </div>
                     <div className="text-center">
                       <p className="text-body1 font-medium text-adu-text truncate w-24">{staff.fullName}</p>
-                      <p className="text-caption2 text-adu-text-muted uppercase tracking-wider mt-1">{staff.role}</p>
+                      <p className="text-caption2 text-adu-text-muted uppercase tracking-tight mt-1">{staff.role}</p>
                     </div>
                     {!staff.hasPin && !staff.hasPasskey && (
-                      <span className="mt-1 px-2 py-0.5 rounded-full bg-adu-surface border border-adu-border text-[10px] uppercase tracking-widest text-adu-text-muted">
+                      <span className="mt-1 px-2 py-0.5 rounded-full bg-adu-surface border border-adu-border text-[10px] uppercase tracking-tight text-adu-text-muted">
                         No PIN/Passkey
                       </span>
                     )}
@@ -206,7 +206,7 @@ export function LockScreen({ open, onUnlock }: LockScreenProps) {
                       key={i} 
                       className={`w-4 h-4 rounded-full transition-colors duration-200 ${
                         i < pin.length 
-                          ? "bg-adu-neon border-adu-neon shadow-[0_0_10px_rgba(var(--adu-neon),0.5)]" 
+                          ? "bg-adu-neon border-adu-neon shadow-[0_0_10px_var(--surface),0.5)]" 
                           : "bg-adu-surface border border-adu-border/50"
                       }`} 
                     />
@@ -220,7 +220,7 @@ export function LockScreen({ open, onUnlock }: LockScreenProps) {
                       key={num}
                       onClick={() => pin.length < 4 && setPin(p => p + num.toString())}
                       disabled={loading}
-                      className="w-20 h-20 rounded-full bg-adu-surface/30 hover:bg-adu-surface text-3xl font-light text-adu-text flex items-center justify-center transition-colors border border-transparent hover:border-adu-border/50"
+                      className="w-20 h-20 rounded-full bg-adu-surface/30 hover:bg-adu-surface text-xl tracking-tight font-light text-adu-text flex items-center justify-center transition-colors border border-transparent hover:border-adu-border/50"
                     >
                       {num}
                     </button>
@@ -229,14 +229,14 @@ export function LockScreen({ open, onUnlock }: LockScreenProps) {
                   <button
                     onClick={() => pin.length < 4 && setPin(p => p + "0")}
                     disabled={loading}
-                    className="w-20 h-20 rounded-full bg-adu-surface/30 hover:bg-adu-surface text-3xl font-light text-adu-text flex items-center justify-center transition-colors border border-transparent hover:border-adu-border/50"
+                    className="w-20 h-20 rounded-full bg-adu-surface/30 hover:bg-adu-surface text-xl tracking-tight font-light text-adu-text flex items-center justify-center transition-colors border border-transparent hover:border-adu-border/50"
                   >
                     0
                   </button>
                   <button
                     onClick={() => setPin(p => p.slice(0, -1))}
                     disabled={loading || pin.length === 0}
-                    className="w-20 h-20 rounded-full hover:bg-adu-surface/50 text-adu-text-muted flex items-center justify-center transition-colors"
+                    className="w-20 h-20 rounded-full hover:bg-adu-tint/[0.06] text-adu-text-muted flex items-center justify-center transition-colors"
                   >
                     <Delete size={28} />
                   </button>
@@ -255,7 +255,7 @@ export function LockScreen({ open, onUnlock }: LockScreenProps) {
             >
               <button
                 onClick={() => signOut()}
-                className="flex items-center gap-2 px-6 py-2 rounded-full border border-adu-border/50 bg-adu-surface/50 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface transition-colors text-sm font-medium tracking-wide"
+                className="flex items-center gap-2 px-6 py-2 rounded-full border border-adu-border/50 bg-adu-tint/[0.06] text-adu-text-muted hover:text-adu-text hover:bg-adu-surface transition-colors text-sm font-medium tracking-tight"
               >
                 <LogOut className="w-4 h-4" />
                 Admin Login

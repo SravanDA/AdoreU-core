@@ -56,7 +56,7 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
   if (loading || !membership) {
     return (
       <div className="flex items-center justify-center h-full bg-adu-background">
-        <Loader2 className="w-8 h-8 animate-spin text-adu-text-secondary" />
+        <Loader2 className="w-5 h-5 animate-spin text-adu-text-secondary" />
       </div>
     )
   }
@@ -82,14 +82,14 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
             >
               <h3 className="text-lg font-medium text-adu-text">Card Design</h3>
               {membership.assetArtworkUrl ? (
-                <div className="aspect-[860/540] w-full relative bg-adu-surface rounded-[4%]/[6.5%] overflow-hidden shadow-lg border border-adu-border/50 group">
+                <div className="aspect-[860/540] w-full relative bg-adu-surface rounded-[4%]/[6.5%] overflow-hidden shadow-subtle-2 border border-adu-border/50 group">
                   <img src={membership.assetArtworkUrl} alt="Membership Card" className="absolute inset-0 w-full h-full object-cover" />
                   {/* Glossy reflection overlay */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
                 </div>
               ) : (
-                <div className="aspect-[860/540] w-full relative bg-adu-surface/50 rounded-[4%]/[6.5%] border border-dashed border-adu-border flex items-center justify-center">
-                  <span className="text-adu-text-muted text-sm font-medium uppercase tracking-widest">No design selected</span>
+                <div className="aspect-[860/540] w-full relative bg-adu-tint/[0.06] rounded-[4%]/[6.5%] border border-dashed border-adu-border flex items-center justify-center">
+                  <span className="text-adu-text-muted text-sm font-medium uppercase tracking-tight">No design selected</span>
                 </div>
               )}
             </motion.div>
@@ -103,13 +103,13 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
                   <Info className="w-5 h-5 text-adu-neon" />
                   <h3 className="text-lg font-medium">Basic Information</h3>
                 </div>
-                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all">
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[12px] p-6 shadow-subtle hover:shadow-md hover:border-adu-text-muted/30 transition-all">
                   <div>
-                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Membership Name</Label>
+                    <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-1 block">Membership Name</Label>
                     <p className="text-adu-text text-base font-medium">{membership.name}</p>
                   </div>
                   <div>
-                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Description</Label>
+                    <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-1 block">Description</Label>
                     <p className="text-adu-text text-[15px] leading-relaxed">{membership.description || "No description provided."}</p>
                   </div>
                 </div>
@@ -123,16 +123,16 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
                   <CreditCard className="w-5 h-5 text-adu-neon" />
                   <h3 className="text-lg font-medium">Pricing & Billing</h3>
                 </div>
-                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[20px] p-6 shadow-sm hover:shadow-md hover:border-adu-text-muted/30 transition-all h-[calc(100%-44px)]">
+                <div className="space-y-5 bg-adu-surface border border-adu-border rounded-[12px] p-6 shadow-subtle hover:shadow-md hover:border-adu-text-muted/30 transition-all h-[calc(100%-44px)]">
                   <div>
-                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Billing Cycle</Label>
-                    <span className="inline-flex items-center text-[13px] font-semibold bg-adu-surface0 text-adu-text px-3 py-1 rounded-full capitalize">
+                    <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-1 block">Billing Cycle</Label>
+                    <span className="inline-flex items-center text-[13px] font-medium bg-adu-surface0 text-adu-text px-3 py-1 rounded-full capitalize">
                       {membership.billingCycle}
                     </span>
                   </div>
                   <div>
-                    <Label className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-1 block">Price</Label>
-                    <CurrencyDisplay amount={Number(membership.price)} className="text-adu-text font-semibold text-2xl tracking-tight" />
+                    <Label className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-1 block">Price</Label>
+                    <CurrencyDisplay amount={Number(membership.price)} className="text-adu-text font-medium text-lg tracking-tight tracking-tight" />
                   </div>
                 </div>
               </motion.div>
@@ -149,26 +149,26 @@ export function MembershipDetailView({ membershipId, onBack }: MembershipDetailV
             </div>
             
             {membership.benefits.length === 0 ? (
-              <div className="bg-adu-surface/50 border border-adu-border border-dashed rounded-[20px] p-8 text-center">
+              <div className="bg-adu-tint/[0.06] border border-adu-border border-dashed rounded-[12px] p-8 text-center">
                 <p className="text-adu-text-secondary text-[15px]">No benefits defined for this membership.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {membership.benefits.map((benefit) => (
-                  <div key={benefit.id} className="bg-adu-surface border border-adu-border rounded-2xl p-5 shadow-sm hover:border-adu-text-muted/30 transition-colors relative overflow-hidden group">
+                  <div key={benefit.id} className="bg-adu-surface border border-adu-border rounded-xl p-5 shadow-subtle hover:border-adu-text-muted/30 transition-colors relative overflow-hidden group">
                     <div className="absolute top-0 left-0 w-1 h-full bg-adu-neon opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className="flex justify-between items-start mb-3">
                       <span className="text-adu-text-secondary capitalize text-sm font-medium">{benefit.benefitType.replace("_", " ")}</span>
                       {benefit.categoryId ? (
-                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-adu-surface0 text-adu-text px-2 py-1 rounded-full">Category</span>
+                        <span className="text-[10px] uppercase tracking-tight font-medium bg-adu-surface0 text-adu-text px-2 py-1 rounded-full">Category</span>
                       ) : benefit.serviceId ? (
-                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-adu-surface0 text-adu-text px-2 py-1 rounded-full">Service</span>
+                        <span className="text-[10px] uppercase tracking-tight font-medium bg-adu-surface0 text-adu-text px-2 py-1 rounded-full">Service</span>
                       ) : (
-                        <span className="text-[10px] uppercase tracking-wider font-semibold bg-adu-surface0/50 text-adu-text-secondary px-2 py-1 rounded-full">All Services</span>
+                        <span className="text-[10px] uppercase tracking-tight font-medium bg-adu-surface0/50 text-adu-text-secondary px-2 py-1 rounded-full">All Services</span>
                       )}
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-adu-text font-semibold text-xl tracking-tight">
+                      <span className="text-adu-text font-medium text-base tracking-tight">
                         {benefit.benefitType === "discount" ? `${Number(benefit.value)}% off` : 
                          benefit.benefitType === "wallet_credit" ? `$${Number(benefit.value)} credit` : 
                          `${Number(benefit.value)} included`}

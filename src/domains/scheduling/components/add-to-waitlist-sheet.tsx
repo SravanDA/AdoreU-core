@@ -70,12 +70,12 @@ export function AddToWaitlistSheet({ open, onOpenChange, onSave, staff, initialD
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-[400px] sm:max-w-[400px] bg-adu-background p-0 flex flex-col">
         <SheetHeader className="px-8 pt-8 pb-4 border-b border-adu-border">
-          <SheetTitle className="text-[1.3rem] font-semibold text-adu-text tracking-tight">Add to Waitlist</SheetTitle>
+          <SheetTitle className="text-[1.3rem] font-medium text-adu-text tracking-tight">Add to Waitlist</SheetTitle>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto p-8 space-y-6">
           <div className="space-y-3">
-            <Label className="text-micro uppercase tracking-wider text-adu-text-secondary font-semibold">Guest *</Label>
+            <Label className="text-micro uppercase tracking-tight text-adu-text-secondary font-medium">Guest *</Label>
             <Select value={formData.customerId} onValueChange={v => setFormData({ ...formData, customerId: v || "" })}>
               <SelectTrigger className="bg-adu-surface border-adu-border">
                 <SelectValue placeholder="Select a guest..." />
@@ -89,7 +89,7 @@ export function AddToWaitlistSheet({ open, onOpenChange, onSave, staff, initialD
           </div>
 
           <div className="space-y-3">
-            <Label className="text-micro uppercase tracking-wider text-adu-text-secondary font-semibold">Preferred Service</Label>
+            <Label className="text-micro uppercase tracking-tight text-adu-text-secondary font-medium">Preferred Service</Label>
             <Select value={formData.serviceId} onValueChange={v => setFormData({ ...formData, serviceId: v || "any" })}>
               <SelectTrigger className="bg-adu-surface border-adu-border">
                 <SelectValue />
@@ -104,7 +104,7 @@ export function AddToWaitlistSheet({ open, onOpenChange, onSave, staff, initialD
           </div>
 
           <div className="space-y-3">
-            <Label className="text-micro uppercase tracking-wider text-adu-text-secondary font-semibold">Preferred Professional</Label>
+            <Label className="text-micro uppercase tracking-tight text-adu-text-secondary font-medium">Preferred Professional</Label>
             <Select value={formData.staffId} onValueChange={v => setFormData({ ...formData, staffId: v || "any" })}>
               <SelectTrigger className="bg-adu-surface border-adu-border">
                 <SelectValue />
@@ -120,7 +120,7 @@ export function AddToWaitlistSheet({ open, onOpenChange, onSave, staff, initialD
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-3">
-              <Label className="text-micro uppercase tracking-wider text-adu-text-secondary font-semibold">Preferred Date</Label>
+              <Label className="text-micro uppercase tracking-tight text-adu-text-secondary font-medium">Preferred Date</Label>
               <Input 
                 type="date"
                 value={formData.preferredDate}
@@ -129,7 +129,7 @@ export function AddToWaitlistSheet({ open, onOpenChange, onSave, staff, initialD
               />
             </div>
             <div className="space-y-3">
-              <Label className="text-micro uppercase tracking-wider text-adu-text-secondary font-semibold">Time of Day</Label>
+              <Label className="text-micro uppercase tracking-tight text-adu-text-secondary font-medium">Time of Day</Label>
               <Select value={formData.preferredTime} onValueChange={v => setFormData({ ...formData, preferredTime: v || "any" })}>
                 <SelectTrigger className="bg-adu-surface border-adu-border">
                   <SelectValue />
@@ -145,7 +145,7 @@ export function AddToWaitlistSheet({ open, onOpenChange, onSave, staff, initialD
           </div>
 
           <div className="space-y-3">
-            <Label className="text-micro uppercase tracking-wider text-adu-text-secondary font-semibold">Internal Notes</Label>
+            <Label className="text-micro uppercase tracking-tight text-adu-text-secondary font-medium">Internal Notes</Label>
             <Input 
               value={formData.notes}
               onChange={e => setFormData({ ...formData, notes: e.target.value })}
@@ -155,7 +155,7 @@ export function AddToWaitlistSheet({ open, onOpenChange, onSave, staff, initialD
           </div>
         </div>
 
-        <SheetFooter className="p-8 border-t border-adu-border bg-adu-surface/50">
+        <SheetFooter className="p-8 border-t border-adu-border bg-adu-tint/[0.06]">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-full bg-transparent border-adu-border hover:bg-adu-surface hover:text-adu-text">
             Cancel
           </Button>

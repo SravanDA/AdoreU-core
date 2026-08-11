@@ -18,13 +18,13 @@ export function DecisionCards({ recommendations }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-8">
+      <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-8">
         Recommended Decisions
       </p>
 
       {top.length === 0 ? (
         <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-adu-border bg-adu-surface">
-          <div className="w-2 h-2 rounded-full bg-[#4ADE80]" style={{ boxShadow: "0 0 6px rgba(74,222,128,0.3)" }} />
+          <div className="w-2 h-2 rounded-full bg-pulse-green" style={{ boxShadow: "0 0 6px var(--surface)" }} />
           <p className="text-[14px] text-adu-text-muted font-light">
             No pending decisions. You're on top of everything.
           </p>
@@ -62,7 +62,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
   return (
     <div className={`rounded-xl border p-5 md:p-6 transition-all duration-300 ${
       executed 
-        ? "border-adu-border/20 bg-[#4ADE80]/[0.02]" 
+        ? "border-adu-border/20 bg-pulse-green/[0.02]" 
         : "border-adu-border bg-foreground/[0.015] hover:border-adu-border"
     }`}>
       <div className="flex flex-col md:flex-row md:items-start gap-4">
@@ -75,12 +75,12 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
           {/* Metrics row */}
           <div className="flex flex-wrap items-center gap-4 mt-3">
             {impactValue && impactValue > 0 && (
-              <span className="text-[13px] font-semibold text-[#4ADE80] tabular-nums">
+              <span className="text-[13px] font-medium text-pulse-green tabular-nums">
                 +₹{impactValue.toLocaleString("en-IN")}
               </span>
             )}
             <ConfidenceRing pct={confidencePct} />
-            <span className="text-[11px] text-adu-text/25 uppercase tracking-wider">
+            <span className="text-[11px] text-adu-text/25 uppercase tracking-tight">
               {rec.timeHorizon}
             </span>
           </div>
@@ -100,7 +100,7 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
                 {rec.narrative.explanation}
               </p>
               {rec.narrative.coachingNote && (
-                <p className="text-[12px] text-[#A78BFA]/60 font-light leading-relaxed italic">
+                <p className="text-[12px] text-lavender/60 font-light leading-relaxed italic">
                   {rec.narrative.coachingNote}
                 </p>
               )}
@@ -111,12 +111,12 @@ function RecommendationCard({ rec }: { rec: IntelligenceRecommendation }) {
         {/* CTA */}
         <div className="shrink-0">
           {executed ? (
-            <span className="text-[13px] text-[#4ADE80] font-medium">Done ✓</span>
+            <span className="text-[13px] text-pulse-green font-medium">Done ✓</span>
           ) : (
             <button
               onClick={handleExecute}
               disabled={executing}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-adu-neon text-white border-transparent text-adu-text-inverse text-[13px] font-semibold hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-adu-neon text-white border-transparent text-adu-text-inverse text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50"
             >
               {executing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -136,7 +136,7 @@ function ConfidenceRing({ pct }: { pct: number }) {
   const r = 7
   const circ = 2 * Math.PI * r
   const fill = circ * pct
-  const color = pct >= 0.7 ? "#4ADE80" : pct >= 0.4 ? "#FBBF24" : "#F87171"
+  const color = pct >= 0.7 ? 'var(--adu-positive)' : pct >= 0.4 ? 'var(--adu-warning)' : 'var(--adu-critical)'
 
   return (
     <div className="flex items-center gap-1.5">

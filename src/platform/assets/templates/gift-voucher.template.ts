@@ -14,7 +14,7 @@ export const giftVoucherTemplate: AssetTemplateConfig = {
       fontWeight: "600",
       letterSpacing: "0.15em",
       textTransform: "uppercase",
-      color: "rgba(255, 255, 255, 0.7)",
+      color: "var(--surface)",
     },
     {
       key: "VALUE",
@@ -23,7 +23,7 @@ export const giftVoucherTemplate: AssetTemplateConfig = {
       align: "left",
       fontSize: "28px",
       fontWeight: "600",
-      color: "#ffffff",
+      color: 'var(--foreground)',
     },
     {
       key: "OWNER_NAME",
@@ -32,7 +32,7 @@ export const giftVoucherTemplate: AssetTemplateConfig = {
       align: "left",
       fontSize: "16px",
       fontWeight: "500",
-      color: "#ffffff",
+      color: 'var(--foreground)',
     },
     {
       key: "VALIDITY",
@@ -41,7 +41,7 @@ export const giftVoucherTemplate: AssetTemplateConfig = {
       align: "left",
       fontSize: "12px",
       fontWeight: "400",
-      color: "rgba(255, 255, 255, 0.6)",
+      color: "var(--surface)",
     },
     {
       key: "REFERENCE",
@@ -51,14 +51,14 @@ export const giftVoucherTemplate: AssetTemplateConfig = {
       fontSize: "10px",
       fontWeight: "400",
       letterSpacing: "0.1em",
-      color: "rgba(255, 255, 255, 0.4)",
+      color: "var(--surface)",
     },
   ],
   qrZone: {
     x: "80%",
     y: "65%",
     size: "64px",
-    color: "#ffffff",
+    color: 'var(--foreground)',
     background: "transparent",
   },
 }

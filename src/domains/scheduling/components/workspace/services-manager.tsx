@@ -55,7 +55,7 @@ export function ServicesManager({ appointment, serviceCatalog, staffList, onUpda
   return (
     <div className="bg-adu-surface border border-adu-border p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-body font-semibold text-adu-text flex items-center gap-2">
+        <h3 className="text-body font-medium text-adu-text flex items-center gap-2">
           <Scissors className="w-4 h-4 text-adu-text-muted" /> Services & Duration
         </h3>
         {!editing ? (
@@ -98,12 +98,12 @@ export function ServicesManager({ appointment, serviceCatalog, staffList, onUpda
         <div className="mt-4 pt-4 border-t border-adu-border space-y-3">
           <div className="flex items-center gap-2">
             <Select onValueChange={handleAdd}>
-              <SelectTrigger className="flex-1 h-9 bg-adu-surface border-adu-border text-adu-text text-caption rounded-[20px]">
+              <SelectTrigger className="flex-1 h-10 bg-adu-surface border-adu-border text-adu-text text-caption rounded-[12px]">
                 <div className="flex items-center gap-2">
                   <Plus className="w-3.5 h-3.5" /> <span>Add Service or Add-on</span>
                 </div>
               </SelectTrigger>
-              <SelectContent className="bg-adu-surface border-adu-border text-adu-text rounded-[20px] max-h-[300px]">
+              <SelectContent className="bg-adu-surface border-adu-border text-adu-text rounded-[12px] max-h-[300px]">
                 {serviceCatalog.map(s => (
                   <SelectItem key={s.id} value={s.id}>
                     <div className="flex justify-between w-full min-w-[200px]">
@@ -116,7 +116,7 @@ export function ServicesManager({ appointment, serviceCatalog, staffList, onUpda
             </Select>
           </div>
           
-          <ActionButton onClick={handleSave} disabled={adding} className="w-full bg-adu-periwinkle text-adu-background text-caption font-semibold"> {adding ? "Saving..." : "Save Service Changes"} </ActionButton> </div> )} {!editing && ( <div className="flex items-center justify-between mt-4 pt-4 border-t border-adu-border bg-adu-surface -mx-5 -mb-5 px-5 py-3"> <div className="flex items-center gap-4"> <div> <p className="text-micro text-adu-text-muted uppercase tracking-wider mb-0.5">Est. Duration</p> <p className="text-caption font-medium">{totalDuration} minutes</p> </div> </div> <div className="text-right"> <p className="text-micro text-adu-text-muted uppercase tracking-wider mb-0.5">Total Value</p> <p className="text-subheading font-semibold"><CurrencyDisplay amount={totalPrice.toLocaleString("en-IN")} /></p>
+          <ActionButton onClick={handleSave} disabled={adding} className="w-full bg-adu-periwinkle text-adu-background text-caption font-medium"> {adding ? "Saving..." : "Save Service Changes"} </ActionButton> </div> )} {!editing && ( <div className="flex items-center justify-between mt-4 pt-4 border-t border-adu-border bg-adu-surface -mx-5 -mb-5 px-5 py-3"> <div className="flex items-center gap-4"> <div> <p className="text-micro text-adu-text-muted uppercase tracking-tight mb-0.5">Est. Duration</p> <p className="text-caption font-medium">{totalDuration} minutes</p> </div> </div> <div className="text-right"> <p className="text-micro text-adu-text-muted uppercase tracking-tight mb-0.5">Total Value</p> <p className="text-subheading font-medium"><CurrencyDisplay amount={totalPrice.toLocaleString("en-IN")} /></p>
           </div>
         </div>
       )}

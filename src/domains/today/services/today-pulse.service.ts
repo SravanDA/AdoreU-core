@@ -67,7 +67,7 @@ export const todayPulseService = {
         id: a.id,
         time: formatInTimeZone(a.startsAt, config.timezone, "h:mm a"),
         service: a.services?.map(s => s.name).join(" + ") || "Service",
-        detail: `${a.customer?.fullName || "Walk-In"}, ${a.estimatedDurationMinutes}min with ${a.primaryStaff.fullName}`
+        detail: `${a.customer?.fullName || "Quick Sale"}, ${a.estimatedDurationMinutes}min with ${a.primaryStaff.fullName}`
       }))
 
     return {
@@ -93,7 +93,6 @@ export const todayPulseService = {
 function computeOperationalHealth(
   appointments: TodayAppointmentRow[]
 ): { status: OperationalStatus; statusReason?: string } {
-  // AT RISK: Operational blocker (In v1, we mock staff absence. In v2, read from TeamRepo)
   // Check for severe late running (cascade failure risk)
   const severeLate = appointments.find(
     (a) => a.status === "in_service" && a.actualDurationMinutes && a.actualDurationMinutes > a.estimatedDurationMinutes + 30

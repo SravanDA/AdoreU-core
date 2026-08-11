@@ -97,7 +97,7 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="bg-adu-background text-adu-text sm:max-w-md w-[400px] flex flex-col p-0">
         <div className="p-6 pb-4 border-b border-adu-border">
-          <SheetTitle className="text-lg font-semibold text-adu-text">Add New Service</SheetTitle>
+          <SheetTitle className="text-lg font-medium text-adu-text">Add New Service</SheetTitle>
         </div>
         
         <div className="flex-1 overflow-y-auto">
@@ -197,13 +197,13 @@ export function CreateServiceSheet({ open, onOpenChange, categories, onSuccess }
             </TabsContent>
 
             <TabsContent value="settings" className="p-6 space-y-4 outline-none">
-              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[20px] bg-adu-surface">
+              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[12px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Online Appointment</Label>
                   <p className="text-xs text-adu-text-muted">Allow customers to schedule this online</p>                </div>
                 <input type="checkbox" checked={onlineBookingEnabled} onChange={(e) => setOnlineBookingEnabled(e.target.checked)} className="h-4 w-4 rounded border-adu-border bg-adu-background/50 accent-white" />
               </div>
-              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[20px] bg-adu-surface">
+              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[12px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Commission Enabled</Label>
                   <p className="text-xs text-adu-text-muted">Team Member earns commission on this service</p>

@@ -33,7 +33,7 @@ export default async function IntelligencePage() {
         
         <div className="px-6 shrink-0 border-t border-adu-border pt-12">
           <div className="mb-6 flex items-center justify-between max-w-5xl mx-auto">
-            <h2 className="text-xl font-medium tracking-tight text-white">Premium Add-ons</h2>
+            <h2 className="text-base font-medium tracking-tight text-white">Premium Add-ons</h2>
           </div>
           <YieldDashboard initialEnabled={yieldEnabled} />
         </div>

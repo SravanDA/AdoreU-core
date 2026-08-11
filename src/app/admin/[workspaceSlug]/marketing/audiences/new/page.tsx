@@ -81,7 +81,7 @@ export default function NewAudiencePage() {
 
       <div className="space-y-6">
         <div className="bg-adu-surface border border-adu-border rounded-xl p-6 space-y-4">
-          <h2 className="text-subtitle1 font-semibold text-adu-text">Details</h2>
+          <h2 className="text-subtitle1 font-medium text-adu-text">Details</h2>
           <div className="space-y-2">
             <label className="text-subtitle2 text-adu-text">Audience Name</label>
             <Input 
@@ -101,13 +101,13 @@ export default function NewAudiencePage() {
         </div>
 
         <div className="bg-adu-surface border border-adu-border rounded-xl p-6 space-y-4">
-          <h2 className="text-subtitle1 font-semibold text-adu-text">Rules</h2>
+          <h2 className="text-subtitle1 font-medium text-adu-text">Rules</h2>
           <AudienceBuilder value={rules} onChange={setRules} />
         </div>
 
         {previewCustomers.length > 0 && (
           <div className="bg-adu-surface border border-adu-border rounded-xl p-6 space-y-4 animate-in fade-in slide-in-from-bottom-4">
-            <h2 className="text-subtitle1 font-semibold text-adu-text">
+            <h2 className="text-subtitle1 font-medium text-adu-text">
               Preview Results ({previewCustomers.length})
             </h2>
             <div className="space-y-2">

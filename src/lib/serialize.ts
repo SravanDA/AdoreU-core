@@ -17,7 +17,7 @@ export function serializeClient<T>(obj: T, seen = new WeakSet()): T {
   }
 
   // Prevent circular references from causing stack overflows
-  if (seen.has(obj)) return obj;
+  if (seen.has(obj)) return undefined as any;
   seen.add(obj);
 
   if (Array.isArray(obj)) {

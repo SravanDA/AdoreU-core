@@ -51,33 +51,33 @@ export function ApprovalQueuePanel() {
   if (approvals.length === 0) return null
 
   return (
-    <div className="bg-slate-900 text-adu-text rounded-[24px] p-5  border border-adu-border">
+    <div className="bg-adu-background text-adu-text rounded-[12px] p-5  border border-adu-border">
       <div className="flex items-center gap-2 mb-4">
-        <ShieldAlert size={20} className="text-amber-400" />
-        <h2 className="font-semibold text-lg">Pending Approvals ({approvals.length})</h2>
+        <ShieldAlert size={20} className="text-adu-warning/70" />
+        <h2 className="font-medium text-lg">Pending Approvals ({approvals.length})</h2>
       </div>
 
       <div className="flex flex-col gap-3">
         {approvals.map(app => (
           <div 
             key={app.id} 
-            className={`flex items-center justify-between p-3 rounded-[20px] border cursor-pointer transition-colors ${
-              selectedIds.has(app.id) ? "bg-slate-800 border-indigo-500" : "bg-slate-800/50 border-adu-border hover:bg-slate-800"
+            className={`flex items-center justify-between p-3 rounded-[12px] border cursor-pointer transition-colors ${
+              selectedIds.has(app.id) ? "bg-adu-background border-adu-accent" : "bg-adu-background/50 border-adu-border hover:bg-adu-background"
             }`}
             onClick={() => toggleSelect(app.id)}
           >
             <div className="flex items-center gap-3">
               <div className={`w-5 h-5 rounded border flex items-center justify-center ${
-                selectedIds.has(app.id) ? "bg-indigo-500 border-indigo-500" : "border-adu-border"
+                selectedIds.has(app.id) ? "bg-adu-accent border-adu-accent" : "border-adu-border"
               }`}>
                 {selectedIds.has(app.id) && <CheckCircle size={14} className="text-adu-text" />}
               </div>
               <div>
                 <p className="font-medium text-sm">{app.title}</p>
-                <p className="text-xs text-slate-400">By {app.requestedBy} • Expires in {app.expiresInMinutes}m</p>
+                <p className="text-xs text-adu-text-muted">By {app.requestedBy} • Expires in {app.expiresInMinutes}m</p>
               </div>
             </div>
-            <div className="font-semibold text-amber-400">
+            <div className="font-medium text-adu-warning/70">
               ${app.amount.toFixed(2)}
             </div>
           </div>
@@ -88,7 +88,7 @@ export function ApprovalQueuePanel() {
         <div className="mt-4 flex gap-2">
           <Button 
             onClick={handleBatchApprove}
-            className="flex-1 bg-indigo-500 hover:bg-indigo-600 font-medium transition-colors" > Approve Selected ({selectedIds.size}) </Button> <Button className="bg-slate-800 hover:bg-red-500/20 text-red-400 font-medium transition-colors" onClick={() => setSelectedIds(new Set())} > <XCircle size={20} />
+            className="flex-1 bg-adu-accent hover:bg-adu-accent font-medium transition-colors" > Approve Selected ({selectedIds.size}) </Button> <Button className="bg-adu-background hover:bg-adu-critical/20 text-adu-critical/70 font-medium transition-colors" onClick={() => setSelectedIds(new Set())} > <XCircle size={20} />
           </Button>
         </div>
       )}

@@ -85,8 +85,8 @@ export function InventoryManagement() {
         <span className={cn(
           "text-micro font-medium px-2 py-0.5 rounded border",
           row.type === "retail"
-            ? "text-blue-400 bg-blue-400/10 border-blue-400/20"
-            : "text-purple-400 bg-purple-400/10 border-purple-400/20"
+            ? "text-adu-accent/70 bg-adu-accent/10/10 border-adu-accent/20"
+            : "text-adu-accent/70 bg-adu-accent/10/10 border-adu-accent/20"
         )}>
           {row.type === "retail" ? "Retail" : "Consumable"}
         </span>
@@ -100,7 +100,7 @@ export function InventoryManagement() {
       className: "text-right",
       cell: (row) => (
         row.type === "retail"
-          ? <CurrencyDisplay amount={Number(row.price)} className="text-sm font-semibold text-adu-text" />
+          ? <CurrencyDisplay amount={Number(row.price)} className="text-sm font-medium text-adu-text" />
           : <span className="text-sm text-adu-text-muted">—</span>
       ),
     },
@@ -118,11 +118,11 @@ export function InventoryManagement() {
         return (
           <div className="flex items-center justify-end gap-2">
             {isLow && (
-              <AlertTriangle className={cn("w-3.5 h-3.5", isZero ? "text-red-400" : "text-amber-400")} />
+              <AlertTriangle className={cn("w-3.5 h-3.5", isZero ? "text-adu-critical/70" : "text-adu-warning/70")} />
             )}
             <span className={cn(
               "text-sm font-medium",
-              isZero ? "text-red-400" : isLow ? "text-amber-400" : "text-adu-text"
+              isZero ? "text-adu-critical/70" : isLow ? "text-adu-warning/70" : "text-adu-text"
             )}>
               {stock}
             </span>
@@ -166,15 +166,15 @@ export function InventoryManagement() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold text-adu-text">Inventory</h1>
+            <h1 className="text-base font-medium text-adu-text">Inventory</h1>
             <p className="text-sm text-adu-text-muted mt-1">
               {products.length} product{products.length !== 1 ? "s" : ""}
               {alerts.length > 0 && (
-                <span className="text-amber-400 ml-2">· {alerts.length} low stock</span>
+                <span className="text-adu-warning/70 ml-2">· {alerts.length} low stock</span>
               )}
             </p>
           </div>
-          <Button onClick={() => setIsCreateOpen(true)} className="bg-white text-adu-text-inverse hover:bg-gray-200">
+          <Button onClick={() => setIsCreateOpen(true)} className="bg-adu-surface text-adu-text-inverse hover:bg-adu-surface">
             <Plus className="w-4 h-4 mr-2" />
             New Product
           </Button>
@@ -182,10 +182,10 @@ export function InventoryManagement() {
 
         {/* Low Stock Alerts Banner */}
         {alerts.length > 0 && (
-          <div className="border border-amber-400/20 bg-amber-400/5 rounded-[16px] p-4 mb-6">
+          <div className="border border-adu-warning/20 bg-adu-warning/10/5 rounded-[16px] p-4 mb-6">
             <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle className="w-4 h-4 text-amber-400" />
-              <h3 className="text-sm font-semibold text-amber-400">Low stock alerts</h3>
+              <AlertTriangle className="w-4 h-4 text-adu-warning/70" />
+              <h3 className="text-sm font-medium text-adu-warning/70">Low stock alerts</h3>
             </div>
             <div className="flex flex-wrap gap-2">
               {alerts.slice(0, 6).map(a => {
@@ -194,8 +194,8 @@ export function InventoryManagement() {
                   <span key={a.id} className={cn(
                     "text-xs px-2 py-1 rounded border",
                     stock <= 0
-                      ? "text-red-400 bg-red-400/10 border-red-400/20"
-                      : "text-amber-400 bg-amber-400/10 border-amber-400/20"
+                      ? "text-adu-critical/70 bg-adu-critical/10/10 border-adu-critical/20"
+                      : "text-adu-warning/70 bg-adu-warning/10/10 border-adu-warning/20"
                   )}>
                     {a.name}: {stock} {a.inventoryItem?.unit || "units"}
                   </span>
@@ -228,7 +228,7 @@ export function InventoryManagement() {
                 {isActive && (
                   <motion.div
                     layoutId="inventory-active-tab"
-                    className="absolute inset-0 bg-white shadow-sm rounded-full"
+                    className="absolute inset-0 bg-adu-surface shadow-subtle rounded-full"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
@@ -247,7 +247,7 @@ export function InventoryManagement() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products..."
-              className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
+              className="w-full h-10 pl-9 pr-3 rounded-[12px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
             />
           </div>
         </div>
@@ -258,7 +258,7 @@ export function InventoryManagement() {
         ) : activeTab === "movements" ? (
           <StockMovementsView />
         ) : (
-          <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
+          <div >
           <DataTable
             columns={columns}
             data={filtered}

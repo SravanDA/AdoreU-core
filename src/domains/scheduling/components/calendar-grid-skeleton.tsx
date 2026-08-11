@@ -17,7 +17,7 @@ export function ScheduleGridSkeleton({ columnCount = 4, colWidth = "240px" }: Sc
   return (
     <div className="relative w-full h-full overflow-hidden bg-adu-background flex flex-col">
       <div className="absolute inset-0 flex items-center justify-center z-50">
-        <p className="text-body text-adu-text-secondary tracking-widest uppercase font-semibold animate-pulse">
+        <p className="text-body text-adu-text-secondary tracking-tight uppercase font-medium animate-pulse">
           Preparing the floor...
         </p>
       </div>
@@ -29,14 +29,14 @@ export function ScheduleGridSkeleton({ columnCount = 4, colWidth = "240px" }: Sc
         {staffCols.map((s) => (
           <div key={s} style={{ width: colWidth }} className="flex flex-col items-center justify-center gap-2.5">
             {/* Avatar outline */}
-            <div className="w-10 h-10 rounded-full border border-adu-border bg-adu-background adu-shimmer" />
+            <div className="w-6 h-6 rounded-full border border-adu-border bg-adu-background adu-shimmer" />
             
             {/* Name/Status outline */}
             <div className="flex items-center justify-center gap-1.5 h-[14px]">
               {/* Status dot outline */}
-              <div className="w-1.5 h-1.5 rounded-[20px] border border-adu-border bg-adu-background adu-shimmer" />
+              <div className="w-1.5 h-1.5 rounded-[12px] border border-adu-border bg-adu-background adu-shimmer" />
               {/* Name text outline */}
-              <div className="w-16 h-2.5 border border-adu-border bg-adu-background adu-shimmer rounded-[20px]" />
+              <div className="w-8 h-2.5 border border-adu-border bg-adu-background adu-shimmer rounded-[12px]" />
             </div>
           </div>
         ))}
@@ -73,7 +73,7 @@ export function ScheduleGridSkeleton({ columnCount = 4, colWidth = "240px" }: Sc
           <div key={`appt-${colIdx}`}>
             {/* Fake 1-hour appointment block outline */}
             <div 
-              className="absolute border border-adu-border bg-adu-background adu-shimmer rounded-[20px] mx-[2px]"
+              className="absolute border border-adu-border bg-adu-background adu-shimmer rounded-[12px] mx-[2px]"
               style={{
                 top: `${((colIdx % 3) + 1) * HOUR_HEIGHT}px`, // Staggered tops
                 height: `${HOUR_HEIGHT - 4}px`, // 1 hour duration

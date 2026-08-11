@@ -27,7 +27,7 @@ export function TeamSettings() {
     <div className="flex flex-col max-w-5xl pb-20 animate-in fade-in slide-in-from-bottom-4">
       <div className="flex justify-between items-start mb-10">
         <div>
-          <h2 className="text-3xl font-light text-adu-text mb-2 tracking-tight">Team Settings</h2>
+          <h2 className="text-xl tracking-tight font-light text-adu-text mb-2 tracking-tight">Team Settings</h2>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Manage global permissions, custom roles, and time-off policies for your team.</p>
         </div>
         {activeTab === "general" && (
@@ -63,7 +63,7 @@ export function TeamSettings() {
       </div>
 
       {activeTab === "general" && (
-        <div className="bg-adu-surface border border-adu-border p-6 rounded-[20px] flex flex-col gap-6 max-w-4xl">
+        <div className="bg-adu-surface border border-adu-border p-6 rounded-[12px] flex flex-col gap-6 max-w-4xl">
           <h3 className="text-lg font-medium text-adu-text tracking-tight">Global Permissions</h3>
           
           <div className="flex items-center justify-between py-2">

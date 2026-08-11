@@ -1,5 +1,6 @@
-import { MoreVertical } from "lucide-react"
+import { Activity, ArrowUpRight } from "lucide-react"
 import Link from "next/link"
+import { GlassCard } from "../signature/glass-card"
 import { cn } from "@/lib/utils"
 
 interface HeatmapDay {
@@ -26,20 +27,20 @@ export function BookingEngagementWidget({ data, className }: BookingEngagementWi
     d.setDate(today.getDate() - 13 + i)
     return {
       dateObj: d,
-      dateStr: d.toISOString().split('T')[0],
-      dayName: d.toLocaleDateString('en-US', { weekday: 'short' }),
+      dateStr: d.toISOString().split("T")[0],
+      dayName: d.toLocaleDateString("en-US", { weekday: "short" }),
       dayNum: d.getDate()
     }
   })
 
   // Normalize data to fit the 14 day grid
-  const gridData = data.map(staff => {
-    const dayCounts = last14Days.map(day => {
-      const match = staff.days.find(d => d.date === day.dateStr)
+  const gridData = data.map((staff) => {
+    const dayCounts = last14Days.map((day) => {
+      const match = staff.days.find((d) => d.date === day.dateStr)
       return match ? match.count : 0
     })
     return {
-      name: staff.staffName.split(' ')[0], // First name only
+      name: staff.staffName.split(" ")[0],
       counts: dayCounts
     }
   })
@@ -49,45 +50,54 @@ export function BookingEngagementWidget({ data, className }: BookingEngagementWi
     gridData.push({ name: "-", counts: Array(14).fill(0) })
   }
 
-  const maxVisibleStaff = gridData.slice(0, 5) // Cap at 5 for visual consistency
+  const maxVisibleStaff = gridData.slice(0, 5)
 
-  const getOpacityForCount = (count: number) => {
-    if (count === 0) return "bg-adu-border/40"
-    if (count <= 2) return "bg-emerald-500/30"
-    if (count <= 5) return "bg-emerald-500/60"
-    return "bg-emerald-500"
+  const getHeatmapColor = (count: number) => {
+    if (count === 0) return "bg-[#14151b] border border-[#20212a]"
+    if (count <= 2) return "bg-[#1e2030] border border-[#2d3045]"
+    if (count <= 5) return "bg-[#312e81]/60 border border-[#4338ca]/60"
+    return "bg-indigo-600 border border-indigo-500 text-white"
   }
 
   return (
-    <div className={cn("flex flex-col bg-card border border-border rounded-xl p-6 h-full min-h-[380px]", className)}>
-      <div className="flex items-start justify-between mb-8">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-medium text-foreground tracking-tight">Staff Utilization</h3>
-          <span className="text-sm text-muted-foreground">14-day schedule density</span>
-        </div>
-        
-        <Link href="/analytics/team" className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-full hover:bg-muted/20">
-          <MoreVertical className="w-5 h-5" />
-        </Link>
-      </div>
+    <GlassCard className={cn("p-4 md:p-5 flex flex-col justify-between h-full min-h-[340px]", className)}>
+      <div>
+        {/* Header */}
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <Activity className="w-4 h-4 text-zinc-400" />
+            <h3 className="text-[13px] font-medium tracking-tight text-zinc-200">
+              Staff Schedule Density (14 Days)
+            </h3>
+          </div>
 
-      {/* Legend */}
-      <div className="flex items-center gap-5 mb-8 pl-14">
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-[3px] bg-adu-border/40" />
-          <span className="text-[12px] text-muted-foreground font-medium">Free</span>
+          <Link
+            href="/analytics/team"
+            className="text-zinc-400 hover:text-zinc-200 transition-colors p-1 rounded hover:bg-[#181920]"
+          >
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-[3px] bg-emerald-500/30" />
-          <span className="text-[12px] text-muted-foreground font-medium">Light</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-[3px] bg-emerald-500/60" />
-          <span className="text-[12px] text-muted-foreground font-medium">Optimal</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-[3px] bg-emerald-500" />
-          <span className="text-[12px] text-muted-foreground font-medium">Maxed</span>
+
+        {/* Legend */}
+        <div className="flex items-center gap-2.5 mb-4 text-[11px] font-mono text-zinc-400">
+          <span>Density:</span>
+          <div className="flex items-center gap-1">
+            <div className="w-2.5 h-2.5 rounded-sm bg-[#14151b] border border-[#20212a]" />
+            <span>0</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="w-2.5 h-2.5 rounded-sm bg-[#1e2030] border border-[#2d3045]" />
+            <span>1-2</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="w-2.5 h-2.5 rounded-sm bg-[#312e81]/60 border border-[#4338ca]/60" />
+            <span>3-5</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="w-2.5 h-2.5 rounded-sm bg-indigo-600 border border-indigo-500" />
+            <span>6+</span>
+          </div>
         </div>
       </div>
 
@@ -95,10 +105,10 @@ export function BookingEngagementWidget({ data, className }: BookingEngagementWi
       <div className="flex-1 flex flex-col justify-end">
         <div className="flex">
           {/* Y Axis - Staff Names */}
-          <div className="flex flex-col gap-[6px] mr-3 pt-1">
+          <div className="flex flex-col gap-1.5 mr-2 pt-0.5">
             {maxVisibleStaff.map((staff, i) => (
-              <div key={i} className="h-8 flex items-center justify-end w-10">
-                <span className="text-[10px] font-medium text-adu-text-muted uppercase tracking-wider truncate max-w-full">
+              <div key={i} className="h-6 flex items-center justify-end w-7">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-tight truncate max-w-full">
                   {staff.name === "-" ? "" : staff.name.substring(0, 3)}
                 </span>
               </div>
@@ -106,30 +116,27 @@ export function BookingEngagementWidget({ data, className }: BookingEngagementWi
           </div>
 
           {/* Grid Area */}
-          <div className="flex-1 flex flex-col gap-[6px]">
+          <div className="flex-1 flex flex-col gap-1.5">
             {maxVisibleStaff.map((staff, i) => (
-              <div key={i} className="flex gap-[6px] justify-between h-8">
+              <div key={i} className="flex gap-1 justify-between h-6">
                 {staff.counts.map((count, j) => (
-                  <div 
-                    key={j} 
+                  <div
+                    key={j}
                     className={cn(
-                      "flex-1 rounded-[6px] transition-colors duration-300",
-                      getOpacityForCount(count)
+                      "flex-1 rounded-sm transition-colors hover:border-zinc-400 cursor-default",
+                      getHeatmapColor(count)
                     )}
                     title={staff.name !== "-" ? `${staff.name}: ${count} appts on ${last14Days[j].dateStr}` : undefined}
                   />
                 ))}
               </div>
             ))}
-            
+
             {/* X Axis - Dates */}
-            <div className="flex gap-[6px] justify-between mt-2">
+            <div className="flex gap-1 justify-between mt-1.5">
               {last14Days.map((day, i) => (
                 <div key={i} className="flex-1 flex justify-center">
-                  <span className={cn(
-                    "text-[10px] font-medium",
-                    i === 13 ? "text-adu-neon" : "text-adu-text-muted"
-                  )}>
+                  <span className="text-[9px] font-mono text-zinc-400">
                     {day.dayNum}
                   </span>
                 </div>
@@ -138,49 +145,31 @@ export function BookingEngagementWidget({ data, className }: BookingEngagementWi
           </div>
         </div>
       </div>
-    </div>
+    </GlassCard>
   )
 }
 
 export function BookingEngagementWidgetSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("bg-card border border-border rounded-xl p-6 h-full min-h-[380px] animate-pulse flex flex-col justify-between", className)}>
+    <GlassCard className={cn("p-5 flex flex-col justify-between h-full min-h-[360px] animate-pulse", className)}>
       <div className="flex items-start justify-between mb-8">
-        <div className="flex flex-col gap-2">
-          <div className="w-40 h-6 bg-muted rounded" />
-          <div className="w-48 h-4 bg-muted/60 rounded" />
-        </div>
-        <div className="w-8 h-8 rounded-full bg-muted" />
-      </div>
-      
-      {/* Legend */}
-      <div className="flex gap-4 mb-8">
-        {[1,2,3,4].map(i => (
-          <div key={i} className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-muted rounded-[3px]" />
-            <div className="w-10 h-3 bg-muted rounded" />
-          </div>
-        ))}
+        <div className="w-40 h-5 bg-white/[0.06] rounded-[4px]" />
+        <div className="w-5 h-5 rounded-[4px] bg-white/[0.06]" />
       </div>
 
-      {/* Grid */}
       <div className="flex-1 flex flex-col gap-2">
-        <div className="flex justify-between mb-2 ml-14">
-          {[1,2,3,4,5,6,7].map(i => (
-            <div key={i} className="w-6 h-3 bg-muted rounded" />
-          ))}
-        </div>
-        {[1,2,3,4,5].map(i => (
-          <div key={i} className="flex items-center gap-4">
-            <div className="w-10 h-3 bg-muted rounded" />
-            <div className="flex-1 flex justify-between">
-              {Array.from({length: 14}).map((_, j) => (
-                <div key={j} className="w-5 h-5 rounded-[4px] bg-muted/50" />
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="flex items-center gap-2">
+            <div className="w-7 h-6 bg-white/[0.04] rounded-[4px]" />
+            <div className="flex-1 flex gap-1.5">
+              {Array.from({ length: 14 }).map((_, j) => (
+                <div key={j} className="flex-1 h-6 rounded-[4px] bg-white/[0.04]" />
               ))}
             </div>
           </div>
         ))}
       </div>
-    </div>
+    </GlassCard>
   )
 }
+

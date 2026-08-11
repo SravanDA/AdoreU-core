@@ -19,7 +19,7 @@ export type {
 export interface DailyBrief {
   summaryText: string
   appointmentsCount: number
-  walkinsCount: number
+  quicksalesCount: number
   opportunitiesCount: number
   signalsCount: number
 }

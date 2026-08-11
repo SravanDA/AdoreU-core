@@ -3283,6 +3283,7 @@ model WorkspaceSettings {
   lateArrivalMinutes Int @default(15) @map("late_arrival_minutes")
   vipVisitThreshold  Int @default(10) @map("vip_visit_threshold")
   requireDepositOver Int @default(5000) @map("require_deposit_over")
+  calendarBufferHours Int @default(2) @map("calendar_buffer_hours")
 
   // AI Settings
   aiEnabled             Boolean @default(true) @map("ai_enabled")

@@ -56,7 +56,7 @@ export function StockMovementsView() {
       accessorKey: "type",
       sortable: true,
       cell: (row) => (
-        <span className="text-xs font-medium uppercase tracking-widest text-adu-text-secondary">
+        <span className="text-xs font-medium uppercase tracking-tight text-adu-text-secondary">
           {row.type.replace(/_/g, " ")}
         </span>
       )
@@ -70,7 +70,7 @@ export function StockMovementsView() {
         const qty = Number(row.quantity)
         const isPositive = qty > 0
         return (
-          <span className={cn("font-medium", isPositive ? "text-green-500" : "text-amber-500")}>
+          <span className={cn("font-medium", isPositive ? "text-adu-success" : "text-adu-warning")}>
             {isPositive ? "+" : ""}{qty}
           </span>
         )
@@ -88,7 +88,7 @@ export function StockMovementsView() {
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-adu-text">Stock Movements</h2>
+          <h2 className="text-lg tracking-tight font-medium tracking-tight text-adu-text">Stock Movements</h2>
           <p className="text-sm text-adu-text-secondary mt-1">Audit log of all inventory adjustments, purchases, and consumption.</p>
         </div>
       </div>
@@ -101,12 +101,12 @@ export function StockMovementsView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search movements..."
-            className="w-full h-9 pl-9 pr-3 rounded-[20px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
+            className="w-full h-10 pl-9 pr-3 rounded-[12px] bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border transition-colors"
           />
         </div>
       </div>
 
-      <div className="border border-adu-border bg-adu-surface rounded-[16px] overflow-hidden">
+      <div >
         <DataTable
           columns={columns}
           data={filtered}

@@ -9,12 +9,12 @@ import ReactECharts from "echarts-for-react"
 
 // AdoreU Appointment Card Colors (Mapped to Apple System Colors for a minimal, premium aesthetic)
 const ORB_COLORS = {
-  hub: '#ffffff',      // Pure White (Center)
-  healthy: '#30D158',  // Apple System Green / Emerald
-  active: '#0A84FF',   // Apple System Blue / Sky
-  at_risk: '#FF9F0A',  // Apple System Orange / Amber
-  overdue: '#FF453A',  // Apple System Red / Rose
-  lost: '#8E8E93'      // Apple System Gray
+  hub: 'var(--foreground)',      // Pure White (Center)
+  healthy: 'var(--adu-positive)',  // Apple System Green / Emerald
+  active: 'var(--primary)',   // Apple System Blue / Sky
+  at_risk: 'var(--adu-warning)',  // Apple System Orange / Amber
+  overdue: 'var(--adu-critical)',  // Apple System Red / Rose
+  lost: 'var(--muted-foreground)'      // Apple System Gray
 }
 
 // -- Main Component --
@@ -55,11 +55,11 @@ export function ClientGalaxy() {
           y: 0.35,
           r: 0.65,
           colorStops: [
-            { offset: 0, color: '#ffffff' },
-            { offset: 1, color: '#e5e7eb' } // Very subtle shading for 3D effect
+            { offset: 0, color: 'var(--foreground)' },
+            { offset: 1, color: 'var(--border)' } // Very subtle shading for 3D effect
           ]
         },
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderColor: 'color-mix(in srgb, var(--adu-tint) 10%, transparent)',
         borderWidth: 1,
         shadowBlur: 0, // No glow
       },
@@ -97,11 +97,11 @@ export function ClientGalaxy() {
             y: 0.3,
             r: 0.7,
             colorStops: [
-              { offset: 0, color: '#ffffff' }, // Highlight top left
+              { offset: 0, color: 'var(--foreground)' }, // Highlight top left
               { offset: 1, color: color } // Base color at the edge
             ]
           },
-          borderColor: 'rgba(255, 255, 255, 0.1)',
+          borderColor: 'color-mix(in srgb, var(--adu-tint) 10%, transparent)',
           borderWidth: 1,
           shadowBlur: 0, // No AI slop glow
         },
@@ -122,7 +122,7 @@ export function ClientGalaxy() {
         target: "hub",
         lineStyle: { 
           opacity: 0.1, 
-          color: 'rgba(255, 255, 255, 0.3)', // Clean, ultra-thin grey/white lines
+          color: 'var(--surface)', // Clean, ultra-thin grey/white lines
           width: 0.5,
           curveness: 0.2 // Smooth arcs
         },
@@ -148,7 +148,7 @@ export function ClientGalaxy() {
             target: members[j],
             value: 80, 
             lineStyle: {
-              color: 'rgba(255, 255, 255, 0.2)',
+              color: 'var(--surface)',
               width: 1.5,
               curveness: 0.2 // Beautiful curved edges
             },
@@ -162,12 +162,12 @@ export function ClientGalaxy() {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
-        backgroundColor: '#1f2023', // adu-surface
-        borderColor: '#373a3f', // adu-border
-        textStyle: { color: '#f3f4f6' }, // adu-text
+        backgroundColor: 'var(--adu-surface-hover)', // adu-surface
+        borderColor: 'var(--border)', // adu-border
+        textStyle: { color: 'var(--foreground)' }, // adu-text
         padding: [12, 16],
         borderRadius: 12,
-        extraCssText: 'box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);',
+        extraCssText: 'box-shadow: 0 25px 50px -12px var(--surface);',
         formatter: (params: any) => {
           if (params.dataType === 'edge') return ''
           const node = params.data
@@ -182,7 +182,7 @@ export function ClientGalaxy() {
           const healthFormat = client.relationshipHealth.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())
           const ltvStr = client.lifetimeValue.toLocaleString()
           const lastVisit = client.lastVisitDate ? new Date(client.lastVisitDate).toLocaleDateString() : 'Never'
-          const vipTag = client.isVip ? '<span style="font-size:10px;background:rgba(217,249,157,0.1);color:#d9f99d;padding:2px 6px;border-radius:4px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;margin-left:8px;">VIP</span>' : ''
+          const vipTag = client.isVip ? '<span style="font-size:10px;background:color-mix(in srgb, var(--adu-neon) 10%, transparent);color:var(--adu-neon);padding:2px 6px;border-radius:4px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;margin-left:8px;">VIP</span>' : ''
 
           return `
             <div style="min-width: 200px;">
@@ -193,23 +193,23 @@ export function ClientGalaxy() {
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;">
                 <div style="display:flex;flex-direction:column;">
-                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;font-weight:600;">Status</span>
-                  <span style="font-size:12px;color:#d1d5db;">${healthFormat}</span>
+                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted-foreground);font-weight:600;">Status</span>
+                  <span style="font-size:12px;color:var(--foreground);">${healthFormat}</span>
                 </div>
                 <div style="display:flex;flex-direction:column;">
-                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;font-weight:600;">LTV</span>
-                  <span style="font-size:12px;color:#d1d5db;font-family:monospace;">₹${ltvStr}</span>
+                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted-foreground);font-weight:600;">LTV</span>
+                  <span style="font-size:12px;color:var(--foreground);font-family:monospace;">₹${ltvStr}</span>
                 </div>
                 <div style="display:flex;flex-direction:column;">
-                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;font-weight:600;">Visits</span>
-                  <span style="font-size:12px;color:#d1d5db;">${client.totalVisits}</span>
+                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted-foreground);font-weight:600;">Visits</span>
+                  <span style="font-size:12px;color:var(--foreground);">${client.totalVisits}</span>
                 </div>
                 <div style="display:flex;flex-direction:column;">
-                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;font-weight:600;">Last Visit</span>
-                  <span style="font-size:12px;color:#d1d5db;">${lastVisit}</span>
+                  <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted-foreground);font-weight:600;">Last Visit</span>
+                  <span style="font-size:12px;color:var(--foreground);">${lastVisit}</span>
                 </div>
               </div>
-              <div style="margin-top:12px;padding-top:8px;border-top:1px solid #373a3f;font-size:10px;color:#9ca3af;font-weight:500;">
+              <div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--border);font-size:10px;color:var(--muted-foreground);font-weight:500;">
                 Click to open profile
               </div>
             </div>
@@ -236,11 +236,11 @@ export function ClientGalaxy() {
             lineStyle: {
               width: 1.5,
               opacity: 0.3,
-              color: '#ffffff'
+              color: 'var(--foreground)'
             },
             itemStyle: {
               color: 'inherit',
-              borderColor: '#ffffff',
+              bordercolor: 'var(--foreground)',
               borderWidth: 1.5,
               shadowBlur: 0, // No glow on hover
             }
@@ -262,7 +262,7 @@ export function ClientGalaxy() {
   if (loading) {
     return (
       <div className="flex-1 w-full h-full flex items-center justify-center bg-adu-background">
-        <div className="w-6 h-6 rounded-full border-2 border-adu-neon border-t-transparent animate-spin" />
+        <div className="w-6 h-6 rounded-full border border-adu-neon border-t-transparent animate-spin" />
       </div>
     )
   }
@@ -278,38 +278,38 @@ export function ClientGalaxy() {
     <div 
       className="relative flex-1 w-full h-full flex flex-col min-h-0 overflow-hidden"
       style={{
-        backgroundColor: '#0a0a0c', // Slightly darker than standard background
+        backgroundColor: 'var(--background)', // Slightly darker than standard background
         backgroundImage: `
-          linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px)
+          linear-gradient(to right, color-mix(in srgb, var(--adu-tint) 6%, transparent) 1px, transparent 1px),
+          linear-gradient(to bottom, color-mix(in srgb, var(--adu-tint) 6%, transparent) 1px, transparent 1px)
         `,
         backgroundSize: '40px 40px',
       }}
     >
       
       <div className="absolute top-6 left-6 flex flex-col gap-1 pointer-events-none z-10 mix-blend-screen">
-        <h1 className="text-2xl font-medium tracking-tight text-white/90">Client Map</h1>
-        <p className="text-sm text-white/50 tracking-wide font-light">Visualize client relationships and health</p>
+        <h1 className="text-lg tracking-tight font-medium tracking-tight text-white/90">Client Map</h1>
+        <p className="text-sm text-adu-tint/50 tracking-tight font-light">Visualize client relationships and health</p>
       </div>
 
       {/* Apple-style frosted glass top metrics */}
       <div className="absolute top-6 right-6 flex gap-4 pointer-events-none z-10">
-        <div className="flex bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 shadow-2xl items-center divide-x divide-white/10">
+        <div className="flex bg-adu-surface border border-adu-tint/10 rounded-xl p-4 shadow-sm items-center divide-x divide-white/10">
           <div className="flex flex-col px-4">
-            <span className="text-[10px] uppercase tracking-widest text-adu-text-muted font-bold">Total Clients</span>
+            <span className="text-[10px] uppercase tracking-tight text-adu-text-muted font-medium">Total Clients</span>
             <span className="text-sm font-medium text-adu-text">{total}</span>
           </div>
           <div className="flex flex-col px-4">
-            <span className="text-[10px] uppercase tracking-widest text-adu-text-muted font-bold">Healthy</span>
-            <span className="text-sm font-medium text-emerald-500">{healthy}</span>
+            <span className="text-[10px] uppercase tracking-tight text-adu-text-muted font-medium">Healthy</span>
+            <span className="text-sm font-medium text-adu-success">{healthy}</span>
           </div>
           <div className="flex flex-col px-4">
-            <span className="text-[10px] uppercase tracking-widest text-adu-text-muted font-bold">At Risk</span>
-            <span className="text-sm font-medium text-amber-500">{atRisk}</span>
+            <span className="text-[10px] uppercase tracking-tight text-adu-text-muted font-medium">At Risk</span>
+            <span className="text-sm font-medium text-adu-warning">{atRisk}</span>
           </div>
           <div className="flex flex-col px-4">
-            <span className="text-[10px] uppercase tracking-widest text-adu-text-muted font-bold">Lost</span>
-            <span className="text-sm font-medium text-red-500">{lost}</span>
+            <span className="text-[10px] uppercase tracking-tight text-adu-text-muted font-medium">Lost</span>
+            <span className="text-sm font-medium text-adu-critical">{lost}</span>
           </div>
         </div>
       </div>
@@ -332,43 +332,43 @@ export function ClientGalaxy() {
 
       {/* Legend */}
       <div className="absolute bottom-6 left-6 pointer-events-none z-10">
-        <div className="bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl p-5 shadow-2xl w-64 pointer-events-auto">
-          <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold block mb-3">Map Legend</span>
+        <div className="bg-adu-surface border border-adu-tint/10 rounded-xl p-5 shadow-sm w-64 pointer-events-auto">
+          <span className="text-[10px] uppercase tracking-tight text-adu-tint/50 font-medium block mb-3">Map Legend</span>
           
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <span className="text-[11px] text-white/80 font-medium">Size = Lifetime Value</span>
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full border border-white/20" />
-                <div className="w-3 h-3 rounded-full border border-white/20" />
-                <div className="w-4 h-4 rounded-full border border-white/20" />
-                <span className="text-[10px] text-white/50 ml-1">Small to High</span>
+                <div className="w-2 h-2 rounded-full border border-adu-tint/20" />
+                <div className="w-3 h-3 rounded-full border border-adu-tint/20" />
+                <div className="w-4 h-4 rounded-full border border-adu-tint/20" />
+                <span className="text-[10px] text-adu-tint/50 ml-1">Small to High</span>
               </div>
             </div>
             
             <div className="flex flex-col gap-1.5">
               <span className="text-[11px] text-white/80 font-medium">Distance = Recency</span>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-white/50">Core = Regular</span>
+                <span className="text-[10px] text-adu-tint/50">Core = Regular</span>
                 <span className="text-[10px] text-white/30 mx-1">→</span>
-                <span className="text-[10px] text-white/50">Edge = Absent</span>
+                <span className="text-[10px] text-adu-tint/50">Edge = Absent</span>
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-[11px] text-white/80 font-medium">Links = Networks</span>
               <div className="flex items-center gap-2">
-                 <div className="w-8 h-px bg-white/20" />
-                <span className="text-[10px] text-white/50">Family/Referral Ties</span>
+                 <div className="w-8 h-px bg-adu-tint/20" />
+                <span className="text-[10px] text-adu-tint/50">Family/Referral Ties</span>
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-white/10">
-              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-white/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.healthy}, transparent)` }} /><span className="text-[10px] text-white/60">Healthy</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-white/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.active}, transparent)` }} /><span className="text-[10px] text-white/60">Active</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-white/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.at_risk}, transparent)` }} /><span className="text-[10px] text-white/60">At Risk</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-white/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.overdue}, transparent)` }} /><span className="text-[10px] text-white/60">Overdue</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-white/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.lost}, transparent)` }} /><span className="text-[10px] text-white/60">Lost</span></div>
+            <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-adu-tint/10">
+              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-adu-tint/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.healthy}, transparent)` }} /><span className="text-[10px] text-white/60">Healthy</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-adu-tint/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.active}, transparent)` }} /><span className="text-[10px] text-white/60">Active</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-adu-tint/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.at_risk}, transparent)` }} /><span className="text-[10px] text-white/60">At Risk</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-adu-tint/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.overdue}, transparent)` }} /><span className="text-[10px] text-white/60">Overdue</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full border border-adu-tint/10" style={{ background: `radial-gradient(circle at 30% 30%, ${ORB_COLORS.lost}, transparent)` }} /><span className="text-[10px] text-white/60">Lost</span></div>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { z } from "zod"
 export const appointmentServiceItemSchema = z.object({
   serviceId: z.string().min(1, "Invalid service ID"),
   staffId: z.string().min(1, "Invalid staff ID"),
+  resourceId: z.string().optional(),
   durationMinutes: z.number().int().min(5).max(480).optional(),
   price: z.number().min(0).optional(),
 })

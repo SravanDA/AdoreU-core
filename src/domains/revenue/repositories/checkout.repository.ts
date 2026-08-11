@@ -51,6 +51,13 @@ export const checkoutRepository = {
       } catch (e: any) {
         // ponytail: P2002 = Prisma unique constraint. Retry with a fresh sequence number.
         const isUniqueViolation = e?.code === "P2002" || e?.message?.includes("Unique constraint")
+        
+        // If we are operating inside an existing transaction, we CANNOT retry 
+        // because the transaction is already poisoned by Postgres. Bubble it up.
+        if (tx) {
+          throw e
+        }
+        
         if (isUniqueViolation && attempt < MAX_RETRIES - 1) continue
         throw e
       }
@@ -62,7 +69,8 @@ export const checkoutRepository = {
   async _createInvoiceAttempt(workspaceId: string, input: CreateInvoiceInput, createdBy?: string, tx?: any) {
     const tenantDb = tx ?? getTenantDb(workspaceId)
     const year = new Date().getFullYear()
-    const invoiceNumber = await sequenceService.getNextSequence(workspaceId, "INVOICE", `INV-${year}-`, 5, tenantDb)
+    // Run sequence generation OUTSIDE the transaction so it doesn't roll back if createInvoice fails with P2002
+    const invoiceNumber = await sequenceService.getNextSequence(workspaceId, "INVOICE", `INV-${year}-`, 5)
 
     let subtotal = 0
     let discountAmount = 0
@@ -199,8 +207,8 @@ export const checkoutRepository = {
               cess: itemCess,
               isTaxInclusive,
               taxCategoryId,
-              soldByStaffId: item.soldByStaffId ?? null,
-              recommendedByStaffId: item.recommendedByStaffId ?? null,
+              soldByStaffId: item.soldByStaffId || null,
+              recommendedByStaffId: item.recommendedByStaffId || null,
             }
           }),
         },

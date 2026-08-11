@@ -5,65 +5,82 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AdoreU Design System — Approved Palette
- * Source of Truth: Founder's Design Directive (Jun 16, 2026)
+ * AdoreU Design System — Linear Precision Instrument
+ * Source: Linear.app design tokens (tokens.json, variables.css, theme.css)
  *
- * Principles:
- *   - Predominantly dark
- *   - Accents used sparingly
- *   - Massive whitespace
- *   - Fewer borders, separation through spacing
- *   - Apple / Linear / Arc / CRED emotional feel
+ * Themes: light (#F9F9FA canvas) + dark (#08090a void canvas)
+ * Accent: #5b69d9 (periwinkle-blue) — never decorative
+ * Borders over shadows — hairline defines hierarchy
+ * Compact geometry — 6px buttons, 12px cards, 9999px pills
+ * Inter Variable everywhere (300–590) — no display serif
  */
 
 @theme {
-  /* GLOBAL OVERRIDES */
-  --color-black: #191919;
-  --color-white: #FCFCFC;
+  /* ===== FIXED LINEAR COLOR PALETTE =====
+   * These are raw palette values — same in every theme.
+   * Use for decorative/accent purposes or when you explicitly
+   * want a specific color regardless of theme.
+   */
+  --color-void: #08090a;
+  --color-carbon: #0f1011;
+  --color-obsidian: #161718;
+  --color-graphite: #23252a;
+  --color-smoke: #383b3f;
+  --color-ash: #62666d;
+  --color-fog: #8a8f98;
+  --color-mist: #d0d6e0;
+  --color-bone: #e5e5e6;
+  --color-paper: #ffffff;
 
-  /* ===== SURFACES — Reference Dashboard Palette ===== */
-  --color-adu-background: var(--adu-background);
-  --color-adu-surface: var(--adu-surface);
-  --color-adu-surface-hover: var(--adu-surface-hover);
-  --color-adu-surface-active: var(--adu-surface-active);
-  --color-adu-border: var(--adu-border);
-  --color-adu-border-subtle: var(--adu-border-subtle);
+  /* ===== FIXED ACCENT PALETTE ===== */
+  --color-acid-lime: #e4f222;
+  --color-pulse-green: #27a644;
+  --color-coral-red: #eb5757;
+  --color-signal-teal: #02b8cc;
+  --color-iris-violet: #6366f1;
+  --color-lavender: #8b5cf6;
 
-  /* ===== TEXT — Reference Dashboard Palette ===== */
-  --color-adu-text: var(--adu-text);
-  --color-adu-text-secondary: var(--adu-text-secondary);
-  --color-adu-text-muted: var(--adu-text-muted);
-  --color-adu-text-inverse: var(--adu-text-inverse);
+  /* ===== TYPOGRAPHY — FONT FAMILIES ===== */
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Berkeley Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* ===== ACCENTS — Reference Dashboard Palette ===== */
-  /* Neon primary — the hero accent, use sparingly */
-  --color-adu-neon: #FD6861;
-  --color-adu-neon-muted: rgba(253, 104, 97, 0.12);
-  --color-adu-mint: #CFDDDB;
-  --color-adu-lavender: #E4CDED;
-  --color-adu-sky: #C2DBE9;
-  --color-adu-rose: #F1C8D0;
-  --color-adu-periwinkle: #C9CAEF;
+  /* ===== TYPOGRAPHY — SCALE ===== */
+  --text-caption: 13px;
+  --leading-caption: 1.2;
+  --text-body-sm: 15px;
+  --leading-body-sm: 1.6;
+  --tracking-body-sm: -0.165px;
+  --text-body-lg: 20px;
+  --leading-body-lg: 1.33;
+  --tracking-body-lg: -0.24px;
+  --text-subheading: 24px;
+  --leading-subheading: 1.33;
+  --tracking-subheading: -0.288px;
+  --text-heading-sm: 32px;
+  --leading-heading-sm: 1.13;
+  --tracking-heading-sm: -0.704px;
+  --text-heading: 48px;
+  --leading-heading: 1;
+  --tracking-heading: -1.056px;
+  --text-heading-lg: 64px;
+  --leading-heading-lg: 1;
+  --tracking-heading-lg: -1.408px;
+  --text-display: 72px;
+  --leading-display: 1;
+  --tracking-display: -1.584px;
 
-  /* Brand Status Colors */
-  --color-adu-fluff: #f4b5de;
-  --color-adu-poison: #dff700;
-  --color-adu-busy: #fa58a7;
-  --color-adu-zoom: #006AFE;
-  --color-adu-meeting: #05e27d;
-  --color-adu-giraffe: #efca62;
+  /* ===== LAYOUT ===== */
+  --page-max-width: 1200px;
+  --section-gap: 96px;
+  --card-padding: 24px;
+  --element-gap: 8px;
 
-  /* ===== SEMANTIC ===== */
-  --color-adu-positive: #4ADE80;
-  --color-adu-positive-muted: rgba(74, 222, 128, 0.1);
-  --color-adu-warning: #FBBF24;
-  --color-adu-warning-muted: rgba(251, 191, 36, 0.1);
-  --color-adu-critical: #F87171;
-  --color-adu-critical-muted: rgba(248, 113, 113, 0.1);
-
-  /* ===== TYPOGRAPHY ===== */
-  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-display), Georgia, 'Times New Roman', serif;
+  /* ===== BORDER RADIUS — Linear compact scale ===== */
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
 
   /* ===== TRANSITIONS ===== */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -74,8 +91,12 @@
   --transition-slow: 400ms var(--ease-out-quint);
 }
 
-/* ===== SHADCN THEME BRIDGE ===== */
+/* ===== THEME-AWARE TOKENS =====
+ * These reference CSS variables that flip between :root (light) and .dark.
+ * Every component should use THESE, never raw hex values.
+ */
 @theme inline {
+  /* --- Shadcn Bridge --- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -107,155 +128,303 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  /* Radius scale — base 1rem (16px), scaled to match reference exactly:
-   * sm  = ~10px (close button chips)
-   * md  = ~13px (input group inner)
-   * lg  = ~16px (base)
-   * xl  = ~20px (inputs, select triggers)
-   * 2xl = ~24px (dropdowns)
-   * 3xl = ~28px (cards, dialogs)
-   * 4xl = ~32px (large hero cards)
-   */
-  --radius-sm: calc(var(--radius) * 0.625);
-  --radius-md: calc(var(--radius) * 0.8125);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.25);
-  --radius-2xl: calc(var(--radius) * 1.5);
-  --radius-3xl: calc(var(--radius) * 1.75);
-  --radius-4xl: calc(var(--radius) * 2);
+
+  /* --- ADU Semantic Tokens --- */
+  --color-adu-background: var(--adu-background);
+  --color-adu-surface: var(--adu-surface);
+  --color-adu-surface-hover: var(--adu-surface-hover);
+  --color-adu-surface-active: var(--adu-surface-active);
+  --color-adu-border: var(--adu-border);
+  --color-adu-border-subtle: var(--adu-border-subtle);
+  --color-adu-text: var(--adu-text);
+  --color-adu-text-secondary: var(--adu-text-secondary);
+  --color-adu-text-muted: var(--adu-text-muted);
+  --color-adu-text-inverse: var(--adu-text-inverse);
+  --color-adu-neon: var(--adu-neon);
+  --color-adu-neon-muted: var(--adu-neon-muted);
+  --color-adu-mint: var(--adu-mint);
+  --color-adu-lavender: var(--adu-lavender);
+  --color-adu-sky: var(--adu-sky);
+  --color-adu-rose: var(--adu-rose);
+  --color-adu-periwinkle: var(--adu-periwinkle);
+  --color-adu-positive: var(--adu-positive);
+  --color-adu-positive-muted: var(--adu-positive-muted);
+  --color-adu-warning: var(--adu-warning);
+  --color-adu-warning-muted: var(--adu-warning-muted);
+  --color-adu-critical: var(--adu-critical);
+  --color-adu-critical-muted: var(--adu-critical-muted);
+  --color-adu-fluff: var(--adu-fluff);
+  --color-adu-poison: var(--adu-poison);
+  --color-adu-busy: var(--adu-busy);
+  --color-adu-zoom: var(--adu-zoom);
+  --color-adu-meeting: var(--adu-meeting);
+  --color-adu-giraffe: var(--adu-giraffe);
+  --color-adu-primary: var(--adu-primary);
+
+  /* --- Theme-aware tint (white in dark, black in light) --- */
+  --color-adu-tint: var(--adu-tint);
+
+  /* --- Theme-aware shadows --- */
+  --shadow-sm: var(--adu-shadow-sm);
+  --shadow-md: var(--adu-shadow-md);
+  --shadow-subtle: var(--adu-shadow-subtle);
+  --shadow-subtle-2: var(--adu-shadow-subtle-2);
+  --shadow-subtle-3: var(--adu-shadow-subtle-3);
+  --shadow-xl: var(--adu-shadow-xl);
+  --shadow-subtle-4: var(--adu-shadow-subtle-4);
+  --shadow-subtle-5: var(--adu-shadow-subtle-5);
+
+  /* --- Linear Radius --- */
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 16px;
 }
 
-/* ===== :root — Light Mode Palette (Crisp Inverse) ===== */
+/* =============================================
+ * LIGHT THEME (:root — default)
+ * Linear light: #F9F9FA canvas, #FFFFFF surface
+ * ============================================= */
 :root {
-  --background: #FCFCFC;
-  --foreground: #191919;
+  color-scheme: light;
+
+  /* --- Core surfaces --- */
+  --background: #F9F9FA;
+  --foreground: #1B1B1F;
   --card: #FFFFFF;
-  --card-foreground: #191919;
+  --card-foreground: #1B1B1F;
   --popover: #FFFFFF;
-  --popover-foreground: #191919;
-  --primary: #191919;
-  --primary-foreground: #FCFCFC;
-  --secondary: #F5F5F5;
-  --secondary-foreground: #191919;
-  --muted: #F5F5F5;
-  --muted-foreground: rgba(25, 25, 25, 0.50);
-  --accent: #F5F5F5;
-  --accent-foreground: #191919;
-  --destructive: #EF4444;
-  --border: #E5E5E5;
-  --input: #E5E5E5;
-  --ring: rgba(25, 25, 25, 0.15);
-  --chart-1: #C2DBE9;
-  --chart-2: #CFDDDB;
-  --chart-3: #E4CDED;
-  --chart-4: #F1C8D0;
-  --chart-5: #C9CAEF;
-  /* Base radius = 1.25rem (20px). Components scale up from here. */
-  --radius: 1.25rem;
-  --sidebar: #1C1C1E; /* Keep global sidebar dark in light mode */
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #FFFFFF;
-  --sidebar-primary-foreground: #1C1C1E;
-  --sidebar-accent: #2C2C2E;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #1C1C1E; /* Blend in */
-  --sidebar-ring: rgba(28, 28, 30, 0.20);
+  --popover-foreground: #1B1B1F;
 
-  /* ADU Specific Light Colors */
-  --adu-background: #FCFCFC;
-  --adu-surface: #FFFFFF;
-  --adu-surface-hover: #F5F5F5;
-  --adu-surface-active: #E5E5E5;
-  --adu-border: #E5E5E5;
-  --adu-border-subtle: #F0F0F0;
-  --adu-text: #191919;
-  --adu-text-secondary: rgba(25, 25, 25, 0.55);
-  --adu-text-muted: rgba(25, 25, 25, 0.30);
-  --adu-text-inverse: #FCFCFC;
+  /* --- Primary accent (same in both themes) --- */
+  --primary: #5b69d9;
+  --primary-foreground: #FFFFFF;
 
-  /* ADU Shadow Tokens */
-  --: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  --: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-  --: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  --: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  /* --- Secondary --- */
+  --secondary: #EFEFF0;
+  --secondary-foreground: #1B1B1F;
+
+  /* --- Muted --- */
+  --muted: #EFEFF0;
+  --muted-foreground: #6B6B76;
+
+  /* --- Accent (hover/active surfaces) --- */
+  --accent: #EFEFF0;
+  --accent-foreground: #1B1B1F;
+
+  /* --- Destructive --- */
+  --destructive: #eb5757;
+
+  /* --- Borders --- */
+  --border: #E0E1E3;
+  --input: #D4D4D8;
+  --ring: #5b69d9;
+
+  /* --- Charts --- */
+  --chart-1: #5b69d9;
+  --chart-2: #27a644;
+  --chart-3: #6366f1;
+  --chart-4: #02b8cc;
+  --chart-5: #8b5cf6;
+
+  /* --- Sidebar --- */
+  --sidebar: #EFEFF0;
+  --sidebar-foreground: #1B1B1F;
+  --sidebar-primary: #5b69d9;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E1E1E2;
+  --sidebar-accent-foreground: #1B1B1F;
+  --sidebar-border: #E0E1E3;
+  --sidebar-ring: rgba(91, 105, 217, 0.3);
+
+  /* --- Base radius --- */
+  --radius: 0.375rem;
+
+  /* --- ADU Semantic Shim (Light) --- */
+  --adu-background:     #F9F9FA;
+  --adu-surface:        #FFFFFF;
+  --adu-surface-hover:  #EFEFF0;
+  --adu-surface-active: #E1E1E2;
+  --adu-border:         #E0E1E3;
+  --adu-border-subtle:  #EBEBED;
+  --adu-text:           #1B1B1F;
+  --adu-text-secondary: #6B6B76;
+  --adu-text-muted:     #9B9BA4;
+  --adu-text-inverse:   #FFFFFF;
+
+  /* Primary accent */
+  --adu-neon:           #5b69d9;
+  --adu-neon-muted:     rgba(91, 105, 217, 0.10);
+  --adu-primary:        #5b69d9;
+
+  /* Soft accents — same palette for both themes */
+  --adu-mint:           #27a644;
+  --adu-lavender:       #8b5cf6;
+  --adu-sky:            #02b8cc;
+  --adu-rose:           #eb5757;
+  --adu-periwinkle:     #6366f1;
+
+  /* Status/semantic */
+  --adu-positive:       #27a644;
+  --adu-positive-muted: rgba(39, 166, 68, 0.10);
+  --adu-warning:        #f59e0b;
+  --adu-warning-muted:  rgba(245, 158, 11, 0.10);
+  --adu-critical:       #eb5757;
+  --adu-critical-muted: rgba(235, 87, 87, 0.10);
+
+  /* Branded badges */
+  --adu-fluff:          #8b5cf6;
+  --adu-poison:         #e4f222;
+  --adu-busy:           #eb5757;
+  --adu-zoom:           #6366f1;
+  --adu-meeting:        #27a644;
+  --adu-giraffe:        #f59e0b;
+
+  /* Theme-aware tint (for rgba transparency overlays) */
+  --adu-tint:           #000000;
+
+  /* --- Shadows (Light) --- */
+  --adu-shadow-sm: rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
+  --adu-shadow-md: rgba(0, 0, 0, 0.04) 0px 0px 12px 0px inset;
+  --adu-shadow-subtle: rgba(0, 0, 0, 0.08) 0px 0px 0px 1px inset;
+  --adu-shadow-subtle-2: rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;
+  --adu-shadow-subtle-3: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.03) 0px 3px 2px 0px, rgba(0, 0, 0, 0.04) 0px 1px 1px 0px, rgba(0, 0, 0, 0.05) 0px 0px 1px 0px;
+  --adu-shadow-xl: rgba(0, 0, 0, 0.12) 0px 4px 24px 0px;
+  --adu-shadow-subtle-4: rgba(0, 0, 0, 0.03) 0px 0px 0px 1px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
+  --adu-shadow-subtle-5: rgba(0, 0, 0, 0.06) 0px 0px 0px 2px;
 
   scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
 }
 
-/* ===== .dark — Dark Mode Palette (Dashboard Original) ===== */
+/* =============================================
+ * DARK THEME (.dark)
+ * Linear dark: #08090a void canvas, #0f1011 carbon surface
+ * ============================================= */
 .dark {
-  --background: #191919;
-  --foreground: #FCFCFC;
-  --card: #1F1F1F;
-  --card-foreground: #FCFCFC;
-  --popover: #1F1F1F;
-  --popover-foreground: #FCFCFC;
-  --primary: #FCFCFC;
-  --primary-foreground: #191919;
-  --secondary: #1F1F1F;
-  --secondary-foreground: #FCFCFC;
-  --muted: #1F1F1F;
-  --muted-foreground: rgba(252, 252, 252, 0.40);
-  --accent: #1F1F1F;
-  --accent-foreground: #FCFCFC;
-  --destructive: #F87171;
-  --border: #262626;
-  --input: #262626;
-  --ring: rgba(252, 252, 252, 0.20);
-  --chart-1: #C2DBE9;
-  --chart-2: #CFDDDB;
-  --chart-3: #E4CDED;
-  --chart-4: #F1C8D0;
-  --chart-5: #C9CAEF;
-  /* Base radius = 1.25rem (20px). Components scale up from here. */
-  --radius: 1.25rem;
-  --sidebar: #191919;
-  --sidebar-foreground: #FCFCFC;
-  --sidebar-primary: #FCFCFC;
-  --sidebar-primary-foreground: #191919;
-  --sidebar-accent: #262626;
-  --sidebar-accent-foreground: #FCFCFC;
-  --sidebar-border: #262626;
-  --sidebar-ring: rgba(252, 252, 252, 0.20);
+  color-scheme: dark;
 
-  /* ADU Specific Dark Colors */
-  --adu-background: #191919;
-  --adu-surface: #1F1F1F;
-  --adu-surface-hover: #262626;
-  --adu-surface-active: #262626;
-  --adu-border: #262626;
-  --adu-border-subtle: #262626;
-  --adu-text: #FCFCFC;
-  --adu-text-secondary: rgba(252, 252, 252, 0.55);
-  --adu-text-muted: rgba(252, 252, 252, 0.30);
-  --adu-text-inverse: #191919;
+  /* --- Core surfaces --- */
+  --background: #08090a;
+  --foreground: #d0d6e0;
+  --card: #0f1011;
+  --card-foreground: #d0d6e0;
+  --popover: #0f1011;
+  --popover-foreground: #d0d6e0;
 
-  /* ADU Shadow Tokens */
-  --: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-  --: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
-  --: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
-  --: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  /* --- Primary accent --- */
+  --primary: #5b69d9;
+  --primary-foreground: #ffffff;
+
+  /* --- Secondary --- */
+  --secondary: #161718;
+  --secondary-foreground: #d0d6e0;
+
+  /* --- Muted --- */
+  --muted: #161718;
+  --muted-foreground: #8a8f98;
+
+  /* --- Accent --- */
+  --accent: #23252a;
+  --accent-foreground: #d0d6e0;
+
+  /* --- Destructive --- */
+  --destructive: #eb5757;
+
+  /* --- Borders --- */
+  --border: #23252a;
+  --input: #23252a;
+  --ring: #5b69d9;
+
+  /* --- Charts --- */
+  --chart-1: #5b69d9;
+  --chart-2: #27a644;
+  --chart-3: #6366f1;
+  --chart-4: #02b8cc;
+  --chart-5: #8b5cf6;
+
+  /* --- Sidebar --- */
+  --sidebar: #08090a;
+  --sidebar-foreground: #d0d6e0;
+  --sidebar-primary: #5b69d9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #161718;
+  --sidebar-accent-foreground: #d0d6e0;
+  --sidebar-border: #23252a;
+  --sidebar-ring: rgba(91, 105, 217, 0.3);
+
+  /* --- Base radius --- */
+  --radius: 0.375rem;
+
+  /* --- ADU Semantic Shim (Dark) --- */
+  --adu-background:     #08090a;
+  --adu-surface:        #0f1011;
+  --adu-surface-hover:  #161718;
+  --adu-surface-active: #23252a;
+  --adu-border:         #23252a;
+  --adu-border-subtle:  #1a1b1e;
+  --adu-text:           #d0d6e0;
+  --adu-text-secondary: #8a8f98;
+  --adu-text-muted:     #62666d;
+  --adu-text-inverse:   #08090a;
+
+  /* Primary accent */
+  --adu-neon:           #5b69d9;
+  --adu-neon-muted:     rgba(91, 105, 217, 0.12);
+  --adu-primary:        #5b69d9;
+
+  /* Soft accents */
+  --adu-mint:           #27a644;
+  --adu-lavender:       #8b5cf6;
+  --adu-sky:            #02b8cc;
+  --adu-rose:           #eb5757;
+  --adu-periwinkle:     #6366f1;
+
+  /* Status/semantic */
+  --adu-positive:       #27a644;
+  --adu-positive-muted: rgba(39, 166, 68, 0.12);
+  --adu-warning:        #e4f222;
+  --adu-warning-muted:  rgba(228, 242, 34, 0.12);
+  --adu-critical:       #eb5757;
+  --adu-critical-muted: rgba(235, 87, 87, 0.12);
+
+  /* Branded badges */
+  --adu-fluff:          #8b5cf6;
+  --adu-poison:         #e4f222;
+  --adu-busy:           #eb5757;
+  --adu-zoom:           #6366f1;
+  --adu-meeting:        #27a644;
+  --adu-giraffe:        #d0d6e0;
+
+  /* Theme-aware tint */
+  --adu-tint:           #ffffff;
+
+  /* --- Shadows (Dark) --- */
+  --adu-shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
+  --adu-shadow-md: rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset;
+  --adu-shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
+  --adu-shadow-subtle-2: rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
+  --adu-shadow-subtle-3: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
+  --adu-shadow-xl: rgba(8, 9, 10, 0.6) 0px 4px 32px 0px;
+  --adu-shadow-subtle-4: rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
+  --adu-shadow-subtle-5: rgba(0, 0, 0, 0.1) 0px 0px 0px 2px;
 
   scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
 }
 
 /* ===== BASE ===== */
-html {
-  color-scheme: light;
-}
-html.dark {
-  color-scheme: dark;
-}
-
 body {
   font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv01" on, "ss03" on, "zero" on;
 }
 
-/* ===== SCROLLBAR — Subtle styling ===== */
+/* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -264,84 +433,46 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 10px;
+  background: var(--adu-tint, rgba(0,0,0,0.15));
+  opacity: 0.15;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ring);
+  opacity: 0.25;
 }
 * {
   scrollbar-width: thin;
 }
 
-/* Utility to completely hide scrollbar but allow scrolling if explicitly needed */
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--adu-tint) 10%, transparent);
+  border-radius: 3px;
 }
-.hide-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--adu-tint) 18%, transparent);
 }
 
 /* ===== SELECTION ===== */
 ::selection {
-  background-color: var(--color-adu-periwinkle);
-  color: #191919;
-}
-.dark ::selection {
-  background-color: rgba(201, 202, 239, 0.15);
-  color: #ffffff;
+  background-color: rgba(91, 105, 217, 0.2);
 }
 
-/* ===== TYPOGRAPHY — Reference dashboard scale ===== */
-/* Hero metrics: large bold numbers like 535, 129, 84 */
-.text-display {
-  font-family: var(--font-display);
-  font-size: 3.5rem; /* 56px */
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1.0;
+/* ===== FOCUS SYSTEM ===== */
+:focus-visible {
+  outline: 2px solid rgba(91, 105, 217, 0.6);
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
-/* Section headings */
-.text-heading {
-  font-size: 1.25rem; /* 20px */
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-/* Sub-section labels like "Best Sales", "Top Leads funnels" */
-.text-subheading {
-  font-size: 0.9375rem; /* 15px */
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
-}
-
-.text-body {
-  font-size: 0.875rem; /* 14px */
-  font-weight: 400;
-  line-height: 1.6;
-  color: var(--color-adu-text-secondary);
-}
-
-.text-caption {
-  font-size: 0.8125rem; /* 13px */
-  font-weight: 400;
-  color: var(--color-adu-text-secondary);
-  line-height: 1.5;
-}
-
-.text-micro {
-  font-size: 0.6875rem; /* 11px */
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-adu-text-muted);
-  line-height: 1.4;
-}
-
+/* ===== LAYER BASE ===== */
 @layer base {
   * {
     @apply border-border;
@@ -354,261 +485,307 @@ body {
   }
 }
 
-/* ===== FOCUS SYSTEM — WCAG 2.2 AA ===== */
-:focus-visible {
-  outline: 2px solid rgba(201, 202, 239, 0.7); /* adu-periwinkle at 70% */
-  outline-offset: 2px;
-}
-
-/* Remove outline for mouse users, keep for keyboard */
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* ===================================================
- * AdoreU Loading System — Signature Animations
- * Philosophy: The software is preparing. Not loading.
- * =================================================== */
-
-/* Directional shimmer — left to right, like Apple Wallet */
-@keyframes adu-shimmer {
-  0% {
-    background-position: -400px 0;
+/* ===== LINEAR TYPOGRAPHY SCALE ===== */
+@layer utilities {
+  .text-display {
+    font-family: var(--font-sans);
+    font-size: 72px;
+    font-weight: 510;
+    line-height: 1;
+    letter-spacing: -1.584px;
   }
-  100% {
-    background-position: 400px 0;
-  }
+  .text-heading-lg  { font-size: 64px; font-weight: 510; line-height: 1;    letter-spacing: -1.408px; }
+  .text-heading     { font-size: 48px; font-weight: 510; line-height: 1;    letter-spacing: -1.056px; }
+  .text-heading-sm  { font-size: 32px; font-weight: 400; line-height: 1.13; letter-spacing: -0.704px; }
+  .text-subheading  { font-size: 24px; font-weight: 400; line-height: 1.33; letter-spacing: -0.288px; }
+  .text-body-lg     { font-size: 20px; font-weight: 590; line-height: 1.33; letter-spacing: -0.24px;  }
+  .text-body        { font-size: 15px; font-weight: 400; line-height: 1.6;  letter-spacing: -0.165px; color: var(--foreground); }
+  .text-caption     { font-size: 13px; font-weight: 400; line-height: 1.2;  color: var(--muted-foreground); }
+  .text-micro       { font-size: 11px; font-weight: 510; line-height: 1.4;  letter-spacing: 0.02em; text-transform: uppercase; color: var(--adu-text-muted); }
+
+  /* Legacy heading aliases */
+  .text-h1 { font-size: 72px; font-weight: 510; letter-spacing: -1.584px; line-height: 1; }
+  .text-h2 { font-size: 64px; font-weight: 510; letter-spacing: -1.408px; line-height: 1; }
+  .text-h3 { font-size: 48px; font-weight: 510; letter-spacing: -1.056px; line-height: 1; }
+  .text-h4 { font-size: 32px; font-weight: 400; letter-spacing: -0.704px; line-height: 1.13; }
+  .text-h5 { font-size: 24px; font-weight: 400; letter-spacing: -0.288px; line-height: 1.33; }
+  .text-h6 { font-size: 20px; font-weight: 590; letter-spacing: -0.24px;  line-height: 1.33; }
+
+  .text-subtitle1 { font-size: 16px; font-weight: 510; letter-spacing: -0.01em; line-height: 1.5; }
+  .text-subtitle2 { font-size: 14px; font-weight: 510; letter-spacing: -0.01em; line-height: 1.4; }
+  .text-body1     { font-size: 16px; font-weight: 400; line-height: 1.5;  color: var(--foreground); }
+  .text-body2     { font-size: 15px; font-weight: 400; line-height: 1.6;  color: var(--foreground); }
+  .text-caption1  { font-size: 12px; font-weight: 510; line-height: 1.4;  color: var(--muted-foreground); }
+  .text-caption2  { font-size: 11px; font-weight: 400; line-height: 1.4;  color: var(--adu-text-muted); }
+  .font-button1   { font-size: 14px; font-weight: 510; line-height: 1.2; }
+  .font-button2   { font-size: 13px; font-weight: 510; line-height: 1.2; }
+  .font-display   { font-family: var(--font-sans); }
+
+  .font-mono-ui { font-family: var(--font-mono); font-feature-settings: "cv01" on, "ss03" on; }
 }
 
-/* Fade + lift — for progressive section reveals */
-@keyframes adu-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ===== SURFACE & BORDER UTILITIES ===== */
+@layer utilities {
+  /* Surface ladder — uses semantic tokens, adapts to theme */
+  .surface-void     { background-color: var(--background); }
+  .surface-carbon   { background-color: var(--adu-surface); }
+  .surface-obsidian { background-color: var(--adu-surface-hover); }
+  .surface-slate    { background-color: var(--adu-surface-active); }
+
+  /* Hairline border — theme-aware */
+  .border-hairline       { border: 1px solid var(--adu-border); }
+  .border-hairline-strong { border: 1px solid var(--adu-border); }
+  .shadow-hairline   { box-shadow: var(--adu-shadow-subtle); }
+  .shadow-card       { box-shadow: var(--adu-shadow-subtle); }
+
+  /* Status badge colors — fixed accent palette */
+  .badge-success  { background: rgba(39, 166, 68, 0.12);  color: #27a644; }
+  .badge-error    { background: rgba(235, 87, 87, 0.12);  color: #eb5757; }
+  .badge-violet   { background: rgba(91, 105, 217, 0.12); color: #5b69d9; }
+  .badge-lavender { background: rgba(91, 105, 217, 0.12); color: #5b69d9; }
+  .badge-teal     { background: rgba(2, 184, 204, 0.12);  color: #02b8cc; }
+  .badge-lime     { background: rgba(91, 105, 217, 0.12); color: #5b69d9; }
+  .badge-neutral  { background: color-mix(in srgb, var(--adu-tint) 5%, transparent); color: var(--adu-text-secondary); }
 }
 
-/* Fade in only — for data settling into place */
-@keyframes adu-settle {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* ===== CARD SURFACE — Linear standard ===== */
+.linear-card {
+  background: var(--adu-surface);
+  border-radius: 12px;
+  box-shadow: var(--adu-shadow-subtle);
+  padding: 16px;
 }
 
-/* SVG stroke draw — sparklines draw themselves */
-@keyframes adu-draw {
-  from {
-    stroke-dashoffset: 1000;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* ===== TODAY COCKPIT V3 SIGNATURE ANIMATIONS ===== */
-@keyframes health-breathe {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.02); opacity: 1; }
-}
-
-@keyframes urgency-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(1.15); opacity: 1; }
-}
-
-@keyframes arc-fill {
-  from { stroke-dashoffset: var(--arc-from); }
-  to { stroke-dashoffset: var(--arc-to); }
-}
-
-@keyframes ribbon-flow {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -20; }
-}
-
-.health-breathe { animation: health-breathe 4s ease-in-out infinite; }
-.health-breathe-attention { animation: health-breathe 2.5s ease-in-out infinite; }
-.health-still { animation: none; }
-.urgency-pulse { animation: urgency-pulse 2s ease-in-out infinite; }
-.urgency-pulse-fast { animation: urgency-pulse 1.5s ease-in-out infinite; }
-.ribbon-flow { animation: ribbon-flow 2s linear infinite; }
-.arc-transition { transition: stroke-dasharray 1s var(--ease-out-quart); }
-
-@media (prefers-reduced-motion: reduce) {
-  .health-breathe, .health-breathe-attention, .urgency-pulse, .urgency-pulse-fast, .ribbon-flow { animation: none; }
-  .arc-transition { transition: none; }
-}
-
-/* ===== UTILITY CLASSES ===== */
-
-/* Glass surface — replaces ad-hoc bg-adu-surface */
+/* ===== GLASS UTILITY ===== */
 .adu-glass {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--adu-tint) 2%, transparent);
+  border: 1px solid color-mix(in srgb, var(--adu-tint) 6%, transparent);
   backdrop-filter: blur(12px);
 }
 
-/* Elevated surface — cards, sheets, drawers */
-.adu-elevated {
-  background: #1A1D1F;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-/* Interactive surface — buttons, clickable cards */
+/* ===== INTERACTIVE SURFACE ===== */
 .adu-interactive {
-  transition: transform var(--transition-fast), background var(--transition-fast);
+  transition: background var(--transition-fast);
 }
 .adu-interactive:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--adu-tint) 3%, transparent);
 }
 .adu-interactive:active {
-  background: rgba(255, 255, 255, 0.06);
-  transform: scale(0.98);
+  background: color-mix(in srgb, var(--adu-tint) 5%, transparent);
+  transform: scale(0.99);
 }
 
-/* The shimmer surface — apply to skeleton blocks */
+/* ===== FOCUS RING ===== */
+.adu-focus-ring:focus-visible {
+  outline: 2px solid rgba(91, 105, 217, 0.6);
+  outline-offset: 2px;
+}
+
+/* ===== SHIMMER — skeleton loading ===== */
+@keyframes adu-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
 .adu-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.03) 0%,
-    rgba(255, 255, 255, 0.07) 50%,
-    rgba(255, 255, 255, 0.03) 100%
+    color-mix(in srgb, var(--adu-tint) 2%, transparent) 0%,
+    color-mix(in srgb, var(--adu-tint) 5%, transparent) 50%,
+    color-mix(in srgb, var(--adu-tint) 2%, transparent) 100%
   );
   background-size: 800px 100%;
   animation: adu-shimmer 1.8s ease-in-out infinite;
 }
 
-/* Progressive section reveal */
-.adu-reveal {
-  animation: adu-reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+/* ===== REVEAL ANIMATIONS ===== */
+@keyframes adu-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes adu-settle {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes adu-draw {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
 }
 
-/* Data settling into place */
-.adu-settle {
-  animation: adu-settle 0.3s ease-out both;
+.adu-reveal  { animation: adu-reveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.adu-settle  { animation: adu-settle 0.25s ease-out both; }
+
+/* Stagger utilities */
+.adu-delay-0 { animation-delay: 0ms; }
+.adu-delay-1 { animation-delay: 50ms; }
+.adu-delay-2 { animation-delay: 120ms; }
+.adu-delay-3 { animation-delay: 200ms; }
+.adu-delay-4 { animation-delay: 290ms; }
+.adu-delay-5 { animation-delay: 390ms; }
+.adu-delay-6 { animation-delay: 500ms; }
+
+/* ===== TODAY COCKPIT ANIMATIONS ===== */
+@keyframes health-breathe {
+  0%, 100% { transform: scale(1);    opacity: 0.9; }
+  50%       { transform: scale(1.02); opacity: 1; }
+}
+@keyframes urgency-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.8; }
+  50%       { transform: scale(1.15); opacity: 1; }
+}
+@keyframes arc-fill {
+  from { stroke-dashoffset: var(--arc-from); }
+  to   { stroke-dashoffset: var(--arc-to); }
+}
+@keyframes ribbon-flow {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -20; }
 }
 
-/* Stagger utilities for cascaded reveals */
-.adu-delay-0  { animation-delay: 0ms; }
-.adu-delay-1  { animation-delay: 50ms; }
-.adu-delay-2  { animation-delay: 120ms; }
-.adu-delay-3  { animation-delay: 200ms; }
-.adu-delay-4  { animation-delay: 290ms; }
-.adu-delay-5  { animation-delay: 390ms; }
-.adu-delay-6  { animation-delay: 500ms; }
+.health-breathe           { animation: health-breathe 4s ease-in-out infinite; }
+.health-breathe-attention { animation: health-breathe 2.5s ease-in-out infinite; }
+.health-still             { animation: none; }
+.urgency-pulse            { animation: urgency-pulse 2s ease-in-out infinite; }
+.urgency-pulse-fast       { animation: urgency-pulse 1.5s ease-in-out infinite; }
+.ribbon-flow              { animation: ribbon-flow 2s linear infinite; }
+.arc-transition           { transition: stroke-dasharray 1s var(--ease-out-quart); }
 
-/* ===== FRESHA 2.0 ADDITIONS ===== */
-
-/* Custom scrollbar — minimal dark style */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
+@media (prefers-reduced-motion: reduce) {
+  .health-breathe, .health-breathe-attention,
+  .urgency-pulse, .urgency-pulse-fast, .ribbon-flow { animation: none; }
+  .arc-transition { transition: none; }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   TODAY NERVE CENTER — Visual System
+   ═══════════════════════════════════════════════════════════════ */
 
-
-/* Premium focus ring */
-.adu-focus-ring:focus-visible {
-  outline: 2px solid rgba(59, 130, 246, 0.5);
-  outline-offset: 2px;
+/* Gradient mesh environment background */
+.today-environment {
+  background:
+    radial-gradient(ellipse at 20% 50%, var(--today-warm, hsla(220,15%,8%,0.3)) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, var(--today-cool, hsla(200,12%,6%,0.3)) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, var(--today-accent, hsla(210,18%,8%,0.2)) 0%, transparent 40%),
+    var(--background);
 }
 
-
-
-/* Subtle gradient backgrounds */
-.adu-gradient-blue {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), transparent);
-}
-.adu-gradient-purple {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), transparent);
-}
-.adu-gradient-green {
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), transparent);
-}
-
-/* ===== UNIFIED TYPOGRAPHY SCALE ===== */
-@layer utilities {
-  /* Dashboard Scale */
-  .text-display { font-family: var(--font-display); font-size: 3.5rem; font-weight: 400; letter-spacing: -0.04em; line-height: 1.0; }
-  .text-heading { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
-  .text-subheading { font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.4; }
-  .text-body { font-size: 0.875rem; font-weight: 400; line-height: 1.6; color: var(--color-adu-text-secondary); }
-  .text-caption { font-size: 0.8125rem; font-weight: 400; color: var(--color-adu-text-secondary); line-height: 1.5; }
-  .text-micro { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-adu-text-muted); line-height: 1.4; }
-
-  /* Display font utility — apply Instrument Serif to any element */
-  .font-display { font-family: var(--font-display); }
-
-  /* Legacy Fallbacks mapped to Dashboard Typography Standards */
-  .text-h1 { font-family: var(--font-display); font-size: 96px; font-weight: 400; letter-spacing: -0.04em; line-height: 116px; }
-  .text-h2 { font-family: var(--font-display); font-size: 60px; font-weight: 400; letter-spacing: -0.04em; line-height: 60px; }
-  .text-h3 { font-family: var(--font-display); font-size: 48px; font-weight: 400; letter-spacing: -0.04em; line-height: 48px; }
-  .text-h4 { font-family: var(--font-display); font-size: 36px; line-height: 40px; font-weight: 400; letter-spacing: -0.025em; }
-  .text-h5 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
-  .text-h6 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
-  
-  .text-subtitle1 { font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
-  .text-subtitle2 { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.4; }
-  
-  .text-body1 { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--color-adu-text-secondary); }
-  .text-body2 { font-size: 0.875rem; font-weight: 400; line-height: 1.6; color: var(--color-adu-text-secondary); }
-  
-  .text-caption1 { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-adu-text-secondary); }
-  .text-caption2 { font-size: 11px; line-height: 14px; font-weight: 400; color: var(--color-adu-text-secondary); }
-  
-  .font-button1 { font-size: 14px; line-height: 20px; font-weight: 600; }
-  .font-button2 { font-size: 13px; line-height: 20px; font-weight: 600; }
+/* Glass card material */
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 0.5px rgba(255,255,255,0.03) inset,
+    0 20px 40px -12px rgba(0,0,0,0.4);
+  transition: box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Removed white button hack for light mode */
-
-/* ===== PREMIUM CUSTOM SCROLLBARS ===== */
-@layer utilities {
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+.glass-card-elevated {
+  box-shadow:
+    0 0 0 0.5px rgba(255,255,255,0.05) inset,
+    0 25px 50px -12px rgba(0,0,0,0.5);
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Revenue orb ambient glow */
+.revenue-orb-glow {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background: radial-gradient(circle, var(--adu-neon, hsl(180,70%,50%)) 0%, transparent 70%);
+  opacity: 0.06;
+  filter: blur(40px);
+  pointer-events: none;
+  animation: orb-breathe 4s ease-in-out infinite;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+@keyframes orb-breathe {
+  0%, 100% { opacity: 0.06; transform: scale(1); }
+  50% { opacity: 0.10; transform: scale(1.05); }
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+/* Breathing dot */
+@keyframes dot-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+/* Card breathing — barely perceptible "alive" feeling */
+@keyframes card-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.002); }
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+.card-breathe {
+  animation: card-breathe 4s ease-in-out infinite;
+}
+
+/* Odometer digit */
+.odometer-digit {
+  display: inline-flex;
+  overflow: hidden;
+  height: 1em;
+  line-height: 1em;
+}
+
+.odometer-digit-inner {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Whisper stream animations */
+@keyframes whisper-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 0.6; transform: translateY(0); }
+}
+
+@keyframes whisper-out {
+  from { opacity: 0.6; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+/* Scroll fade masks for horizontal strips */
+.scroll-fade-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent, black 48px, black calc(100% - 48px), transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent, black 48px, black calc(100% - 48px), transparent
+  );
+}
+
+/* Pulse bar frosting — extra blur for sticky header */
+.pulse-bar-glass {
+  background: rgba(var(--background-rgb, 0,0,0), 0.7);
+  backdrop-filter: blur(40px) saturate(1.4);
+  -webkit-backdrop-filter: blur(40px) saturate(1.4);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+/* Shimmer effect for CTA buttons */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.cta-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Today reduced-motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .revenue-orb-glow,
+  .card-breathe,
+  .cta-shimmer { animation: none; }
+  .glass-card { transition: none; }
+  .odometer-digit-inner { transition: none; }
 }

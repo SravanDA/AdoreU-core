@@ -45,16 +45,16 @@ export function ExceptionsToday() {
   const criticalCount = activeExceptions.filter(e => e.priorityScore >= 80).length
 
   return (
-    <div className="flex flex-col h-screen bg-slate-50 relative pb-20">
+    <div className="flex flex-col h-screen bg-adu-surface-hover relative pb-20">
       
       {/* Team Status Header (Zone 1) */}
       <header className="bg-adu-neon text-white border-transparent border-b border-adu-border p-4 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Today's Exceptions</h1>
-            {loading && <InlinePreparation message="Reviewing exceptions..." className="!text-slate-500" />}
+            <h1 className="text-lg tracking-tight font-medium tracking-tight text-adu-text">Today's Exceptions</h1>
+            {loading && <InlinePreparation message="Reviewing exceptions..." className="!text-adu-text-muted" />}
             {criticalCount > 0 && (
-              <span className="bg-red-100 text-red-700 text-xs font-semibold px-2.5 py-1 rounded-full animate-pulse">
+              <span className="bg-adu-critical/10 text-adu-critical text-xs font-medium px-2.5 py-1 rounded-full animate-pulse">
                 {criticalCount} CRITICAL
               </span>
             )}
@@ -62,20 +62,20 @@ export function ExceptionsToday() {
           </div>
           
           <div className="flex gap-2">
-            <Button className="flex items-center gap-2 font-medium bg-slate-100 hover:bg-slate-200 transition-colors"> <Users size={16} /> Team Status
+            <Button className="flex items-center gap-2 font-medium bg-adu-surface hover:bg-adu-surface transition-colors"> <Users size={16} /> Team Status
             </Button>
           </div>
         </div>
       </header>
 
       {/* Business Risk Summary (Zone 2) */}
-      <div className="bg-red-50 border-b border-red-100 p-3">
+      <div className="bg-adu-critical/10 border-b border-adu-critical p-3">
         <div className="max-w-4xl mx-auto flex items-center justify-between text-sm">
-          <div className="flex items-center gap-2 text-red-800 font-medium">
+          <div className="flex items-center gap-2 text-adu-critical font-medium">
             <TrendingDown size={16} />
-            <span>Revenue at Risk Today: <span className="font-semibold">$450.00</span></span>
+            <span>Revenue at Risk Today: <span className="font-medium">$450.00</span></span>
           </div>
-          <Button className="text-red-700 hover:text-red-900 underline">View Ledger</Button> </div> </div> {/* The Triage Feed (Zone 4) */} <main className="flex-1 overflow-y-auto p-4 md:p-6"> <div className="max-w-4xl mx-auto flex flex-col gap-4"> {isCrisisMode && ( <div className="bg-amber-100 text-amber-900 p-3 rounded-[20px] text-sm font-medium border border-amber-200 flex items-center gap-2"> <AlertTriangle size={16} />
+          <Button className="text-adu-critical hover:text-adu-critical underline">View Ledger</Button> </div> </div> {/* The Triage Feed (Zone 4) */} <main className="flex-1 overflow-y-auto p-4 md:p-6"> <div className="max-w-4xl mx-auto flex flex-col gap-4"> {isCrisisMode && ( <div className="bg-adu-warning/10 text-adu-warning p-3 rounded-[12px] text-sm font-medium border border-adu-warning flex items-center gap-2"> <AlertTriangle size={16} />
               CRISIS MODE ACTIVE: Low-priority exceptions have been collapsed.
             </div>
           )}

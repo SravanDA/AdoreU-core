@@ -1,8 +1,8 @@
 {
   "cookies": [
     {
-      "name": "adoreu_mock_auth_id",
-      "value": "dev-auth-001",
+      "name": "adoreu_dev_bypass",
+      "value": "ted@himym.com",
       "domain": "localhost",
       "path": "/",
       "expires": -1,

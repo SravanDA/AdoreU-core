@@ -35,10 +35,10 @@ export default function GuestLoginPage() {
 
   return (
     <div className="min-h-screen bg-adu-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-adu-surface rounded-2xl border border-adu-border p-6 shadow-sm">
+      <div className="w-full max-w-md bg-adu-surface rounded-xl border border-adu-border p-6 shadow-subtle">
         <div className="flex items-center mb-6">
           <Link href={`/booking/${workspaceSlug}`}>
-            <Button variant="ghost" className="w-10 h-10 p-0 rounded-full">
+            <Button variant="ghost" className="w-6 h-6 p-0 rounded-full">
               <ArrowLeft className="w-5 h-5 text-adu-text-secondary" />
             </Button>
           </Link>
@@ -56,11 +56,11 @@ export default function GuestLoginPage() {
               placeholder="e.g. 9876543210 or nisha@example.com" 
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              className="h-12"
+              className="h-8"
             />
           </div>
 
-          <Button type="submit" disabled={loading || !identifier} className="w-full h-12 text-subtitle2 font-semibold">
+          <Button type="submit" disabled={loading || !identifier} className="w-full h-8 text-subtitle2 font-medium">
             {loading ? "Verifying..." : "Continue"}
           </Button>
         </form>

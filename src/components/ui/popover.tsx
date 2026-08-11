@@ -39,7 +39,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-[12px] bg-adu-surface border border-adu-border/60 shadow-xl p-3 text-[13px] font-medium tracking-wide text-adu-text outline-hidden",
+            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-[12px] bg-adu-surface-hover border border-white/[0.08] shadow-[0_12px_32px_var(--surface),0_0_1px_color-mix(in srgb, var(--adu-tint) 5%, transparent)] p-3 text-[13px] font-medium tracking-tight text-adu-text outline-hidden",
             className
           )}
           {...props}
@@ -53,7 +53,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-header"
-      className={cn("flex flex-col gap-0.5 text-[13px] font-medium tracking-wide", className)}
+      className={cn("flex flex-col gap-0.5 text-[13px] font-medium tracking-tight", className)}
       {...props}
     />
   )

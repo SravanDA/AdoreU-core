@@ -25,9 +25,9 @@ export default async function GuestDashboardLayout({
   return (
     <div className="min-h-screen bg-adu-background flex flex-col font-sans">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-adu-surface/80 backdrop-blur-xl border-b border-adu-border">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href={`/booking/${resolvedParams.workspaceSlug}`} className="text-subtitle1 text-adu-text font-semibold hover:opacity-80 transition-opacity">
+      <header className="sticky top-0 z-40 bg-adu-surface border-b border-adu-border">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between">
+          <Link href={`/booking/${resolvedParams.workspaceSlug}`} className="text-subtitle1 text-adu-text font-medium hover:opacity-80 transition-opacity">
             {res.data.name}
           </Link>
           <div className="flex items-center gap-4">

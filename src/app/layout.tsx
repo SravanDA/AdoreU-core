@@ -1,9 +1,9 @@
 // AdoreU — Root Layout
-// Source: Sprint 0 Plan — Task 4.1
-// Dark-first. Three-font system: Caveat (logo) + Instrument Serif (display) + Inter (UI/body).
+// Linear Design System — precision-instrument dark UI
+// Font system: Caveat (logo mark only) + Inter Variable (all UI, 300–590) + JetBrains Mono (IDs, shortcuts, code)
 
 import type { Metadata } from "next"
-import { Caveat, Inter, Instrument_Serif } from "next/font/google"
+import { Caveat, Inter, JetBrains_Mono } from "next/font/google"
 import { Toaster } from "sonner"
 
 import { QueryProvider } from "@/components/providers/query-provider"
@@ -30,13 +30,13 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans",
+  // Variable font — enables weights 300, 400, 510, 590 via font-variation-settings
 })
 
-const instrumentSerif = Instrument_Serif({
-  weight: ["400"],
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-display",
+  variable: "--font-mono",
 })
 
 export const metadata: Metadata = {
@@ -62,7 +62,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${caveat.variable} ${inter.variable} ${instrumentSerif.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${caveat.variable} ${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider>
           <HeroUIProviderWrapper>
             <SmoothScrollProvider>
@@ -86,12 +86,12 @@ export default function RootLayout({
             info: <span className="hidden" />,
           }}
           toastOptions={{
-            className: "border border-adu-border bg-adu-background text-adu-text flex justify-center items-center rounded-none  text-sm font-light",
+            className: "border border-border bg-card text-foreground flex justify-center items-center rounded-md text-sm",
             style: {
-              background: "#0A0A0A",
-              border: "1px solid color-mix(in srgb, var(--foreground) 8%, transparent)",
-              color: "white",
-              boxShadow: "none",
+              background: 'var(--adu-surface)',       /* carbon */
+              border: "1px solid var(--border)", /* graphite hairline */
+              color: 'var(--foreground)',            /* mist */
+              boxShadow: "var(--surface) 0px 0px 0px 1px inset",
             },
           }}
         />

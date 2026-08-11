@@ -24,7 +24,7 @@ export class IntelligenceVisibilityEngine {
       actionText = 'Offer Comp Treatment (Recovery)';
       canRender = true;
     } else if (signal.metric === 'utilization' && signal.value > 105) {
-      actionText = 'Block Walk-ins for Next 2 Hours';
+      actionText = 'Block Quick sales for Next 2 Hours';
       canRender = true;
     } else if (signal.metric === 'visit_frequency' && signal.value < 30) {
       actionText = 'Pitch Gold Membership Upgrade';

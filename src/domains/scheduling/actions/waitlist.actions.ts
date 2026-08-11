@@ -16,7 +16,6 @@ export async function addWaitlistEntryAction(input: unknown) {
     const parsed = createWaitlistEntrySchema.parse(input)
     const result = await waitlistService.addEntry(session.workspace.id, parsed)
     
-    revalidatePath("/calendar")
     return ok(serializeClient(result))
   } catch (e) {
     return fail(e)
@@ -44,7 +43,6 @@ export async function fulfillWaitlistEntryAction(id: string) {
     
     const result = await waitlistService.updateStatus(session.workspace.id, id, "fulfilled")
     
-    revalidatePath("/calendar")
     return ok(serializeClient(result))
   } catch (e) {
     return fail(e)
@@ -58,7 +56,6 @@ export async function cancelWaitlistEntryAction(id: string) {
     
     const result = await waitlistService.updateStatus(session.workspace.id, id, "cancelled")
     
-    revalidatePath("/calendar")
     return ok(serializeClient(result))
   } catch (e) {
     return fail(e)

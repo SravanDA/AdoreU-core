@@ -52,17 +52,17 @@ export function CommissionEditorModal({ member, onClose, onSaved }: { member: an
   }
 
   const content = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ type: "spring", bounce: 0, duration: 0.3 }}
-        className="bg-adu-surface border border-adu-border w-full max-w-lg rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-adu-surface border border-adu-border w-full max-w-lg rounded-xl shadow-sm overflow-hidden flex flex-col max-h-[90vh]"
       >
         <div className="p-6 border-b border-adu-border flex justify-between items-center">
           <div>
-            <h2 className="text-xl font-medium text-adu-text tracking-tight">Edit Commission Rule</h2>
+            <h2 className="text-base font-medium text-adu-text tracking-tight">Edit Commission Rule</h2>
             <p className="text-sm text-adu-text-secondary mt-1">{member.fullName}</p>
           </div>
           <button onClick={onClose} className="text-adu-text-secondary hover:text-adu-text">
@@ -76,7 +76,7 @@ export function CommissionEditorModal({ member, onClose, onSaved }: { member: an
             <select 
               value={commissionType}
               onChange={(e) => setCommissionType(e.target.value)}
-              className="bg-transparent border border-adu-border rounded-lg px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
+              className="bg-transparent border border-adu-border rounded-md px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
             >
               <option value="percentage">Percentage</option>
               <option value="fixed">Fixed Amount</option>
@@ -89,7 +89,7 @@ export function CommissionEditorModal({ member, onClose, onSaved }: { member: an
               type="number"
               value={rate}
               onChange={(e) => setRate(e.target.value)}
-              className="bg-transparent border border-adu-border rounded-lg px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
+              className="bg-transparent border border-adu-border rounded-md px-3 py-2 text-sm text-adu-text outline-none focus:border-adu-text"
               placeholder="e.g. 40"
             />
           </div>
@@ -121,7 +121,7 @@ export function CommissionEditorModal({ member, onClose, onSaved }: { member: an
                     type="number" 
                     value={tier.threshold}
                     onChange={(e) => handleTierChange(index, "threshold", e.target.value)}
-                    className="bg-adu-surface border border-adu-border rounded-lg px-3 py-1.5 text-sm text-adu-text outline-none w-full"
+                    className="bg-adu-surface border border-adu-border rounded-md px-3 py-1.5 text-sm text-adu-text outline-none w-full"
                     placeholder="e.g. 1000"
                   />
                 </div>
@@ -131,13 +131,13 @@ export function CommissionEditorModal({ member, onClose, onSaved }: { member: an
                     type="number" 
                     value={tier.rate}
                     onChange={(e) => handleTierChange(index, "rate", e.target.value)}
-                    className="bg-adu-surface border border-adu-border rounded-lg px-3 py-1.5 text-sm text-adu-text outline-none w-full"
+                    className="bg-adu-surface border border-adu-border rounded-md px-3 py-1.5 text-sm text-adu-text outline-none w-full"
                     placeholder="e.g. 45"
                   />
                 </div>
                 <button 
                   onClick={() => handleRemoveTier(index)}
-                  className="p-2 text-adu-text-secondary hover:text-red-400 bg-adu-surface border border-adu-border rounded-lg transition-colors h-[34px]"
+                  className="p-2 text-adu-text-secondary hover:text-adu-critical/70 bg-adu-surface border border-adu-border rounded-md transition-colors h-[34px]"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                 </button>

@@ -31,7 +31,6 @@ export async function createMembershipAction(input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.create" })
     const parsed = createMembershipSchema.parse(input)
     const result = await membershipService.createMembership(session.workspace.id, parsed as any, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -42,7 +41,6 @@ export async function updateMembershipAction(id: string, input: unknown) {
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.edit" })
     const parsed = updateMembershipSchema.parse(input)
     const result = await membershipService.updateMembership(session.workspace.id, id, parsed as any, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -52,7 +50,6 @@ export async function deactivateMembershipAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.delete" })
     await membershipService.deactivateMembership(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok({ id })
   } catch (e) { return fail(e) }
 }
@@ -62,7 +59,6 @@ export async function duplicateMembershipAction(id: string) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.create" })
     const result = await membershipService.duplicateMembership(session.workspace.id, id, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -72,7 +68,6 @@ export async function bulkArchiveMembershipsAction(ids: string[]) {
     const session = await loadSession()
     await requireCapability({ workspaceId: session.workspace.id, userId: session.user.id, capabilityCode: "catalog:membership.edit" })
     const result = await membershipService.bulkArchiveMemberships(session.workspace.id, ids, session.user.id)
-    revalidatePath("/catalog")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }

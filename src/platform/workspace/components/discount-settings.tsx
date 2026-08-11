@@ -72,7 +72,7 @@ export function DiscountSettings() {
     <div className="flex flex-col gap-10 max-w-4xl pb-20">
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-3xl font-light text-adu-text mb-2 tracking-tight">Discounts & Policies</h2>
+          <h2 className="text-xl tracking-tight font-light text-adu-text mb-2 tracking-tight">Discounts & Policies</h2>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Configure global discounts and pricing rules available during checkout.</p>
         </div>
         {!isCreating && (
@@ -88,7 +88,7 @@ export function DiscountSettings() {
           
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-widest">Policy Name</label>
+              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-tight">Policy Name</label>
               <Input 
                 value={name} 
                 onChange={e => setName(e.target.value)} 
@@ -98,7 +98,7 @@ export function DiscountSettings() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-widest">Description (Optional)</label>
+              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-tight">Description (Optional)</label>
               <Input 
                 value={description} 
                 onChange={e => setDescription(e.target.value)} 
@@ -123,7 +123,7 @@ export function DiscountSettings() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-widest">Discount Value</label>
+              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-tight">Discount Value</label>
               <div className="relative max-w-[200px]">
                 {discountType === "fixed" && (
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-adu-text-muted font-medium">₹</span>
@@ -144,7 +144,7 @@ export function DiscountSettings() {
 
           <div className="flex justify-end gap-3 pt-4 border-t border-adu-border">
             <ActionButton onClick={() => setIsCreating(false)} className="bg-transparent border border-adu-border text-adu-text hover:bg-adu-surface-hover">Cancel</ActionButton>
-            <ActionButton onClick={handleCreate} className="bg-adu-periwinkle hover:opacity-90">Save Policy</ActionButton> </div> </div> )} {!loading && policies.length === 0 && !isCreating && ( <div className="py-12 flex flex-col items-center justify-center border border-dashed border-adu-border /40 text-[13px]"> No global discounts configured. </div> )} <div className="flex flex-col gap-3"> {policies.map(policy => ( <div key={policy.id} className="p-5 border border-adu-border bg-adu-surface flex justify-between items-center group hover:border-adu-border transition-colors"> <div className="flex flex-col gap-1"> <span className="font-medium text-[15px] ">{policy.name}</span> {policy.description && <span className="text-[13px]">{policy.description}</span>} <div className="flex items-center gap-2 mt-2"> <span className="px-2 py-0.5 bg-adu-surface0 text-[10px] uppercase tracking-widest font-semibold"> {policy.mode === "percentage" ? `${policy.value}% OFF` : `₹${policy.value} OFF`} </span> <span className="px-2 py-0.5 border border-adu-border text-[10px] uppercase tracking-widest font-semibold"> Global Rule </span> </div> </div> <button onClick={async (e) => { e.preventDefault(); await handleDelete(policy.id) }} className="p-2 /20 hover:text-adu-rose transition-colors"> <Trash2 className="w-4 h-4" />
+            <ActionButton onClick={handleCreate} className="bg-adu-periwinkle hover:opacity-90">Save Policy</ActionButton> </div> </div> )} {!loading && policies.length === 0 && !isCreating && ( <div className="py-12 flex flex-col items-center justify-center border border-dashed border-adu-border /40 text-[13px]"> No global discounts configured. </div> )} <div className="flex flex-col gap-3"> {policies.map(policy => ( <div key={policy.id} className="p-5 border border-adu-border bg-adu-surface flex justify-between items-center group hover:border-adu-border transition-colors"> <div className="flex flex-col gap-1"> <span className="font-medium text-[15px] ">{policy.name}</span> {policy.description && <span className="text-[13px]">{policy.description}</span>} <div className="flex items-center gap-2 mt-2"> <span className="px-2 py-0.5 bg-adu-surface0 text-[10px] uppercase tracking-tight font-medium"> {policy.mode === "percentage" ? `${policy.value}% OFF` : `₹${policy.value} OFF`} </span> <span className="px-2 py-0.5 border border-adu-border text-[10px] uppercase tracking-tight font-medium"> Global Rule </span> </div> </div> <button onClick={async (e) => { e.preventDefault(); await handleDelete(policy.id) }} className="p-2 /20 hover:text-adu-rose transition-colors"> <Trash2 className="w-4 h-4" />
             </button>
           </div>
         ))}

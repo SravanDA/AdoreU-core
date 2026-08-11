@@ -210,7 +210,7 @@ export function ProductCreateWizard({ onComplete, onCancel }: ProductCreateWizar
           </div>
           <div className="flex justify-between pb-2">
             <span className="text-adu-text-secondary">Margin</span>
-            <span className="text-emerald-400 font-medium">
+            <span className="text-adu-success/70 font-medium">
               {formData.costPrice > 0 
                 ? `${(((formData.price - formData.costPrice) / formData.price) * 100).toFixed(1)}%`
                 : "100%"}

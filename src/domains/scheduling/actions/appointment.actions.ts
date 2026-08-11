@@ -11,6 +11,7 @@ import { startOfDay } from "date-fns"
 import { loadSession } from "@/lib/session"
 import { appointmentService } from "../services/appointment.service"
 import { conflictService } from "../services/conflict.service"
+import { businessHoursService } from "@/platform/workspace/services/business-hours.service"
 import { z } from "zod"
 import {
   bookAppointmentSchema,
@@ -43,10 +44,12 @@ export async function getSchedulePageDataAction(filters: AppointmentListFilters 
       parsed.staffId = session.membership.staffId || session.user.id
     }
 
-    const [appointmentsResult, teamResult, resourcesResult] = await Promise.all([
+    const [appointmentsResult, teamResult, resourcesResult, settingsResult, businessHoursResult] = await Promise.all([
       appointmentService.listAppointmentsLite(session.workspace.id, parsed),
       teamRepository.list(session.workspace.id, { status: "active" }),
-      resourceAvailabilityService.listResources(session.workspace.id)
+      resourceAvailabilityService.listResources(session.workspace.id),
+      db.workspaceSettings.findUnique({ where: { workspaceId: session.workspace.id } }),
+      businessHoursService.getEffectiveHours(session.workspace.id, parsed.from || new Date())
     ])
     const staffIntelMap = {}
     
@@ -66,7 +69,9 @@ export async function getSchedulePageDataAction(filters: AppointmentListFilters 
       appointments: withMetrics,
       staff: staff,
       resources: resourcesResult,
-      staffIntelMap: staffIntelMap
+      staffIntelMap: staffIntelMap,
+      businessHours: businessHoursResult,
+      calendarBufferHours: settingsResult?.calendarBufferHours ?? 2
     }))
   } catch (e) {
     return fail(e)
@@ -162,8 +167,6 @@ export async function bookAppointmentAction(input: unknown, expressCheckout: boo
       result.status = "service_complete"
     }
 
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -172,8 +175,6 @@ export async function confirmAppointmentAction(id: string) {
   try {
     const session = await loadSession()
     const result = await appointmentService.confirm(session.workspace.id, id, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -182,8 +183,6 @@ export async function checkInAppointmentAction(id: string) {
   try {
     const session = await loadSession()
     const result = await appointmentService.checkIn(session.workspace.id, id, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -192,8 +191,6 @@ export async function addServiceNoteAction(id: string, content: string) {
   try {
     const session = await loadSession()
     const result = await appointmentService.addServiceNote(session.workspace.id, id, content, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -202,8 +199,6 @@ export async function startServiceAction(id: string) {
   try {
     const session = await loadSession()
     const result = await appointmentService.startService(session.workspace.id, id, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -212,8 +207,6 @@ export async function updateAppointmentStatusAction(id: string, status: string) 
   try {
     const session = await loadSession()
     const result = await appointmentService.updateStatus(session.workspace.id, id, status, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -232,8 +225,6 @@ export async function completeAppointmentAction(id: string) {
       await healthService.processFinalizedInvoice(session.workspace.id, appt.customerId, totalAmount)
     }
 
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient({ ...result, status: "completed" }))
   } catch (e) { return fail(e) }
 }
@@ -242,8 +233,6 @@ export async function markAppointmentPaidAction(id: string) {
   try {
     const session = await loadSession()
     const result = await appointmentService.markPaid(session.workspace.id, id, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -253,8 +242,6 @@ export async function cancelAppointmentAction(id: string, input: unknown = {}) {
     const session = await loadSession()
     const parsed = cancelSchema.parse(input)
     const result = await appointmentService.cancel(session.workspace.id, id, parsed, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -263,8 +250,6 @@ export async function noShowAppointmentAction(id: string) {
   try {
     const session = await loadSession()
     const result = await appointmentService.markNoShow(session.workspace.id, id, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -274,8 +259,6 @@ export async function rescheduleAppointmentAction(id: string, input: unknown) {
     const session = await loadSession()
     const parsed = rescheduleSchema.parse(input)
     const result = await appointmentService.reschedule(session.workspace.id, id, parsed, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -295,8 +278,6 @@ export async function updateAppointmentAction(id: string, input: unknown) {
     const session = await loadSession()
     const { overrideConflict, ...parsed } = updateAppointmentSchema.parse(input)
     const result = await appointmentService.updateAppointment(session.workspace.id, id, parsed, session.user.id, overrideConflict)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -314,8 +295,6 @@ export async function updateAppointmentServicesAction(id: string, servicesInput:
     const session = await loadSession()
     const parsed = updateServicesSchema.parse(servicesInput)
     const result = await appointmentService.updateAppointmentServices(session.workspace.id, id, parsed, overrideConflict, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -447,8 +426,6 @@ export async function bookSeriesAction(input: unknown) {
       session.user.id,
       baseInput.overrideConflict
     )
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { return fail(e) }
 }
@@ -467,8 +444,6 @@ export async function bookGroupAppointmentAction(input: unknown) {
     // I will call `appointmentService.bookGroup(session.workspace.id, parsed, session.user.id)`
     
     const result = await appointmentService.bookGroup(session.workspace.id, parsed, session.user.id)
-    revalidatePath("/calendar")
-    revalidatePath("/today")
     return ok(serializeClient(result))
   } catch (e) { 
     return fail(e) 

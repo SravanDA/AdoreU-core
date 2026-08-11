@@ -22,9 +22,6 @@ export async function processFullRefundAction(input: FullRefundInput) {
       session.user.id
     )
     
-    revalidatePath("/business")
-    revalidatePath("/today")
-    revalidatePath("/sales")
     return ok(serializeClient(refund))
   } catch (error: any) {
     return fail(error)
@@ -46,9 +43,6 @@ export async function processItemRefundAction(input: ItemRefundInput) {
       session.user.id
     )
     
-    revalidatePath("/business")
-    revalidatePath("/today")
-    revalidatePath("/sales")
     return ok(serializeClient(refund))
   } catch (error: any) {
     return fail(error)

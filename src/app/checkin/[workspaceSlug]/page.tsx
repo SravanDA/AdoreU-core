@@ -14,13 +14,13 @@ export default async function CheckinPage({ params }: { params: Promise<{ worksp
   const { workspace, appointments } = result.data
 
   return (
-    <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-start p-6 text-adu-text font-sans">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-start p-6 text-adu-text font-sans">
       <div className="w-full max-w-md space-y-8 mt-12">
         <div className="text-center space-y-2">
           {workspace.logoUrl ? (
-            <img src={workspace.logoUrl} alt={workspace.name} className="h-12 mx-auto mb-4 object-contain" />
+            <img src={workspace.logoUrl} alt={workspace.name} className="h-8 mx-auto mb-4 object-contain" />
           ) : null}
-          <h1 className="text-2xl font-light tracking-tight">{workspace.name}</h1>
+          <h1 className="text-lg tracking-tight font-light tracking-tight">{workspace.name}</h1>
           <p className="text-adu-text-secondary text-body font-light">Welcome! Please tap your name to check in.</p>
         </div>
         

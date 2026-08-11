@@ -1,8 +1,6 @@
 "use client"
 
-import { ReactNode, useRef, useEffect } from "react"
-import { luxuryDuration, luxuryEase } from "@/lib/motion"
-import { gsap } from "gsap"
+import { ReactNode } from "react"
 
 interface ConversationalEmptyStateProps {
   title: string
@@ -19,21 +17,12 @@ export function ConversationalEmptyState({
   onAction,
   icon,
 }: ConversationalEmptyStateProps) {
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!ref.current) return
-    gsap.fromTo(ref.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: luxuryDuration.slow, ease: luxuryEase.slow, overwrite: true })
-  }, [])
-
   return (
     <div
-      ref={ref}
-      style={{ opacity: 0 }}
-      className="flex flex-col items-center justify-center p-12 text-center max-w-md mx-auto h-full min-h-[300px]"
+      className="flex flex-col items-center justify-center p-12 text-center max-w-md mx-auto h-full min-h-[300px] adu-reveal"
     >
       {icon && (
-        <div className="w-12 h-12 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted mb-6">
+        <div className="w-5 h-5 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center text-adu-text-muted mb-6">
           {icon}
         </div>
       )}
@@ -46,7 +35,7 @@ export function ConversationalEmptyState({
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="flex items-center justify-center h-10 px-5 rounded-full text-[13px] font-semibold bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors !"
+          className="flex items-center justify-center h-10 px-5 rounded-full text-[13px] font-medium bg-adu-neon text-white border-transparent hover:opacity-90 transition-colors"
         >
           {actionLabel}
         </button>

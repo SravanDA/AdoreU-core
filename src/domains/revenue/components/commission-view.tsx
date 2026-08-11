@@ -150,7 +150,7 @@ export function CommissionView() {
               key={preset.value}
               onClick={() => setDatePreset(preset.value)}
               className={cn(
-                "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+                "px-3 py-2 text-micro font-medium uppercase tracking-tight transition-colors",
                 datePreset === preset.value ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
               )}
             >
@@ -164,7 +164,7 @@ export function CommissionView() {
             <Button
               onClick={() => { setView("staff"); setSelectedStaff(null) }}
               className={cn(
-                "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+                "px-3 py-2 text-micro font-medium uppercase tracking-tight transition-colors",
                 view === "staff" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
               )}
             >
@@ -173,7 +173,7 @@ export function CommissionView() {
             <Button
               onClick={() => setView("entries")}
               className={cn(
-                "px-3 py-2 text-micro font-semibold uppercase tracking-widest transition-colors",
+                "px-3 py-2 text-micro font-medium uppercase tracking-tight transition-colors",
                 view === "entries" ? "bg-adu-surface-hover text-adu-text" : "text-adu-text-muted hover:text-adu-text"
               )}
             >
@@ -186,7 +186,7 @@ export function CommissionView() {
             className="flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
-            <span className="text-micro font-semibold uppercase tracking-widest">Export CSV</span>
+            <span className="text-micro font-medium uppercase tracking-tight">Export CSV</span>
           </Button>
         </div>
       </div>
@@ -203,7 +203,7 @@ export function CommissionView() {
           /* staff Summary Cards */
           staffSummaries.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Users className="w-10 h-10 text-adu-text-muted mb-4" />
+              <Users className="w-6 h-6 text-adu-text-muted mb-4" />
               <p className="text-body text-adu-text-muted">No commission data for this period</p>
             </div>
           ) : (
@@ -252,14 +252,14 @@ export function CommissionView() {
                     <div className="ml-auto flex items-center gap-2">
                       <Button
                         onClick={() => { setSelectedStaff(staff.staffId); setView("entries") }}
-                        className="text-micro font-semibold uppercase tracking-widest text-adu-text-secondary hover:text-adu-text transition-colors px-3 py-1.5 border border-adu-border"
+                        className="text-micro font-medium uppercase tracking-tight text-adu-text-secondary hover:text-adu-text transition-colors px-3 py-1.5 border border-adu-border"
                       >
                         View Details
                       </Button>
                       {staff.pendingAmount > 0 && (
                         <Button
                           onClick={() => handleMarkPaid(staff.staffId)}
-                          className="text-micro font-semibold uppercase tracking-widest text-adu-positive hover:text-adu-text transition-colors px-3 py-1.5 bg-adu-positive-muted"
+                          className="text-micro font-medium uppercase tracking-tight text-adu-positive hover:text-adu-text transition-colors px-3 py-1.5 bg-adu-positive-muted"
                         >
                           Mark All Paid
                         </Button>
@@ -292,16 +292,16 @@ export function CommissionView() {
                   </Button>
                 </div>
               )}
-              <div className="overflow-hidden border border-adu-border rounded-[20px] bg-transparent">
+              <div className="overflow-hidden border border-adu-border rounded-[12px] bg-transparent">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-adu-border bg-adu-surface">
-                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Date</th>
-                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">staff</th>
-                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-adu-border last:border-r-0">Item</th>
-                    <th className="text-left px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted hidden md:table-cell border-r border-adu-border last:border-r-0">Invoice</th>
-                    <th className="text-center px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Status</th>
-                    <th className="text-right px-5 py-4 text-micro font-semibold uppercase tracking-widest text-adu-text-muted border-r border-adu-border last:border-r-0">Amount</th>
+                    <th className="text-left px-5 py-4 text-micro font-medium uppercase tracking-tight text-adu-text-muted border-r border-adu-border last:border-r-0">Date</th>
+                    <th className="text-left px-5 py-4 text-micro font-medium uppercase tracking-tight text-adu-text-muted border-r border-adu-border last:border-r-0">staff</th>
+                    <th className="text-left px-5 py-4 text-micro font-medium uppercase tracking-tight text-adu-text-muted hidden md:table-cell border-r border-adu-border last:border-r-0">Item</th>
+                    <th className="text-left px-5 py-4 text-micro font-medium uppercase tracking-tight text-adu-text-muted hidden md:table-cell border-r border-adu-border last:border-r-0">Invoice</th>
+                    <th className="text-center px-5 py-4 text-micro font-medium uppercase tracking-tight text-adu-text-muted border-r border-adu-border last:border-r-0">Status</th>
+                    <th className="text-right px-5 py-4 text-micro font-medium uppercase tracking-tight text-adu-text-muted border-r border-adu-border last:border-r-0">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -327,7 +327,7 @@ export function CommissionView() {
                       </td>
                       <td className="px-5 py-4 text-center border-r border-adu-border last:border-r-0">
                         <span className={cn(
-                          "inline-flex items-center px-2 py-0.5 text-micro font-semibold uppercase tracking-widest",
+                          "inline-flex items-center px-2 py-0.5 text-micro font-medium uppercase tracking-tight",
                           entry.status === "paid" ? "bg-adu-positive-muted text-adu-positive" :
                           entry.status === "pending" ? "bg-adu-warning-muted text-adu-warning" :
                           "bg-adu-surface text-adu-text-muted"

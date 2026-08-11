@@ -188,27 +188,24 @@ export const checkoutService = {
 
   async createInvoiceFromAppointment(workspaceId: string, appointmentId: string | undefined, input: Omit<CreateInvoiceInput, "appointmentId">, performedBy?: string) {
     const tenantDb = getTenantDb(workspaceId)
-    const { db } = await import("@/lib/db")
     
-    // Auto-resolve Walk-In customer
+    // Auto-resolve Quick Sale customer
     let actualCustomerId = input.customerId
-    if (actualCustomerId === "walk-in" || !actualCustomerId) {
-      logger.info("[DEBUG] Calling findFirst with:", { workspaceId, fullName: "Walk-In Guest" })
-      let walkIn = await db.customer.findFirst({
-        where: { workspaceId, fullName: "Walk-In Guest" }
+    if (actualCustomerId === "quick-sale" || !actualCustomerId) {
+      const quickSale = await db.customer.upsert({
+        where: {
+          workspaceId_phone: { workspaceId, phone: "0000000000" }
+        },
+        update: {},
+        create: {
+          workspaceId,
+          fullName: "Quick Sale Guest",
+          phone: "0000000000",
+          email: "quicksale@adoreu.local",
+          source: "walk_in",
+        }
       })
-      if (!walkIn) {
-        walkIn = await db.customer.create({
-          data: {
-            workspaceId,
-            fullName: "Walk-In Guest",
-            phone: "0000000000",
-            email: "walkin@adoreu.local",
-            source: "walk_in",
-          }
-        })
-      }
-      actualCustomerId = walkIn.id
+      actualCustomerId = quickSale.id
     }
     input.customerId = actualCustomerId
 
@@ -269,88 +266,102 @@ export const checkoutService = {
 
     input = { ...input, items: verifiedItems }
 
-    let result;
-    try {
-      result = await tenantDb.$transaction(async (tx) => {
-        const createdInvoice = await checkoutRepository.createInvoice(workspaceId, {
-          ...input,
-          appointmentId,
-        }, performedBy, tx)
+    let result: { createdInvoice: any, publishEvents: (() => Promise<void>)[] } | undefined = undefined;
+    const MAX_TX_RETRIES = 20;
+    for (let txAttempt = 0; txAttempt < MAX_TX_RETRIES; txAttempt++) {
+      try {
+        result = await tenantDb.$transaction(async (tx) => {
+          const createdInvoice = await checkoutRepository.createInvoice(workspaceId, {
+            ...input,
+            appointmentId,
+          }, performedBy, tx)
 
-        if (appointmentId) {
-          await tx.appointment.update({
-            where: { id: appointmentId, workspaceId },
-            data: { status: 'checked_out' }
-          })
-        }
-
-        // 4. Calculate Team Member Commissions
-        await commissionEngine.calculateAndPersistCommissions(tx, workspaceId, createdInvoice, createdInvoice.items)
-
-        // 5. Append events to outbox
-        const publishEvents: (() => Promise<void>)[] = []
-
-        publishEvents.push(await outboxService.append(tx, {
-          type: EventTypes.INVOICE_CREATED,
-          workspaceId,
-          entityType: "invoice",
-          entityId: createdInvoice.id,
-          performedBy,
-          payload: { invoiceNumber: createdInvoice.invoiceNumber, totalAmount: Number(createdInvoice.totalAmount) },
-        }))
-
-        if (input.packageRedemptions && input.packageRedemptions.length > 0) {
-          for (const redemption of input.packageRedemptions) {
-            publishEvents.push(await outboxService.append(tx, {
-              type: EventTypes.PACKAGE_REDEEMED,
-              workspaceId,
-              entityType: "customer_package",
-              entityId: redemption.customerPackageId,
-              performedBy,
-              payload: { invoiceId: createdInvoice.id, serviceId: redemption.serviceId, customerId: createdInvoice.customerId },
-            }))
+          if (appointmentId) {
+            await tx.appointment.update({
+              where: { id: appointmentId, workspaceId },
+              data: { status: 'checked_out' }
+            })
           }
-        }
 
-        if (input.membershipUsages && input.membershipUsages.length > 0) {
-          const emittedMemberships = new Set<string>()
-          for (const usage of input.membershipUsages) {
-            if (!emittedMemberships.has(usage.customerMembershipId)) {
-              emittedMemberships.add(usage.customerMembershipId)
+          // 4. Calculate Team Member Commissions
+          await commissionEngine.calculateAndPersistCommissions(tx, workspaceId, createdInvoice, createdInvoice.items)
+
+          // 5. Append events to outbox
+          const publishEvents: (() => Promise<void>)[] = []
+
+          publishEvents.push(await outboxService.append(tx, {
+            type: EventTypes.INVOICE_CREATED,
+            workspaceId,
+            entityType: "invoice",
+            entityId: createdInvoice.id,
+            performedBy,
+            payload: { invoiceNumber: createdInvoice.invoiceNumber, totalAmount: Number(createdInvoice.totalAmount) },
+          }))
+
+          if (input.packageRedemptions && input.packageRedemptions.length > 0) {
+            for (const redemption of input.packageRedemptions) {
               publishEvents.push(await outboxService.append(tx, {
-                type: EventTypes.MEMBERSHIP_BENEFIT_APPLIED,
+                type: EventTypes.PACKAGE_REDEEMED,
                 workspaceId,
-                entityType: "customer_membership",
-                entityId: usage.customerMembershipId,
+                entityType: "customer_package",
+                entityId: redemption.customerPackageId,
                 performedBy,
-                payload: { invoiceId: createdInvoice.id, benefitId: usage.benefitId, customerId: createdInvoice.customerId },
+                payload: { invoiceId: createdInvoice.id, serviceId: redemption.serviceId, customerId: createdInvoice.customerId },
               }))
             }
           }
-        }
 
-        return { createdInvoice, publishEvents };
-      }, {
-        maxWait: 10000,
-        timeout: 20000,
-      });
-    } catch (e: any) {
-      if (e.code === 'P2002') {
-        // Unique constraint failed, meaning invoice was just created by a parallel request.
-        if (input.idempotencyKey) {
-          const existing = await tenantDb.invoice.findUnique({ where: { idempotencyKey: input.idempotencyKey } })
-          if (existing) return existing
+          if (input.membershipUsages && input.membershipUsages.length > 0) {
+            const emittedMemberships = new Set<string>()
+            for (const usage of input.membershipUsages) {
+              if (!emittedMemberships.has(usage.customerMembershipId)) {
+                emittedMemberships.add(usage.customerMembershipId)
+                publishEvents.push(await outboxService.append(tx, {
+                  type: EventTypes.MEMBERSHIP_BENEFIT_APPLIED,
+                  workspaceId,
+                  entityType: "customer_membership",
+                  entityId: usage.customerMembershipId,
+                  performedBy,
+                  payload: { invoiceId: createdInvoice.id, benefitId: usage.benefitId, customerId: createdInvoice.customerId },
+                }))
+              }
+            }
+          }
+
+          return { createdInvoice, publishEvents };
+        }, {
+          maxWait: 10000,
+          timeout: 20000,
+        });
+        
+        break; // Success, break out of retry loop
+      } catch (e: any) {
+        if (e.code === 'P2002') {
+          // Unique constraint failed, meaning invoice was just created by a parallel request.
+          if (input.idempotencyKey) {
+            const existing = await tenantDb.invoice.findUnique({ where: { idempotencyKey: input.idempotencyKey } })
+            if (existing) return existing
+          }
+          if (appointmentId) {
+            const existing = await checkoutRepository.findInvoiceByAppointment(workspaceId, appointmentId)
+            if (existing) return existing
+          }
+          
+          // Not an idempotency match, must be a sequence collision. Retry if we have attempts left.
+          if (txAttempt < MAX_TX_RETRIES - 1) {
+            continue;
+          }
         }
-        if (appointmentId) {
-          const existing = await checkoutRepository.findInvoiceByAppointment(workspaceId, appointmentId)
-          if (existing) return existing
-        }
+        throw e
       }
-      throw e
+    }
+
+    if (!result) {
+      throw new Error("Checkout transaction failed after all retries")
     }
 
     // After transaction commits successfully, dispatch all outbox messages to BullMQ
-    if (result && result.publishEvents) {
+    if (result.publishEvents) {
       await Promise.allSettled(result.publishEvents.map(fn => fn()))
     }
 
@@ -378,7 +389,9 @@ export const checkoutService = {
 
   async finalizeInvoice(workspaceId: string, id: string, performedBy?: string) {
     const tenantDb = getTenantDb(workspaceId)
+    console.log("finalizeInvoice START", id);
     const invoice = await tenantDb.$transaction(async (tx) => {
+      console.log("finalizeInvoice Tx START");
       // 1. Finalize the invoice
       const updatedInvoice = await tx.invoice.update({
         where: { id },
@@ -388,28 +401,33 @@ export const checkoutService = {
         },
         include: { items: true }
       })
+      console.log("finalizeInvoice invoice updated");
 
       // 1.5 Finalize Commissions (shift from draft to pending)
       await tx.commissionLedger.updateMany({
         where: { invoiceId: id, status: "draft" },
         data: { status: "pending" }
       })
+      console.log("finalizeInvoice commissionLedger updated");
 
       // 2. Deduct retail inventory for product items
-      const productItems = updatedInvoice.items.filter(i => i.itemType === "product" && i.itemId)
+      const productItems = updatedInvoice.items.filter((i: any) => i.itemType === "product" && i.itemId)
       if (productItems.length > 0) {
         for (const item of productItems) {
           // overrideNegative = true allows checkout to succeed even if stock is 0
           await inventoryService.recordRetailSale(workspaceId, id, item.itemId!, Number(item.quantity), performedBy, true, tx)
         }
       }
+      console.log("finalizeInvoice recordRetailSale done");
 
       // 3. Deduct consumable inventory for service items
-      const serviceItems = updatedInvoice.items.filter(i => i.itemType === "service" && i.itemId)
+      const serviceItems = updatedInvoice.items.filter((i: any) => i.itemType === "service" && i.itemId)
       if (serviceItems.length > 0) {
+        console.log("finalizeInvoice calling consumeForInvoice");
         // overrideNegative = true allows checkout to succeed even if consumable stock is 0
         await inventoryService.consumeForInvoice(workspaceId, id, performedBy, true, tx)
       }
+      console.log("finalizeInvoice consumeForInvoice done");
 
       // 4. Issue Gift Cards
       const giftCardItems = updatedInvoice.items.filter((i: any) => i.itemType === "gift_card");

@@ -92,7 +92,7 @@ export function CustomerListView() {
           className="flex items-center gap-4 py-1.5 cursor-pointer group"
           onClick={() => router.push('/customers/' + row.id)}
         >
-          <Avatar className="w-10 h-10 ring-1 ring-white/10 group-hover:ring-white/20 transition-all">
+          <Avatar className="w-6 h-6 ring-1 ring-white/10 group-hover:ring-white/20 transition-all">
             <AvatarImage src={undefined} />
             <AvatarFallback>{row.fullName || "guest"}</AvatarFallback>
           </Avatar>
@@ -149,8 +149,8 @@ export function CustomerListView() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <div className="flex items-center gap-4 mb-2">
-                  <h1 className="text-3xl font-semibold text-adu-text tracking-tight">Clients list</h1>
-                  <div className="bg-adu-surface0 text-adu-text text-xs font-semibold px-2.5 py-1 rounded-full border border-adu-border">
+                  <h1 className="text-xl tracking-tight font-medium text-adu-text tracking-tight">Clients list</h1>
+                  <div className="bg-adu-surface0 text-adu-text text-xs font-medium px-2.5 py-1 rounded-full border border-adu-border">
                     {total}
                   </div>
                 </div>
@@ -162,7 +162,7 @@ export function CustomerListView() {
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={
-                      <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-adu-text transition-colors font-medium gap-2 rounded-xl" />
+                      <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-adu-text transition-colors font-medium gap-2 rounded-full" />
                     }
                   >
                     Options
@@ -180,11 +180,11 @@ export function CustomerListView() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-adu-text transition-colors font-medium gap-2 rounded-xl">
+                <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover hover:text-adu-text transition-colors font-medium gap-2 rounded-full">
                   Import
                 </Button>
                 <Button 
-                  className="hover:opacity-90 text-adu-text-inverse tracking-wide font-medium active:scale-95 transition-all rounded-xl" 
+                  className="hover:opacity-90 text-adu-text-inverse tracking-tight font-medium active:scale-95 transition-all rounded-full" 
                   onClick={() => setAddDialogOpen(true)} 
                 > 
                   Add 
@@ -206,13 +206,13 @@ export function CustomerListView() {
                     className="w-full h-10 pl-10 pr-4 rounded-xl bg-adu-surface border border-adu-border text-sm text-adu-text placeholder:text-adu-text/30 outline-none focus:border-adu-border focus:bg-adu-surface-hover transition-all"
                   />
                 </div>
-                <Button variant="outline" className="h-10 border-adu-border hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text font-medium gap-2 transition-colors rounded-xl"> 
+                <Button variant="outline" className="h-10 border-adu-border hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text font-medium gap-2 transition-colors rounded-full"> 
                   <Settings2 className="w-4 h-4 opacity-50" />
                   Filters
                 </Button>
               </div>
               
-              <Button variant="outline" className="h-10 border-adu-border hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text font-medium gap-2 transition-colors rounded-xl"> 
+              <Button variant="outline" className="h-10 border-adu-border hover:bg-adu-surface-hover text-adu-text-secondary hover:text-adu-text font-medium gap-2 transition-colors rounded-full"> 
                 Created at (newest first) 
                 <ArrowDownUp className="w-3.5 h-3.5 opacity-50" />
               </Button>
@@ -243,7 +243,7 @@ export function CustomerListView() {
               />
             </div>
             
-            <div className="text-center text-caption text-gray-400 mt-6">
+            <div className="text-center text-caption text-adu-text-muted mt-6">
               Viewing <span className="font-medium text-adu-text">1 - {customers.length}</span> of <span className="font-medium text-adu-text">{total}</span> results
             </div>
           </>
@@ -254,50 +254,50 @@ export function CustomerListView() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-[28px] font-semibold text-adu-text tracking-tight">Client segments</h1>
+                  <h1 className="text-[28px] font-medium text-adu-text tracking-tight">Client segments</h1>
                   <div className="bg-adu-background text-adu-text text-caption2 font-medium px-2 py-0.5 rounded-full border border-adu-border">
                     11
                   </div>
                 </div>
-                <p className="text-body text-gray-400 mt-1">
-                  Create and manage automated segments you can easily use across the Fresha platform including marketing tools, reporting, and calendar. <a href="#" className="text-[#FFFB56] hover:underline">Learn more</a>
+                <p className="text-body text-adu-text-muted mt-1">
+                  Create and manage automated segments you can easily use across the Fresha platform including marketing tools, reporting, and calendar. <a href="#" className="text-primary hover:underline">Learn more</a>
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <Button variant="outline" className="border-adu-border bg-transparent hover:bg-adu-surface-hover text-body font-medium gap-2 rounded-xl"> Options <ChevronDown className="w-4 h-4 opacity-70" />
+                <Button variant="outline" className="border-adu-border bg-transparent hover:bg-adu-surface-hover text-body font-medium gap-2 rounded-full"> Options <ChevronDown className="w-4 h-4 opacity-70" />
                 </Button>
                 <Button 
-                  className="hover:opacity-90 text-body font-medium rounded-xl" > Add </Button> </div> </div> <div className="flex items-center justify-between mb-6"> <div className="flex items-center gap-4"> <Button className="text-body font-semibold bg-adu-surface0 rounded-xl">Standard</Button> <Button className="text-body font-medium rounded-xl hover:">Custom</Button> </div> <div className="relative w-[240px]"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  className="hover:opacity-90 text-body font-medium rounded-full" > Add </Button> </div> </div> <div className="flex items-center justify-between mb-6"> <div className="flex items-center gap-4"> <Button className="text-body font-medium bg-adu-surface0 rounded-full">Standard</Button> <Button className="text-body font-medium rounded-full hover:">Custom</Button> </div> <div className="relative w-[240px]"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
                 <input
                   type="text"
                   placeholder="Search by name"
-                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-transparent border border-adu-border text-body text-adu-text placeholder:text-gray-500 outline-none focus:border-adu-border"
+                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-transparent border border-adu-border text-body text-adu-text placeholder:text-adu-text-muted outline-none focus:border-adu-border"
                 />
               </div>
             </div>
 
             <div className="flex flex-col gap-3">
               {[
-                { name: "New clients", desc: "Clients added in the last 30 days", count: 3, icon: "User", color: "bg-sky-500" },
-                { name: "Recent clients", desc: "Clients with appointments in the last 30 days", count: 1, icon: "Calendar", color: "bg-indigo-500" },
-                { name: "First visit", desc: "Clients with no appointments in the past, and with appointments in the future", count: 0, icon: "Store", color: "bg-emerald-500" },
-                { name: "Loyal clients", desc: "Clients with 2 or more sales in the last 5 months", count: 1, icon: "Crown", color: "bg-violet-500" },
-                { name: "Lapsed clients", desc: "Clients with 3 or more sales in the last 12 months, and with no sales in the last 2 months", count: 0, icon: "Clock", color: "bg-rose-500" },
+                { name: "New clients", desc: "Clients added in the last 30 days", count: 3, icon: "User", color: "bg-adu-accent" },
+                { name: "Recent clients", desc: "Clients with appointments in the last 30 days", count: 1, icon: "Calendar", color: "bg-adu-accent" },
+                { name: "First visit", desc: "Clients with no appointments in the past, and with appointments in the future", count: 0, icon: "Store", color: "bg-adu-success" },
+                { name: "Loyal clients", desc: "Clients with 2 or more sales in the last 5 months", count: 1, icon: "Crown", color: "bg-adu-accent" },
+                { name: "Lapsed clients", desc: "Clients with 3 or more sales in the last 12 months, and with no sales in the last 2 months", count: 0, icon: "Clock", color: "bg-adu-critical" },
               ].map((seg, i) => (
                 <div key={i} className="flex items-center justify-between p-4 rounded-xl border border-adu-border bg-adu-surface hover:bg-adu-surface-hover transition-colors cursor-pointer">
                   <div className="flex items-center gap-4">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${seg.color}`}>
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center ${seg.color}`}>
                       <div className="w-5 h-5 bg-adu-surface0 rounded-full" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-subheading font-semibold text-adu-text">{seg.name}</span>
-                        <span className="text-micro font-semibold text-adu-text bg-adu-surface0 px-2 py-0.5 rounded-full">{seg.count}</span>
+                        <span className="text-subheading font-medium text-adu-text">{seg.name}</span>
+                        <span className="text-micro font-medium text-adu-text bg-adu-surface0 px-2 py-0.5 rounded-full">{seg.count}</span>
                       </div>
-                      <span className="text-caption text-gray-400 mt-0.5 block">{seg.desc}</span>
+                      <span className="text-caption text-adu-text-muted mt-0.5 block">{seg.desc}</span>
                     </div>
                   </div>
-                  <Button variant="outline" className="border-adu-border bg-transparent hover:bg-adu-surface-hover text-caption font-medium gap-1 rounded-xl"> Actions <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                  <Button variant="outline" className="border-adu-border bg-transparent hover:bg-adu-surface-hover text-caption font-medium gap-1 rounded-full"> Actions <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                   </Button>
                 </div>
               ))}

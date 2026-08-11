@@ -104,7 +104,7 @@ export function GlobalSearchBar() {
       </div>
 
       {open && (
-        <div className="absolute top-[calc(100%+8px)] left-0 w-full bg-adu-background border border-adu-border rounded-[24px]  overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-[calc(100%+8px)] left-0 w-full bg-adu-background border border-adu-border rounded-[12px]  overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
           {results.length > 0 ? (
             <div className="max-h-[400px] overflow-y-auto p-2 space-y-1 custom-scrollbar">
               {results.map((r, i) => {
@@ -120,7 +120,7 @@ export function GlobalSearchBar() {
                     )}
                   >
                     {/* Avatar / Icon */}
-                    <Avatar className="w-8 h-8 shrink-0">
+                    <Avatar className="w-5 h-5 shrink-0">
                       <AvatarImage src={undefined} />
                       <AvatarFallback>{r.title || "search"}</AvatarFallback>
                     </Avatar>
@@ -132,12 +132,12 @@ export function GlobalSearchBar() {
                           {r.title}
                         </span>
                         {r.type === "customer" && r.isVip && (
-                          <span className="flex items-center gap-0.5 text-[9px] font-semibold text-adu-rose uppercase tracking-widest px-1 py-0.5 border border-adu-rose/20 bg-adu-rose/5 rounded">
+                          <span className="flex items-center gap-0.5 text-[9px] font-medium text-adu-rose uppercase tracking-tight px-1 py-0.5 border border-adu-rose/20 bg-adu-rose/5 rounded">
                             <Star className="w-2.5 h-2.5 fill-current" /> VIP
                           </span>
                         )}
                         {r.type === "customer" && r.hasplan && (
-                          <span className="flex items-center gap-0.5 text-[9px] font-semibold text-adu-periwinkle uppercase tracking-widest px-1 py-0.5 border border-adu-periwinkle/20 bg-adu-periwinkle/5 rounded">
+                          <span className="flex items-center gap-0.5 text-[9px] font-medium text-adu-periwinkle uppercase tracking-tight px-1 py-0.5 border border-adu-periwinkle/20 bg-adu-periwinkle/5 rounded">
                             <ShieldCheck className="w-2.5 h-2.5" /> Member
                           </span>
                         )}
@@ -150,7 +150,7 @@ export function GlobalSearchBar() {
                     </div>
 
                     {/* Type badge */}
-                    <span className="text-[9px] uppercase tracking-widest text-adu-text-secondary font-medium px-2 py-1 rounded shrink-0">
+                    <span className="text-[9px] uppercase tracking-tight text-adu-text-secondary font-medium px-2 py-1 rounded shrink-0">
                       {r.type}
                     </span>
                   </button>

@@ -59,7 +59,6 @@ export async function toggleSmartCartAction(enabled: boolean) {
       }
     })
 
-    revalidatePath("/settings")
     return { success: true }
   } catch (error: any) {
     console.error("TOGGLE SMART CART ERROR:", error)
@@ -88,7 +87,6 @@ export async function toggleContinuityAction(enabled: boolean) {
       }
     })
 
-    revalidatePath("/settings")
     return { success: true }
   } catch (error: any) {
     console.error("TOGGLE CONTINUITY ERROR:", error)
@@ -131,8 +129,6 @@ export async function toggleLiveFloorIntelligenceAction(enabled: boolean) {
       })
     }
 
-    revalidatePath("/settings")
-    revalidatePath("/calendar")
     return { success: true }
   } catch (error: any) {
     console.error("TOGGLE LIVE FLOOR INTELLIGENCE ERROR:", error)
@@ -175,8 +171,6 @@ export async function toggleRevenuePulseAction(enabled: boolean) {
       })
     }
 
-    revalidatePath("/settings")
-    revalidatePath("/calendar")
     return { success: true }
   } catch (error: any) {
     console.error("TOGGLE REVENUE PULSE ERROR:", error)

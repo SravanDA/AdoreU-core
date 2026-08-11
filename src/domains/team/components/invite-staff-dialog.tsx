@@ -65,9 +65,9 @@ export function InviteStaffDialog() {
         render={
           <Button variant="outline" className="bg-transparent border border-adu-border hover:bg-adu-surface-hover transition-colors text-adu-text mt-4"> + Invite Professional </Button>}
       />
-      <DialogContent className="sm:max-w-[425px] bg-adu-background border border-adu-border text-adu-text rounded-[20px] p-8">
+      <DialogContent className="sm:max-w-[425px] bg-adu-background border border-adu-border text-adu-text rounded-[12px] p-8">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold text-adu-text tracking-tight">Invite to AdoreU</DialogTitle>
+          <DialogTitle className="text-lg font-medium text-adu-text tracking-tight">Invite to AdoreU</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleInvite} className="space-y-6 pt-4">
           <div className="space-y-2">
@@ -78,7 +78,7 @@ export function InviteStaffDialog() {
               placeholder="sarah@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-12"
+              className="bg-adu-surface border border-adu-border text-adu-text rounded-[12px] focus-visible:ring-1 focus-visible:ring-white/[0.2] h-8"
               required
             />
           </div>
@@ -86,7 +86,7 @@ export function InviteStaffDialog() {
           <div className="space-y-2">
             <Label htmlFor="role">Assign Access Role</Label>
             <Select value={roleId} onValueChange={(val) => setRoleId(val as string)} required>
-              <SelectTrigger className="bg-adu-surface border border-adu-border text-adu-text rounded-[20px] h-12">
+              <SelectTrigger className="bg-adu-surface border border-adu-border text-adu-text rounded-[12px] h-10">
                 <SelectValue placeholder="Select a role...">
                   {roleId ? roles.find(r => r.id === roleId)?.displayName || "Select a role..." : "Select a role..."}
                 </SelectValue>
@@ -104,7 +104,7 @@ export function InviteStaffDialog() {
 
           <Button 
             type="submit" 
-            className="w-full hover:opacity-90 text-caption2 uppercase tracking-wider font-semibold transition-colors " disabled={loading} > {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            className="w-full hover:opacity-90 text-caption2 uppercase tracking-tight font-medium transition-colors " disabled={loading} > {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             Send Invitation
           </Button>
         </form>

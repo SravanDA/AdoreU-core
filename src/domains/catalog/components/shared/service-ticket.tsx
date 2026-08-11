@@ -21,7 +21,7 @@ export function ServiceTicket({
   durationMinutes,
   price,
   imageUrl,
-  themeColor = "#2ED9C3",
+  themeColor = "var(--adu-sky)",
   onClick,
   selected,
   className,
@@ -33,7 +33,7 @@ export function ServiceTicket({
     ? `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60 ? durationMinutes % 60 + 'm' : ''}`
     : `${durationMinutes}m`
 
-  const bgHex = themeColor || "#2ED9C3"
+  const bgHex = themeColor || "var(--adu-sky)"
 
   return (
     <button
@@ -42,7 +42,7 @@ export function ServiceTicket({
      
       onClick={onClick}
       className={cn(
-        "relative flex flex-col w-full text-left transition-all outline-none rounded-2xl overflow-hidden ",
+        "relative flex flex-col w-full text-left transition-all outline-none rounded-full overflow-hidden ",
         selected ? "ring-2 ring-white ring-offset-2 ring-offset-black" : "hover:brightness-110",
         className
       )}
@@ -78,19 +78,19 @@ export function ServiceTicket({
         style={{ backgroundColor: bgHex }}
       >
         <div className="flex flex-col">
-          <h4 className="text-caption font-semibold text-adu-text-inverse leading-snug uppercase tracking-wide">
+          <h4 className="text-caption font-medium text-adu-text-inverse leading-snug uppercase tracking-tight">
             {name}
           </h4>
         </div>
         
         <div className="flex items-end justify-between mt-3">
           <div className="flex flex-col">
-            <span className="text-micro font-bold text-adu-text-inverse/60 uppercase tracking-widest mb-0.5">Duration</span>
-            <span className="text-xs font-semibold text-adu-text-inverse">{durationText}</span>
+            <span className="text-micro font-medium text-adu-text-inverse/60 uppercase tracking-tight mb-0.5">Duration</span>
+            <span className="text-xs font-medium text-adu-text-inverse">{durationText}</span>
           </div>
           <div className="flex flex-col items-end">
-            <span className="text-micro font-bold text-adu-text-inverse/60 uppercase tracking-widest mb-0.5">Price</span>
-            <CurrencyDisplay amount={price} className="text-xs font-semibold text-adu-text-inverse" />
+            <span className="text-micro font-medium text-adu-text-inverse/60 uppercase tracking-tight mb-0.5">Price</span>
+            <CurrencyDisplay amount={price} className="text-xs font-medium text-adu-text-inverse" />
           </div>
         </div>
       </div>

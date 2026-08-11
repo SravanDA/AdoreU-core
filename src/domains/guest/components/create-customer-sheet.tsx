@@ -85,7 +85,7 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
       <SheetContent side="right" showCloseButton={false} className="fixed inset-0 flex flex-row gap-0 h-full outline-none bg-transparent p-0 justify-end !w-full">
         <div className="text-adu-text sm:max-w-md w-[400px] h-full flex flex-col p-0 bg-adu-background border-l border-transparent bg-clip-padding  will-change-transform relative">
         <div className="p-6 pb-4 border-b border-adu-border">
-          <SheetTitle className="text-lg font-semibold text-adu-text">Add New Client</SheetTitle>
+          <SheetTitle className="text-lg font-medium text-adu-text">Add New Client</SheetTitle>
         </div>
         
         <div className="flex-1 overflow-y-auto">
@@ -153,14 +153,14 @@ export function CreateCustomerSheet({ open, onOpenChange, onSuccess }: CreateCus
             </TabsContent>
 
             <TabsContent value="notifications" className="p-6 space-y-4 outline-none">
-              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[20px] bg-adu-surface">
+              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[12px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Marketing Emails</Label>
                   <p className="text-xs text-adu-text-muted">Client accepts promotional emails</p>
                 </div>
                 <input type="checkbox" checked={acceptsMarketingEmail} onChange={(e) => setAcceptsMarketingEmail(e.target.checked)} className="h-4 w-4 rounded border-adu-border bg-adu-background/50 accent-white" />
               </div>
-              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[20px] bg-adu-surface">
+              <div className="flex items-center justify-between p-3 border border-adu-border rounded-[12px] bg-adu-surface">
                 <div className="space-y-0.5">
                   <Label className="text-sm">Marketing SMS</Label>
                   <p className="text-xs text-adu-text-muted">Client accepts promotional texts</p>

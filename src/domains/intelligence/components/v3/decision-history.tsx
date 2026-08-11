@@ -14,7 +14,7 @@ export function DecisionHistory({ history }: Props) {
   if (history.length === 0) {
     return (
       <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-        <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-6">
+        <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-6">
           Recent Actions
         </p>
         <p className="text-[14px] text-adu-text/30 font-light">
@@ -26,7 +26,7 @@ export function DecisionHistory({ history }: Props) {
 
   return (
     <div className="w-full px-6 py-12 md:px-16 md:py-14 lg:px-24">
-      <p className="text-[10px] font-semibold text-adu-text/25 uppercase tracking-[0.2em] mb-6">
+      <p className="text-[10px] font-medium text-adu-text/25 uppercase tracking-[0.2em] mb-6">
         Recent Actions
       </p>
 

@@ -61,7 +61,7 @@ export function PayrollSettings() {
         />
       )}
 
-      <div className="bg-adu-surface border border-adu-border p-6 rounded-[20px] max-w-5xl">
+      <div className="bg-adu-surface border border-adu-border p-6 rounded-[12px] max-w-5xl">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h3 className="text-lg font-medium text-adu-text tracking-tight">Staff Commission Rules</h3>
@@ -78,7 +78,7 @@ export function PayrollSettings() {
                 <th className="p-4 text-xs font-medium text-adu-text-secondary uppercase">Base Rate</th>
                 <th className="p-4 text-xs font-medium text-adu-text-secondary uppercase">Deduct Backbar</th>
                 <th className="p-4 text-xs font-medium text-adu-text-secondary uppercase">Sliding Scale</th>
-                <th className="p-4 w-12"></th>
+                <th className="p-4 w-8"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-adu-border">
@@ -127,7 +127,7 @@ export function PayrollSettings() {
         </div>
       </div>
 
-      <div className="bg-adu-surface border border-adu-border p-6 rounded-[20px] max-w-5xl">
+      <div className="bg-adu-surface border border-adu-border p-6 rounded-[12px] max-w-5xl">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h3 className="text-lg font-medium text-adu-text tracking-tight">Payroll Exports</h3>

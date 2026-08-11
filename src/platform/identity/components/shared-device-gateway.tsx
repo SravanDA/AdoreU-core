@@ -73,8 +73,8 @@ export function SharedDeviceGateway() {
 
   if (!selectedMember) {
     return (
-      <div className="min-h-screen bg-black/20 backdrop-blur-3xl text-adu-text flex flex-col items-center justify-center p-8">
-        <h1 className="text-3xl font-serif font-light tracking-tight mb-2">Welcome to AdoreU</h1>
+      <div className="min-h-screen bg-adu-background text-adu-text flex flex-col items-center justify-center p-8">
+        <h1 className="text-xl tracking-tight font-serif font-light tracking-tight mb-2">Welcome to AdoreU</h1>
         <p className="text-adu-text-muted mb-12">Select your profile to unlock</p>
         
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-5xl">
@@ -88,15 +88,15 @@ export function SharedDeviceGateway() {
                 {member.avatarUrl ? (
                   <Image src={member.avatarUrl} alt={member.fullName} fill className="object-cover" />
                 ) : (
-                  <span className="text-2xl font-light text-adu-text-secondary">
+                  <span className="text-lg tracking-tight font-light text-adu-text-secondary">
                     {member.fullName.split(' ').map(n => n[0]).join('').slice(0,2)}
                   </span>
                 )}
               </div>
-              <p className="text-sm font-medium tracking-wide text-adu-text group-hover:text-adu-text transition-colors">
+              <p className="text-sm font-medium tracking-tight text-adu-text group-hover:text-adu-text transition-colors">
                 {member.fullName}
               </p>
-              <p className="text-[10px] uppercase tracking-widest text-adu-text-muted mt-1">
+              <p className="text-[10px] uppercase tracking-tight text-adu-text-muted mt-1">
                 {member.roleLegacy}
               </p>
             </div>
@@ -107,10 +107,10 @@ export function SharedDeviceGateway() {
   }
 
   return (
-    <div className="min-h-screen bg-black/20 backdrop-blur-3xl text-adu-text flex flex-col items-center justify-center p-8 relative">
+    <div className="min-h-screen bg-adu-background text-adu-text flex flex-col items-center justify-center p-8 relative">
       <button 
         onClick={() => { setSelectedMember(null); setPin(""); }}
-        className="absolute top-8 left-8 flex items-center text-sm uppercase tracking-widest font-semibold text-adu-text-muted hover:text-adu-text transition-colors"
+        className="absolute top-8 left-8 flex items-center text-sm uppercase tracking-tight font-medium text-adu-text-muted hover:text-adu-text transition-colors"
       >
         <LogOut className="w-4 h-4 mr-2" />Professional</button>
 
@@ -119,14 +119,14 @@ export function SharedDeviceGateway() {
           {selectedMember.avatarUrl ? (
             <Image src={selectedMember.avatarUrl} alt={selectedMember.fullName} fill className="object-cover" />
           ) : (
-            <span className="text-xl font-light text-adu-text-secondary">
+            <span className="text-base font-light text-adu-text-secondary">
               {selectedMember.fullName.split(' ').map(n => n[0]).join('').slice(0,2)}
             </span>
           )}
         </div>
         
-        <h2 className="text-2xl font-serif font-light mb-1">{selectedMember.fullName}</h2>
-        <p className="text-adu-text-muted text-sm tracking-wide mb-8 flex items-center">
+        <h2 className="text-lg tracking-tight font-serif font-light mb-1">{selectedMember.fullName}</h2>
+        <p className="text-adu-text-muted text-sm tracking-tight mb-8 flex items-center">
           <Lock className="w-3 h-3 mr-2" />
           Enter PIN to unlock
         </p>
@@ -147,7 +147,7 @@ export function SharedDeviceGateway() {
               key={num}
               onClick={() => handleKeypadClick(num.toString())}
               disabled={loading}
-              className="h-16 rounded-[24px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-2xl font-light transition-colors flex items-center justify-center"
+              className="h-8 rounded-[12px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-lg tracking-tight font-light transition-colors flex items-center justify-center"
             >
               {num}
             </button>
@@ -156,14 +156,14 @@ export function SharedDeviceGateway() {
           <button
             onClick={() => handleKeypadClick("0")}
             disabled={loading}
-            className="h-16 rounded-[24px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-2xl font-light transition-colors flex items-center justify-center"
+            className="h-8 rounded-[12px] bg-adu-surface hover:bg-adu-surface-hover active:bg-adu-surface0 border border-adu-border text-lg tracking-tight font-light transition-colors flex items-center justify-center"
           >
             0
           </button>
           <button
             onClick={handleBackspace}
             disabled={loading}
-            className="h-16 rounded-[24px] bg-transparent hover:bg-adu-surface-hover active:bg-adu-surface0 /40 transition-colors flex items-center justify-center !"
+            className="h-8 rounded-[12px] bg-transparent hover:bg-adu-surface-hover active:bg-adu-surface0 /40 transition-colors flex items-center justify-center !"
           >
             ⌫
           </button>

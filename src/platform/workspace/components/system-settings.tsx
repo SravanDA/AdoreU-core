@@ -41,7 +41,7 @@ export function SystemSettings() {
   return (
     <div className="w-full">
       <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">System Settings</h2>
+        <h2 className="text-base font-medium mb-2">System Settings</h2>
         <p className="text-adu-text-secondary text-sm">
           Security, privacy, and app-level configurations.
         </p>
@@ -51,9 +51,9 @@ export function SystemSettings() {
         <section>
           <h3 className="text-[15px] font-medium mb-4">Security & Privacy</h3>
           <div className="max-w-xl">
-            <div className="flex items-center justify-between p-4 rounded-[20px] border border-adu-border bg-adu-surface/30">
+            <div className="flex items-center justify-between p-4 rounded-[12px] border border-adu-border bg-adu-surface/30">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 shrink-0 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center">
+                <div className="w-6 h-6 shrink-0 rounded-full bg-adu-surface border border-adu-border flex items-center justify-center">
                   <Lock className="w-4 h-4 text-adu-text" />
                 </div>
                 <div>

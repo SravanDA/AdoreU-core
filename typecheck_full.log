@@ -1,1 +1,0 @@
-src/domains/revenue/components/quick-checkout-sheet.tsx(45,44): error TS2339: Property 'price' does not exist on type '{ id: string; name: string; }'.

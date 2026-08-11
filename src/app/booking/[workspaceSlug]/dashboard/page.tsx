@@ -20,40 +20,40 @@ export default async function GuestDashboardPage({ params }: { params: Promise<{
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Wallet */}
-        <div className="bg-gradient-to-br from-adu-surface to-adu-surface-hover rounded-2xl p-6 border border-adu-border shadow-sm flex flex-col items-start">
-          <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mb-4">
-            <Wallet className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+        <div className="bg-gradient-to-br from-adu-surface to-adu-surface-hover rounded-xl p-6 border border-adu-border shadow-subtle flex flex-col items-start">
+          <div className="w-5 h-5 rounded-full bg-adu-accent/10 flex items-center justify-center mb-4">
+            <Wallet className="w-6 h-6 text-adu-accent dark:text-adu-accent/70" />
           </div>
           <p className="text-body text-adu-text-secondary mb-1">Wallet Balance</p>
-          <CurrencyDisplay amount={walletBalance} className="text-h3 font-semibold text-adu-text" />
+          <CurrencyDisplay amount={walletBalance} className="text-h3 font-medium text-adu-text" />
         </div>
         
         {/* Loyalty */}
-        <div className="bg-gradient-to-br from-adu-surface to-adu-surface-hover rounded-2xl p-6 border border-adu-border shadow-sm flex flex-col items-start">
-          <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center mb-4">
-            <Award className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+        <div className="bg-gradient-to-br from-adu-surface to-adu-surface-hover rounded-xl p-6 border border-adu-border shadow-subtle flex flex-col items-start">
+          <div className="w-5 h-5 rounded-full bg-adu-warning/10 flex items-center justify-center mb-4">
+            <Award className="w-6 h-6 text-adu-warning dark:text-adu-warning/70" />
           </div>
           <p className="text-body text-adu-text-secondary mb-1">Loyalty Points</p>
           <div className="flex items-end gap-2">
-            <span className="text-h3 font-semibold text-adu-text">{(loyalty as any)?.currentPoints || 0}</span>
+            <span className="text-h3 font-medium text-adu-text">{(loyalty as any)?.currentPoints || 0}</span>
             <span className="text-body text-adu-text-muted mb-1">pts</span>
           </div>
           {(loyalty as any)?.currentTier && (
-            <span className="mt-2 text-caption1 px-2 py-1 bg-amber-500/20 text-amber-700 dark:text-amber-400 rounded-md">
+            <span className="mt-2 text-caption1 px-2 py-1 bg-adu-warning/20 text-adu-warning dark:text-adu-warning/70 rounded-md">
               {(loyalty as any).currentTier.name} Tier
             </span>
           )}
         </div>
 
         {/* Memberships */}
-        <div className="bg-gradient-to-br from-adu-surface to-adu-surface-hover rounded-2xl p-6 border border-adu-border shadow-sm flex flex-col items-start">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
-            <CreditCard className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+        <div className="bg-gradient-to-br from-adu-surface to-adu-surface-hover rounded-xl p-6 border border-adu-border shadow-subtle flex flex-col items-start">
+          <div className="w-5 h-5 rounded-full bg-adu-success/10 flex items-center justify-center mb-4">
+            <CreditCard className="w-6 h-6 text-adu-success dark:text-adu-success/70" />
           </div>
           <p className="text-body text-adu-text-secondary mb-1">Active Memberships</p>
-          <span className="text-h3 font-semibold text-adu-text">{memberships.length}</span>
+          <span className="text-h3 font-medium text-adu-text">{memberships.length}</span>
           {memberships.length > 0 && (
-            <span className="mt-2 text-caption1 text-emerald-600 dark:text-emerald-400">
+            <span className="mt-2 text-caption1 text-adu-success dark:text-adu-success/70">
               {memberships[0].blueprint.name}
             </span>
           )}
@@ -70,7 +70,7 @@ export default async function GuestDashboardPage({ params }: { params: Promise<{
             </h2>
           </div>
           {upcomingAppointments.length === 0 ? (
-            <div className="bg-adu-surface border border-adu-border border-dashed rounded-2xl p-8 text-center">
+            <div className="bg-adu-surface border border-adu-border border-dashed rounded-xl p-8 text-center">
               <p className="text-body text-adu-text-secondary mb-4">No upcoming appointments</p>
               <Link href={`/booking/${resolvedParams.workspaceSlug}`}>
                 <Button variant="default" className="rounded-full">Book Now</Button>
@@ -79,13 +79,13 @@ export default async function GuestDashboardPage({ params }: { params: Promise<{
           ) : (
             <div className="space-y-4">
               {upcomingAppointments.map((apt: any) => (
-                <div key={apt.id} className="bg-adu-surface border border-adu-border rounded-2xl p-5 hover:border-adu-text/20 transition-colors">
+                <div key={apt.id} className="bg-adu-surface border border-adu-border rounded-xl p-5 hover:border-adu-text/20 transition-colors">
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <p className="font-semibold text-adu-text">{format(new Date(apt.startsAt), "EEEE, MMM d, yyyy")}</p>
+                      <p className="font-medium text-adu-text">{format(new Date(apt.startsAt), "EEEE, MMM d, yyyy")}</p>
                       <p className="text-body text-adu-text-secondary">{format(new Date(apt.startsAt), "h:mm a")}</p>
                     </div>
-                    <span className="px-2 py-1 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-caption1 rounded-md uppercase tracking-wider">
+                    <span className="px-2 py-1 bg-adu-accent/10 text-adu-accent dark:text-adu-accent/70 text-caption1 rounded-md uppercase tracking-tight">
                       {apt.status}
                     </span>
                   </div>
@@ -117,16 +117,16 @@ export default async function GuestDashboardPage({ params }: { params: Promise<{
             </h2>
           </div>
           {pastAppointments.length === 0 ? (
-            <div className="bg-adu-surface border border-adu-border border-dashed rounded-2xl p-8 text-center">
+            <div className="bg-adu-surface border border-adu-border border-dashed rounded-xl p-8 text-center">
               <p className="text-body text-adu-text-secondary">No past visits yet.</p>
             </div>
           ) : (
             <div className="space-y-4">
               {pastAppointments.map((apt: any) => (
-                <div key={apt.id} className="bg-adu-surface border border-adu-border rounded-2xl p-5 group">
+                <div key={apt.id} className="bg-adu-surface border border-adu-border rounded-xl p-5 group">
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <p className="font-semibold text-adu-text">{format(new Date(apt.startsAt), "MMM d, yyyy")}</p>
+                      <p className="font-medium text-adu-text">{format(new Date(apt.startsAt), "MMM d, yyyy")}</p>
                     </div>
                   </div>
                   <div className="space-y-1 mb-4">

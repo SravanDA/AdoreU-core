@@ -79,7 +79,7 @@ export const todayInvoiceRepository = {
       earnedRevenue: Number(finalized?._sum?.totalAmount ?? 0),
       pendingCheckouts: pending.map((inv) => ({
         invoiceId: inv.id,
-        customerName: inv.customer?.fullName ?? "Walk-in",
+        customerName: inv.customer?.fullName ?? "Quick sale",
         amount: Number(inv.totalAmount),
       })),
     }

@@ -147,7 +147,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
         <div className="p-6 pb-4 border-b border-adu-border flex justify-between items-start">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <SheetTitle className="text-xl font-semibold text-adu-text">{order.supplierName}</SheetTitle>
+              <SheetTitle className="text-base font-medium text-adu-text">{order.supplierName}</SheetTitle>
               <StatusBadge status={statusConfig.status} label={statusConfig.label} />
             </div>
             <p className="text-sm text-adu-text-secondary">Order #{order.orderNumber} • Created {format(new Date(order.createdAt), "MMM d, yyyy")}</p>
@@ -155,7 +155,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
           
           <div className="flex gap-2">
             {!isReceiving && canCancel && (
-              <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving} className="border-red-400/30 text-red-400 hover:bg-red-400/10">
+              <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving} className="border-adu-critical/30 text-adu-critical/70 hover:bg-adu-critical/10/10">
                 Cancel Order
               </Button>
             )}
@@ -166,7 +166,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
               </Button>
             )}
             {!isReceiving && canReceive && (
-              <Button size="sm" onClick={() => setIsReceiving(true)} disabled={saving} className="bg-green-500 text-foreground hover:bg-green-600">
+              <Button size="sm" onClick={() => setIsReceiving(true)} disabled={saving} className="bg-adu-success text-foreground hover:bg-adu-success">
                 <PackageOpen className="w-3.5 h-3.5 mr-2" />
                 Receive Items
               </Button>
@@ -177,7 +177,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
                 <Button variant="ghost" size="sm" onClick={() => setIsReceiving(false)} disabled={saving}>
                   Cancel Receiving
                 </Button>
-                <Button size="sm" onClick={handleReceiveItems} disabled={saving} className="bg-green-500 text-foreground hover:bg-green-600">
+                <Button size="sm" onClick={handleReceiveItems} disabled={saving} className="bg-adu-success text-foreground hover:bg-adu-success">
                   {saving ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : <Check className="w-3.5 h-3.5 mr-2" />}
                   Confirm Receipt
                 </Button>
@@ -192,20 +192,20 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
             {/* Details Grid */}
             <div className="grid grid-cols-3 gap-6 bg-adu-surface p-5 rounded-[16px] border border-adu-border">
               <div>
-                <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Expected Date</p>
+                <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Expected Date</p>
                 <p className="text-sm font-medium">{order.expectedDate ? format(new Date(order.expectedDate), "MMM d, yyyy") : "—"}</p>
               </div>
               <div>
-                <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Total Amount</p>
+                <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Total Amount</p>
                 <CurrencyDisplay amount={Number(order.totalAmount)} className="text-sm font-medium" />
               </div>
               <div>
-                <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Items</p>
+                <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Items</p>
                 <p className="text-sm font-medium">{order.items.length}</p>
               </div>
               {order.notes && (
                 <div className="col-span-3 pt-3 border-t border-adu-border mt-1">
-                  <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Notes</p>
+                  <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Notes</p>
                   <p className="text-sm">{order.notes}</p>
                 </div>
               )}
@@ -213,7 +213,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
 
             {/* Items Table */}
             <div>
-              <h3 className="text-sm font-semibold text-adu-text uppercase tracking-wider mb-4">Order Items</h3>
+              <h3 className="text-sm font-medium text-adu-text uppercase tracking-tight mb-4">Order Items</h3>
               
               <div className="border border-adu-border rounded-[16px] overflow-hidden bg-adu-surface">
                 <table className="w-full text-sm">
@@ -231,7 +231,7 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
                       const remaining = item.quantityOrdered - item.quantityReceived
                       
                       return (
-                        <tr key={item.id} className={isReceiving && remaining > 0 ? "bg-blue-500/5" : ""}>
+                        <tr key={item.id} className={isReceiving && remaining > 0 ? "bg-adu-accent/5" : ""}>
                           <td className="py-3 px-4">
                             <span className="font-medium text-adu-text block">{item.product.name}</span>
                             <span className="text-xs text-adu-text-muted">{item.product.sku || "No SKU"}</span>
@@ -249,11 +249,11 @@ export function PurchaseOrderDetailSheet({ orderId, onOpenChange, onSuccess }: P
                                   max={remaining}
                                   value={receiveQuantities[item.productId] ?? 0}
                                   onChange={e => setReceiveQuantities(prev => ({ ...prev, [item.productId]: Number(e.target.value) }))}
-                                  className="h-8 w-16 px-2 text-right bg-adu-neon text-white border-transparent border-blue-500/50 text-adu-text "
+                                  className="h-8 w-8 px-2 text-right bg-adu-neon text-white border-transparent border-adu-accent/50 text-adu-text "
                                 />
                               </div>
                             ) : (
-                              <span className="font-medium text-green-500">{item.quantityReceived}</span>
+                              <span className="font-medium text-adu-success">{item.quantityReceived}</span>
                             )}
                           </td>
                           <td className="py-3 px-4 text-right text-adu-text-secondary">

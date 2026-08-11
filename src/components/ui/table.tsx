@@ -8,11 +8,11 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-hidden border border-adu-border rounded-[20px] bg-transparent"
+      className="relative w-full overflow-hidden border border-adu-border rounded-[12px] bg-transparent"
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-caption font-medium tracking-wide", className)}
+        className={cn("w-full caption-bottom text-caption font-medium tracking-tight", className)}
         {...props}
       />
     </div>
@@ -70,7 +70,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "text-left text-micro font-semibold tracking-wider px-5 py-4 border-r border-adu-border last:border-r-0 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "text-left text-micro font-medium tracking-tight px-5 py-4 border-r border-adu-border last:border-r-0 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -98,7 +98,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-caption tracking-wide", className)}
+      className={cn("mt-4 text-caption tracking-tight", className)}
       {...props}
     />
   )

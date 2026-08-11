@@ -23,7 +23,7 @@ export function SchedulingSettings() {
     <div className="flex flex-col gap-10 max-w-4xl pb-20 animate-in fade-in slide-in-from-bottom-4">
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-3xl font-light text-adu-text mb-2 tracking-tight">Scheduling</h2>
+          <h2 className="text-xl tracking-tight font-light text-adu-text mb-2 tracking-tight">Scheduling</h2>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Configure your calendar intervals, online booking availability, and scheduling rules.</p>
         </div>
         <ActionButton onClick={handleSave} className={`bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
@@ -31,12 +31,12 @@ export function SchedulingSettings() {
         </ActionButton>
       </div>
 
-      <div className="bg-adu-surface border border-adu-border p-6 rounded-[20px] flex flex-col gap-6">
+      <div className="bg-adu-surface border border-adu-border p-6 rounded-[12px] flex flex-col gap-6">
         <h3 className="text-lg font-medium text-adu-text tracking-tight">Calendar Preferences</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-widest">Calendar Interval (Minutes)</label>
+            <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-tight">Calendar Interval (Minutes)</label>
             <Input 
               type="number"
               value={calendarInterval}
@@ -45,7 +45,7 @@ export function SchedulingSettings() {
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-widest">Default Buffer Time (Minutes)</label>
+            <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-tight">Default Buffer Time (Minutes)</label>
             <Input 
               type="number"
               value={bookingBuffer}

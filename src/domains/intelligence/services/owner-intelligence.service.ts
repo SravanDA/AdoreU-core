@@ -409,18 +409,18 @@ export const ownerIntelligenceService = {
         })()
       : { trend: "So far today", direction: "neutral" as const }
 
-    // Walk-ins
-    const walkInsByDay = new Map<string, number>()
-    for (const d of days7) walkInsByDay.set(d.toISOString().split("T")[0], 0)
+    // Quick sales
+    const quickSalesByDay = new Map<string, number>()
+    for (const d of days7) quickSalesByDay.set(d.toISOString().split("T")[0], 0)
     for (const a of apptLast7) {
       if (a.type === "walk_in" || !a.customerId) {
         const key = new Date(a.startsAt).toISOString().split("T")[0]
-        walkInsByDay.set(key, (walkInsByDay.get(key) ?? 0) + 1)
+        quickSalesByDay.set(key, (quickSalesByDay.get(key) ?? 0) + 1)
       }
     }
-    const walkInsSparkline: SparklinePoint[] = days7.map((d) => ({
+    const quickSalesSparkline: SparklinePoint[] = days7.map((d) => ({
       day: dayLabel(d),
-      value: walkInsByDay.get(d.toISOString().split("T")[0]) ?? 0,
+      value: quickSalesByDay.get(d.toISOString().split("T")[0]) ?? 0,
     }))
 
     // Avg rating
@@ -556,12 +556,12 @@ export const ownerIntelligenceService = {
       subtext: openSlots > 0 ? `${openSlots} open slots` : "Fully booked",
     }
 
-    const walkInsCard: MetricCard = {
-      label: "Walk-ins",
-      value: String(walkInsByDay.get(today.toISOString().split("T")[0]) ?? 0),
+    const quickSalesCard: MetricCard = {
+      label: "Quick sales",
+      value: String(quickSalesByDay.get(today.toISOString().split("T")[0]) ?? 0),
       trend: "So far today",
       trendDirection: "neutral",
-      sparkline: walkInsSparkline,
+      sparkline: quickSalesSparkline,
     }
 
     const avgRatingCard: MetricCard = {
@@ -576,7 +576,7 @@ export const ownerIntelligenceService = {
       businessHealth,
       todayRevenue: todayRevenueCard,
       appointmentsToday: appointmentsTodayCard,
-      walkIns: walkInsCard,
+      quickSales: quickSalesCard,
       avgRating: avgRatingCard,
     }
 
@@ -822,7 +822,7 @@ export const ownerIntelligenceService = {
         return {
           id: a.id,
           timeLabel: formatTime(new Date(a.startsAt)),
-          customerName: a.customer?.fullName ?? "Walk-in",
+          customerName: a.customer?.fullName ?? "Quick sale",
           customerInitials: initials(a.customer?.fullName ?? "WI"),
           customerAvatarUrl: null,
           isVip: a.customer?.isVip ?? false,

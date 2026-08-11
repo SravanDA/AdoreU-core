@@ -21,17 +21,17 @@ export function ActivityTimeline({ events }: ActivityTimelineProps) {
   if (events.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-adu-text-secondary">
-        <Clock className="w-8 h-8 mb-4 opacity-50" />
+        <Clock className="w-5 h-5 mb-4 opacity-50" />
         <p className="text-body2">No recent activity.</p>
       </div>
     )
   }
 
   const getEventIcon = (type: string) => {
-    if (type.includes("created")) return <Plus className="w-4 h-4 text-emerald-400" />
-    if (type.includes("updated") || type.includes("edited")) return <Edit className="w-4 h-4 text-blue-400" />
-    if (type.includes("deleted") || type.includes("archived")) return <Trash2 className="w-4 h-4 text-red-400" />
-    if (type.includes("duplicated")) return <Copy className="w-4 h-4 text-purple-400" />
+    if (type.includes("created")) return <Plus className="w-4 h-4 text-adu-success/70" />
+    if (type.includes("updated") || type.includes("edited")) return <Edit className="w-4 h-4 text-adu-accent/70" />
+    if (type.includes("deleted") || type.includes("archived")) return <Trash2 className="w-4 h-4 text-adu-critical/70" />
+    if (type.includes("duplicated")) return <Copy className="w-4 h-4 text-adu-accent/70" />
     return <FileText className="w-4 h-4 text-adu-text-secondary" />
   }
 
@@ -78,7 +78,7 @@ export function ActivityTimeline({ events }: ActivityTimelineProps) {
                 transform: `translateY(${virtualItem.start}px)`,
               }}
             >
-              <div className="absolute -left-[17px] top-1 flex items-center justify-center w-8 h-8 rounded-full bg-adu-surface border border-adu-border">
+              <div className="absolute -left-[17px] top-1 flex items-center justify-center w-5 h-5 rounded-full bg-adu-surface border border-adu-border">
                 {getEventIcon(event.type)}
               </div>
               <div className="flex flex-col">

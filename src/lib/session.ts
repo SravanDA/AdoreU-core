@@ -10,130 +10,69 @@ import { cookies } from "next/headers"
 import { db } from "@/lib/db"
 import { createClient } from "@/lib/supabase/server"
 
-// Mock admin session for dev bypass
-const DEV_ADMIN_SESSION: WorkspaceContextValue = {
-  user: {
-    id: "dev-admin-001",
-    authId: "dev-auth-001",
-    email: "nisha@puzzles.salon",
-    fullName: "Nisha",
-    avatarUrl: null,
-  },
-  workspace: {
-    id: "dev-workspace-001",
-    name: "Puzzles Salon",
-    slug: "puzzles-salon",
-    type: "salon",
-    timezone: "Asia/Kolkata",
-    currency: "INR",
-    logoUrl: null,
-    autoLockTimeout: 5,
-  },
-  membership: {
-    id: "dev-membership-001",
-    roleId: "dev-role-001",
-    roleName: "owner",
-    isPrimaryOwner: true,
-    capabilities: [],
-    experienceTemplate: "owner_experience",
-  },
-  features: {
-    liveFloorIntelligence: false,
-    revenuePulse: false,
-  },
-  isLocked: false,
-}
-
 export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
   let sessionToReturn: WorkspaceContextValue;
 
-  if (process.env.DEV_BYPASS_AUTH === "true") {
-    // Prevent bypass in production runtime, but allow during static generation/builds
-    const isBuild = process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
-    // Allow NODE_ENV === 'production' for local testing (npm run start), but block on actual Vercel/AWS production deployments
-    if (!isBuild && (process.env.VERCEL_ENV === "production" || process.env.AWS_EXECUTION_ENV)) {
-      throw new Error("CRITICAL SECURITY ERROR: DEV_BYPASS_AUTH must not be set in production")
-    }
-    try {
-      const cookieStore = await cookies()
-      const mockAuthId = cookieStore.get("adoreu_mock_auth_id")?.value
-      
-      let user
-      let workspace
-      
-      if (mockAuthId) {
-        user = await db.user.findUnique({ where: { authId: mockAuthId } })
-        if (user) {
-          const membership = await db.userWorkspaceMembership.findFirst({
-            where: { userId: user.id, status: "active" },
-            include: { workspace: true }
-          })
-          if (membership) {
-            workspace = membership.workspace
-          }
-        }
-      } 
-      
-      // Fallback to demo admin if no mock cookie
-      if (!workspace || !user) {
-        workspace = await db.workspace.findFirst({ where: { slug: "puzzles-salon" } })
-        user = await db.user.findFirst({ where: { email: "nisha@puzzles.salon" } })
-      }
-      
-      if (workspace && user) {
-        const membership = await db.userWorkspaceMembership.findFirst({
-          where: { userId: user.id, workspaceId: workspace.id, status: "active" },
-          include: { 
-            role: {
-              include: {
-                capabilities: true
-              }
-            } 
-          }
-        })
+  const cookieStore = await cookies()
+  const hasDevBypass = cookieStore.get("adoreu_dev_bypass")?.value === "ted@himym.com"
 
-        sessionToReturn = {
-          user: {
-            id: user.id,
-            authId: user.authId,
-            email: user.email,
-            fullName: user.fullName,
-            avatarUrl: user.avatarUrl,
-          },
-          workspace: {
-            id: workspace.id,
-            name: workspace.name,
-            slug: workspace.slug,
-            type: workspace.type,
-            timezone: workspace.timezone,
-            currency: workspace.currency,
-            logoUrl: workspace.logoUrl,
-            autoLockTimeout: workspace.autoLockTimeout,
-          },
-          membership: membership ? {
-            id: membership.id,
-            roleId: membership.roleId,
-            roleName: membership.role.name,
-            isPrimaryOwner: membership.isPrimaryOwner,
-            capabilities: membership.role.capabilities?.map((c: any) => c.capabilityCode) || [],
-            experienceTemplate: membership.role.experienceTemplate || "professional_experience",
-          } : DEV_ADMIN_SESSION.membership,
-          features: {
-            liveFloorIntelligence: await isFeatureEnabled(workspace.id, "live_floor_intelligence"),
-            revenuePulse: await isFeatureEnabled(workspace.id, "revenue_pulse"),
-          },
-          isLocked: false,
+  if (process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true" && hasDevBypass) {
+    const ws = await db.workspace.findFirst({
+      where: {
+        slug: 'puzzles-salon'
+      },
+      include: {
+        memberships: {
+          include: { role: true, user: true },
+          take: 1
         }
-      } else {
-        sessionToReturn = DEV_ADMIN_SESSION
       }
-    } catch {
-      sessionToReturn = DEV_ADMIN_SESSION
+    })
+
+    if (!ws || ws.memberships.length === 0) {
+      throw new Error("Puzzles Salon workspace not found. Please run npm run db:seed first.")
+    }
+
+    const membership = ws.memberships[0]
+
+    sessionToReturn = {
+      user: {
+        id: membership.user.id,
+        authId: membership.user.authId,
+        email: membership.user.email,
+        fullName: membership.user.fullName,
+        avatarUrl: membership.user.avatarUrl,
+      },
+      workspace: {
+        id: ws.id,
+        name: ws.name,
+        slug: ws.slug,
+        type: ws.type,
+        timezone: ws.timezone,
+        currency: ws.currency,
+        logoUrl: ws.logoUrl,
+        autoLockTimeout: ws.autoLockTimeout,
+      },
+      membership: {
+        id: membership.id,
+        roleId: membership.roleId,
+        roleName: membership.role.name,
+        isPrimaryOwner: membership.isPrimaryOwner,
+        capabilities: ["*"], // Dev bypass has all capabilities
+        experienceTemplate: membership.role.experienceTemplate || "owner_experience",
+      },
+      features: {
+        liveFloorIntelligence: true,
+        revenuePulse: true,
+      },
+      isLocked: false,
     }
   } else {
     // Real auth flow
-    const supabase = await createClient()
+    let authUserId: string | undefined;
 
+  if (!authUserId) {
+    const supabase = await createClient()
     const {
       data: { user: authUser },
     } = await supabase.auth.getUser()
@@ -141,75 +80,77 @@ export const loadSession = cache(async (): Promise<WorkspaceContextValue> => {
     if (!authUser) {
       redirect("/login?clear=1")
     }
-
-    const user = await db.user.findUnique({
-      where: { authId: authUser.id },
-    })
-
-    if (!user) {
-      redirect("/login?clear=1")
-    }
-
-    const membership = await db.userWorkspaceMembership.findFirst({
-      where: {
-        userId: user.id,
-        status: "active",
-      },
-      include: {
-        workspace: true,
-        role: {
-          include: {
-            capabilities: true
-          }
-        },
-      },
-      orderBy: {
-        joinedAt: "desc",
-      },
-    })
-
-    if (!membership) {
-      redirect("/login?clear=1")
-    }
-
-    const adminStaff = await db.teamMember.findFirst({
-      where: { userId: user.id, workspaceId: membership.workspace.id, deletedAt: null }
-    })
-
-    sessionToReturn = {
-      user: {
-        id: user.id,
-        authId: user.authId,
-        email: user.email,
-        fullName: user.fullName,
-        avatarUrl: user.avatarUrl,
-      },
-      workspace: {
-        id: membership.workspace.id,
-        name: membership.workspace.name,
-        slug: membership.workspace.slug,
-        type: membership.workspace.type,
-        timezone: membership.workspace.timezone,
-        currency: membership.workspace.currency,
-        logoUrl: membership.workspace.logoUrl,
-        autoLockTimeout: membership.workspace.autoLockTimeout,
-      },
-      membership: {
-        id: membership.id,
-        roleId: membership.roleId,
-        roleName: membership.role.name,
-        isPrimaryOwner: membership.isPrimaryOwner,
-        capabilities: membership.role.capabilities?.map((c: any) => c.capabilityCode) || [],
-        experienceTemplate: membership.role.experienceTemplate || "professional_experience",
-        staffId: adminStaff?.id,
-      },
-      features: {
-        liveFloorIntelligence: await isFeatureEnabled(membership.workspace.id, "live_floor_intelligence"),
-        revenuePulse: await isFeatureEnabled(membership.workspace.id, "revenue_pulse"),
-      },
-      isLocked: false,
-    }
+    authUserId = authUser.id;
   }
+
+  const user = await db.user.findUnique({
+    where: { authId: authUserId },
+  })
+
+  if (!user) {
+    redirect("/login?clear=1")
+  }
+
+  const membership = await db.userWorkspaceMembership.findFirst({
+    where: {
+      userId: user.id,
+      status: "active",
+    },
+    include: {
+      workspace: true,
+      role: {
+        include: {
+          capabilities: true
+        }
+      },
+    },
+    orderBy: {
+      joinedAt: "desc",
+    },
+  })
+
+  if (!membership) {
+    redirect("/login?clear=1")
+  }
+
+  const adminStaff = await db.teamMember.findFirst({
+    where: { userId: user.id, workspaceId: membership.workspace.id, deletedAt: null }
+  })
+
+  sessionToReturn = {
+    user: {
+      id: user.id,
+      authId: user.authId,
+      email: user.email,
+      fullName: user.fullName,
+      avatarUrl: user.avatarUrl,
+    },
+    workspace: {
+      id: membership.workspace.id,
+      name: membership.workspace.name,
+      slug: membership.workspace.slug,
+      type: membership.workspace.type,
+      timezone: membership.workspace.timezone,
+      currency: membership.workspace.currency,
+      logoUrl: membership.workspace.logoUrl,
+      autoLockTimeout: membership.workspace.autoLockTimeout,
+    },
+    membership: {
+      id: membership.id,
+      roleId: membership.roleId,
+      roleName: membership.role.name,
+      isPrimaryOwner: membership.isPrimaryOwner,
+      capabilities: membership.role.capabilities?.map((c: any) => c.capabilityCode) || [],
+      experienceTemplate: membership.role.experienceTemplate || "professional_experience",
+      staffId: adminStaff?.id,
+    },
+    features: {
+      liveFloorIntelligence: await isFeatureEnabled(membership.workspace.id, "live_floor_intelligence"),
+      revenuePulse: await isFeatureEnabled(membership.workspace.id, "revenue_pulse"),
+    },
+    isLocked: false,
+  }
+  } // END OF REAL AUTH FLOW ELSE BLOCK
 
   // LAYER 2: Staff PIN override
   try {

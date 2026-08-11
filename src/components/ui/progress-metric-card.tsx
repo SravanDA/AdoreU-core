@@ -63,9 +63,9 @@ const SIZES: Record<
   CardSize,
   { minH: string; pad: string; footer: string; title: string; headline: string }
 > = {
-  sm: { minH: 'min-h-[260px]', pad: 'px-6 pt-5', footer: 'px-6 py-3', title: 'text-[15px]', headline: 'text-[46px]' },
-  md: { minH: 'min-h-[380px]', pad: 'px-8 pt-7', footer: 'px-8 py-4', title: 'text-[17px]', headline: 'text-[72px]' },
-  lg: { minH: 'min-h-[460px]', pad: 'px-10 pt-9', footer: 'px-10 py-5', title: 'text-[19px]', headline: 'text-[88px]' },
+  sm: { minH: 'min-h-[160px]', pad: 'px-5 pt-5', footer: 'px-5 py-3', title: 'text-[14px]', headline: 'text-[36px]' },
+  md: { minH: 'min-h-[220px]', pad: 'px-6 pt-6', footer: 'px-6 py-4', title: 'text-[15px]', headline: 'text-[48px]' },
+  lg: { minH: 'min-h-[280px]', pad: 'px-8 pt-6', footer: 'px-8 py-5', title: 'text-[17px]', headline: 'text-[64px]' },
 };
 
 const sliceWindow = (points: SeriesPoint[], n?: number) =>
@@ -96,7 +96,7 @@ export default function ProgressMetricCard({
 }: ProgressMetricCardProps) {
   const gridId = `grid-${useId().replace(/:/g, '')}`;
   const sz = SIZES[size];
-  const shell = `relative flex ${sz.minH} w-full flex-col overflow-hidden rounded-[28px] border border-border bg-card -[0_2px_10px_rgba(0,0,0,0.04)] ${className}`;
+  const shell = `relative flex ${sz.minH} w-full flex-col overflow-hidden linear-card !p-0 ${className}`;
 
   const periods = periodOptions ?? DEFAULT_PERIODS;
   const [selectedLabel, setSelectedLabel] = useState(period);
@@ -186,7 +186,7 @@ export default function ProgressMetricCard({
             <div className="h-5 w-32 animate-pulse rounded bg-muted" />
             <div className="h-5 w-24 animate-pulse rounded bg-muted" />
           </div>
-          <div className="mt-6 h-14 w-48 animate-pulse rounded-[16px] bg-muted" />
+          <div className="mt-6 h-8 w-48 animate-pulse rounded-[16px] bg-muted" />
           <div className="mt-auto h-24 w-full animate-pulse rounded-[16px] bg-muted/50" />
         </div>
         <div className={`border-t border-foreground/[0.06] ${sz.footer}`}>
@@ -201,7 +201,7 @@ export default function ProgressMetricCard({
     return (
       <div className={shell}>
         <div className={`flex flex-1 flex-col ${sz.pad}`}>
-          <h3 className={`${sz.title} font-semibold tracking-tight text-foreground`}>{title}</h3>
+          <h3 className={`${sz.title} font-medium tracking-tight text-foreground`}>{title}</h3>
           <div className="flex flex-1 flex-col items-center justify-center gap-1 py-10 text-center">
             <p className="text-sm font-medium text-foreground">No {title.toLowerCase()} yet today</p>
             <p className="text-xs text-muted-foreground">
@@ -253,7 +253,7 @@ export default function ProgressMetricCard({
       <div className={`pointer-events-none relative z-10 flex flex-1 flex-col ${sz.pad}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 pointer-events-auto">
-            <h3 className={`${sz.title} font-semibold tracking-tight text-foreground pointer-events-none whitespace-nowrap`}>{title}</h3>
+            <h3 className={`${sz.title} font-medium tracking-tight text-foreground pointer-events-none whitespace-nowrap`}>{title}</h3>
             <ViewToggle value={view} onChange={setView} />
           </div>
           <div className="flex items-center gap-3.5 text-[14px] pointer-events-auto">

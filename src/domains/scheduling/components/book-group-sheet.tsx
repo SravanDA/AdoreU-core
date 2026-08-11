@@ -88,11 +88,11 @@ export function BookGroupSheet({ open, onOpenChange, onBooked }: Props) {
     const input = {
       name: groupName,
       checkoutType,
-      primaryCustomerId: guests[0].customer?.id === "walk-in" ? undefined : guests[0].customer?.id,
+      primaryCustomerId: guests[0].customer?.id === "quick-sale" ? undefined : guests[0].customer?.id,
       appointments: guests.map(g => {
         const duration = g.services.reduce((acc, s) => acc + s.durationMinutes, 0)
         return {
-          customerId: g.customer?.id === "walk-in" ? undefined : g.customer?.id,
+          customerId: g.customer?.id === "quick-sale" ? undefined : g.customer?.id,
           primaryStaffId: g.services[0].staffId,
           startsAt: baseStartTime,
           type: "scheduled" as const,
@@ -130,7 +130,7 @@ export function BookGroupSheet({ open, onOpenChange, onBooked }: Props) {
             <Loader2 className="w-6 h-6 animate-spin text-adu-text-secondary" />
           </div>
         ) : (
-          <div className="flex h-full w-[1000px] bg-adu-background border-l border-transparent bg-clip-padding will-change-transform shadow-2xl">
+          <div className="flex h-full w-[1000px] bg-adu-background border-l border-transparent bg-clip-padding will-change-transform shadow-sm">
             {/* Group Configuration Panel */}
             <div className="w-[300px] border-r border-adu-border p-6 flex flex-col h-full overflow-y-auto">
               <div className="flex items-center gap-2 mb-6">
@@ -166,13 +166,13 @@ export function BookGroupSheet({ open, onOpenChange, onBooked }: Props) {
               </div>
 
               <div className="space-y-4 flex-1">
-                <h3 className="text-subtitle2 font-semibold text-adu-text">Guests ({guests.length})</h3>
+                <h3 className="text-subtitle2 font-medium text-adu-text">Guests ({guests.length})</h3>
                 <div className="space-y-2">
                   {guests.map((g, idx) => (
                     <div 
                       key={g.id} 
                       onClick={() => setActiveGuestId(g.id)}
-                      className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                      className={`p-3 rounded-md border cursor-pointer transition-colors ${
                         activeGuestId === g.id 
                           ? "border-adu-primary bg-adu-primary/5" 
                           : "border-adu-border hover:border-adu-primary/50"
@@ -191,7 +191,7 @@ export function BookGroupSheet({ open, onOpenChange, onBooked }: Props) {
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            className="h-6 w-6 text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                            className="h-10 w-10 text-adu-critical hover:text-adu-critical hover:bg-adu-critical/10"
                             onClick={(e) => { e.stopPropagation(); handleRemoveGuest(g.id); }}
                           >
                             <Trash2 className="w-3 h-3" />

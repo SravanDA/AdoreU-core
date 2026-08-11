@@ -42,11 +42,11 @@ export function CustomerMemoryCenter({ customerId }: Props) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 border-b border-adu-border pb-6">
         <div className="flex flex-col md:flex-row md:items-center gap-4">
           <div>
-            <h3 className="text-micro font-semibold text-adu-text/30 uppercase tracking-widest mb-1">Guest</h3>
+            <h3 className="text-micro font-medium text-adu-text/30 uppercase tracking-tight mb-1">Guest</h3>
             <p className="text-caption text-adu-text-secondary">Relationship Intelligence Layer</p>
           </div>
           {healthScore && (
-            <span className={`text-micro font-semibold uppercase tracking-widest px-2.5 py-1 border rounded-[20px] self-start md:self-center md:ml-4 ${healthScore.color}`}>
+            <span className={`text-micro font-medium uppercase tracking-tight px-2.5 py-1 border rounded-[12px] self-start md:self-center md:ml-4 ${healthScore.color}`}>
               {healthScore.label} Memory
             </span>
           )}
@@ -54,7 +54,7 @@ export function CustomerMemoryCenter({ customerId }: Props) {
         <div className="flex items-center">
           <Button 
             onClick={() => setShowCapture(!showCapture)}
-            className="text-micro font-semibold uppercase tracking-wider text-adu-text hover:bg-adu-surface-hover flex items-center gap-2 transition-colors bg-adu-surface px-5 h-10 border border-adu-border"
+            className="text-micro font-medium uppercase tracking-tight text-adu-text hover:bg-adu-surface-hover flex items-center gap-2 transition-colors bg-adu-surface px-5 h-6 border border-adu-border"
           >
             {showCapture ? "Cancel" : <><Plus className="w-3.5 h-3.5" /> Capture Memory</>}
           </Button>
@@ -76,11 +76,11 @@ export function CustomerMemoryCenter({ customerId }: Props) {
 
       {loading ? (
         <div className="h-32 flex items-center justify-center border border-adu-border bg-adu-surface">
-          <div className="w-5 h-5 rounded-full border-2 border-adu-border border-t-white/60 animate-spin" />
+          <div className="w-5 h-5 rounded-full border border-adu-border border-t-white/60 animate-spin" />
         </div>
       ) : memories.length === 0 ? (
-        <div className="border border-dashed border-adu-border p-10 flex flex-col items-center justify-center text-center bg-adu-surface/30 rounded-[24px] transition-colors hover:bg-adu-surface/50">
-          <div className="w-12 h-12 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 ">
+        <div className="border border-dashed border-adu-border p-10 flex flex-col items-center justify-center text-center bg-adu-surface/30 rounded-[12px] transition-colors hover:bg-adu-tint/[0.06]">
+          <div className="w-5 h-5 rounded-full bg-adu-surface-hover border border-adu-border flex items-center justify-center mb-4 ">
             <Brain className="w-5 h-5 text-adu-text/20" />
           </div>
           <p className="text-body font-medium text-adu-text-muted tracking-tight">No institutional memory captured</p>
@@ -103,15 +103,15 @@ function MemoryGroup({ title, importance, memories, icon }: { title: string, imp
 
   return (
     <div>
-      <h4 className="text-caption2 font-semibold text-adu-text-muted uppercase tracking-widest mb-4 flex items-center gap-2">
+      <h4 className="text-caption2 font-medium text-adu-text-muted uppercase tracking-tight mb-4 flex items-center gap-2">
         {icon} {title}
       </h4>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map(memory => (
-          <div key={memory.id} className={`p-5 border rounded-[20px] bg-adu-surface ${IMPORTANCE_COLORS[memory.importance]}`}>
+          <div key={memory.id} className={`p-5 border rounded-[12px] bg-adu-surface ${IMPORTANCE_COLORS[memory.importance]}`}>
             <div className="flex items-start justify-between mb-3">
-              <h5 className="text-body font-semibold tracking-tight">{memory.title}</h5>
-              <span className="text-micro font-semibold uppercase tracking-widest opacity-60 px-2 py-0.5 border border-current rounded-[20px]">
+              <h5 className="text-body font-medium tracking-tight">{memory.title}</h5>
+              <span className="text-micro font-medium uppercase tracking-tight opacity-60 px-2 py-0.5 border border-current rounded-[12px]">
                 {memory.category}
               </span>
             </div>
@@ -119,11 +119,11 @@ function MemoryGroup({ title, importance, memories, icon }: { title: string, imp
               {memory.content}
             </p>
             <div className="flex justify-between items-center opacity-40 mt-auto pt-3 border-t border-current">
-              <span className="text-micro uppercase tracking-widest font-medium">
+              <span className="text-micro uppercase tracking-tight font-medium">
                 {new Date(memory.createdAt).toLocaleDateString()}
               </span>
               {memory.expiresAt && (
-                <span className="text-micro uppercase tracking-widest font-medium flex items-center gap-1">
+                <span className="text-micro uppercase tracking-tight font-medium flex items-center gap-1">
                   <Clock className="w-3 h-3" /> Expires {new Date(memory.expiresAt).toLocaleDateString()}
                 </span>
               )}

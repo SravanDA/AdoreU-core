@@ -35,12 +35,21 @@ export async function getWeeklyAutopsyAction() {
 
     const now = new Date()
     
-    // A production version would iterate over the past 7 days and sum the results
-    // We will use gapAnalysisService to fetch today's data as a base metric, 
-    // and then scale it across the week, but we use REAL AI decision log data 
-    // for the recovery sum to show actual historical recovery performance.
+    // Calculate total gap cost by iterating over the last 7 days for true aggregates
+    let totalRevenueLost = 0
+    let totalUtilization = 0
+    let daysCount = 0
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now)
+      d.setDate(d.getDate() - i)
+      const data = await gapAnalysisService.getGapAnalysis(session.workspace.id, d)
+      totalRevenueLost += data.totalRevenueLost
+      totalUtilization += data.utilizationPercent
+      daysCount++
+    }
+
     const todayData = await gapAnalysisService.getGapAnalysis(session.workspace.id, now)
-    const totalRevenueLost = todayData.totalRevenueLost * 7 // scaled for weekly summary context
 
     const sevenDaysAgo = new Date()
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
@@ -60,7 +69,7 @@ export async function getWeeklyAutopsyAction() {
 
     const totalRecovered = Number(recoveryAggregation._sum.outcomeImpact || 0)
 
-    const utilization = todayData.utilizationPercent
+    const utilization = daysCount > 0 ? totalUtilization / daysCount : 0
 
     return { 
       success: true, 
@@ -68,11 +77,11 @@ export async function getWeeklyAutopsyAction() {
         totalGapCost: totalRevenueLost,
         recoverable: Math.round(totalRevenueLost * 0.62), // estimated theoretical recoverable
         autoRecovered: totalRecovered,
-        utilization,
+        utilization: Math.round(utilization),
         targetUtilization: 75,
-        worstDay: "Tuesday", // Analytics expansion needed in next phase
-        bestDay: "Saturday",
-        worstDayCost: Math.round(totalRevenueLost * 0.25)
+        worstDay: null, // Requires full day-by-day analysis query
+        bestDay: null,
+        worstDayCost: 0
       } 
     }
   } catch (error: any) {

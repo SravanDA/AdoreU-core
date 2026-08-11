@@ -1,4 +1,6 @@
 import { db } from "@/lib/db"
+import { isFeatureEnabled } from "@/lib/feature-flags"
+import { createHash } from "node:crypto"
 
 export class MailchimpService {
   constructor(private workspaceId: string) {}
@@ -47,21 +49,30 @@ export class MailchimpService {
       tags: tags
     }
 
-    // TODO: Plug in the actual HTTP request to Mailchimp API here.
-    // (Mailchimp requires hashing the email with MD5 for the PUT URL)
-    // Example:
-    // const md5Email = md5(email.toLowerCase())
-    // const response = await fetch(`https://${config.server_prefix}.api.mailchimp.com/3.0/lists/${config.audience_id}/members/${md5Email}`, {
-    //   method: 'PUT',
-    //   headers: {
-    //     'Authorization': `Bearer ${config.api_key}`,
-    //     'Content-Type': 'application/json'
-    //   },
-    //   body: JSON.stringify(payload)
-    // })
-    // if (!response.ok) throw new Error("Failed to sync subscriber to Mailchimp")
+    const isLive = await isFeatureEnabled(this.workspaceId, "enable_mailchimp_integration")
 
-    console.log(`[MailchimpService] Prepared subscriber sync payload for ${email}:`, JSON.stringify(payload))
+    if (isLive) {
+      try {
+        const md5Email = createHash('md5').update(email.toLowerCase()).digest('hex')
+        const response = await fetch(`https://${config.server_prefix}.api.mailchimp.com/3.0/lists/${config.audience_id}/members/${md5Email}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${config.api_key}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        })
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => '')
+          throw new Error(`Failed to sync subscriber to Mailchimp: ${response.status} ${errBody}`)
+        }
+      } catch (err: any) {
+        console.error(`[MailchimpService] Fetch error:`, err.message)
+      }
+    } else {
+      console.log(`[MailchimpService] (Bypassed) Prepared subscriber sync payload for ${email}:`, JSON.stringify(payload))
+    }
+
     return { success: true, payload }
   }
 }

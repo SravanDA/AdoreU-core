@@ -18,7 +18,7 @@ export interface TextZone {
   fontWeight: string     // e.g., "700"
   letterSpacing?: string  // e.g., "0.2em"
   textTransform?: "uppercase" | "none" | "capitalize"
-  color: string          // e.g., "rgba(255,255,255,0.9)"
+  color: string          // e.g., "var(--surface)"
   maxWidth?: string      // text wrap constraint
 }
 
@@ -27,8 +27,8 @@ export interface QrZone {
   x: string
   y: string
   size: string           // e.g., "64px"
-  color: string          // QR foreground (e.g., "#000000")
-  background: string     // QR background (usually "transparent" or "#ffffff")
+  color: string          // QR foreground (e.g., "var(--adu-tint)")
+  background: string     // QR background (usually "transparent" or 'var(--foreground)')
 }
 
 // Template metadata — lightweight descriptor mapping zones onto an artwork URL

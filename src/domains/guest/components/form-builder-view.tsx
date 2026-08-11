@@ -230,7 +230,7 @@ export function FormBuilderView() {
       <div className="grid md:grid-cols-4 gap-8">
         {/* Sidebar Templates */}
         <div className="col-span-1 space-y-4">
-          <h3 className="text-[13px] font-semibold text-adu-text-secondary uppercase tracking-wider mb-4">Templates</h3>
+          <h3 className="text-[13px] font-medium text-adu-text-secondary uppercase tracking-tight mb-4">Templates</h3>
           <div className="space-y-2">
             {templates.map(t => (
               <button
@@ -242,7 +242,7 @@ export function FormBuilderView() {
                     : "bg-transparent border-adu-border hover:bg-adu-surface-hover"
                 }`}
               >
-                <div className="font-semibold text-adu-text">{t.name}</div>
+                <div className="font-medium text-adu-text">{t.name}</div>
                 <div className="text-[12px] text-adu-text-muted mt-1">{t.category}</div>
               </button>
             ))}
@@ -252,15 +252,15 @@ export function FormBuilderView() {
         {/* Builder Area */}
         <div className="col-span-3">
           {selectedTemplate ? (
-            <div className="bg-adu-background rounded-2xl border border-adu-border p-6 min-h-[500px] flex flex-col">
+            <div className="bg-adu-background rounded-xl border border-adu-border p-6 min-h-[500px] flex flex-col">
               <div className="mb-6">
-                <h2 className="text-lg font-semibold text-adu-text">{selectedTemplate.name}</h2>
+                <h2 className="text-lg font-medium text-adu-text">{selectedTemplate.name}</h2>
                 <p className="text-sm text-adu-text-muted">Drag and drop fields to arrange them in the form.</p>
               </div>
 
               <div className="flex-1">
                 {fields.length === 0 ? (
-                  <div className="h-40 flex flex-col items-center justify-center border-2 border-dashed border-adu-border rounded-xl text-center">
+                  <div className="h-40 flex flex-col items-center justify-center border border-dashed border-adu-border rounded-xl text-center">
                     <p className="text-adu-text-muted mb-4">This form has no fields yet.</p>
                     <Button variant="outline" onClick={addField} className="flex items-center gap-2">
                       <Plus className="w-4 h-4" />
@@ -302,7 +302,7 @@ export function FormBuilderView() {
               )}
             </div>
           ) : (
-            <div className="bg-adu-surface rounded-2xl border border-adu-border p-12 text-center h-[500px] flex flex-col items-center justify-center">
+            <div className="bg-adu-surface rounded-xl border border-adu-border p-12 text-center h-[500px] flex flex-col items-center justify-center">
               <p className="text-adu-text-muted">Select a template from the sidebar to edit its fields.</p>
             </div>
           )}

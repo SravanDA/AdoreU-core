@@ -7,12 +7,12 @@ export type MetricSeries = { name: string; data: any[]; accent?: MetricAccent };
 export type SeriesPoint = { date: string; value: number };
 
 export const ACCENTS = {
-  emerald: { stroke: '#10b981', text: '#059669' },
-  rose: { stroke: '#f43f5e', text: '#e11d48' },
-  neutral: { stroke: '#64748b', text: '#475569' }
+  emerald: { stroke: 'var(--adu-positive)', text: 'var(--adu-positive)' },
+  rose: { stroke: 'var(--adu-critical)', text: 'var(--adu-critical)' },
+  neutral: { stroke: 'var(--muted-foreground)', text: 'var(--muted-foreground)' }
 };
 
-export const SERIES_COLORS = ['#3b82f6', '#8b5cf6', '#ec4899'];
+export const SERIES_COLORS = ['var(--primary)', 'var(--primary)', 'var(--adu-rose)'];
 
 export function formatCompact(n: number) {
   return Intl.NumberFormat('en-US', { notation: "compact", maximumFractionDigits: 1 }).format(n);

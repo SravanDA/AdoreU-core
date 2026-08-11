@@ -138,13 +138,13 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="bg-adu-background text-adu-text sm:max-w-xl w-[600px] flex flex-col p-0 border-l border-adu-border">
         <div className="p-6 pb-4 border-b border-adu-border">
-          <SheetTitle className="text-lg font-semibold text-adu-text">Create Purchase Order</SheetTitle>
+          <SheetTitle className="text-lg font-medium text-adu-text">Create Purchase Order</SheetTitle>
         </div>
         
         <div className="flex-1 overflow-y-auto">
           <div className="p-6 space-y-6">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-adu-text uppercase tracking-wider">Order Details</h3>
+              <h3 className="text-sm font-medium text-adu-text uppercase tracking-tight">Order Details</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Supplier Name</Label>
@@ -187,7 +187,7 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
             </div>
 
             <div className="space-y-4 pt-4 border-t border-adu-border">
-              <h3 className="text-sm font-semibold text-adu-text uppercase tracking-wider">Order Items</h3>
+              <h3 className="text-sm font-medium text-adu-text uppercase tracking-tight">Order Items</h3>
               
               <div className="flex gap-2">
                 <div className="flex-1">
@@ -216,7 +216,7 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
                         <th className="text-right font-medium text-adu-text-secondary py-2 px-3 w-20">Qty</th>
                         <th className="text-right font-medium text-adu-text-secondary py-2 px-3 w-24">Unit Cost</th>
                         <th className="text-right font-medium text-adu-text-secondary py-2 px-3 w-24">Total</th>
-                        <th className="w-10"></th>
+                        <th className="w-6"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-adu-border">
@@ -231,7 +231,7 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
                               min="1"
                               value={item.quantityOrdered}
                               onChange={e => updateItem(item.id, 'quantityOrdered', Number(e.target.value))}
-                              className="h-7 w-16 px-1 text-right bg-adu-surface border-adu-border text-adu-text ml-auto"
+                              className="h-7 w-8 px-1 text-right bg-adu-surface border-adu-border text-adu-text ml-auto"
                             />
                           </td>
                           <td className="py-2 px-3 text-right">
@@ -248,7 +248,7 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
                             <CurrencyDisplay amount={item.quantityOrdered * item.unitCost} />
                           </td>
                           <td className="py-2 px-2 text-center">
-                            <Button variant="ghost" size="icon" className="h-6 w-6 text-red-400 hover:text-red-300 hover:bg-red-400/10" onClick={() => removeItem(item.id)}>
+                            <Button variant="ghost" size="icon" className="h-10 w-10 text-adu-critical/70 hover:text-adu-critical/70 hover:bg-adu-critical/10/10" onClick={() => removeItem(item.id)}>
                               <Trash2 className="w-3.5 h-3.5" />
                             </Button>
                           </td>
@@ -258,7 +258,7 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
                   </table>
                   <div className="bg-adu-surface p-3 border-t border-adu-border flex justify-between items-center">
                     <span className="font-medium text-adu-text text-sm">Total</span>
-                    <CurrencyDisplay amount={totalAmount} className="font-semibold text-adu-text text-lg" />
+                    <CurrencyDisplay amount={totalAmount} className="font-medium text-adu-text text-lg" />
                   </div>
                 </div>
               )}
@@ -270,7 +270,7 @@ export function CreatePurchaseOrderSheet({ open, onOpenChange, onSuccess }: Crea
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="text-adu-text hover:bg-adu-surface-hover">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving || items.length === 0} className="bg-adu-neon text-foreground hover:bg-adu-neon-muted hover:text-white border-none  font-semibold rounded-[20px] px-6">
+          <Button onClick={handleSave} disabled={saving || items.length === 0} className="bg-adu-neon text-foreground hover:bg-adu-neon-muted hover:text-white border-none  font-medium rounded-[12px] px-6">
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Save as Draft
           </Button>

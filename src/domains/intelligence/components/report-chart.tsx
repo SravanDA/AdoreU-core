@@ -28,9 +28,9 @@ export function ReportChart({ data, type }: ReportChartProps) {
       const displayVal = isCurrency ? formatCurrency(val) : formatNumber(val)
       
       return (
-        <div className="bg-adu-surface border border-adu-border p-3 rounded-lg ">
+        <div className="bg-adu-surface border border-adu-border p-3 rounded-md ">
           <p className="text-adu-text-secondary text-xs mb-1">{label}</p>
-          <p className="text-adu-text font-semibold text-lg">{displayVal}</p>
+          <p className="text-adu-text font-medium text-lg">{displayVal}</p>
         </div>
       )
     }
@@ -55,7 +55,7 @@ export function ReportChart({ data, type }: ReportChartProps) {
   }
 
   return (
-    <GlowCard className="w-full h-[350px] p-6 mt-8 rounded-2xl border-adu-border/40 bg-adu-surface/30 backdrop-blur-sm">
+    <GlowCard className="w-full h-[350px] p-6 mt-8 rounded-xl border-adu-border/40 bg-adu-surface">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}
@@ -69,7 +69,7 @@ export function ReportChart({ data, type }: ReportChartProps) {
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-adu-border)" vertical={false} />
           <XAxis 
             dataKey="label" 
-            stroke="#ffffff40" 
+            stroke="color-mix(in srgb, var(--adu-tint) 25%, transparent)" 
             fontSize={12} 
             tickLine={false} 
             axisLine={false}
@@ -78,7 +78,7 @@ export function ReportChart({ data, type }: ReportChartProps) {
             tickFormatter={(value) => value.length > 12 ? `${value.substring(0, 10)}...` : value}
           />
           <YAxis 
-            stroke="#ffffff40" 
+            stroke="color-mix(in srgb, var(--adu-tint) 25%, transparent)" 
             fontSize={12} 
             tickFormatter={formatYAxis}
             tickLine={false}
@@ -87,11 +87,11 @@ export function ReportChart({ data, type }: ReportChartProps) {
           />
           <Tooltip 
             content={<CustomTooltip />} 
-            cursor={{ fill: '#ffffff05' }}
+            cursor={{ fill: 'color-mix(in srgb, var(--adu-tint) 2%, transparent)' }}
           />
           <Bar 
             dataKey="value" 
-            fill="#ccff00" 
+            fill="var(--adu-neon)" 
             radius={[4, 4, 0, 0]}
             maxBarSize={60}
             animationDuration={1000}

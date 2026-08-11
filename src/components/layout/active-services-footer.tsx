@@ -35,10 +35,10 @@ export function ActiveServicesFooter() {
         {[1, 2, 3, 4].map(i => (
           <div key={i} className="flex items-center gap-3 px-5 border-r border-adu-border min-w-[230px] shrink-0 relative overflow-hidden">
             <div className="absolute inset-0 adu-shimmer opacity-30" />
-            <div className="w-9 h-9 rounded-[20px] bg-adu-surface" />
+            <div className="w-9 h-9 rounded-[12px] bg-adu-surface" />
             <div className="flex-1">
-              <div className="h-3 w-24 bg-adu-surface-hover rounded-[20px] mb-2" />
-              <div className="h-2 w-16 bg-adu-surface rounded-[20px]" />
+              <div className="h-3 w-24 bg-adu-surface-hover rounded-[12px] mb-2" />
+              <div className="h-2 w-8 bg-adu-surface rounded-[12px]" />
             </div>
           </div>
         ))}
@@ -71,12 +71,12 @@ export function ActiveServicesFooter() {
             key={appt.id}
             className="flex items-center gap-3 px-5 border-r border-adu-border min-w-[230px] shrink-0 adu-interactive cursor-pointer"
           >
-            <div className={`w-9 h-9 rounded-[20px] flex items-center justify-center font-semibold text-caption ${squareClass}`}>
+            <div className={`w-9 h-9 rounded-[12px] flex items-center justify-center font-medium text-caption ${squareClass}`}>
               S{index + 1}
             </div>
             <div className="flex-1 min-w-0 flex flex-col justify-center">
               <div className="flex items-center justify-between mb-0.5">
-                <p className="text-caption font-medium text-adu-text truncate pr-2 tracking-tight">{appt.customer?.fullName || "Walk-in"}</p>
+                <p className="text-caption font-medium text-adu-text truncate pr-2 tracking-tight">{appt.customer?.fullName || "Quick sale"}</p>
                 {!isCheckedIn ? (
                   <span className="text-[10px] font-medium bg-adu-positive text-adu-text-inverse px-2 py-0.5 rounded-full ">
                     In process

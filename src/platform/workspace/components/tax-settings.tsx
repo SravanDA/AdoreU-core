@@ -80,7 +80,7 @@ export function TaxSettings() {
     <div className="flex flex-col gap-10 max-w-4xl pb-20">
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-3xl font-light text-adu-text mb-2 tracking-tight">Taxes</h2>
+          <h2 className="text-xl tracking-tight font-light text-adu-text mb-2 tracking-tight">Taxes</h2>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Configure global tax rules, service-specific overrides, and retail tax brackets.</p>
         </div>
         {!isCreating && (
@@ -96,7 +96,7 @@ export function TaxSettings() {
           
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-widest">Rule Name</label>
+              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-tight">Rule Name</label>
               <Input 
                 value={name} 
                 onChange={e => setName(e.target.value)} 
@@ -123,7 +123,7 @@ export function TaxSettings() {
             </div>
 
             <div className="flex flex-col gap-2 mt-4">
-              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-widest">Tax Components</label>
+              <label className="text-[12px] font-medium text-adu-text-muted uppercase tracking-tight">Tax Components</label>
               {rates.map((rate, idx) => (
                 <div key={idx} className="flex gap-3 items-center">
                   <Input 
@@ -186,8 +186,8 @@ export function TaxSettings() {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-3">
                 <span className="font-medium text-[15px] text-adu-text">{tax.name}</span>
-                {tax.isDefault && <span className="px-2 py-0.5 bg-adu-surface0 text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary">Default</span>}
-                <span className="px-2 py-0.5 border border-adu-border text-[10px] uppercase tracking-widest font-semibold text-adu-text-secondary">
+                {tax.isDefault && <span className="px-2 py-0.5 bg-adu-surface0 text-[10px] uppercase tracking-tight font-medium text-adu-text-secondary">Default</span>}
+                <span className="px-2 py-0.5 border border-adu-border text-[10px] uppercase tracking-tight font-medium text-adu-text-secondary">
                   {tax.isTaxInclusive ? "Inclusive" : "Exclusive"}
                 </span>
               </div>

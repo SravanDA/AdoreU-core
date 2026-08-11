@@ -43,19 +43,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     logger.info("CatalogProvider: Starting reloadCatalog fetch...");
     setLoading(true)
     try {
-      // ponytail: Run sequentially to avoid exhausting the DB connection pool in dev
-      logger.info("CatalogProvider: Fetching customers...");
-      const cRes = await listCustomersAction()
-      logger.info("CatalogProvider: Fetching services...");
-      const sRes = await listServicesAction({ includeRelations: true, isActive: true })
-      logger.info("CatalogProvider: Fetching team members...");
-      const tRes = await listTeamMembersAction({ status: "active" })
-      logger.info("CatalogProvider: Fetching resources...");
-      const rRes = await listResourcesAction()
-      logger.info("CatalogProvider: Fetching products...");
-      const pRes = await listProductsAction("retail")
-      logger.info("CatalogProvider: Fetching blueprints...");
-      const eRes = await listEntitlementBlueprintsAction()
+      logger.info("CatalogProvider: Fetching catalog data in parallel...");
+      
+      const [cRes, sRes, tRes, rRes, pRes, eRes] = await Promise.all([
+        listCustomersAction(),
+        listServicesAction({ includeRelations: true, isActive: true }),
+        listTeamMembersAction({ status: "active" }),
+        listResourcesAction(),
+        listProductsAction("retail"),
+        listEntitlementBlueprintsAction()
+      ]);
+      
       logger.info("CatalogProvider: Fetches completed.");
 
       if (cRes.success) {
@@ -118,6 +116,12 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       hasLoadedRef.current = true
     }
   }, [loading])
+
+  // Prefetch on mount — data is ready before the user ever clicks "New Appointment"
+  useEffect(() => {
+    reloadCatalog()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <CatalogContext.Provider

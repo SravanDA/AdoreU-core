@@ -134,7 +134,7 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
         <div className="p-6 pb-4 border-b border-adu-border flex justify-between items-start">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <SheetTitle className="text-xl font-semibold text-adu-text">Stocktake</SheetTitle>
+              <SheetTitle className="text-base font-medium text-adu-text">Stocktake</SheetTitle>
               {isInProgress ? <StatusBadge status="booked" label="In Progress" /> :
                isCompleted ? <StatusBadge status="completed" label="Completed" /> :
                <StatusBadge status="cancelled" label="Cancelled" />}
@@ -145,14 +145,14 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
           <div className="flex gap-2">
             {isInProgress && (
               <>
-                <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving} className="border-red-400/30 text-red-400 hover:bg-red-400/10">
+                <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving} className="border-adu-critical/30 text-adu-critical/70 hover:bg-adu-critical/10/10">
                   Cancel Stocktake
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleSaveProgress} disabled={saving} className="border-adu-border text-adu-text hover:bg-adu-surface-hover">
                   {saving ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : null}
                   Save Progress
                 </Button>
-                <Button size="sm" onClick={handleComplete} disabled={saving} className="bg-green-500 text-foreground hover:bg-green-600">
+                <Button size="sm" onClick={handleComplete} disabled={saving} className="bg-adu-success text-foreground hover:bg-adu-success">
                   <ClipboardCheck className="w-3.5 h-3.5 mr-2" />
                   Complete Stocktake
                 </Button>
@@ -167,22 +167,22 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
             {/* Details Grid */}
             <div className="grid grid-cols-4 gap-6 bg-adu-surface p-5 rounded-[16px] border border-adu-border">
               <div>
-                <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Status</p>
+                <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Status</p>
                 <p className="text-sm font-medium capitalize">{audit.status.replace("_", " ")}</p>
               </div>
               <div>
-                <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Total Items</p>
+                <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Total Items</p>
                 <p className="text-sm font-medium">{audit.items.length}</p>
               </div>
               {isCompleted && (
                 <>
                   <div>
-                    <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Completed Date</p>
+                    <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Completed Date</p>
                     <p className="text-sm font-medium">{audit.completedAt ? format(new Date(audit.completedAt), "MMM d, yyyy") : "—"}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-adu-text-muted uppercase tracking-wider mb-1">Discrepancies</p>
-                    <p className="text-sm font-medium text-amber-500">
+                    <p className="text-xs text-adu-text-muted uppercase tracking-tight mb-1">Discrepancies</p>
+                    <p className="text-sm font-medium text-adu-warning">
                       {audit.items.filter((i: any) => i.discrepancy !== 0).length} items
                     </p>
                   </div>
@@ -193,7 +193,7 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
             {/* Items Table */}
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-adu-text uppercase tracking-wider">Inventory Counts</h3>
+                <h3 className="text-sm font-medium text-adu-text uppercase tracking-tight">Inventory Counts</h3>
                 {isInProgress && (
                   <p className="text-xs text-adu-text-secondary">Enter actual quantities found on shelves.</p>
                 )}
@@ -219,7 +219,7 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
                       const hasDiscrepancy = diff !== 0
 
                       return (
-                        <tr key={item.id} className={isCompleted && hasDiscrepancy ? "bg-amber-500/5" : ""}>
+                        <tr key={item.id} className={isCompleted && hasDiscrepancy ? "bg-adu-warning/5" : ""}>
                           <td className="py-3 px-4">
                             <span className="font-medium text-adu-text block">{item.product.name}</span>
                             <span className="text-xs text-adu-text-muted">{item.product.sku || "No SKU"}</span>
@@ -243,7 +243,7 @@ export function StocktakeDetailSheet({ auditId, onOpenChange, onSuccess }: Stock
                           {isCompleted && (
                             <td className="py-3 px-4 text-right">
                               {hasDiscrepancy ? (
-                                <span className={cn("font-medium", diff > 0 ? "text-green-500" : "text-amber-500")}>
+                                <span className={cn("font-medium", diff > 0 ? "text-adu-success" : "text-adu-warning")}>
                                   {diff > 0 ? "+" : ""}{diff}
                                 </span>
                               ) : (

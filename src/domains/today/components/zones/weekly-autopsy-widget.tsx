@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import { TrendingDown, TrendingUp, Calendar, Zap } from "lucide-react"
+import { TrendingDown, Calendar, Zap, ArrowUpRight } from "lucide-react"
 import { getWeeklyAutopsyAction } from "@/domains/scheduling/actions/revenue-pulse.actions"
 import { useWorkspace } from "@/lib/workspace-context"
-import { Button } from "@/components/ui/button"
+import { GlassCard } from "../signature/glass-card"
 
 export function WeeklyAutopsyWidget() {
   const { workspace } = useWorkspace()
@@ -13,7 +13,6 @@ export function WeeklyAutopsyWidget() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Only show this on Mondays for MVP, or we can just show it for the demo
     const loadAutopsy = async () => {
       const res = await getWeeklyAutopsyAction()
       if (res.success && res.data) {
@@ -25,72 +24,75 @@ export function WeeklyAutopsyWidget() {
   }, [])
 
   if (loading) {
-    return <div className="h-48 rounded-[24px] border border-adu-border bg-adu-surface animate-pulse" />
+    return <div className="h-44 rounded-xl border border-[#1f2026] bg-[#0e1014] animate-pulse" />
   }
 
-  if (!data) return null // Feature off or error
+  if (!data) return null
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-[24px] border border-[#5C45FD]/20 bg-gradient-to-br from-indigo-50/50 to-purple-50/50 dark:from-indigo-950/10 dark:to-purple-950/10 p-6 shadow-sm"
-    >
-      <div className="absolute -top-12 -right-12 w-40 h-40 bg-[#5C45FD]/5 rounded-full blur-3xl pointer-events-none" />
-      
-      <div className="relative z-10 flex flex-col h-full justify-between">
-        <div className="flex items-center justify-between mb-4">
+    <GlassCard className="p-4 md:p-5 flex flex-col justify-between" hoverable={false}>
+      <div>
+        {/* Header */}
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#5C45FD]/10 flex items-center justify-center">
-              <TrendingDown className="w-4 h-4 text-[#5C45FD]" />
-            </div>
-            <h3 className="font-semibold text-adu-text">Weekly Revenue Performance</h3>
+            <TrendingDown className="w-4 h-4 text-zinc-400" />
+            <h3 className="text-[13px] font-medium tracking-tight text-zinc-200">
+              Weekly Revenue Performance
+            </h3>
           </div>
-          <span className="text-[10px] font-bold tracking-wider uppercase bg-white dark:bg-zinc-800 border border-adu-border px-2 py-1 rounded-full text-adu-text-secondary">
-            Last Week
+          <span className="text-[10px] font-mono uppercase bg-[#181920] border border-[#272832] px-2 py-0.5 rounded text-zinc-400">
+            Last 7 Days
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl p-3 border border-red-100 dark:border-red-900/30">
-            <span className="text-[11px] text-red-500 font-medium uppercase tracking-wider block mb-1">Capacity Optimization Opportunity</span>
-            <div className="text-xl font-bold text-red-600 dark:text-red-400">
+        {/* 2-Column Metric Grid */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="bg-[#14151b] rounded border border-rose-500/20 p-3">
+            <span className="text-[10px] text-rose-400 font-mono uppercase block mb-1">
+              Unbooked Opportunity
+            </span>
+            <div className="text-[18px] font-semibold text-rose-300 font-mono">
               {workspace.currency}{(data.totalGapCost / 100).toLocaleString()}
             </div>
-            <div className="text-[10px] text-adu-text-muted mt-1">
-              Worst day: {data.worstDay} ({workspace.currency}{(data.worstDayCost / 100).toLocaleString()})
+            <div className="text-[11px] text-zinc-400 mt-1">
+              Worst: {data.worstDay} ({workspace.currency}{(data.worstDayCost / 100).toLocaleString()})
             </div>
           </div>
-          
-          <div className="bg-white dark:bg-zinc-900 rounded-xl p-3 border border-emerald-100 dark:border-emerald-900/30">
-            <span className="text-[11px] text-emerald-500 font-medium uppercase tracking-wider block mb-1">Recovered</span>
-            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+
+          <div className="bg-[#14151b] rounded border border-emerald-500/20 p-3">
+            <span className="text-[10px] text-emerald-400 font-mono uppercase block mb-1">
+              Auto Recovered
+            </span>
+            <div className="text-[18px] font-semibold text-emerald-300 font-mono">
               {workspace.currency}{(data.autoRecovered / 100).toLocaleString()}
             </div>
-            <div className="text-[10px] text-adu-text-muted mt-1 flex items-center gap-1">
-              <Zap className="w-3 h-3 text-emerald-500" /> Auto-recovered by system
+            <div className="text-[11px] text-zinc-400 mt-1 flex items-center gap-1">
+              <Zap className="w-3 h-3 text-emerald-400" /> Automated slot fills
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Stats */}
+      <div className="pt-3 border-t border-[#1e2026] flex items-center justify-between">
+        <div className="flex items-center gap-4 text-[12px]">
+          <div>
+            <span className="text-[10px] font-mono text-zinc-400 uppercase block">Utilization</span>
+            <span className="font-mono text-zinc-200 font-medium">{data.utilization}%</span>
+          </div>
+          <div className="h-5 w-px bg-[#1e2026]" />
+          <div>
+            <span className="text-[10px] font-mono text-zinc-400 uppercase block">Peak Day</span>
+            <span className="font-mono text-zinc-200 font-medium">{data.bestDay}</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between mt-auto">
-          <div className="flex items-center gap-4">
-            <div>
-              <span className="text-[11px] text-adu-text-muted block">Utilization</span>
-              <span className="text-sm font-semibold text-adu-text">{data.utilization}%</span>
-            </div>
-            <div className="h-6 w-px bg-adu-border" />
-            <div>
-              <span className="text-[11px] text-adu-text-muted block">Best Day</span>
-              <span className="text-sm font-semibold text-adu-text">{data.bestDay}</span>
-            </div>
-          </div>
-          <Button variant="outline" size="sm" className="h-8 text-xs font-medium border-[#5C45FD]/30 text-[#5C45FD] hover:bg-[#5C45FD]/10">
-            <Calendar className="w-3.5 h-3.5 mr-1.5" />
-            View Dead Zones
-          </Button>
-        </div>
+        <button className="px-2.5 py-1 text-[11px] font-medium border border-[#272832] bg-[#16171d] hover:bg-[#20212b] text-zinc-300 hover:text-white rounded transition-colors flex items-center gap-1.5">
+          <Calendar className="w-3 h-3 text-zinc-400" />
+          <span>Dead Zones</span>
+          <ArrowUpRight className="w-3 h-3 text-zinc-400" />
+        </button>
       </div>
-    </motion.div>
+    </GlassCard>
   )
 }

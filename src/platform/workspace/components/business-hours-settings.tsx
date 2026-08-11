@@ -29,6 +29,7 @@ export function BusinessHoursSettings() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [hours, setHours] = useState<Record<number, { isClosed: boolean, opensAt: string, closesAt: string }>>({})
+  const [bufferHours, setBufferHours] = useState<number>(2)
 
   useEffect(() => {
     loadData()
@@ -43,6 +44,9 @@ export function BusinessHoursSettings() {
         return acc
       }, {} as Record<number, any>)
       setHours(formatted)
+      if (res.bufferHours !== undefined) {
+        setBufferHours(res.bufferHours)
+      }
     } else {
       // Default
       const defaultHours: Record<number, any> = {}
@@ -50,6 +54,7 @@ export function BusinessHoursSettings() {
         defaultHours[day.id] = { isClosed: false, opensAt: "08:00", closesAt: "20:00" }
       })
       setHours(defaultHours)
+      setBufferHours(2)
     }
     setLoading(false)
   }
@@ -63,7 +68,7 @@ export function BusinessHoursSettings() {
       closesAt: data.closesAt
     }))
 
-    const res = await updateBusinessHoursAction(payload)
+    const res = await updateBusinessHoursAction(payload, bufferHours)
     if (res.success) {
       toast.success("Business hours updated")
     } else {
@@ -86,7 +91,7 @@ export function BusinessHoursSettings() {
     <div className="flex flex-col gap-10 max-w-4xl pb-20 animate-in fade-in slide-in-from-bottom-4 mt-12">
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-3xl font-light text-adu-text mb-2 tracking-tight">Business Hours</h2>
+          <h2 className="text-xl tracking-tight font-light text-adu-text mb-2 tracking-tight">Business Hours</h2>
           <p className="text-[13px] text-adu-text-secondary max-w-lg">Set your store's regular working hours. These hours will act as boundaries for scheduling.</p>
         </div>
         <ActionButton onClick={handleSave} className={`bg-adu-neon text-white border-transparent text-adu-text-inverse hover:opacity-90 ${saving ? 'opacity-50 cursor-not-allowed' : ''}`}>
@@ -94,7 +99,26 @@ export function BusinessHoursSettings() {
         </ActionButton>
       </div>
 
-      <div className="bg-adu-surface border border-adu-border p-6 rounded-[20px] flex flex-col gap-6">
+      <div className="bg-adu-surface border border-adu-border p-6 rounded-[12px] flex flex-col gap-6">
+        <div className="flex items-center justify-between pb-6 border-b border-adu-border/50">
+          <div>
+            <h3 className="text-sm font-medium text-adu-text">Calendar Buffer Hours</h3>
+            <p className="text-[13px] text-adu-text-secondary mt-1">Show this many hours before and after business hours for out-of-hours bookings.</p>
+          </div>
+          <Select value={(bufferHours ?? 2).toString()} onValueChange={(v) => setBufferHours(parseInt(v || "2", 10))}>
+            <SelectTrigger className="w-32 bg-transparent border-adu-border text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0">0 hours</SelectItem>
+              <SelectItem value="1">1 hour</SelectItem>
+              <SelectItem value="2">2 hours</SelectItem>
+              <SelectItem value="3">3 hours</SelectItem>
+              <SelectItem value="4">4 hours</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         {loading ? (
           <div className="text-sm text-adu-text-secondary">Loading hours...</div>
         ) : (
@@ -139,7 +163,7 @@ export function BusinessHoursSettings() {
                       </Select>
                     </div>
                   ) : (
-                    <div className="flex-1 text-right text-sm font-medium text-adu-text-muted tracking-wide uppercase">
+                    <div className="flex-1 text-right text-sm font-medium text-adu-text-muted tracking-tight uppercase">
                       Closed
                     </div>
                   )}

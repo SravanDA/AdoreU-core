@@ -17,7 +17,7 @@ function Checkbox({ checked, onCheckedChange }: { checked: boolean, onCheckedCha
       aria-checked={checked}
       onClick={onCheckedChange}
       className={cn(
-        "peer h-4 w-4 shrink-0 rounded-sm border border-adu-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "peer h-10 w-10 shrink-0 rounded-sm border border-adu-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
         checked ? "bg-adu-primary text-primary-foreground" : "bg-transparent"
       )}
     >
@@ -97,10 +97,10 @@ export function SalesRefundView() {
   if (isSuccess) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8">
-        <div className="w-16 h-16 bg-adu-success/10 rounded-full flex items-center justify-center mb-6">
-          <CheckCircle2 className="w-8 h-8 text-adu-success" />
+        <div className="w-5 h-5 bg-adu-success/10 rounded-full flex items-center justify-center mb-6">
+          <CheckCircle2 className="w-5 h-5 text-adu-success" />
         </div>
-        <h2 className="text-2xl font-semibold text-adu-text mb-2">Refund Processed</h2>
+        <h2 className="text-lg tracking-tight font-medium text-adu-text mb-2">Refund Processed</h2>
         <p className="text-adu-text-secondary text-center max-w-md mb-8">
           Successfully refunded <CurrencyDisplay amount={refundTotal} /> to {invoice?.clientName}. The client will receive an updated receipt shortly.
         </p>
@@ -120,11 +120,11 @@ export function SalesRefundView() {
       <div className="flex-1 flex flex-col p-8 md:p-12 h-full overflow-hidden">
         <div className="max-w-3xl mx-auto w-full flex flex-col h-full">
           <div className="flex items-center gap-4 mb-8 shrink-0">
-            <Button variant="ghost" size="icon" onClick={() => setInvoice(null)} className="h-10 w-10 shrink-0">
+            <Button variant="ghost" size="icon" onClick={() => setInvoice(null)} className="h-6 w-6 shrink-0">
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className="text-2xl font-semibold text-adu-text">Refund Invoice {invoice.invoiceNumber}</h1>
+              <h1 className="text-lg tracking-tight font-medium text-adu-text">Refund Invoice {invoice.invoiceNumber}</h1>
               <p className="text-adu-text-secondary">Client: {invoice.clientName}</p>
             </div>
           </div>
@@ -181,7 +181,7 @@ export function SalesRefundView() {
           <div className="pt-6 border-t border-adu-border mt-auto shrink-0 flex items-center justify-between">
             <div className="flex flex-col">
               <span className="text-sm text-adu-text-secondary">Total Refund Amount</span>
-              <span className="text-2xl font-semibold text-adu-text">
+              <span className="text-lg tracking-tight font-medium text-adu-text">
                 <CurrencyDisplay amount={refundTotal} />
               </span>
             </div>
@@ -202,10 +202,10 @@ export function SalesRefundView() {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-8 h-full">
-      <div className="w-16 h-16 bg-adu-surface border border-adu-border rounded-full flex items-center justify-center mb-6">
-        <Receipt className="w-8 h-8 text-adu-text-secondary" />
+      <div className="w-5 h-5 bg-adu-surface border border-adu-border rounded-full flex items-center justify-center mb-6">
+        <Receipt className="w-5 h-5 text-adu-text-secondary" />
       </div>
-      <h1 className="text-2xl font-semibold text-adu-text mb-2">Issue a Refund</h1>
+      <h1 className="text-lg tracking-tight font-medium text-adu-text mb-2">Issue a Refund</h1>
       <p className="text-adu-text-secondary text-center max-w-md mb-8">
         Search for an invoice by its number or client name to process a full or partial refund.
       </p>
@@ -225,7 +225,7 @@ export function SalesRefundView() {
         </Button>
       </form>
 
-      <div className="mt-8 flex items-start gap-3 p-4 bg-adu-surface border border-adu-border rounded-lg max-w-md w-full">
+      <div className="mt-8 flex items-start gap-3 p-4 bg-adu-surface border border-adu-border rounded-md max-w-md w-full">
         <AlertCircle className="w-5 h-5 text-adu-text-secondary mt-0.5 shrink-0" />
         <p className="text-sm text-adu-text-secondary leading-relaxed">
           Refunds are processed immediately back to the client's original payment method. This action cannot be undone.

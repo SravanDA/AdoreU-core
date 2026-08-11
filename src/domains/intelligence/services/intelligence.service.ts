@@ -137,7 +137,7 @@ export const intelligenceService = {
     const brief: DailyBrief = {
       summaryText,
       appointmentsCount: appointments.length,
-      walkinsCount: appointments.filter(a => a.type === 'walk_in').length,
+      quicksalesCount: appointments.filter(a => a.type === 'walk_in').length,
       opportunitiesCount: opportunities.length,
       signalsCount: signals.length,
     }

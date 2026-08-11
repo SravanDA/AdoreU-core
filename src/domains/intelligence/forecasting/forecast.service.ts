@@ -37,7 +37,7 @@ export const forecastEngine = {
       return sum + apptValue
     }, 0)
 
-    // 3. Projected Walk-in / Unbooked Revenue Forecast
+    // 3. Projected Quick sale / Unbooked Revenue Forecast
     const daysInMonth = monthEnd.getDate()
     const currentDay = today.getDate()
     const daysRemaining = daysInMonth - currentDay
@@ -45,7 +45,7 @@ export const forecastEngine = {
     // Daily Revenue Velocity = Realized Revenue / currentDay (or 1 to avoid division by 0)
     const dailyVelocity = realizedRevenue / (currentDay || 1)
 
-    // Projected Walk-in/Unbooked Revenue = dailyVelocity * daysRemaining
+    // Projected Quick sale/Unbooked Revenue = dailyVelocity * daysRemaining
     const projectedUnbookedRevenue = dailyVelocity * daysRemaining
 
     return {

@@ -31,7 +31,7 @@ export function ConfidenceBadge({ score, factors = [] }: ConfidenceBadgeProps) {
 
       {factors.length > 0 && (
         <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-48 bg-adu-background border border-adu-border text-adu-text text-xs rounded  p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-          <p className="font-semibold mb-1 opacity-80">AI Confidence Factors:</p>
+          <p className="font-medium mb-1 opacity-80">AI Confidence Factors:</p>
           <ul className="list-disc pl-3 space-y-0.5">
             {factors.map((f, i) => (
               <li key={i}>{f}</li>

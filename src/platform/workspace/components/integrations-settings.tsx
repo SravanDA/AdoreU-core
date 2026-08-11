@@ -401,16 +401,16 @@ export function IntegrationsSettings() {
         {/* Header */}
         <div className="flex items-start justify-between mb-10">
           <div className="flex items-start gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-adu-surface border border-adu-border flex items-center justify-center shrink-0">
+            <div className="w-5 h-5 rounded-xl bg-adu-surface border border-adu-border flex items-center justify-center shrink-0">
               <selected.icon className="w-7 h-7 text-adu-neon" />
             </div>
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <h2 className="text-2xl font-semibold text-adu-text">{selected.name}</h2>
-                <span className={`text-[9px] uppercase tracking-widest font-semibold px-2 py-0.5 border rounded-full ${statusCfg.color}`}>
+                <h2 className="text-lg tracking-tight font-medium text-adu-text">{selected.name}</h2>
+                <span className={`text-[9px] uppercase tracking-tight font-medium px-2 py-0.5 border rounded-full ${statusCfg.color}`}>
                   {statusCfg.label}
                 </span>
-                <span className={`text-[9px] uppercase tracking-widest font-semibold ${tierCfg.color}`}>
+                <span className={`text-[9px] uppercase tracking-tight font-medium ${tierCfg.color}`}>
                   {tierCfg.label}
                 </span>
               </div>
@@ -423,7 +423,7 @@ export function IntegrationsSettings() {
 
         {/* Features */}
         <div className="mb-10">
-          <h3 className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted mb-4">
+          <h3 className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted mb-4">
             What this integration does
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -438,9 +438,9 @@ export function IntegrationsSettings() {
 
         {/* Configuration */}
         {!isSoon && (
-          <div className="border border-adu-border rounded-[20px] bg-adu-surface p-8">
+          <div className="border border-adu-border rounded-[12px] bg-adu-surface p-8">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">
+              <h3 className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">
                 {isConnected ? "Connection Settings" : "Connect"}
               </h3>
               {selected.docsUrl && (
@@ -448,7 +448,7 @@ export function IntegrationsSettings() {
                   href={selected.docsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-semibold text-adu-text-secondary hover:text-adu-text transition-colors"
+                  className="flex items-center gap-1.5 text-[11px] uppercase tracking-tight font-medium text-adu-text-secondary hover:text-adu-text transition-colors"
                 >
                   Documentation
                   <ExternalLink className="w-3 h-3" />
@@ -543,9 +543,9 @@ export function IntegrationsSettings() {
 
         {/* Coming Soon Notice */}
         {isSoon && (
-          <div className="border border-adu-border rounded-[20px] bg-adu-surface p-8 text-center">
-            <Clock className="w-8 h-8 text-adu-text-muted mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-adu-text mb-2">Coming Soon</h3>
+          <div className="border border-adu-border rounded-[12px] bg-adu-surface p-8 text-center">
+            <Clock className="w-5 h-5 text-adu-text-muted mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-adu-text mb-2">Coming Soon</h3>
             <p className="text-[13px] text-adu-text-secondary max-w-md mx-auto">
               We're working on this integration. It will be available in a future update.
             </p>
@@ -560,7 +560,7 @@ export function IntegrationsSettings() {
     <div className="py-12 px-8 md:px-12 max-w-6xl animate-in fade-in">
       {/* Header */}
       <div className="mb-10">
-        <h2 className="text-xl font-semibold tracking-tight text-adu-text mb-2">Integrations</h2>
+        <h2 className="text-base font-medium tracking-tight text-adu-text mb-2">Integrations</h2>
         <p className="text-[14px] text-adu-text-secondary leading-relaxed max-w-2xl">
           Connect the tools your business already uses. Communication, accounting, marketing — all wired into AdoreU's automation engine.
         </p>
@@ -586,7 +586,7 @@ export function IntegrationsSettings() {
               <button
                 key={key}
                 onClick={() => setFilter(key)}
-                className={`relative px-4 py-1.5 text-[11px] uppercase tracking-widest font-semibold rounded-full transition-colors ${
+                className={`relative px-4 py-1.5 text-[11px] uppercase tracking-tight font-medium rounded-full transition-colors ${
                   isActive ? "text-adu-text-inverse" : "text-adu-text-secondary hover:text-adu-text"
                 }`}
               >
@@ -612,7 +612,7 @@ export function IntegrationsSettings() {
             <div key={category}>
               <div className="flex items-center gap-3 mb-5">
                 <CategoryIcon className="w-4 h-4 text-adu-text-muted" />
-                <h3 className="text-[11px] uppercase tracking-widest font-semibold text-adu-text-muted">
+                <h3 className="text-[11px] uppercase tracking-tight font-medium text-adu-text-muted">
                   {label}
                 </h3>
               </div>
@@ -628,22 +628,22 @@ export function IntegrationsSettings() {
                     <div
                       key={integration.id}
                       onClick={() => !isSoon && setSelectedId(integration.id)}
-                      className={`group p-6 bg-adu-surface border border-adu-border rounded-[20px] flex flex-col transition-all ${
-                        isSoon ? "opacity-60 cursor-default" : "cursor-pointer hover:border-adu-neon/30 hover:shadow-[0_0_20px_rgba(var(--adu-neon-rgb),0.05)]"
+                      className={`group p-6 bg-adu-surface border border-adu-border rounded-[12px] flex flex-col transition-all ${
+                        isSoon ? "opacity-60 cursor-default" : "cursor-pointer hover:border-adu-neon/30 hover:shadow-[0_0_20px_var(--surface),0.05)]"
                       }`}
                     >
                       <div className="flex items-start justify-between mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-adu-background border border-adu-border flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-xl bg-adu-background border border-adu-border flex items-center justify-center">
                           <integration.icon className="w-5 h-5 text-adu-neon" />
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`text-[9px] uppercase tracking-widest font-semibold ${tierCfg.color}`}>
+                          <span className={`text-[9px] uppercase tracking-tight font-medium ${tierCfg.color}`}>
                             {tierCfg.label}
                           </span>
                         </div>
                       </div>
 
-                      <h4 className="text-[14px] font-semibold text-adu-text mb-1.5">{integration.name}</h4>
+                      <h4 className="text-[14px] font-medium text-adu-text mb-1.5">{integration.name}</h4>
                       <p className="text-[12px] text-adu-text-secondary leading-relaxed flex-1 mb-5">
                         {integration.description}
                       </p>
@@ -655,7 +655,7 @@ export function IntegrationsSettings() {
                             status === "error" ? "text-adu-rose" :
                             "text-adu-text-muted"
                           }`} />
-                          <span className="text-[10px] uppercase tracking-widest font-semibold text-adu-text-muted">
+                          <span className="text-[10px] uppercase tracking-tight font-medium text-adu-text-muted">
                             {statusCfg.label}
                           </span>
                         </div>
@@ -674,7 +674,7 @@ export function IntegrationsSettings() {
 
       {filteredIntegrations.length === 0 && (
         <div className="text-center py-20">
-          <Search className="w-8 h-8 text-adu-text-muted mx-auto mb-4" />
+          <Search className="w-5 h-5 text-adu-text-muted mx-auto mb-4" />
           <p className="text-[14px] text-adu-text-secondary">No integrations match your search.</p>
         </div>
       )}
@@ -688,7 +688,7 @@ function IntegrationDashboard({ id }: { id: string }) {
   return (
     <div className="mt-8 animate-in fade-in slide-in-from-bottom-4">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-[14px] font-semibold text-adu-text">Dashboard & Activity</h3>
+        <h3 className="text-[14px] font-medium text-adu-text">Dashboard & Activity</h3>
         <span className="text-[11px] font-medium text-adu-text-secondary flex items-center gap-2">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-adu-positive opacity-75"></span>
@@ -700,20 +700,20 @@ function IntegrationDashboard({ id }: { id: string }) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         {stats.metrics.map((m, i) => (
-          <div key={i} className="p-5 border border-adu-border rounded-[20px] bg-adu-surface flex flex-col justify-between">
-            <h4 className="text-[10px] uppercase tracking-widest font-semibold text-adu-text-muted mb-3">{m.label}</h4>
+          <div key={i} className="p-5 border border-adu-border rounded-[12px] bg-adu-surface flex flex-col justify-between">
+            <h4 className="text-[10px] uppercase tracking-tight font-medium text-adu-text-muted mb-3">{m.label}</h4>
             <div>
-              <div className="text-2xl font-semibold text-adu-text mb-1">{m.value}</div>
+              <div className="text-lg tracking-tight font-medium text-adu-text mb-1">{m.value}</div>
               <p className="text-[12px] text-adu-text-secondary">{m.trend}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="border border-adu-border rounded-[20px] bg-adu-surface overflow-hidden">
+      <div className="border border-adu-border rounded-[12px] bg-adu-surface overflow-hidden">
         <div className="px-6 py-4 border-b border-adu-border flex items-center gap-2">
           <Activity className="w-4 h-4 text-adu-text-muted" />
-          <h4 className="text-[12px] font-semibold text-adu-text">Recent Sync Activity</h4>
+          <h4 className="text-[12px] font-medium text-adu-text">Recent Sync Activity</h4>
         </div>
         <div className="divide-y divide-adu-border">
           {stats.logs.map((log, i) => (
