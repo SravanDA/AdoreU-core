@@ -13,11 +13,17 @@ export default async function PlatformLayout({
   children: React.ReactNode
 }) {
   const session = await loadSession()
-  const workspace = await db.workspace.findUnique({ where: { id: session.workspace.id } })
-
-  if (workspace?.onboardingStage === "setup") {
-    // If setup or missing, route them to the start of the wizard
-    redirect("/onboarding/discovery")
+  try {
+    const workspace = await db.workspace.findUnique({ where: { id: session.workspace.id } })
+    if (workspace?.onboardingStage === "setup") {
+      // If setup, route them to the start of the wizard
+      redirect("/onboarding/discovery")
+    }
+  } catch (err: any) {
+    if (err?.digest?.startsWith("NEXT_REDIRECT") || err?.message === "NEXT_REDIRECT") {
+      throw err;
+    }
+    console.warn("[PlatformLayout] Onboarding check bypassed:", err)
   }
 
   return (

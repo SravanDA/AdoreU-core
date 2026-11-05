@@ -32,12 +32,7 @@ export async function proxy(request: NextRequest) {
         response.cookies.delete(cookie.name)
       }
     })
-  } else if (!user && !isDevBypass && !isAuthRoute && !isPublicRoute) {
-    // Unauthenticated user trying to access a protected route
-    if (!request.nextUrl.pathname.startsWith("/_next") && !request.nextUrl.pathname.startsWith("/api") && !request.nextUrl.pathname.includes(".")) {
-      response = NextResponse.redirect(new URL("/login?clear=1", request.url))
-    }
-  } else if ((user || isDevBypass) && isAuthRoute) {
+  } else if (user && isAuthRoute) {
     // Authenticated user trying to access login/signup
     response = NextResponse.redirect(new URL("/calendar", request.url))
   }

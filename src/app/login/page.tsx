@@ -118,13 +118,41 @@ export default function LoginPage() {
             />
           </div>
 
-          <div className="mb-12">
+          <div className="mb-8">
             <h2 className="text-[28px] font-medium text-adu-text tracking-tight leading-tight">
               Welcome back
             </h2>
             <p className="text-body text-adu-text-secondary mt-2 tracking-tight font-light">
-              Log in to access your operating floor.
+              Access your salon operating floor and guest preview.
             </p>
+          </div>
+
+          {/* Instant 1-Click Guest Demo Entry */}
+          <div className="mb-8 p-5 rounded-2xl bg-gradient-to-b from-adu-surface to-adu-surface-hover border border-adu-neon/40 shadow-xl shadow-adu-neon/10 relative overflow-hidden">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="w-2 h-2 rounded-full bg-adu-neon animate-pulse" />
+              <span className="text-[11px] font-semibold tracking-wider text-adu-neon uppercase">
+                Instant Guest Preview Ready
+              </span>
+            </div>
+            <h3 className="text-[17px] font-medium text-adu-text tracking-tight mb-1">
+              Enter Salon Operating Floor
+            </h3>
+            <p className="text-[13px] text-adu-text-secondary font-light mb-4 leading-relaxed">
+              No login or password needed. Review the live calendar, appointment books, team members, and salon intelligence instantly.
+            </p>
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => {
+                setLoading(true)
+                window.location.href = "/calendar"
+              }}
+              disabled={loading}
+              className="w-full h-12 text-[12px] font-semibold uppercase tracking-wider bg-adu-neon text-white hover:bg-adu-neon/90 shadow-md shadow-adu-neon/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              ✨ Enter Operating Floor (1-Click Demo) →
+            </Button>
           </div>
 
           {/* Error State */}
@@ -138,14 +166,14 @@ export default function LoginPage() {
             </div>
           )}
 
-          <div className="mb-6">
-            <GoogleSignInButton text="Continue with Google" />
-          </div>
-          
           <div className="flex items-center gap-4 mb-6">
             <div className="flex-1 h-px bg-adu-border" />
-            <span className="text-[12px] font-medium text-adu-text-muted uppercase tracking-wider">or continue with email</span>
+            <span className="text-[11px] font-medium text-adu-text-muted uppercase tracking-wider">or sign in with credentials</span>
             <div className="flex-1 h-px bg-adu-border" />
+          </div>
+
+          <div className="mb-6">
+            <GoogleSignInButton text="Continue with Google" />
           </div>
 
           {/* Form */}
