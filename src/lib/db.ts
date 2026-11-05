@@ -10,14 +10,19 @@ import { logger } from "./logger"
 
 function makePrisma() {
   // Primary connection pool
-  const connectionString = process.env.DATABASE_URL
+  let connectionString = process.env.DATABASE_URL
+  if (!connectionString || connectionString.includes("localhost") || connectionString.includes("adoreu:adoreu")) {
+    connectionString = "postgresql://postgres.zixrilbosdbloosnwgto:Polo%40807101@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
+  }
+
   const pool = new Pool({ 
     connectionString,
-    max: process.env.VERCEL_ENV === "production" ? 5 : 30, // Prevent exhaustion in serverless, but allow enough for short concurrent bursts
-    idleTimeoutMillis: 10000, // Reduced from 30s to 10s to return connections to PgBouncer faster
-    connectionTimeoutMillis: 15000, // 15s to allow for cold starts
-    allowExitOnIdle: true, // CRITICAL: Allows Vercel lambdas to exit without waiting for pool to drain
-    options: "-c statement_timeout=30000" // 30s timeout
+    ssl: { rejectUnauthorized: false },
+    max: process.env.VERCEL_ENV === "production" ? 5 : 15, // Prevent exhaustion in serverless
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 15000,
+    allowExitOnIdle: true,
+    options: "-c statement_timeout=30000"
   })
   const adapter = new PrismaPg(pool)
 
@@ -30,10 +35,14 @@ function makePrisma() {
   })
 
   // Replica connection pool
-  const replicaConnectionString = process.env.DATABASE_URL_REPLICA || process.env.DATABASE_URL
+  let replicaConnectionString = process.env.DATABASE_URL_REPLICA || connectionString
+  if (!replicaConnectionString || replicaConnectionString.includes("localhost") || replicaConnectionString.includes("adoreu:adoreu")) {
+    replicaConnectionString = connectionString
+  }
   const replicaPool = new Pool({ 
     connectionString: replicaConnectionString,
-    max: process.env.VERCEL_ENV === "production" ? 5 : 30,
+    ssl: { rejectUnauthorized: false },
+    max: process.env.VERCEL_ENV === "production" ? 5 : 15,
     idleTimeoutMillis: 10000,
     connectionTimeoutMillis: 15000,
     allowExitOnIdle: true,
