@@ -36,4 +36,4 @@ export interface CreateProductInput {
   isActive: boolean
 }
 
-export interface UpdateProductInput extends Partial<CreateProductInput> {}
+export type UpdateProductInput = Partial<CreateProductInput>

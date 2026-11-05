@@ -60,10 +60,11 @@ export function PosPaymentKeypadModal({
   const methodObj = PAYMENT_METHODS.find(m => m.key === method) || { label: method ? method.toUpperCase() : "Payment" }
 
   const handleConfirm = useCallback(() => {
+    console.log("PosPaymentKeypadModal handleConfirm", { currentAmount, balanceDue, inputValue })
     if (currentAmount > 0) {
       onAddPayment(currentAmount)
     }
-  }, [currentAmount, onAddPayment])
+  }, [currentAmount, balanceDue, inputValue, onAddPayment])
 
   // Physical Keyboard Listener for lightning-fast cashier operation
   useEffect(() => {

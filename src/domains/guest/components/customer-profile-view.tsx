@@ -29,6 +29,7 @@ import { format, differenceInDays } from "date-fns"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { ConsultationSheet } from "./consultation-sheet"
 import { FormulaSheet } from "./formula-sheet"
+import { PatchTestBadge } from "./patch-test-badge"
 import { CarePlanCard } from "./care-plan-card"
 import { LoyaltyMemberCard } from "@/domains/loyalty/components/loyalty-member-card"
 
@@ -378,12 +379,8 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
   return (
     <div className="w-full pb-32 bg-adu-background min-h-screen">
       {/* 1. HERO HEADER (Identity) */}
-      <div className="relative px-8 md:px-12 pt-10 pb-12 border-b border-adu-border overflow-hidden">
-        {/* Subtle glowing background mesh */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.03] to-transparent pointer-events-none" />
-        <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-lavender/[0.03] rounded-full blur-[100px] -translate-y-1/2 pointer-events-none" />
-        
-        <Link href="/customers" className="relative z-10 text-micro font-medium text-adu-text/30 uppercase tracking-tight hover:text-adu-text transition-colors mb-8 inline-flex items-center gap-2">
+      <div className="relative px-8 md:px-12 pt-10 pb-12 border-b border-border/50 bg-background">
+        <Link href="/customers" className="relative z-10 text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors mb-8 inline-flex items-center gap-2">
         </Link>
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-start justify-between gap-8">
           <div className="flex flex-col md:flex-row md:items-start gap-8">
@@ -404,12 +401,13 @@ export function CustomerProfileView({ customerId, initialData }: Props) {
             />
             <div>
               <div className="flex items-center gap-4">
-                <h1 className="text-h4 md:text-h3 font-light text-adu-text tracking-tight leading-none">{profile.fullName}</h1>
+                <h1 className="text-2xl md:text-3xl font-normal text-foreground tracking-tight leading-none">{profile.fullName}</h1>
                 {profile.isVip && (
-                  <span className="text-micro font-medium text-acid-lime uppercase tracking-tight px-3 py-1 border border-acid-lime/30 bg-acid-lime/10 rounded-full -[0_0_15px_var(--surface)] flex items-center gap-1.5">
-                    <Star className="w-3 h-3 fill-acid-lime" /> VIP
+                  <span className="text-[10px] font-mono font-medium text-amber-300 uppercase tracking-wider px-2.5 py-0.5 border border-amber-500/20 bg-amber-500/10 rounded-full flex items-center gap-1.5">
+                    <Star className="w-3 h-3 fill-amber-300" /> VIP
                   </span>
                 )}
+                <PatchTestBadge customerId={profile.id} customerName={profile.fullName} />
               </div>
               
               <div className="mt-4 text-caption text-adu-text-muted tracking-tight font-medium flex flex-wrap items-center gap-3">

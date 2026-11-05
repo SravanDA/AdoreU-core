@@ -1,6 +1,8 @@
 {
   "name": "adoreu",
   "version": "0.1.0",
+  "description": "Next-generation luxury operating system for salons, spas, and wellness businesses",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "next dev --turbo",

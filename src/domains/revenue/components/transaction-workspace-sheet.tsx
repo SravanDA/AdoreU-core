@@ -36,6 +36,7 @@ import { PosDiscountModal } from "./pos-discount-modal"
 import { PosPaymentPanel } from "./pos-payment-panel"
 import { CreateCustomerSheet } from "@/domains/guest/components/create-customer-sheet"
 import { PosPaymentKeypadModal } from "./pos-payment-keypad-modal"
+import { PosMultiTenderSplitModal } from "./pos-multi-tender-split-modal"
 import { PosProcessingOverlay } from "./pos-processing-overlay"
 import { Thermal80mm } from "@/lib/print/thermal-templates"
 import { useDraft } from "@/lib/hooks/use-draft"
@@ -58,6 +59,7 @@ const PAY_METHODS = [
 ] as const
 
 export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mode = "walk-in", onComplete }: Props) {
+  const contextWorkspaceId = useWorkspaceId() || "demo-workspace"
   const [loading, setLoading] = useState(false)
   const [idempotencyKey, setIdempotencyKey] = useState("")
   const [done, setDone] = useState(false)
@@ -102,10 +104,11 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
   }, [appointment, cart, selectedCustomer, isWalkIn, discountValue, discountType, tipAllocations, saveDraft])
   
   // View State for new POS
-  const [viewState, setViewState] = useState<PosViewState>("home")
+  const [viewState, setViewState] = useState<any>("services")
   const [discountModalOpen, setDiscountModalOpen] = useState(false)
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [paymentKeypadMethod, setPaymentKeypadMethod] = useState<string | null>(null)
+  const [isSplitModalOpen, setIsSplitModalOpen] = useState(false)
   
   // Catalogs from Global Cache
   const { products, services, staff: staffList, blueprints, loading: catalogsLoading, hasLoaded: catalogsLoaded, reloadCatalog } = useCatalog()
@@ -365,11 +368,14 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
     setSelectedCustomer({ id: "walk-in", fullName: "Walk-In Guest", phone: "No phone provided", isVip: false })
   }
 
-  const { workspaceId: contextWorkspaceId } = useWorkspaceId ? { workspaceId: useWorkspaceId() } : { workspaceId: "demo-workspace" }
-
   async function executeSettlement(overridePayments?: any[]) {
-    if (loading) return
+    console.log("executeSettlement called", { loading, selectedCustomer, isWalkIn })
+    if (loading) {
+      console.log("executeSettlement returning early: loading is true")
+      return
+    }
     if (!selectedCustomer && !isWalkIn) {
+      console.log("executeSettlement returning early: no customer")
       toast.error("Please select a client or Walk-In")
       return
     }
@@ -446,9 +452,22 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
       <SheetContent 
         side="right" 
         showCloseButton={false} 
-        className={`fixed inset-y-0 right-0 h-full outline-none bg-transparent p-0 flex justify-end w-full ${!done && !settlementView ? "max-w-[900px] sm:max-w-[900px]" : "max-w-[450px] sm:max-w-[450px]"}`}
+        className="!w-fit flex flex-col h-full outline-none p-0 transition-all duration-300"
+        style={{ background: 'var(--background)' }}
       >
-        <div className="flex flex-col h-full bg-adu-background w-full relative border-l border-adu-border transition-all duration-300">
+        <div className={`flex flex-col h-full bg-adu-background relative border-l border-adu-border transition-all duration-300 ${done ? 'w-[450px]' : 'md:w-auto w-[100vw]'}`}>
+          {/* Header */}
+          {!done && (
+            <div className="flex items-center justify-between px-6 py-4 shrink-0 border-b border-adu-border z-10 relative bg-adu-background">
+              <h2 className="text-[15px] font-medium text-adu-text tracking-tight">Checkout</h2>
+              <button 
+                onClick={() => onOpenChange(false)}
+                className="w-5 h-5 flex items-center justify-center rounded-md border border-adu-border text-adu-text-muted hover:opacity-80 transition-colors bg-transparent"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-br from-adu-surface0/30 to-transparent pointer-events-none" />
         <PosProcessingOverlay open={loading} />
         <TransactionSuccessOverlay 
@@ -525,9 +544,9 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         />
 
         {!done ? (
-          <div className="flex h-full w-full overflow-hidden">
+          <div className="flex h-full min-w-0 overflow-hidden relative z-10">
             {!settlementView && (
-              <div className="w-[450px] border-r border-adu-border hidden md:block shrink-0 bg-adu-background">
+              <div className="w-[320px] border-r border-adu-border hidden md:flex flex-col shrink-0 bg-adu-background relative">
                 <PosLeftPanel 
                   selectedCustomer={selectedCustomer}
                   isQuickSale={isWalkIn}
@@ -542,12 +561,18 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
               </div>
             )}
             {/* The Checkout View (Customer & Cart or Payment) */}
-            <div className="flex-1 h-full flex flex-col overflow-hidden relative">
-              <div className="flex-1 w-full h-full">
+            <div className="w-[420px] shrink-0 h-full flex flex-col overflow-hidden relative bg-adu-background">
+              <div className="flex-1 w-full h-full flex flex-col">
                 {settlementView ? (
                   <PosPaymentPanel 
                     onBack={() => setSettlementView(false)}
-                    onSelectMethod={(method) => setPaymentKeypadMethod(method)}
+                    onSelectMethod={(method) => {
+                      if (method === "split") {
+                        setIsSplitModalOpen(true)
+                      } else {
+                        setPaymentKeypadMethod(method)
+                      }
+                    }}
                   />
                 ) : (
                   <PosRightPanel 
@@ -637,12 +662,14 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         balanceDue={balanceDue}
         staffName={tipAllocations.length > 0 ? staffList.find(s => s.id === tipAllocations[0].staffId)?.fullName : undefined}
         onAddPayment={(amount) => {
+          console.log("transaction-workspace-sheet onAddPayment", { amount, paymentKeypadMethod, balanceDue })
           if (paymentKeypadMethod) {
             const newPayments = [...payments, { method: paymentKeypadMethod, amount }]
             addPayment(paymentKeypadMethod, amount)
             setPaymentKeypadMethod(null)
             
             // If balance is met, auto-settle (mimicking Fresha flow)
+            console.log("checking balance", { newBalanceDue: balanceDue - amount })
             if (balanceDue - amount <= 0) {
               executeSettlement(newPayments)
             }
@@ -650,7 +677,15 @@ export function TransactionWorkspaceSheet({ open, onOpenChange, appointment, mod
         }}
       />
 
-
+      <PosMultiTenderSplitModal
+        open={isSplitModalOpen}
+        onOpenChange={setIsSplitModalOpen}
+        grandTotal={grandTotal}
+        onConfirm={(tenders) => {
+          setPayments(tenders)
+          executeSettlement(tenders)
+        }}
+      />
 
       <PinEntryDialog
         open={pinOpen}

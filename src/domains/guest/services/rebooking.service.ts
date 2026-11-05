@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { addDays, differenceInWeeks, differenceInDays } from "date-fns"
+import { addDays, differenceInWeeks, differenceInDays, format } from "date-fns"
 
 export interface CoachRecommendation {
   confidence: "high" | "medium" | "low"
@@ -10,6 +10,23 @@ export interface CoachRecommendation {
   prefillServiceIds?: string[]
   prefillStaffId?: string
   yieldSuggestions?: { date: string, time: string, staffId: string, staffName: string }[]
+}
+
+export interface OverdueClientRecall {
+  customerId: string
+  customerName: string
+  customerPhone: string | null
+  avatarUrl: string | null
+  lastVisitDate: string
+  daysSinceLastVisit: number
+  expectedCadenceDays: number
+  daysOverdue: number
+  lastServiceName: string
+  preferredStaffName: string
+  lifetimeValue: number
+  recommendedAction: string
+  whatsAppText: string
+  whatsAppLink: string | null
 }
 
 export const rebookingService = {
@@ -90,7 +107,6 @@ export const rebookingService = {
     const recommendedDate = addDays(lastApt.startsAt, targetWeeks * 7)
     const weeksSince = differenceInWeeks(new Date(), lastApt.startsAt)
 
-    const customerFirstName = lastApt.primaryStaff?.fullName ? "This customer" : "They" 
     const staffName = lastApt.primaryStaff?.fullName ? lastApt.primaryStaff.fullName.split(' ')[0] : "a professional"
 
     let context = ""
@@ -116,10 +132,7 @@ export const rebookingService = {
     }
 
     // Yield Management / Gap-Time Discovery
-    // Search the exact recommendedDate, and the day after, to find up to 3 perfect gaps.
     let yieldSuggestions: { date: string, time: string, staffId: string, staffName: string }[] = []
-    
-    // Default duration is 60 minutes if we can't find service
     const targetDuration = primaryService?.durationMinutes || 60
 
     try {
@@ -131,7 +144,6 @@ export const rebookingService = {
       
       for (const slot of allSlots) {
         if (yieldSuggestions.length >= 3) break;
-        // Prefer the staff member they last saw
         let selectedOption = slot.staffOptions.find((o: any) => o.staffId === lastApt.primaryStaffId)
         if (!selectedOption && slot.staffOptions.length > 0) {
           selectedOption = slot.staffOptions[0]
@@ -160,5 +172,102 @@ export const rebookingService = {
       prefillStaffId: lastApt.primaryStaffId,
       yieldSuggestions
     }
+  },
+
+  /**
+   * Identifies all clients whose repeat visit interval has passed without a future booking.
+   * Generates zero-cost 1-click WhatsApp winback messages.
+   */
+  async listOverdueRecallClients(workspaceId: string, minDaysOverdue: number = 7): Promise<OverdueClientRecall[]> {
+    const workspace = await db.workspace.findUnique({
+      where: { id: workspaceId },
+      select: { name: true, slug: true }
+    })
+
+    const salonName = workspace?.name || "our salon"
+    const bookingSlug = workspace?.slug || "salon"
+
+    // Fetch all customers with their appointments
+    const customers = await db.customer.findMany({
+      where: { workspaceId, deletedAt: null },
+      include: {
+        appointments: {
+          orderBy: { startsAt: "desc" },
+          take: 5,
+          include: {
+            appointmentServices: {
+              include: { service: true }
+            },
+            primaryStaff: true
+          }
+        }
+      }
+    })
+
+    const now = new Date()
+    const recallList: OverdueClientRecall[] = []
+
+    for (const customer of customers) {
+      if (!customer.appointments || customer.appointments.length === 0) continue
+
+      // 1. Check if customer has any upcoming appointment
+      const hasFutureAppt = customer.appointments.some(
+        a => ["booked", "confirmed"].includes(a.status) && new Date(a.startsAt) > now
+      )
+      if (hasFutureAppt) continue
+
+      // 2. Get most recent completed appointment
+      const lastCompleted = customer.appointments.find(a => a.status === "completed")
+      if (!lastCompleted) continue
+
+      const daysSince = differenceInDays(now, new Date(lastCompleted.startsAt))
+
+      // Determine expected cadence (from service config or default to 30 days)
+      let expectedCadence = 30
+      let lastServiceName = "Self-Care Service"
+      if (lastCompleted.appointmentServices.length > 0) {
+        const svc = lastCompleted.appointmentServices[0].service
+        lastServiceName = svc.name
+        if (svc.recommendedRebookWeeks) {
+          expectedCadence = svc.recommendedRebookWeeks * 7
+        }
+      }
+
+      const daysOverdue = daysSince - expectedCadence
+      if (daysOverdue < minDaysOverdue) continue
+
+      const staffName = lastCompleted.primaryStaff?.fullName || "our team"
+      const firstName = customer.fullName.split(" ")[0] || "Guest"
+      const weeksAgo = Math.round(daysSince / 7)
+
+      // Personalized Zero-Cost WhatsApp Message
+      const message = `Hi ${firstName}! ✨ It has been ${weeksAgo} weeks since your last ${lastServiceName} with ${staffName} at ${salonName}. We would love to pamper you again!\n\nTap here to book your next session: https://adoreu.app/booking/${bookingSlug}`
+      
+      let whatsAppLink: string | null = null
+      if (customer.phone) {
+        const cleanPhone = customer.phone.replace(/\D/g, "")
+        whatsAppLink = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+      }
+
+      recallList.push({
+        customerId: customer.id,
+        customerName: customer.fullName,
+        customerPhone: customer.phone,
+        avatarUrl: customer.avatarUrl,
+        lastVisitDate: lastCompleted.startsAt.toISOString(),
+        daysSinceLastVisit: daysSince,
+        expectedCadenceDays: expectedCadence,
+        daysOverdue,
+        lastServiceName,
+        preferredStaffName: staffName,
+        lifetimeValue: Number(customer.lifetimeValue || 0),
+        recommendedAction: `Overdue by ${daysOverdue} days. Send 1-click WhatsApp recall.`,
+        whatsAppText: message,
+        whatsAppLink
+      })
+    }
+
+    // Sort by most at-risk (highest LTV and most overdue first)
+    return recallList.sort((a, b) => b.lifetimeValue - a.lifetimeValue || b.daysOverdue - a.daysOverdue)
   }
 }

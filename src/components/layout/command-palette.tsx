@@ -21,6 +21,9 @@ import {
   Scissors,
   Plus,
   UserPlus,
+  Banknote,
+  ShieldCheck,
+  Calculator,
 } from "lucide-react"
 import { motion } from "framer-motion"
 import { luxurySpring, luxuryVariants } from "@/lib/framer-motion"
@@ -33,6 +36,8 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void
   onNewAppointment?: () => void
   onQuickSale?: () => void
+  onCashDrawerOpen?: () => void
+  onRecallSentinelOpen?: () => void
 }
 
 interface SearchResult {
@@ -51,27 +56,44 @@ const QUICK_ACTIONS: SearchResult[] = [
     id: "action-appointment",
     type: "action",
     title: "New Appointment",
-    subtitle: "Book a service",
+    subtitle: "Book a chair service",
     icon: <Calendar className="w-4 h-4" />,
     action: undefined, // wired via props
   },
   {
     id: "action-quicksale",
     type: "action",
-    title: "Quick sale",
-    subtitle: "New checkout session",
+    title: "Quick Sale / POS Checkout",
+    subtitle: "Checkout session & invoice",
     icon: <ShoppingBag className="w-4 h-4" />,
+    action: undefined,
+  },
+  {
+    id: "action-cashdrawer",
+    type: "action",
+    title: "Cash Drawer & Till Float",
+    subtitle: "Record opening float, petty cash & cash drop",
+    icon: <Banknote className="w-4 h-4" />,
+    action: undefined,
+  },
+  {
+    id: "action-recallsentinel",
+    type: "action",
+    title: "Client Recall Sentinel",
+    subtitle: "Zero-cost 1-click WhatsApp winback",
+    icon: <Sparkles className="w-4 h-4" />,
     action: undefined,
   },
 ]
 
 const NAV_PAGES: SearchResult[] = [
-  { id: "nav-calendar", type: "page", title: "Calendar", subtitle: "View schedule", icon: <Calendar className="w-4 h-4" />, href: "/calendar" },
-  { id: "nav-customers", type: "page", title: "Guests", subtitle: "Profiles & Relationship History", icon: <User className="w-4 h-4" />, href: "/customers" },
-  { id: "nav-sales", type: "page", title: "Sales", subtitle: "Transactions", icon: <Tag className="w-4 h-4" />, href: "/sales" },
-  { id: "nav-catalog", type: "page", title: "Catalog", subtitle: "Services & products", icon: <Scissors className="w-4 h-4" />, href: "/catalog" },
-  { id: "nav-operations", type: "page", title: "Operations", subtitle: "Team & inventory", icon: <Clock className="w-4 h-4" />, href: "/operations" },
-  { id: "nav-settings", type: "page", title: "Settings", icon: <Clock className="w-4 h-4" />, href: "/settings" },
+  { id: "nav-calendar", type: "page", title: "Calendar", subtitle: "View schedule & chair matrix", icon: <Calendar className="w-4 h-4" />, href: "/calendar" },
+  { id: "nav-customers", type: "page", title: "Guests", subtitle: "Profiles & relationship history", icon: <User className="w-4 h-4" />, href: "/customers" },
+  { id: "nav-sales", type: "page", title: "Sales", subtitle: "POS transactions & invoices", icon: <Tag className="w-4 h-4" />, href: "/sales" },
+  { id: "nav-close-out", type: "page", title: "End of Day Close (Z-Report)", subtitle: "Cash till balance & daily settlement", icon: <Calculator className="w-4 h-4" />, href: "/workspace/revenue/close" },
+  { id: "nav-catalog", type: "page", title: "Catalog", subtitle: "Services & backbar recipes", icon: <Scissors className="w-4 h-4" />, href: "/catalog" },
+  { id: "nav-operations", type: "page", title: "Operations", subtitle: "Team roster & inventory control", icon: <Clock className="w-4 h-4" />, href: "/operations" },
+  { id: "nav-settings", type: "page", title: "Settings", icon: <Settings className="w-4 h-4" />, href: "/settings" },
 ]
 
 export function CommandPalette({
@@ -79,6 +101,8 @@ export function CommandPalette({
   onOpenChange,
   onNewAppointment,
   onQuickSale,
+  onCashDrawerOpen,
+  onRecallSentinelOpen,
 }: CommandPaletteProps) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -94,6 +118,8 @@ export function CommandPalette({
   const quickActions = QUICK_ACTIONS.map((a) => {
     if (a.id === "action-appointment") return { ...a, action: onNewAppointment }
     if (a.id === "action-quicksale") return { ...a, action: onQuickSale }
+    if (a.id === "action-cashdrawer") return { ...a, action: onCashDrawerOpen }
+    if (a.id === "action-recallsentinel") return { ...a, action: onRecallSentinelOpen }
     return a
   })
 
@@ -372,28 +398,28 @@ export function CommandPalette({
                   onClick={() => handleSelect(result)}
                   onMouseEnter={() => setSelectedIndex(index)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors",
+                    "w-[calc(100%-12px)] mx-1.5 flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-left transition-colors cursor-pointer",
                     index === selectedIndex
-                      ? "bg-adu-surface-hover text-adu-text"
-                      : "text-adu-text-secondary hover:bg-adu-surface-hover/50"
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                   )}
                 >
                   <span
                     className={cn(
-                      "flex items-center justify-center w-5 h-5 rounded-xl shrink-0 transition-colors",
-                      index === selectedIndex ? "bg-adu-surface text-adu-text" : "bg-adu-tint/[0.06] text-adu-text-muted"
+                      "flex items-center justify-center w-6 h-6 rounded-[6px] shrink-0 transition-colors",
+                      index === selectedIndex ? "bg-background text-foreground shadow-xs" : "bg-muted/60 text-muted-foreground"
                     )}
                   >
                     {result.icon}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-body2 truncate">{result.title}</p>
+                    <p className="text-xs font-medium text-foreground truncate">{result.title}</p>
                     {result.subtitle && (
-                      <p className="text-caption2 text-adu-text-muted truncate">{result.subtitle}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">{result.subtitle}</p>
                     )}
                   </div>
                   {index === selectedIndex && (
-                    <ArrowRight className="w-4 h-4 text-adu-text-muted shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   )}
                 </button>
               </motion.div>

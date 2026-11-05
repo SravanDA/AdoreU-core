@@ -3,6 +3,7 @@
 import { User, CreditCard, Calendar, Clock, Star, Heart } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { format } from "date-fns"
+import { AppointmentFormulaCard } from "@/domains/guest/components/appointment-formula-card"
 
 interface Props {
   customer: any
@@ -118,6 +119,14 @@ export function ClientDetailPanel({ customer, isReceiptMode, onClearClient }: Pr
               </span>
               <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--foreground)' }}>2 appts</span>
             </div>
+          </div>
+
+          {/* Technical Formula & Patch-Test Card */}
+          <div className="mb-6">
+            <AppointmentFormulaCard 
+              customerId={customer.id} 
+              customerName={customer.fullName || "Guest"} 
+            />
           </div>
 
           {/* AI Suggestions / Contextual Hints */}

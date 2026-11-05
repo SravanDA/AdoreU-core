@@ -361,13 +361,10 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                   </>
                 )
 
-                const linkClass = "relative flex items-center w-full h-[32px] px-2 rounded-[6px] transition-colors group outline-none cursor-pointer"
+                const linkClass = "relative flex items-center w-full h-[32px] px-2 rounded-[6px] hover:bg-adu-tint/[0.04] transition-colors group outline-none cursor-pointer"
 
                 return (
-                  <motion.a
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={luxurySpring.snappy}
+                  <a
                     key={item.id}
                     data-nav-item
                     href={item.href}
@@ -379,7 +376,7 @@ export function Sidebar({ user, workspace, onSignOut, onSubNavOpen, activeSubNav
                     className={linkClass}
                   >
                     {content}
-                  </motion.a>
+                  </a>
                 )
               })}
             </div>

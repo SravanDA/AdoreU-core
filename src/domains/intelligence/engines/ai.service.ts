@@ -10,8 +10,10 @@ import OpenAI from "openai"
 import { db } from "@/lib/db"
 import { logger } from "@/lib/logger"
 
+const apiKey = process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY || "dummy-key-for-build"
+
 const openai = new OpenAI({
-  apiKey: process.env.GEMINI_API_KEY || "mock-key-for-build",
+  apiKey,
 })
 
 /**
@@ -45,9 +47,7 @@ export const aiService = {
 
     if (!customer) throw new Error("Customer not found")
 
-    if (!process.env.GEMINI_API_KEY) {
-      return `(MOCK) This client has ${customer.appointments.length} recent visits. They are a valued guest.`
-    }
+
 
     try {
       // PII-safe: use pseudonym and behavioral data only — no full name, no interaction text
@@ -95,9 +95,7 @@ Interaction types: ${interactionTypes || "None recorded"}
 
     if (!customer) throw new Error("Customer not found")
 
-    if (!process.env.GEMINI_API_KEY) {
-      return `(MOCK) Recommend a root touch-up based on their last color service 6 weeks ago.`
-    }
+
 
     try {
       // PII-safe: service names and timing only — no customer identity
@@ -129,10 +127,10 @@ Service history: ${history || "No recent history"}
   },
 
   async generateEmbedding(text: string): Promise<number[]> {
-    if (!process.env.GEMINI_API_KEY) {
-      // Mock 1536-dim vector for testing without API key
-      return Array.from({ length: 1536 }, () => Math.random())
+    if (!process.env.OPENAI_API_KEY) {
+      return []
     }
+
     try {
       const response = await openai.embeddings.create({
         model: "text-embedding-3-small",
@@ -141,7 +139,7 @@ Service history: ${history || "No recent history"}
       return response.data[0].embedding
     } catch (e) {
       logger.error("Failed to generate embedding", { error: e })
-      return Array.from({ length: 1536 }, () => Math.random())
+      return []
     }
   },
 }

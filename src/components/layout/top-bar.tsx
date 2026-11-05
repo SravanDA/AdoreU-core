@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Search, Bell, MessageSquare, ChevronRight, Settings, Plus, Calendar, Clock, ShoppingBag, UserPlus } from "lucide-react"
+import { Search, Bell, MessageSquare, ChevronRight, Settings, Plus, Calendar, Clock, ShoppingBag, UserPlus, Banknote, Sparkles } from "lucide-react"
 import { InboxDrawer } from "@/components/layout/inbox-drawer"
 import {
   DropdownMenu,
@@ -19,6 +19,8 @@ interface TopBarProps {
   onNewAppointment?: () => void
   onBlockTime?: () => void
   onQuickSale?: () => void
+  onCashDrawerOpen?: () => void
+  onRecallSentinelOpen?: () => void
   onNotificationsOpen?: () => void
   onSearchOpen?: () => void
 }
@@ -27,6 +29,8 @@ export function TopBar({
   onNewAppointment,
   onBlockTime,
   onQuickSale,
+  onCashDrawerOpen,
+  onRecallSentinelOpen,
   onNotificationsOpen,
   onSearchOpen,
 }: TopBarProps) {
@@ -46,51 +50,69 @@ export function TopBar({
       <div className="flex-1" />
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-5 pr-5">
+      <div className="flex items-center gap-4 pr-5">
         
+        {/* Live Till Float Pill */}
+        <button
+          onClick={onCashDrawerOpen}
+          aria-label="Open Cash Drawer & Till Float"
+          className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-adu-border bg-adu-surface hover:bg-adu-surface-hover hover:border-adu-border-strong transition-all text-caption font-medium text-adu-text cursor-pointer"
+          title="Cash Drawer & Live Till Status"
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-adu-text-muted">Till:</span>
+          <span className="text-adu-text font-semibold">Active</span>
+        </button>
+
         {/* Quick Action Button */}
         <DropdownMenu>
           <DropdownMenuTrigger render={
-            <Button variant="default" size="icon" aria-label="Quick Actions" className="w-8 h-8 rounded-full shrink-0">
-              <Plus className="size-4 !stroke-[2.5px]" />
+            <Button variant="default" size="icon" aria-label="Quick Actions" className="w-8 h-8 rounded-[6px] bg-foreground text-background hover:bg-foreground/90 shrink-0 cursor-pointer transition-colors shadow-none">
+              <Plus className="size-4 stroke-[2.5px]" />
             </Button>
           } />
-          <DropdownMenuContent align="end" className="w-56 bg-adu-background border-adu-border text-adu-text">
-            <DropdownMenuItem onClick={onNewAppointment} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
-              <Calendar className="h-4 w-4" />
+          <DropdownMenuContent align="end" className="w-56 bg-popover border border-border text-popover-foreground rounded-lg p-1.5 shadow-md z-50">
+            <DropdownMenuItem onClick={onNewAppointment} className="cursor-pointer hover:bg-muted focus:bg-muted rounded-md text-xs py-1.5 gap-2">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
               <span>Appointment</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onBlockTime} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
-              <Clock className="h-4 w-4" />
+            <DropdownMenuItem onClick={onBlockTime} className="cursor-pointer hover:bg-muted focus:bg-muted rounded-md text-xs py-1.5 gap-2">
+              <Clock className="h-4 w-4 text-muted-foreground" />
               <span>Block time</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onQuickSale} className="cursor-pointer hover:bg-adu-surface-hover focus:bg-adu-surface-hover">
-              <ShoppingBag className="h-4 w-4" />
+            <DropdownMenuItem onClick={onQuickSale} className="cursor-pointer hover:bg-muted focus:bg-muted rounded-md text-xs py-1.5 gap-2">
+              <ShoppingBag className="h-4 w-4 text-muted-foreground" />
               <span>Quick sale</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onCashDrawerOpen} className="cursor-pointer hover:bg-muted focus:bg-muted rounded-md text-xs py-1.5 gap-2">
+              <Banknote className="h-4 w-4 text-muted-foreground" />
+              <span>Cash drawer / float</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onRecallSentinelOpen} className="cursor-pointer hover:bg-muted focus:bg-muted rounded-md text-xs py-1.5 gap-2">
+              <Sparkles className="h-4 w-4 text-muted-foreground" />
+              <span>Recall sentinel</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
-
-
         {/* Icon Row & User */}
-        <div className="flex items-center gap-2 text-adu-text-muted">
+        <div className="flex items-center gap-1.5 text-muted-foreground">
           <button
             aria-label="Search"
             onClick={onSearchOpen}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-transparent hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer hover:text-adu-text"
-            title="Search"
+            className="w-8 h-8 flex items-center justify-center rounded-[6px] bg-transparent hover:bg-muted hover:text-foreground transition-colors outline-none cursor-pointer"
+            title="Search (/ or ⌘K)"
           >
-            <Search className="w-5 h-5" strokeWidth={1.5} />
+            <Search className="w-4 h-4" strokeWidth={1.75} />
           </button>
           
           <button
             aria-label="Notifications"
             onClick={onNotificationsOpen}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-transparent hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer hover:text-adu-text"
+            className="w-8 h-8 flex items-center justify-center rounded-[6px] bg-transparent hover:bg-muted hover:text-foreground transition-colors outline-none cursor-pointer"
             title="Notifications"
           >
-            <Bell className="w-5 h-5" strokeWidth={1.5} />
+            <Bell className="w-4 h-4" strokeWidth={1.75} />
           </button>
           
           <div className="flex items-center justify-center">

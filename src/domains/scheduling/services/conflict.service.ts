@@ -53,7 +53,7 @@ export const conflictService = {
         const a2 = activeAppointments[j]
 
         // Check if same primary staff
-        if (a1.primaryStaffId === a2.primaryStaffId) {
+        if (a1.primaryStaffId && a2.primaryStaffId && a1.primaryStaffId === a2.primaryStaffId) {
           const a1Start = new Date(a1.startsAt).getTime()
           const a1End = new Date(a1.endsAt).getTime()
           const a2Start = new Date(a2.startsAt).getTime()
@@ -61,12 +61,30 @@ export const conflictService = {
 
           // Overlap condition
           if (a1Start < a2End && a1End > a2Start) {
-            // Deduplicate (only push once per overlapping pair, but we iterate combinationally anyway)
             conflicts.push({
               type: "double_booking",
-              impact: `Double booking detected for staff at ${format(new Date(a1Start), "h:mm a")}.`,
+              impact: `Double booking detected for ${a1.primaryStaff?.fullName || "staff"} at ${format(new Date(a1Start), "h:mm a")}.`,
               suggestedAction: "Reschedule",
-              ref: a1 // Reference the first one for the resolve action
+              ref: a1
+            })
+          }
+        }
+
+        // Check if same resource / room / chair
+        const r1 = (a1 as any).resourceId || (a1 as any).roomId
+        const r2 = (a2 as any).resourceId || (a2 as any).roomId
+        if (r1 && r2 && r1 === r2) {
+          const a1Start = new Date(a1.startsAt).getTime()
+          const a1End = new Date(a1.endsAt).getTime()
+          const a2Start = new Date(a2.startsAt).getTime()
+          const a2End = new Date(a2.endsAt).getTime()
+
+          if (a1Start < a2End && a1End > a2Start) {
+            conflicts.push({
+              type: "resource",
+              impact: `Station/Room conflict: multiple bookings assigned to the same resource at ${format(new Date(a1Start), "h:mm a")}.`,
+              suggestedAction: "Reassign Room",
+              ref: a1
             })
           }
         }

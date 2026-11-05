@@ -1,5 +1,7 @@
+"use client"
+
 import { motion } from "framer-motion"
-import { Sparkles, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 
 interface UpsellRecommendation {
   id: string
@@ -17,36 +19,29 @@ interface SmartCartUpsellProps {
 export function SmartCartUpsell({ recommendation, onAdd }: SmartCartUpsellProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, height: 0, overflow: "hidden" }}
-      animate={{ opacity: 1, height: "auto" }}
-      exit={{ opacity: 0, height: 0 }}
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
       className="mb-4 mx-4"
     >
-      <div className="relative rounded-xl border border-primary/30 bg-primary/5 p-4 overflow-hidden">
-        {/* Subtle glowing animated background effect */}
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-adu-tint/10 to-transparent translate-x-[-100%] animate-[shimmer_3s_infinite]" />
-        
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-xs font-medium text-primary uppercase tracking-tight">Smart Cart Suggests</span>
+      <div className="rounded-lg border border-border/50 bg-muted/30 p-3.5 flex items-center justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="text-[10px] font-mono font-medium text-muted-foreground uppercase tracking-wide">
+              Suggested Add-On
+            </span>
           </div>
-          
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <h4 className="text-sm font-medium text-adu-text">{recommendation.name}</h4>
-              <p className="text-[13px] text-adu-text-secondary mt-1">{recommendation.reason}</p>
-            </div>
-            
-            <button
-              onClick={() => onAdd(recommendation)}
-              className="flex items-center gap-1.5 shrink-0 bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/40 text-primary text-xs font-medium px-3 py-1.5 rounded-full transition-all"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add ${(recommendation.price).toFixed(2)}</span>
-            </button>
-          </div>
+          <h4 className="text-xs font-medium text-foreground truncate">{recommendation.name}</h4>
+          <p className="text-[11px] text-muted-foreground truncate">{recommendation.reason}</p>
         </div>
+        
+        <button
+          onClick={() => onAdd(recommendation)}
+          className="flex items-center gap-1 shrink-0 bg-foreground text-background hover:bg-foreground/90 text-xs font-medium px-2.5 py-1 rounded-md transition-colors"
+        >
+          <Plus className="w-3 h-3" />
+          <span>+₹{recommendation.price}</span>
+        </button>
       </div>
     </motion.div>
   )

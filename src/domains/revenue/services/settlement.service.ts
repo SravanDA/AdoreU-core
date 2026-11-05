@@ -46,22 +46,27 @@ export const settlementService = {
       }
     })
 
-    // 4. Calculate Expenses (Money taken from till)
-    const expenses = await expenseRepository.getExpensesForDate(workspaceId, targetDate)
-    const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount), 0)
+    // 4. Calculate Opening Float & Expenses (Money taken from till)
+    const allExpenses = await expenseRepository.getExpensesForDate(workspaceId, targetDate)
+    const floatRecord = allExpenses.find(e => e.category === "opening_float")
+    const openingFloat = Number(floatRecord?.amount || 0)
+    
+    const operationalExpenses = allExpenses.filter(e => e.category !== "opening_float")
+    const totalExpenses = operationalExpenses.reduce((sum, e) => sum + Number(e.amount), 0)
 
     // 5. Calculate Expected Cash
-    // Typically: Opening Float (let's assume 0 for MVP) + Cash Payments - Expenses = Expected Cash in drawer
-    const expectedCash = totalCashIn - totalExpenses
+    // Expected Cash = Opening Float + Cash Payments - Operational Expenses
+    const expectedCash = openingFloat + totalCashIn - totalExpenses
 
     return {
       date: start,
       totalRevenue,
       totalAppointments,
+      openingFloat,
       totalCashIn,
       totalExpenses,
       expectedCash,
-      expenses // Detailed list for review
+      expenses: operationalExpenses // Detailed list for review
     }
   },
 

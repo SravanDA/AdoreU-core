@@ -32,8 +32,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (allow .env.example for open-source onboarding)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -45,3 +46,25 @@ next-env.d.ts
 /src/generated/prisma
 .worktrees/
 .foglamp/
+ECC/
+temp_trace/
+Fresha-screens/
+artifacts/*.png
+checkout-debug.png
+
+# AI agent configs (local dev tooling, not part of the project)
+.agent/
+.agents/
+.codex/
+.impeccable/
+scratch/
+
+# Internal docs (not for public repo)
+AdoreU core docs/
+ENGINEERING_CONSTITUTION.md
+APEX-02-Understanding-the-Hospitality-Business.md
+Accent colour adoreU.md
+CLAUDE.md
+adoreu_architecture_tldr.md
+skills-lock.json
+PRODUCT.md

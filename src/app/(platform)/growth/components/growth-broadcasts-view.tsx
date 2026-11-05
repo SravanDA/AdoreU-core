@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
 import { StatusBadge } from "@/components/ui/status-badge"
 import { Megaphone, Mail, MessageSquare, MoreHorizontal, Copy, BarChart2 } from "lucide-react"
@@ -8,43 +8,23 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { format, subDays } from "date-fns"
 
-const MOCK_BROADCASTS = [
-  {
-    id: "bc_1",
-    name: "Summer Promo 2026",
-    type: "email",
-    status: "sent",
-    audience: 1205,
-    openRate: 48.2,
-    clickRate: 12.4,
-    scheduledFor: subDays(new Date(), 2),
-  },
-  {
-    id: "bc_2",
-    name: "Last Minute Openings - Friday",
-    type: "sms",
-    status: "sent",
-    audience: 450,
-    openRate: 98.0,
-    clickRate: 22.1,
-    scheduledFor: subDays(new Date(), 14),
-  },
-  {
-    id: "bc_3",
-    name: "Holiday Gift Guide",
-    type: "email",
-    status: "scheduled",
-    audience: 2100,
-    openRate: 0,
-    clickRate: 0,
-    scheduledFor: new Date(new Date().setDate(new Date().getDate() + 5)),
-  }
-]
+import { getBroadcasts, type BroadcastViewModel } from "@/domains/growth/actions/broadcasts.actions"
 
 export function GrowthBroadcastsView() {
-  const [data] = useState(MOCK_BROADCASTS)
+  const [data, setData] = useState<BroadcastViewModel[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const columns: DataTableColumn<typeof MOCK_BROADCASTS[0]>[] = [
+  useEffect(() => {
+    getBroadcasts().then(fetchedData => {
+      setData(fetchedData)
+      setLoading(false)
+    }).catch(err => {
+      console.error("Failed to fetch broadcasts", err)
+      setLoading(false)
+    })
+  }, [])
+
+  const columns: DataTableColumn<BroadcastViewModel>[] = [
     {
       id: "name",
       header: "Broadcast Name",
@@ -157,7 +137,7 @@ export function GrowthBroadcastsView() {
           <DataTable
             columns={columns}
             data={data}
-            loading={false}
+            loading={loading}
             keyAccessor={(row) => row.id}
           />
         </div>

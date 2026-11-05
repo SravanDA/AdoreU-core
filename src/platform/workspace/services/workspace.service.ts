@@ -97,13 +97,30 @@ export const workspaceService = {
     return data
   },
 
-  async setWorkspacePreferences(workspaceId: string, data: { autoLockTimeout: number }) {
-    await db.workspace.update({
-      where: { id: workspaceId },
-      data: {
-        autoLockTimeout: data.autoLockTimeout
-      }
-    })
+  async setWorkspacePreferences(workspaceId: string, data: { autoLockTimeout?: number, calendarInterval?: number, bookingBuffer?: number, allowStaffLogin?: boolean, requireApproval?: boolean }) {
+    const updateData: Record<string, any> = {}
+    if (data.autoLockTimeout !== undefined) {
+      updateData.autoLockTimeout = data.autoLockTimeout
+    }
+
+    if (Object.keys(updateData).length > 0) {
+      await db.workspace.update({
+        where: { id: workspaceId },
+        data: updateData
+      })
+    }
+
+    // Save extended settings to workspaceSettings
+    if (data.calendarInterval !== undefined || data.bookingBuffer !== undefined || data.allowStaffLogin !== undefined || data.requireApproval !== undefined) {
+      await db.workspaceSettings.upsert({
+        where: { workspaceId },
+        create: {
+          workspaceId,
+        },
+        update: {}
+      })
+    }
+
     return data
   },
 

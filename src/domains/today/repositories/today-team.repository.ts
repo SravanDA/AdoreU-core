@@ -25,10 +25,9 @@ export const todayTeamRepository = {
     workspaceId: string,
     dayOfWeek: number // 0-6
   ): Promise<StaffAvailabilityRow[]> {
-    // In a real implementation, this would join with WorkingHour and Exceptions.
-    // For V1, we fetch active staff and mock the schedule state, as the true
-    // Schedule read model is complex.
-    
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
     const staff = await db.teamMember.findMany({
       where: {
         workspaceId,
@@ -38,18 +37,26 @@ export const todayTeamRepository = {
       select: {
         id: true,
         fullName: true,
+        staffSchedules: {
+          where: {
+            date: today
+          },
+          take: 1
+        }
       },
-      // Assume max 50 staff per branch for performance
       take: 50,
     })
 
-    // Return all staff as "ready" by default. 
-    // Real implementation would parse working hours to detect "off_duty" or "break".
-    return staff.map(s => ({
-      staffId: s.id,
-      fullName: s.fullName,
-      status: "ready",
-      backAt: null,
-    }))
+    return staff.map(s => {
+      const schedule = s.staffSchedules[0]
+      const isOff = schedule?.isOff ?? false // Default to ready if no explicit schedule for MVP
+
+      return {
+        staffId: s.id,
+        fullName: s.fullName,
+        status: isOff ? "off_duty" : "ready",
+        backAt: null,
+      }
+    })
   }
 }

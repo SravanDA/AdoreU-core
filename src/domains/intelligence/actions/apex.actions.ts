@@ -52,22 +52,22 @@ export async function executeRecommendationAction(id: string, decisionCode?: str
 
     switch (decisionCode) {
       case 'UPSELL_MEMBERSHIP':
-        // In a real flow, this would call cart/checkout actions
-        logger.info('Routing to cart actions to upsell membership:', payload)
-        redirectUrl = `/sales/checkout?upsell=membership`;
+        logger.info('Routing to POS to upsell membership:', payload)
+        redirectUrl = `/sales?tab=pos&upsell=membership`;
         break
       case 'CONTACT_CHURN_RISK':
-        // Route to messaging/marketing domain
-        logger.info('Routing to messaging actions for churn risk:', payload)
-        redirectUrl = `/communication/messages?customer=${payload?.customerId}`;
+        logger.info('Routing to customer profile for churn risk:', payload)
+        redirectUrl = payload?.customerId 
+          ? `/customers/${payload.customerId}?tab=interactions` 
+          : `/customers`;
         break
       case 'ENABLE_SMART_DISCOUNT':
-        // Route to pricing/promotions domain
-        logger.info('Routing to promotions domain to enable smart discount:', payload)
-        redirectUrl = `/revenue/promotions/new?type=smart_discount`;
+        logger.info('Routing to catalog promotions:', payload)
+        redirectUrl = `/catalog?tab=services`;
         break
       default:
         logger.info(`No handler implemented for decision code: ${decisionCode}`)
+        redirectUrl = `/today`;
     }
 
     try {

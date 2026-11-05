@@ -1,10 +1,9 @@
 "use client"
 
-// AdoreU — Quick Quick Sale Sheet
-// Minimalist, single-screen quick-sale creation. Designed for under 20s completion.
+// AdoreU — Express Walk-In Floor Dispatcher
+// Minimalist, 2-click instant chair allocation for salon walk-ins. Designed for < 10s desk execution.
 
 import { useState, useEffect } from "react"
-import { format } from "date-fns"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,234 +12,354 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { listCustomersAction, createCustomerAction } from "@/domains/guest/actions/customer.actions"
 import { listServicesAction } from "@/domains/catalog/actions/service.actions"
 import { listTeamMembersAction } from "@/domains/team/actions/team.actions"
-import { bookAppointmentAction } from "../actions/appointment.actions"
+import { bookAppointmentAction, checkInAppointmentAction } from "../actions/appointment.actions"
+import { CurrencyDisplay } from "@/components/ui/currency-display"
+import { Zap, User, Clock, Scissors, UserCheck, Sparkles, Phone, Check, AlertCircle } from "lucide-react"
 import { toast } from "sonner"
-import { ValidationLibrary } from "@/lib/validation-library"
+import { cn } from "@/lib/utils"
 
-interface Props {
+import { useCatalog } from "@/lib/catalog-context"
+
+interface ExpressWalkInProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSuccess?: () => void
+  initialStaff?: any[]
 }
 
-export function QuickQuickSaleSheet({ open, onOpenChange, onSuccess }: Props) {
+export function QuickWalkInSheet({ open, onOpenChange, onSuccess, initialStaff }: ExpressWalkInProps) {
+  const catalog = useCatalog()
   const [customers, setCustomers] = useState<{ id: string; fullName: string; phone: string }[]>([])
-  const [services, setServices] = useState<{ id: string; name: string; durationMinutes: number; price: unknown }[]>([])
-  const [staff, setStaff] = useState<{ id: string; fullName: string; roleLegacy: string }[]>([])
+  const [services, setServices] = useState<{ id: string; name: string; durationMinutes: number; price: any; category?: string }[]>([])
+  const [staff, setStaff] = useState<{ id: string; fullName: string; roleLegacy: string; avatarUrl?: string }[]>(initialStaff || [])
 
   const [customerSearch, setCustomerSearch] = useState("")
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
-  const [newCustomerName, setNewCustomerName] = useState("")
-  const [newCustomerPhone, setNewCustomerPhone] = useState("")
+  const [guestName, setGuestName] = useState("")
+  const [guestPhone, setGuestPhone] = useState("")
   const [selectedServiceId, setSelectedServiceId] = useState<string>("")
-  const [selectedStaffId, setSelectedStaffId] = useState<string>("")
-  const [timeStr, setTimeStr] = useState("")
+  const [selectedStaffId, setSelectedStaffId] = useState<string>(initialStaff?.[0]?.id || "")
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [immediateSeat, setImmediateSeat] = useState(true)
 
-  const filteredCustomers = customers.filter(c => c.fullName.toLowerCase().includes(customerSearch.toLowerCase()) || c.phone.includes(customerSearch))
+  const filteredCustomers = customers.filter(c => 
+    c.fullName?.toLowerCase().includes(customerSearch.toLowerCase()) || 
+    c.phone?.includes(customerSearch)
+  )
+
+  // Sync with reactive catalog updates
+  useEffect(() => {
+    if (catalog?.services && catalog.services.length > 0) {
+      setServices(catalog.services)
+      setSelectedServiceId(prev => prev || catalog.services[0].id)
+    }
+  }, [catalog?.services])
 
   useEffect(() => {
-    if (open) {
-      listCustomersAction({}).then(res => { 
-        if (res.success) {
-          const rd = res.data as { customers?: any[] } | any[];
-          const data = !Array.isArray(rd) ? rd?.customers : rd;
-          setCustomers(Array.isArray(data) ? data : [])
-        } 
-      })
-      listServicesAction({}).then(res => { 
-        if (res.success) {
-          const rd = res.data as { services?: any[] } | any[];
-          const data = !Array.isArray(rd) ? rd?.services : rd;
-          setServices(Array.isArray(data) ? data : [])
-        } 
-      })
+    if (catalog?.staff && catalog.staff.length > 0) {
+      setStaff(catalog.staff)
+      setSelectedStaffId(prev => prev || catalog.staff[0].id)
+    }
+  }, [catalog?.staff])
+
+  useEffect(() => {
+    if (catalog?.customers && catalog.customers.length > 0) {
+      setCustomers(catalog.customers)
+    }
+  }, [catalog?.customers])
+
+  // Direct fetch fallback on component mount
+  useEffect(() => {
+    listServicesAction({ pageSize: 50 }).then(res => { 
+      if (res.success && res.data) {
+        const rd = res.data as any
+        const svcs = rd.services || (Array.isArray(rd) ? rd : rd.items || [])
+        if (Array.isArray(svcs) && svcs.length > 0) {
+          setServices(svcs)
+          setSelectedServiceId(prev => prev || svcs[0].id)
+        }
+      } 
+    })
+
+    if (!initialStaff || initialStaff.length === 0) {
       listTeamMembersAction({ status: "active" }).then(res => { 
-        if (res.success) {
-          const rd = res.data as { staff?: any[] } | any[];
-          const data = !Array.isArray(rd) ? rd?.staff : rd;
-          setStaff(Array.isArray(data) ? data : [])
+        if (res.success && res.data) {
+          const rd = res.data as any
+          const members = Array.isArray(rd) ? rd : (rd.members || rd.staff || [])
+          if (Array.isArray(members) && members.length > 0) {
+            setStaff(members)
+            setSelectedStaffId(prev => prev || members[0].id)
+          }
         } 
       })
-      const now = new Date()
-      setTimeStr(`${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`)
-    } else {
+    }
+  }, [initialStaff])
+
+  useEffect(() => {
+    if (!open) {
       setCustomerSearch("")
       setSelectedCustomerId(null)
-      setNewCustomerName("")
-      setNewCustomerPhone("")
-      setSelectedServiceId("")
-      setSelectedStaffId("")
-      setError(null)
+      setGuestName("")
+      setGuestPhone("")
+      setSubmitting(false)
+      return
     }
+
+    // Refresh customers list when opened
+    listCustomersAction({}).then(res => { 
+      if (res.success && res.data) {
+        const rd = res.data as any
+        const data = Array.isArray(rd) ? rd : (rd.customers || rd.items || [])
+        setCustomers(Array.isArray(data) ? data : [])
+      } 
+    })
   }, [open])
 
-  async function handleSubmit() {
-    setError(null)
-    
-    // --- REALTIME INSTANT UI RESPONSE ---
-    onOpenChange(false)
-    if (onSuccess) onSuccess()
-    ValidationLibrary.success.appointmentBooked()
+  const selectedService = services.find(s => s.id === selectedServiceId)
+  const selectedStylist = staff.find(s => s.id === selectedStaffId)
 
+  async function handleDispatch(seatNow: boolean) {
+    setSubmitting(true)
     try {
-      let customerId = selectedCustomerId
-      if (!customerId) {
-        if (!newCustomerName || !newCustomerPhone) {
-          ValidationLibrary.recovery.actionFailed()
+      let finalCustomerId = selectedCustomerId
+
+      // If guest not selected, create guest or default to walk-in guest
+      if (!finalCustomerId) {
+        const nameToUse = guestName.trim() || "Walk-In Guest"
+        const phoneToUse = guestPhone.trim() || `+91 99999${Math.floor(10000 + Math.random() * 90000)}`
+        
+        const createRes = await createCustomerAction({ 
+          fullName: nameToUse, 
+          phone: phoneToUse, 
+          email: "" 
+        })
+        
+        if (createRes.success && createRes.data) {
+          finalCustomerId = createRes.data.id
+        } else {
+          toast.error("Could not register guest details")
+          setSubmitting(false)
           return
         }
-        const createRes = await createCustomerAction({ fullName: newCustomerName, phone: newCustomerPhone, email: "" })
-        if (!createRes.success) {
-          ValidationLibrary.recovery.actionFailed()
-          return
-        }
-        customerId = createRes.data.id
       }
 
-      const today = new Date()
-      const [hours, minutes] = timeStr.split(":").map(Number)
-      const startsAt = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes)
-      
-      const svc = services.find(s => s.id === selectedServiceId)
+      const now = new Date()
+      const duration = selectedService?.durationMinutes || 30
+      const price = Number(selectedService?.price || 0)
 
       const bookRes = await bookAppointmentAction({
-        customerId,
-        startsAt,
+        customerId: finalCustomerId,
+        startsAt: now,
         type: "walk_in",
         primaryStaffId: selectedStaffId,
         services: [{
           serviceId: selectedServiceId,
-          durationMinutes: svc?.durationMinutes || 30,
-          price: svc?.price || 0,
+          durationMinutes: duration,
+          price: price,
           staffId: selectedStaffId,
           sortOrder: 0
         }]
       })
 
-      if (!bookRes.success) {
-        ValidationLibrary.recovery.cannotReserve()
-      } else if (onSuccess) {
-        onSuccess()
+      if (!bookRes.success || !bookRes.data) {
+        toast.error("Failed to dispatch walk-in")
+        setSubmitting(false)
+        return
       }
-    } catch (e: any) {
-      ValidationLibrary.recovery.actionFailed()
+
+      // If seatNow is true, check them in immediately
+      if (seatNow && bookRes.data.id) {
+        await checkInAppointmentAction(bookRes.data.id)
+        toast.success(`⚡ Walk-in seated with ${selectedStylist?.fullName || "stylist"}!`)
+      } else {
+        toast.success("Walk-in appointment placed on schedule")
+      }
+
+      onOpenChange(false)
+      if (onSuccess) onSuccess()
+    } catch (err: any) {
+      toast.error(err.message || "Failed to dispatch walk-in")
+    } finally {
+      setSubmitting(false)
     }
   }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[480px] sm:max-w-[480px] flex flex-col p-0 bg-adu-background border-adu-border">
-        <SheetHeader className="px-8 pt-8 pb-4">
-          <SheetTitle className="text-[1.3rem] font-medium text-adu-text tracking-tight">Quick Quick Sale</SheetTitle>
+      <SheetContent className="w-full sm:max-w-[460px] flex flex-col p-0 bg-adu-background border-adu-border text-adu-text">
+        <SheetHeader className="px-6 py-5 border-b border-adu-border bg-adu-surface/30">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+              <Zap className="w-4 h-4 fill-amber-400" />
+            </div>
+            <div>
+              <SheetTitle className="text-subtitle1 font-semibold text-adu-text tracking-tight">
+                Express Walk-In Dispatcher
+              </SheetTitle>
+              <p className="text-caption2 text-adu-text-muted">Instant 2-click chair allocation for waiting clients</p>
+            </div>
+          </div>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-8 pb-8 space-y-6">
-          <div className="space-y-3">
-            <Label className="text-caption2 text-adu-text-secondary">Guest</Label>
-            {!selectedCustomerId ? (
-              <div className="space-y-2">
-                <Input
-                  placeholder="Search guests..."
-                  value={customerSearch}
-                  onChange={(e) => setCustomerSearch(e.target.value)}
-                  className="bg-adu-surface border-0 h-6 text-adu-text rounded-[12px] placeholder:text-adu-text-muted"
-                  autoFocus
-                />
-                {customerSearch && filteredCustomers.length > 0 && (
-                  <div className="bg-adu-surface rounded-[12px] p-1 border border-adu-border">
-                    {filteredCustomers.map(c => (
-                      <Button
-                        key={c.id}
-                        onClick={() => { setSelectedCustomerId(c.id); setCustomerSearch(c.fullName) }}
-                        className="w-full text-left px-3 py-2 text-caption text-adu-text hover:bg-adu-surface-hover rounded-[12px] transition-colors"
-                      >
-                        {c.fullName} <span className="text-adu-text-muted text-micro ml-2">{c.phone}</span>
-                      </Button>
-                    ))}
-                  </div>
-                )}
-                {customerSearch && filteredCustomers.length === 0 && (
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="New Name"
-                      value={newCustomerName}
-                      onChange={(e) => setNewCustomerName(e.target.value)}
-                      className="bg-adu-surface border-0 h-6 text-adu-text rounded-[12px] flex-1"
-                    />
-                    <Input
-                      placeholder="Phone"
-                      value={newCustomerPhone}
-                      onChange={(e) => setNewCustomerPhone(e.target.value)}
-                      className="bg-adu-surface border-0 h-6 text-adu-text rounded-[12px] flex-1"
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center justify-between bg-adu-surface px-4 py-3 rounded-[12px] border border-adu-periwinkle/20">
-                <p className="text-body text-adu-text font-medium">{customerSearch}</p>
-                <Button onClick={() => { setSelectedCustomerId(null); setCustomerSearch("") }} className="text-micro text-adu-periwinkle hover:underline">Change</Button>
-              </div>
-            )}
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          {/* Quick Service Chips */}
+          <div className="space-y-2">
+            <Label className="text-caption font-medium text-adu-text flex items-center justify-between">
+              <span>Popular Express Services</span>
+              <span className="text-micro text-adu-text-muted">1-Tap Select</span>
+            </Label>
+            <div className="grid grid-cols-2 gap-2">
+              {services.slice(0, 6).map((svc) => {
+                const isSelected = selectedServiceId === svc.id
+                return (
+                  <button
+                    key={svc.id}
+                    type="button"
+                    onClick={() => setSelectedServiceId(svc.id)}
+                    className={cn(
+                      "p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between",
+                      isSelected
+                        ? "border-adu-accent bg-adu-accent/10 text-adu-text shadow-sm"
+                        : "border-adu-border bg-adu-surface hover:bg-adu-surface-hover text-adu-text-secondary"
+                    )}
+                  >
+                    <div className="font-medium text-caption truncate">{svc.name}</div>
+                    <div className="flex items-center justify-between text-micro text-adu-text-muted mt-1">
+                      <span>{svc.durationMinutes} min</span>
+                      <CurrencyDisplay amount={Number(svc.price || 0)} className="font-semibold text-adu-text" />
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
-          {/* Service Selection */}
-          <div className="space-y-3">
-            <Label className="text-caption2 text-adu-text-secondary">Service</Label>
-            <Select value={selectedServiceId} onValueChange={(v) => v && setSelectedServiceId(v)}>
-              <SelectTrigger className="bg-adu-surface border-0 h-10 text-adu-text rounded-[12px] text-caption">
-                <SelectValue placeholder="Select a service" />
+          {/* Stylist & Chair Selector */}
+          <div className="space-y-2">
+            <Label className="text-caption font-medium text-adu-text">Available Stylist / Chair</Label>
+            <Select value={selectedStaffId} onValueChange={(v) => v && setSelectedStaffId(v)}>
+              <SelectTrigger className="bg-adu-surface border-adu-border h-11 text-adu-text rounded-xl text-caption">
+                <SelectValue placeholder="Select available stylist">
+                  {selectedStylist ? (
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span>{selectedStylist.fullName}</span>
+                      <span className="text-adu-text-muted text-micro">({selectedStylist.roleLegacy || "Stylist"})</span>
+                    </div>
+                  ) : "Select available stylist"}
+                </SelectValue>
               </SelectTrigger>
-              <SelectContent className="bg-adu-surface border-adu-border rounded-[12px]">
-                {services.map((svc) => (
-                  <SelectItem key={svc.id} value={svc.id} className="text-caption">
-                    {svc.name} <span className="text-adu-text-muted">({svc.durationMinutes}m)</span>
+              <SelectContent className="bg-adu-background border-adu-border rounded-xl">
+                {staff.map((s) => (
+                  <SelectItem key={s.id} value={s.id} className="text-caption cursor-pointer">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span>{s.fullName}</span>
+                      <span className="text-adu-text-muted text-micro">({s.roleLegacy || "Stylist"})</span>
+                    </div>
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            {/* staff Selection */}
-            <div className="space-y-3">
-              <Label className="text-caption2 text-adu-text-secondary">Available team members</Label>
-              <Select value={selectedStaffId} onValueChange={(v) => v && setSelectedStaffId(v)}>
-                <SelectTrigger className="bg-adu-surface border-0 h-10 text-adu-text rounded-[12px] text-caption">
-                  <SelectValue placeholder="Select team member" />
-                </SelectTrigger>
-                <SelectContent className="bg-adu-surface border-adu-border rounded-[12px]">
-                  {staff.map((s) => (
-                    <SelectItem key={s.id} value={s.id} className="text-caption">
-                      {s.fullName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          {/* Guest Identification */}
+          <div className="space-y-2">
+            <Label className="text-caption font-medium text-adu-text">Guest Information</Label>
+            {!selectedCustomerId ? (
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    placeholder="Guest Name (or leave blank)"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    className="bg-adu-surface border-adu-border h-10 text-adu-text rounded-xl text-caption"
+                  />
+                  <Input
+                    placeholder="Phone (optional)"
+                    value={guestPhone}
+                    onChange={(e) => setGuestPhone(e.target.value)}
+                    className="bg-adu-surface border-adu-border h-10 text-adu-text rounded-xl text-caption"
+                  />
+                </div>
+                
+                {/* Search existing */}
+                <div className="relative">
+                  <Input
+                    placeholder="Or search existing clients..."
+                    value={customerSearch}
+                    onChange={(e) => setCustomerSearch(e.target.value)}
+                    className="bg-adu-surface border-adu-border h-9 text-adu-text rounded-xl text-micro pl-8"
+                  />
+                  <User className="w-3.5 h-3.5 text-adu-text-muted absolute left-2.5 top-3" />
+                </div>
 
-            {/* Time */}
-            <div className="space-y-3">
-              <Label className="text-caption2 text-adu-text-secondary">Time</Label>
-              <Input
-                type="time"
-                value={timeStr}
-                onChange={(e) => setTimeStr(e.target.value)}
-                className="bg-adu-surface border-0 h-11 text-adu-text rounded-[12px] text-caption"
-              />
-            </div>
+                {customerSearch && filteredCustomers.length > 0 && (
+                  <div className="bg-adu-surface rounded-xl p-1 border border-adu-border max-h-36 overflow-y-auto">
+                    {filteredCustomers.slice(0, 4).map(c => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => { setSelectedCustomerId(c.id); setCustomerSearch(c.fullName) }}
+                        className="w-full text-left px-3 py-2 text-caption text-adu-text hover:bg-adu-surface-hover rounded-lg transition-colors flex items-center justify-between"
+                      >
+                        <span className="font-medium">{c.fullName}</span>
+                        <span className="text-adu-text-muted text-micro">{c.phone}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center justify-between bg-adu-surface px-4 py-2.5 rounded-xl border border-adu-accent/30">
+                <div className="flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-emerald-400" />
+                  <span className="text-caption font-medium text-adu-text">{customerSearch}</span>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => { setSelectedCustomerId(null); setCustomerSearch("") }} 
+                  className="h-7 text-micro text-adu-text-muted hover:text-adu-text"
+                >
+                  Change
+                </Button>
+              </div>
+            )}
           </div>
+
+          {/* Allocation Preview Card */}
+          {selectedService && selectedStylist && (
+            <div className="p-3.5 rounded-xl bg-adu-surface border border-adu-border/60 flex items-center justify-between text-caption">
+              <div>
+                <div className="text-micro text-adu-text-muted uppercase tracking-wider font-semibold">Immediate Seat</div>
+                <div className="font-semibold text-adu-text mt-0.5">{selectedService.name}</div>
+                <div className="text-micro text-adu-text-muted">with {selectedStylist.fullName} ({selectedService.durationMinutes} mins)</div>
+              </div>
+              <CurrencyDisplay amount={Number(selectedService.price || 0)} className="text-subtitle1 font-bold text-adu-text" />
+            </div>
+          )}
         </div>
 
-        <div className="px-8 py-5 border-t border-adu-border bg-adu-background">
+        {/* Footer Actions */}
+        <div className="p-5 border-t border-adu-border bg-adu-surface/20 flex gap-3">
           <Button
-            onClick={handleSubmit}
-            disabled={submitting || (!selectedCustomerId && !newCustomerName) || !selectedServiceId || !selectedStaffId}
-            className="w-full bg-adu-periwinkle text-adu-text-inverse text-caption font-medium"
+            type="button"
+            onClick={() => handleDispatch(true)}
+            disabled={submitting || !selectedServiceId || !selectedStaffId}
+            className="flex-1 bg-adu-accent text-white hover:opacity-90 font-medium text-caption h-11 rounded-xl cursor-pointer shadow-md flex items-center justify-center gap-2"
           >
-            {submitting ? "Adding..." : "Confirm Quick Sale"}
+            <Zap className="w-4 h-4 fill-amber-300 text-amber-300" />
+            <span>{submitting ? "Seating..." : "Seat in Chair Now"}</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleDispatch(false)}
+            disabled={submitting || !selectedServiceId || !selectedStaffId}
+            className="border-adu-border text-adu-text hover:bg-adu-surface-hover text-caption h-11 rounded-xl px-4"
+          >
+            Book Only
           </Button>
         </div>
       </SheetContent>

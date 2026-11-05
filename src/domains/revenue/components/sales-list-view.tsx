@@ -26,8 +26,10 @@ import { format } from "date-fns"
 import { ConversationalEmptyState } from "@/components/ui/conversational-empty-state"
 import { CreditCard } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Banknote } from "lucide-react"
 import { TransactionWorkspaceSheet } from "./transaction-workspace-sheet"
 import { InvoiceDetailDrawer } from "./invoice-detail-drawer"
+import { CashDrawerDialog } from "./cash-drawer-dialog"
 
 export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesListFilters }) {
   const [items, setItems] = useState<SalesListItem[]>([])
@@ -42,6 +44,7 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
 
   const [workspaceOpen, setWorkspaceOpen] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [cashDrawerOpen, setCashDrawerOpen] = useState(false)
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -172,6 +175,10 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
           </div>
           {/* Actions */}
           <div className="flex items-center gap-3">
+            <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover rounded-full text-emerald-400 border-emerald-500/20" onClick={() => setCashDrawerOpen(true)}>
+              <Banknote className="w-4 h-4 mr-2" />
+              Cash Drawer
+            </Button>
             <Button variant="outline" className="border-adu-border hover:bg-adu-surface-hover rounded-full" onClick={handleDownload}>
               <Download className="w-4 h-4 mr-2" />
               Download
@@ -294,6 +301,11 @@ export function SalesListView({ initialFilters = {} }: { initialFilters?: SalesL
         open={detailOpen}
         onOpenChange={setDetailOpen}
         invoiceId={selectedInvoiceId}
+      />
+
+      <CashDrawerDialog
+        open={cashDrawerOpen}
+        onOpenChange={setCashDrawerOpen}
       />
     </div>
   )

@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { CustomerModal } from "./customer-modal"
 import type { CustomerSummary, CustomerListFilters } from "../types/customer.types"
-import { Search, ChevronDown, Settings2, ArrowDownUp, X } from "lucide-react"
+import { Search, ChevronDown, Settings2, ArrowDownUp, X, Sparkles, Users } from "lucide-react"
 import { format } from "date-fns"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { Button } from "@/components/ui/button"
 import { ConversationalEmptyState } from "@/components/ui/conversational-empty-state"
-import { Users } from "lucide-react"
+import { ClientRecallSentinelDialog } from "./client-recall-sentinel-dialog"
 
 const SUB_NAV = [
   { id: "clients-list", label: "Clients list" },
@@ -37,6 +37,7 @@ export function CustomerListView() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [addDialogOpen, setAddDialogOpen] = useState(false)
+  const [recallDialogOpen, setRecallDialogOpen] = useState(false)
   const [editId, setEditId] = useState<string | undefined>(undefined)
   const [activeTab, setActiveTab] = useState("clients-list")
   const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -184,6 +185,14 @@ export function CustomerListView() {
                   Import
                 </Button>
                 <Button 
+                  variant="outline"
+                  onClick={() => setRecallDialogOpen(true)}
+                  className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10 font-medium gap-1.5 rounded-full"
+                >
+                  <Sparkles className="w-4 h-4 text-purple-400" />
+                  Recall Sentinel
+                </Button>
+                <Button 
                   className="hover:opacity-90 text-adu-text-inverse tracking-tight font-medium active:scale-95 transition-all rounded-full" 
                   onClick={() => setAddDialogOpen(true)} 
                 > 
@@ -320,6 +329,11 @@ export function CustomerListView() {
           onSuccess={loadData} 
         />
       )}
+
+      <ClientRecallSentinelDialog
+        open={recallDialogOpen}
+        onOpenChange={setRecallDialogOpen}
+      />
     </div>
   )
 }

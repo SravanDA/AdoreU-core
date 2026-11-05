@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Sparkles, TrendingUp, Activity } from "lucide-react"
+import { Sparkles, TrendingUp, Activity, Layers } from "lucide-react"
 import { getPremiumFeaturesAction, toggleSmartCartAction, toggleContinuityAction, toggleLiveFloorIntelligenceAction, toggleRevenuePulseAction } from "../actions/premium.actions"
 
 export function PremiumAddonsSettings() {
@@ -69,21 +69,20 @@ export function PremiumAddonsSettings() {
   }
 
   if (loading) {
-    return <div className="text-adu-text-secondary">Loading Add-On Store...</div>
+    return <div className="text-muted-foreground text-sm">Loading Add-On Modules...</div>
   }
 
   return (
     <div className="space-y-8 pb-12">
       <div>
-        <h2 className="text-lg tracking-tight font-medium tracking-tight">Premium Add-Ons</h2>
-        <p className="text-adu-text-secondary text-[15px] mt-1">Supercharge your workspace with premium features designed to grow your business.</p>
+        <h2 className="text-lg font-medium tracking-tight text-foreground">Operational Add-Ons</h2>
+        <p className="text-muted-foreground text-sm mt-1">Configure advanced floor intelligence and operational modules.</p>
       </div>
 
       <div className="space-y-10">
-        
         {/* Intelligence Section */}
         <div>
-          <h3 className="text-[11px] font-semibold text-adu-text-muted uppercase tracking-wider mb-4">INTELLIGENCE</h3>
+          <h3 className="text-[11px] font-mono font-medium text-muted-foreground uppercase tracking-wider mb-4">FLOOR & COMMERCE</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             
             {/* AdoreU Smart Cart */}
@@ -91,28 +90,28 @@ export function PremiumAddonsSettings() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               onClick={handleToggleSmartCart}
-              className={`relative rounded-[12px] border transition-colors p-5 flex flex-col cursor-pointer ${
+              className={`relative rounded-lg border transition-colors p-5 flex flex-col cursor-pointer ${
                 smartCartEnabled 
-                ? "border-adu-border bg-adu-surface/30" 
-                : "border-adu-border bg-transparent hover:bg-adu-surface/50"
+                ? "border-border bg-card" 
+                : "border-border/50 bg-card/40 hover:bg-card hover:border-border"
               } ${togglingSmartCart ? "opacity-50 pointer-events-none" : ""}`}
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
-                  <Sparkles className="w-5 h-5 text-black" />
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-9 h-9 rounded-md bg-muted/80 border border-border/60 flex items-center justify-center shrink-0 text-foreground">
+                  <Sparkles className="w-4 h-4" />
                 </div>
-                <h3 className="text-[15px] font-medium text-adu-text">AdoreU Smart Cart</h3>
+                <h3 className="text-sm font-medium text-foreground">Smart Cart</h3>
                 
                 <div className="ml-auto flex items-center gap-2">
                   {smartCartEnabled ? (
-                    <span className="text-[11px] font-medium text-adu-success bg-adu-success/10 px-2 py-0.5 rounded-full">Enabled</span>
+                    <span className="text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Enabled</span>
                   ) : (
-                    <span className="text-[12px] font-medium text-adu-text-muted">$49/mo</span>
+                    <span className="text-xs font-medium text-muted-foreground">$49/mo</span>
                   )}
                 </div>
               </div>
-              <p className="text-[13px] text-adu-text-secondary leading-relaxed">
-                An AI-powered checkout assistant that analyzes client history and current services to recommend highly relevant retail and service upsells right at the POS.
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                POS assistant analyzing client history to recommend relevant retail and service add-ons at checkout.
               </p>
             </motion.div>
 
@@ -122,28 +121,28 @@ export function PremiumAddonsSettings() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               onClick={handleToggleRevenuePulse}
-              className={`relative rounded-[12px] border transition-colors p-5 flex flex-col cursor-pointer ${
+              className={`relative rounded-lg border transition-colors p-5 flex flex-col cursor-pointer ${
                 revenuePulseEnabled 
-                ? "border-adu-border bg-adu-surface/30" 
-                : "border-adu-border bg-transparent hover:bg-adu-surface/50"
+                ? "border-border bg-card" 
+                : "border-border/50 bg-card/40 hover:bg-card hover:border-border"
               } ${togglingRevenuePulse ? "opacity-50 pointer-events-none" : ""}`}
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
-                  <TrendingUp className="w-5 h-5 text-black" />
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-9 h-9 rounded-md bg-muted/80 border border-border/60 flex items-center justify-center shrink-0 text-foreground">
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <h3 className="text-[15px] font-medium text-adu-text">Revenue Pulse</h3>
+                <h3 className="text-sm font-medium text-foreground">Revenue Pulse</h3>
                 
                 <div className="ml-auto flex items-center gap-2">
                   {revenuePulseEnabled ? (
-                    <span className="text-[11px] font-medium text-adu-success bg-adu-success/10 px-2 py-0.5 rounded-full">Enabled</span>
+                    <span className="text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Enabled</span>
                   ) : (
-                    <span className="text-[12px] font-medium text-adu-text-muted">$39/mo</span>
+                    <span className="text-xs font-medium text-muted-foreground">$39/mo</span>
                   )}
                 </div>
               </div>
-              <p className="text-[13px] text-adu-text-secondary leading-relaxed">
-                See the cost of every empty minute on your calendar. Gap analysis, dead zone heatmaps, and auto-recovery actions.
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Gap analysis, chair utilization heatmaps, and dead-zone rebooking triggers directly on the calendar.
               </p>
             </motion.div>
           </div>
@@ -151,7 +150,7 @@ export function PremiumAddonsSettings() {
 
         {/* Workflow Section */}
         <div>
-          <h3 className="text-[11px] font-semibold text-adu-text-muted uppercase tracking-wider mb-4">WORKFLOW</h3>
+          <h3 className="text-[11px] font-mono font-medium text-muted-foreground uppercase tracking-wider mb-4">WORKFLOW RESILIENCE</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             
             {/* AdoreU Continuity */}
@@ -160,28 +159,28 @@ export function PremiumAddonsSettings() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               onClick={handleToggleContinuity}
-              className={`relative rounded-[12px] border transition-colors p-5 flex flex-col cursor-pointer ${
+              className={`relative rounded-lg border transition-colors p-5 flex flex-col cursor-pointer ${
                 continuityEnabled 
-                ? "border-adu-border bg-adu-surface/30" 
-                : "border-adu-border bg-transparent hover:bg-adu-surface/50"
+                ? "border-border bg-card" 
+                : "border-border/50 bg-card/40 hover:bg-card hover:border-border"
               } ${togglingContinuity ? "opacity-50 pointer-events-none" : ""}`}
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
-                  <Activity className="w-5 h-5 text-black" />
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-9 h-9 rounded-md bg-muted/80 border border-border/60 flex items-center justify-center shrink-0 text-foreground">
+                  <Layers className="w-4 h-4" />
                 </div>
-                <h3 className="text-[15px] font-medium text-adu-text">AdoreU Continuity</h3>
+                <h3 className="text-sm font-medium text-foreground">Draft Continuity</h3>
                 
                 <div className="ml-auto flex items-center gap-2">
                   {continuityEnabled ? (
-                    <span className="text-[11px] font-medium text-adu-success bg-adu-success/10 px-2 py-0.5 rounded-full">Enabled</span>
+                    <span className="text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Enabled</span>
                   ) : (
-                    <span className="text-[12px] font-medium text-adu-text-muted">$19/mo</span>
+                    <span className="text-xs font-medium text-muted-foreground">$19/mo</span>
                   )}
                 </div>
               </div>
-              <p className="text-[13px] text-adu-text-secondary leading-relaxed">
-                An advanced background draft system that seamlessly saves your incomplete appointments and quick-sales. Never lose your place when switching views.
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Background draft engine preserving in-flight bookings and cart states when navigating across screens.
               </p>
             </motion.div>
 
@@ -191,28 +190,28 @@ export function PremiumAddonsSettings() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               onClick={handleToggleLiveFloor}
-              className={`relative rounded-[12px] border transition-colors p-5 flex flex-col cursor-pointer ${
+              className={`relative rounded-lg border transition-colors p-5 flex flex-col cursor-pointer ${
                 liveFloorEnabled 
-                ? "border-adu-border bg-adu-surface/30" 
-                : "border-adu-border bg-transparent hover:bg-adu-surface/50"
+                ? "border-border bg-card" 
+                : "border-border/50 bg-card/40 hover:bg-card hover:border-border"
               } ${togglingLiveFloor ? "opacity-50 pointer-events-none" : ""}`}
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
-                  <Activity className="w-5 h-5 text-black" />
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-9 h-9 rounded-md bg-muted/80 border border-border/60 flex items-center justify-center shrink-0 text-foreground">
+                  <Activity className="w-4 h-4" />
                 </div>
-                <h3 className="text-[15px] font-medium text-adu-text">Live Floor Intelligence</h3>
+                <h3 className="text-sm font-medium text-foreground">Live Floor Status</h3>
                 
                 <div className="ml-auto flex items-center gap-2">
                   {liveFloorEnabled ? (
-                    <span className="text-[11px] font-medium text-adu-success bg-adu-success/10 px-2 py-0.5 rounded-full">Enabled</span>
+                    <span className="text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Enabled</span>
                   ) : (
-                    <span className="text-[12px] font-medium text-adu-text-muted">$29/mo</span>
+                    <span className="text-xs font-medium text-muted-foreground">$29/mo</span>
                   )}
                 </div>
               </div>
-              <p className="text-[13px] text-adu-text-secondary leading-relaxed">
-                Automate status transitions with a smart action button. Get live service timers and real-time floor view insights.
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Automated status transitions, live chair timers, and real-time floor occupancy indicators.
               </p>
             </motion.div>
           </div>

@@ -79,21 +79,18 @@ export function ClientSelectionPanel({
 
   if (!isSelecting) {
     return (
-      <div className="flex-1 flex flex-col items-center pt-24 h-full p-6 text-center" style={{ background: 'var(--background)' }}>
+      <div className="flex-1 flex flex-col items-center pt-24 h-full p-6 text-center bg-background">
         <button
           onClick={() => setIsSelecting(true)}
-          className="flex flex-col items-center group transition-opacity hover:opacity-80"
+          className="flex flex-col items-center group transition-opacity hover:opacity-80 cursor-pointer"
         >
-          <div 
-            className="flex items-center justify-center rounded-full mb-5"
-            style={{ width: '64px', height: '64px', background: 'var(--adu-surface)' }}
-          >
-            <UserRoundPlus className="w-7 h-7" style={{ color: 'var(--adu-periwinkle)' }} strokeWidth={1.5} />
+          <div className="flex items-center justify-center rounded-full mb-4 w-12 h-12 bg-muted/60 border border-border/50">
+            <UserRoundPlus className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.5} />
           </div>
-          <span style={{ fontSize: '18px', fontWeight: 600, color: 'var(--foreground)', letterSpacing: '-0.01em', marginBottom: '8px' }}>
+          <span className="text-sm font-medium text-foreground tracking-tight mb-1">
             Add client
           </span>
-          <span style={{ fontSize: '15px', color: 'var(--muted-foreground)', lineHeight: 1.4 }}>
+          <span className="text-xs text-muted-foreground leading-relaxed">
             Or leave empty<br/>for quick-sales
           </span>
         </button>
@@ -102,23 +99,16 @@ export function ClientSelectionPanel({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full animate-in fade-in duration-200" style={{ background: 'var(--background)' }}>
+    <div className="flex-1 flex flex-col h-full animate-in fade-in duration-200 bg-background">
       <div className="px-6 pt-6 pb-4">
-        <h2 className="mb-4" style={{ fontSize: '15px', fontWeight: 510, letterSpacing: '-0.011em', color: 'var(--foreground)' }}>
+        <h2 className="mb-3 text-xs font-medium text-foreground tracking-tight">
           Select a client
         </h2>
-        <div 
-          className="relative flex items-center w-full h-6 transition-all"
-          style={{ 
-            borderRadius: '6px',
-            border: searchFocused ? '1px solid var(--foreground)' : '1px solid color-mix(in srgb, var(--adu-tint) 8%, transparent)',
-            background: 'color-mix(in srgb, var(--adu-tint) 2%, transparent)'
-          }}
-        >
+        <div className="relative flex items-center w-full h-8 rounded-[6px] border border-border/60 bg-muted/30 focus-within:border-border transition-colors">
           {isSearching ? (
-            <Loader2 className="absolute left-3 w-4 h-4 animate-spin" style={{ color: 'var(--adu-text-muted)' }} />
+            <Loader2 className="absolute left-2.5 w-3.5 h-3.5 animate-spin text-muted-foreground" />
           ) : (
-            <Search className="absolute left-3 w-4 h-4" style={{ color: 'var(--adu-text-muted)' }} />
+            <Search className="absolute left-2.5 w-3.5 h-3.5 text-muted-foreground" />
           )}
           <input
             type="text"
@@ -127,8 +117,7 @@ export function ClientSelectionPanel({
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
             placeholder="Search client or leave empty"
-            className="w-full h-full pl-9 pr-4 bg-transparent outline-none"
-            style={{ fontSize: '14px', color: 'var(--foreground)', fontWeight: 400 }}
+            className="w-full h-full pl-8 pr-3 bg-transparent outline-none text-xs text-foreground placeholder:text-muted-foreground"
             autoFocus
           />
         </div>
@@ -136,36 +125,30 @@ export function ClientSelectionPanel({
 
       <div className="flex-1 overflow-y-auto px-6 pb-6 hide-scrollbar">
         {/* Static Options */}
-        <div className="flex flex-col pb-4 mb-4" style={{ borderBottom: '0.5px solid var(--border)' }}>
+        <div className="flex flex-col pb-3 mb-3 border-b border-border/40 gap-1">
           <button 
-            className="flex items-center gap-4 py-3 w-full text-left rounded-[6px] transition-all -mx-2 px-2"
+            className="flex items-center gap-3 py-2 w-full text-left rounded-[6px] transition-colors -mx-2 px-2 hover:bg-muted/50 cursor-pointer"
             onClick={() => {}} 
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'color-mix(in srgb, var(--adu-tint) 3%, transparent)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           > 
-            <div className="relative w-11 h-11 shrink-0 flex items-center justify-center rounded-full"
-                 style={{ background: 'var(--adu-surface)', border: '1px solid var(--surface)' }}> 
-              <UserPlus className="w-5 h-5" style={{ color: 'var(--adu-periwinkle)' }} />
+            <div className="w-8 h-8 shrink-0 flex items-center justify-center rounded-[6px] bg-muted/60 border border-border/50"> 
+              <UserPlus className="w-4 h-4 text-muted-foreground" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--foreground)' }}>Add new client</span>
-              <span style={{ fontSize: '13px', color: 'var(--muted-foreground)', marginTop: '2px' }}>Create a new profile</span>
+              <span className="text-xs font-medium text-foreground">Add new client</span>
+              <span className="text-[11px] text-muted-foreground">Create a new profile</span>
             </div>
           </button>
           
           <button 
-            className="flex items-center gap-4 py-3 w-full text-left rounded-[6px] transition-all -mx-2 px-2"
+            className="flex items-center gap-3 py-2 w-full text-left rounded-[6px] transition-colors -mx-2 px-2 hover:bg-muted/50 cursor-pointer"
             onClick={() => onSelectCustomer({ id: "quick-sale", fullName: "Quick Sale" })} 
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'color-mix(in srgb, var(--adu-tint) 3%, transparent)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           > 
-            <div className="relative w-11 h-11 shrink-0 flex items-center justify-center rounded-full"
-                 style={{ background: 'color-mix(in srgb, var(--adu-warning) 10%, var(--background))', border: '1px solid var(--surface)' }}> 
-              <PersonStanding className="w-6 h-6" style={{ color: 'var(--adu-warning)' }} />
+            <div className="w-8 h-8 shrink-0 flex items-center justify-center rounded-[6px] bg-muted/60 border border-border/50"> 
+              <PersonStanding className="w-4 h-4 text-muted-foreground" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--foreground)' }}>Quick Sale</span>
-              <span style={{ fontSize: '13px', color: 'var(--muted-foreground)', marginTop: '2px' }}>Guest without an appointment</span>
+              <span className="text-xs font-medium text-foreground">Quick Sale</span>
+              <span className="text-[11px] text-muted-foreground">Guest without an appointment</span>
             </div>
           </button>
         </div>
@@ -174,32 +157,22 @@ export function ClientSelectionPanel({
         <div className="flex flex-col">
           {filteredCustomers.map(client => {
             const initials = client.fullName.split(" ").map(n => n[0]).join("").substring(0,2).toUpperCase()
-            // Alternate avatar backgrounds for visual variety, or just use a standard one
             return (
               <button
                 key={client.id}
                 onClick={() => onSelectCustomer(client)}
-                className="flex items-center gap-4 py-3 w-full text-left rounded-[6px] transition-all -mx-2 px-2"
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'color-mix(in srgb, var(--adu-tint) 3%, transparent)')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                className="flex items-center gap-3.5 py-2.5 w-full text-left rounded-[6px] transition-colors -mx-2 px-2 hover:bg-muted/50"
               >
-                <Avatar className="w-11 h-11" style={{ borderRadius: '50%', border: '1px solid color-mix(in srgb, var(--adu-tint) 8%, transparent)' }}>
+                <Avatar className="w-9 h-9 rounded-full border border-border/60">
                   <AvatarImage src={client.avatarUrl} className="object-cover" />
-                  <AvatarFallback 
-                    className="font-medium"
-                    style={{ 
-                      background: 'linear-gradient(135deg, var(--adu-rose) 0%, var(--adu-periwinkle) 100%)', 
-                      color: 'var(--foreground)',
-                      fontSize: '15px'
-                    }}
-                  >
+                  <AvatarFallback className="bg-muted text-foreground text-xs font-medium">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col min-w-0">
-                  <span style={{ fontSize: '14px', fontWeight: 510, color: 'var(--foreground)' }}>{client.fullName}</span>
+                  <span className="text-xs font-medium text-foreground">{client.fullName}</span>
                   {client.email && (
-                    <span className="truncate" style={{ fontSize: '13px', color: 'var(--muted-foreground)', marginTop: '2px' }}>
+                    <span className="truncate text-[11px] text-muted-foreground mt-0.5">
                       {client.email}
                     </span>
                   )}

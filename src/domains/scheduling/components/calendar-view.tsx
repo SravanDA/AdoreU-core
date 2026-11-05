@@ -19,6 +19,7 @@ import { AppointmentDetailDrawer } from "./appointment-detail-drawer"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ScheduleGridSkeleton } from "./calendar-grid-skeleton"
 import { BookAppointmentSheet, type BookingPreview } from "./book-appointment-sheet"
+import { QuickWalkInSheet } from "./quick-walk-in-sheet"
 import { BookGroupSheet } from "./book-group-sheet"
 import { BlockTimeDialog } from "./block-time-dialog"
 import { OperationsPanelSheet } from "./operations-panel-sheet"
@@ -202,6 +203,7 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
   
   const [clearScheduleOpen, setClearScheduleOpen] = useState(false)
   const [isClearing, setIsClearing] = useState(false)
+  const [walkInOpen, setWalkInOpen] = useState(false)
 
   // Click-to-create popup
   const [createPopup, setCreatePopup] = useState<{ x: number; y: number; staffId: string; hour: number; minute: number; targetDate: Date } | null>(null)
@@ -297,6 +299,13 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
           window.history.replaceState({}, "", newUrl)
         }
       }
+    }
+
+    const handleOpenWalkIn = () => setWalkInOpen(true)
+    window.addEventListener("open-walk-in", handleOpenWalkIn)
+
+    return () => {
+      window.removeEventListener("open-walk-in", handleOpenWalkIn)
     }
   }, [])
 
@@ -885,164 +894,164 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
   return (
     <div className="flex flex-col h-full w-full min-h-0" style={{ backgroundColor: "var(--background)" }}>
       {/* ─── Header ─────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-adu-border/20 shrink-0 relative z-40" style={{ backgroundColor: "var(--background)" }}>
+      <div className="flex items-center justify-between px-6 py-2.5 border-b border-border/50 shrink-0 relative z-40 bg-background">
         
         {/* Left Side: Date & Navigation Cluster */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => { setDate(startOfDay(new Date())); setViewMode('day'); }}
             className={cn(
-              "h-10 px-4 border border-adu-border/50 rounded-full text-[13px] font-medium transition-all outline-none cursor-pointer flex items-center justify-center",
+              "h-8 px-3 border border-border/60 rounded-[6px] text-xs font-medium transition-colors outline-none cursor-pointer flex items-center justify-center",
               isSameDay(date, new Date()) 
-                ? "text-adu-text bg-transparent" 
-                : "text-adu-text hover:bg-adu-surface-hover bg-transparent"
+                ? "text-muted-foreground bg-muted/40 cursor-default" 
+                : "text-foreground hover:bg-muted/80 bg-secondary/50"
             )}
             disabled={isSameDay(date, new Date())}
           >
             Today
           </button>
 
-          <div className="flex items-center h-10 border border-adu-border/50 rounded-full overflow-hidden bg-transparent">
+          <div className="flex items-center h-8 border border-border/60 rounded-[6px] overflow-hidden bg-secondary/30">
             <button
               onClick={() => setDate(viewMode === "day" ? subDays(date, 1) : subDays(date, 7))}
-              className="h-full px-3 flex items-center justify-center border-r border-adu-border/50 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
+              className="h-full px-2 flex items-center justify-center border-r border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors outline-none cursor-pointer"
             >
-              <ChevronLeft className="size-4" strokeWidth={2} />
+              <ChevronLeft className="size-3.5" strokeWidth={2} />
             </button>
-            <div className="h-full px-4 flex items-center justify-center text-[13px] font-medium text-adu-text whitespace-nowrap min-w-[100px]">
+            <div className="h-full px-3 flex items-center justify-center text-xs font-medium text-foreground whitespace-nowrap min-w-[90px]">
               {viewMode === "day" ? format(date, "EEE, MMM d") : `${format(monday, "MMM d")} - ${format(sunday, "MMM d")}`}
             </div>
             <button
               onClick={() => setDate(viewMode === "day" ? addDays(date, 1) : addDays(date, 7))}
-              className="h-full px-3 flex items-center justify-center border-l border-adu-border/50 text-adu-text-muted hover:text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
+              className="h-full px-2 flex items-center justify-center border-l border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors outline-none cursor-pointer"
             >
-              <ChevronRight className="size-4" strokeWidth={2} />
+              <ChevronRight className="size-3.5" strokeWidth={2} />
             </button>
           </div>
 
           <Select value={viewMode === "day" ? dayStaffId : weekStaffId} onValueChange={(v) => v && (viewMode === "day" ? setDayStaffId(v) : setWeekStaffId(v))}>
-            <SelectTrigger className="h-10 px-4 bg-transparent border border-adu-border/50 hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-full shadow-none font-medium text-[13px]">
+            <SelectTrigger className="h-8 px-3 bg-secondary/30 border border-border/60 hover:bg-secondary/60 text-foreground transition-colors focus:ring-0 gap-1.5 cursor-pointer rounded-[6px] shadow-none text-xs font-medium">
               <SelectValue placeholder="Scheduled team">
                 {(viewMode === "day" ? dayStaffId : weekStaffId) === "all" ? "Scheduled team" : staff.find(s => s.id === (viewMode === "day" ? dayStaffId : weekStaffId))?.fullName || "Scheduled team"}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="bg-adu-background border border-adu-border rounded-lg shadow-sm p-1">
-              <SelectItem value="all" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Scheduled team</SelectItem>
+            <SelectContent className="bg-popover border border-border rounded-lg shadow-md p-1">
+              <SelectItem value="all" className="rounded-md hover:bg-muted cursor-pointer text-xs">Scheduled team</SelectItem>
               {staff.map(s => (
-                <SelectItem key={s.id} value={s.id} className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">{s.fullName}</SelectItem>
+                <SelectItem key={s.id} value={s.id} className="rounded-md hover:bg-muted cursor-pointer text-xs">{s.fullName}</SelectItem>
               ))}
             </SelectContent>
           </Select>
 
-          {/* Moved Filter to match Fresha */}
+          {/* Filters */}
           <DropdownMenu>
-            <DropdownMenuTrigger className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer" title="Filters">
-              <SlidersHorizontal className="size-4" strokeWidth={2} />
+            <DropdownMenuTrigger className="w-8 h-8 flex items-center justify-center rounded-[6px] border border-border/60 bg-secondary/30 text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors outline-none cursor-pointer" title="Filters">
+              <SlidersHorizontal className="size-3.5" strokeWidth={2} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56 bg-adu-background border border-adu-border rounded-lg p-2 shadow-sm z-50">
-              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-medium uppercase tracking-tight">Status Filter</DropdownMenuLabel>
+            <DropdownMenuContent align="start" className="w-56 bg-popover border border-border rounded-lg p-1.5 shadow-md z-50">
+              <DropdownMenuLabel className="px-2.5 pt-1.5 text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Status Filter</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={statusFilter} onValueChange={setStatusFilter}>
-                <DropdownMenuRadioItem value="all" className="cursor-pointer rounded-[8px] text-sm">All Appointments</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="booked" className="cursor-pointer rounded-[8px] text-sm">Booked</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="checked_in" className="cursor-pointer rounded-[8px] text-sm">Checked In</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="in_service" className="cursor-pointer rounded-[8px] text-sm">In Service</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="checkout_pending" className="cursor-pointer rounded-[8px] text-sm">Checkout Pending</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="all" className="cursor-pointer rounded-md text-xs">All Appointments</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="booked" className="cursor-pointer rounded-md text-xs">Booked</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="checked_in" className="cursor-pointer rounded-md text-xs">Checked In</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="in_service" className="cursor-pointer rounded-md text-xs">In Service</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="checkout_pending" className="cursor-pointer rounded-md text-xs">Checkout Pending</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
           
           {viewMode === "day" && (
             <Select value={viewSubject} onValueChange={(v) => setViewSubject(v as "staff" | "rooms")}>
-              <SelectTrigger className="h-10 px-4 bg-transparent border border-adu-border/50 hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-full shadow-none font-medium text-[13px]">
+              <SelectTrigger className="h-8 px-3 bg-secondary/30 border border-border/60 hover:bg-secondary/60 text-foreground transition-colors focus:ring-0 gap-1.5 cursor-pointer rounded-[6px] shadow-none text-xs font-medium">
                 <SelectValue placeholder="Team" />
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border border-adu-border rounded-lg shadow-sm p-1">
-                <SelectItem value="staff" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Team</SelectItem>
-                <SelectItem value="rooms" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Rooms</SelectItem>
+              <SelectContent className="bg-popover border border-border rounded-lg shadow-md p-1">
+                <SelectItem value="staff" className="rounded-md hover:bg-muted cursor-pointer text-xs">Team</SelectItem>
+                <SelectItem value="rooms" className="rounded-md hover:bg-muted cursor-pointer text-xs">Rooms</SelectItem>
               </SelectContent>
             </Select>
           )}
         </div>
 
         {/* Right Side: Primary Actions & Utilities */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           
           <button
             onClick={() => setOpsPanelOpen(true)}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-all cursor-pointer relative"
+            className="w-8 h-8 flex items-center justify-center rounded-[6px] border border-border/60 bg-secondary/30 text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer relative"
             title="Operations Dashboard"
           >
-            <CalendarDays className="size-4" strokeWidth={2} />
+            <CalendarDays className="size-3.5" strokeWidth={2} />
             {appointments.filter(a => a.status === "checked_in" || a.status === "in_service" || a.status === "processing" || a.status === "service_complete" || a.status === "checkout_pending").length > 0 && (
-              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-adu-neon" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400" />
             )}
           </button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer" title="Settings">
-              <Settings className="size-4" strokeWidth={2} />
+            <DropdownMenuTrigger className="w-8 h-8 flex items-center justify-center rounded-[6px] border border-border/60 bg-secondary/30 text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors outline-none cursor-pointer" title="Settings">
+              <Settings className="size-3.5" strokeWidth={2} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-adu-background border border-adu-border rounded-lg p-2 shadow-sm z-50">
-              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-medium uppercase tracking-tight">Grid Density</DropdownMenuLabel>
+            <DropdownMenuContent align="end" className="w-56 bg-popover border border-border rounded-lg p-1.5 shadow-md z-50">
+              <DropdownMenuLabel className="px-2.5 pt-1.5 text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Grid Density</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={density} onValueChange={(v) => setDensity(v as DensityMode)}>
-                <DropdownMenuRadioItem value="focus" className="cursor-pointer rounded-[8px] text-sm">Focus</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="standard" className="cursor-pointer rounded-[8px] text-sm">Standard</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="rush" className="cursor-pointer rounded-[8px] text-sm">Rush</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="focus" className="cursor-pointer rounded-md text-xs">Focus</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="standard" className="cursor-pointer rounded-md text-xs">Standard</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="rush" className="cursor-pointer rounded-md text-xs">Rush</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
 
-              <DropdownMenuSeparator className="my-1.5 bg-adu-border/50" />
-              <DropdownMenuLabel className="px-3 pt-2 text-[11px] text-adu-text-muted font-medium uppercase tracking-tight">Snap Interval</DropdownMenuLabel>
+              <DropdownMenuSeparator className="my-1 bg-border/40" />
+              <DropdownMenuLabel className="px-2.5 pt-1.5 text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Snap Interval</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={snapInterval.toString()} onValueChange={(v) => setSnapInterval(parseInt(v) as 15 | 30 | 60)}>
-                <DropdownMenuRadioItem value="15" className="cursor-pointer rounded-[8px] text-sm">15 Minutes</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="30" className="cursor-pointer rounded-[8px] text-sm">30 Minutes</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="60" className="cursor-pointer rounded-[8px] text-sm">60 Minutes</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="15" className="cursor-pointer rounded-md text-xs">15 Minutes</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="30" className="cursor-pointer rounded-md text-xs">30 Minutes</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="60" className="cursor-pointer rounded-md text-xs">60 Minutes</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
           <button 
             onClick={() => fetchData()}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-adu-border/50 bg-transparent text-adu-text hover:bg-adu-surface-hover transition-colors outline-none cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-[6px] border border-border/60 bg-secondary/30 text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors outline-none cursor-pointer"
             title="Refresh"
           >
-            <RefreshCw className={cn("size-4", isRefreshing && "animate-spin text-adu-text")} strokeWidth={2} />
+            <RefreshCw className={cn("size-3.5", isRefreshing && "animate-spin text-foreground")} strokeWidth={2} />
           </button>
 
-          <div className="flex items-center h-10 border border-adu-border/50 rounded-full overflow-hidden bg-transparent ml-2">
+          <div className="flex items-center h-8 border border-border/60 rounded-[6px] overflow-hidden bg-secondary/30">
             <Select value={viewMode} onValueChange={(v) => { if (v === "day" || v === "week") setViewMode(v) }}>
-              <SelectTrigger className="h-full border-0 px-4 bg-transparent hover:bg-adu-surface-hover text-adu-text transition-all focus:ring-0 gap-2 cursor-pointer rounded-none shadow-none font-medium text-[13px]">
+              <SelectTrigger className="h-full border-0 px-2.5 bg-transparent hover:bg-muted/60 text-foreground transition-colors focus:ring-0 gap-1.5 cursor-pointer rounded-none shadow-none font-medium text-xs">
                 <SelectValue placeholder="Day">
                   {viewMode === "day" ? "Day" : "Week"}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="bg-adu-background border border-adu-border rounded-lg shadow-sm p-1">
-                <SelectItem value="day" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Day</SelectItem>
-                <SelectItem value="week" className="rounded-[8px] hover:bg-adu-surface-hover cursor-pointer text-sm">Week</SelectItem>
+              <SelectContent className="bg-popover border border-border rounded-lg shadow-md p-1">
+                <SelectItem value="day" className="rounded-md hover:bg-muted cursor-pointer text-xs">Day</SelectItem>
+                <SelectItem value="week" className="rounded-md hover:bg-muted cursor-pointer text-xs">Week</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {conflicts.length > 0 && (
              <DropdownMenu>
-               <DropdownMenuTrigger className="flex items-center gap-1.5 px-4 h-10 rounded-full bg-adu-critical text-white hover:opacity-90 transition-all font-medium text-[13px] cursor-pointer outline-none ml-2">
-                 <Bell className="w-4 h-4" />
+               <DropdownMenuTrigger className="flex items-center gap-1 px-2.5 h-8 rounded-[6px] bg-destructive text-destructive-foreground hover:opacity-90 transition-colors font-medium text-xs cursor-pointer outline-none ml-1">
+                 <Bell className="w-3.5 h-3.5" />
                  <span>{conflicts.length}</span>
                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 bg-adu-background border border-adu-border rounded-lg p-3 shadow-sm z-50">
-                  <DropdownMenuLabel className="text-adu-text-secondary uppercase tracking-tight text-micro font-medium mb-1 mt-1 px-2">Action Required</DropdownMenuLabel>
+                <DropdownMenuContent align="end" className="w-80 bg-popover border border-border rounded-lg p-3 shadow-md z-50">
+                  <DropdownMenuLabel className="text-muted-foreground uppercase tracking-wider text-[10px] font-mono mb-1 mt-1 px-2">Action Required</DropdownMenuLabel>
                   <div className="flex flex-col gap-1 mt-2">
                     {conflicts.map((c, i) => {
                       const isGapFill = c.type === "gap_fill";
                       return (
-                        <div key={i} className="flex gap-3 items-start p-2 rounded-[12px] hover:bg-adu-surface-hover transition-colors">
-                          <div className={cn("mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0", isGapFill ? "bg-adu-success/10 text-adu-success" : "bg-adu-warning/10 text-adu-warning/70")}>
-                             {isGapFill ? <CalendarDays className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                        <div key={i} className="flex gap-2.5 items-start p-2 rounded-md hover:bg-muted/60 transition-colors">
+                          <div className={cn("mt-0.5 w-4 h-4 rounded flex items-center justify-center shrink-0 text-xs", isGapFill ? "text-emerald-400" : "text-amber-400")}>
+                             {isGapFill ? <CalendarDays className="w-3.5 h-3.5" /> : <AlertTriangle className="w-3.5 h-3.5" />}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-adu-text leading-tight">{c.title}</p>
-                            <p className="text-[13px] text-adu-text-muted mt-0.5 leading-snug">{c.description}</p>
+                            <p className="text-xs font-medium text-foreground leading-tight">{c.title}</p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{c.description}</p>
                             <button 
-                              className="text-[12px] font-medium text-iris-violet hover:text-lavender mt-1.5 transition-colors"
+                              className="text-[11px] font-medium text-foreground underline mt-1 transition-colors"
                               onClick={() => {
                                 const conflictAppt = appointments.find(a => a.id === c.appointmentId)
                                 if (conflictAppt) {
@@ -1062,71 +1071,81 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
              </DropdownMenu>
           )}
 
-          <div className="w-px h-10 bg-adu-border/50 mx-2" />
+          <div className="w-px h-5 bg-border/50 mx-1" />
 
           <button
             onClick={() => setWaitlistPanelOpen(true)}
-            className="flex items-center gap-2 px-4 h-10 rounded-full border border-adu-border/50 bg-transparent hover:bg-adu-surface-hover text-adu-text transition-all font-medium text-[13px] cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 h-8 rounded-[6px] border border-border/60 bg-secondary/50 hover:bg-secondary text-foreground transition-colors font-medium text-xs cursor-pointer"
           >
-            Waitlist {waitlistEntries.length > 0 && <span className="bg-adu-text text-adu-background text-[10px] font-medium w-4 h-4 flex items-center justify-center rounded-full leading-none">{waitlistEntries.length}</span>}
+            <span>Waitlist</span>
+            {waitlistEntries.length > 0 && <span className="bg-muted text-foreground text-[10px] font-mono font-medium px-1.5 py-0.2 rounded">{waitlistEntries.length}</span>}
+          </button>
+
+          <button
+            onClick={() => setWalkInOpen(true)}
+            className="flex items-center gap-1.5 px-2.5 h-8 rounded-[6px] border border-border/60 bg-secondary/50 hover:bg-secondary text-foreground transition-colors font-medium text-xs cursor-pointer"
+            title="Instant 2-Click Express Walk-In Floor Allocation"
+          >
+            <Zap className="w-3.5 h-3.5 text-muted-foreground" />
+            <span>Walk-In</span>
           </button>
 
           <DropdownMenu>
             <DropdownMenuTrigger 
-              className="h-[38px] px-4 ml-1 rounded-full bg-adu-text text-adu-background hover:opacity-90 font-medium text-[13px] leading-none transition-all shadow-none flex items-center gap-1.5 cursor-pointer outline-none"
+              className="h-8 px-3 rounded-[6px] bg-foreground text-background hover:bg-foreground/90 font-medium text-xs transition-colors shadow-none flex items-center gap-1.5 cursor-pointer outline-none"
             >
-              Add <ChevronDown className="w-4 h-4 text-adu-background/70" strokeWidth={2.5} />
+              Add <ChevronDown className="w-3.5 h-3.5 opacity-70" strokeWidth={2} />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-adu-background border border-adu-border rounded-lg p-2 shadow-subtle-2 z-50">
-              <DropdownMenuLabel className="px-3 pt-2 pb-1 text-micro text-adu-text-muted font-medium uppercase tracking-tight">New Action</DropdownMenuLabel>
-              <DropdownMenuSeparator className="my-1.5 bg-adu-border/50" />
+            <DropdownMenuContent align="end" className="w-56 bg-popover border border-border rounded-lg p-1.5 shadow-md z-50">
+              <DropdownMenuLabel className="px-2.5 pt-1 text-[10px] text-muted-foreground font-mono uppercase tracking-wider">New Action</DropdownMenuLabel>
+              <DropdownMenuSeparator className="my-1 bg-border/40" />
               <div 
-                className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium"
+                className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs outline-none transition-colors hover:bg-muted text-foreground font-medium"
+                onClick={() => setWalkInOpen(true)}
+              >
+                <Zap className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <div>
+                  <div>Express Walk-In</div>
+                  <div className="text-[10px] text-muted-foreground font-normal">Instant 2-click chair allocation</div>
+                </div>
+              </div>
+              <div 
+                className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs outline-none transition-colors hover:bg-muted text-foreground font-medium mt-0.5"
                 onClick={() => setBookingOpen(true)}
               >
-                <div className="w-5 h-5 rounded-full bg-adu-tint/[0.08] text-white flex items-center justify-center">
-                  <Plus className="w-4 h-4" />
-                </div>
+                <Plus className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <span>Appointment</span>
               </div>
               <div 
-                className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
+                className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs outline-none transition-colors hover:bg-muted text-foreground font-medium mt-0.5"
                 onClick={() => setGroupBookingOpen(true)}
               >
-                <div className="w-5 h-5 rounded-full bg-adu-success/10 text-adu-success flex items-center justify-center">
-                  <Users className="w-4 h-4" />
-                </div>
+                <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <span>Group Booking</span>
               </div>
               <div 
-                className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
+                className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs outline-none transition-colors hover:bg-muted text-foreground font-medium mt-0.5"
                 onClick={() => window.dispatchEvent(new Event("open-block-time"))}
               >
-                <div className="w-5 h-5 rounded-full bg-adu-warning/10 text-adu-warning/70 flex items-center justify-center">
-                  <AlertTriangle className="w-4 h-4" />
-                </div>
+                <AlertTriangle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <span>Block Time</span>
               </div>
-            <div 
-              className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
-              onClick={() => window.dispatchEvent(new Event("open-quick-sale"))}
-            >
-              <div className="w-5 h-5 rounded-full bg-adu-success/10 text-adu-success/70 flex items-center justify-center">
-                <UserPlus className="w-4 h-4" />
+              <div 
+                className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs outline-none transition-colors hover:bg-muted text-foreground font-medium mt-0.5"
+                onClick={() => window.dispatchEvent(new Event("open-quick-sale"))}
+              >
+                <UserPlus className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <span>Quick Sale</span>
               </div>
-              <span>Quick sale</span>
-            </div>
-            <div 
-              className="relative flex cursor-pointer select-none items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none transition-colors focus:bg-adu-surface-hover hover:bg-adu-surface-hover text-adu-text font-medium mt-1"
-              onClick={() => window.dispatchEvent(new Event("open-quick-sale"))}
-            >
-              <div className="w-5 h-5 rounded-full bg-adu-accent/10 text-adu-accent/70 flex items-center justify-center">
-                <ShoppingBag className="w-4 h-4" />
+              <div 
+                className="relative flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs outline-none transition-colors hover:bg-muted text-foreground font-medium mt-0.5"
+                onClick={() => window.dispatchEvent(new Event("open-quick-sale"))}
+              >
+                <ShoppingBag className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <span>Retail Sale</span>
               </div>
-              <span>Retail Sale</span>
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -1632,6 +1651,14 @@ export function ScheduleView({ initialData }: { initialData?: { appointments: Ap
         prefilledCustomerName={prefillCustomerName}
         prefilledServiceIds={prefillServiceIds}
         onBookingPreviewChange={setPendingBooking}
+      />
+      
+      {/* Express Walk-In Floor Dispatcher */}
+      <QuickWalkInSheet
+        open={walkInOpen}
+        onOpenChange={setWalkInOpen}
+        initialStaff={staff}
+        onSuccess={() => fetchData()}
       />
       
       <BookGroupSheet

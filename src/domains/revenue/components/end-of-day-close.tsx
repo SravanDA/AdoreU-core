@@ -141,22 +141,39 @@ export function EndOfDayClose() {
           <div className="animate-in fade-in slide-in-from-right-4 duration-500">
             <h2 className="text-subtitle1 font-medium text-adu-text mb-6">Cash Drawer Reconciliation</h2>
             
-            <div className="grid grid-cols-2 gap-6 mb-8">
+            <div className="grid grid-cols-2 gap-6 mb-4">
               <div className="bg-adu-background border border-adu-border rounded-[16px] p-6 flex flex-col justify-center">
                 <p className="text-micro font-medium text-adu-text-muted uppercase tracking-tight mb-2">System Expected Cash</p>
-                <CurrencyDisplay amount={summary.expectedCash} className="text-xl tracking-tight font-light text-adu-text" />
+                <CurrencyDisplay amount={summary.expectedCash} className="text-2xl font-semibold font-mono text-emerald-400" />
+                <div className="mt-3 pt-3 border-t border-adu-border/60 text-xs space-y-1 text-adu-text-secondary">
+                  <div className="flex justify-between">
+                    <span>Starting Till Float:</span>
+                    <span className="font-mono text-adu-text"><CurrencyDisplay amount={summary.openingFloat || 0} /></span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Cash Sales Collected:</span>
+                    <span className="font-mono text-emerald-400">+<CurrencyDisplay amount={summary.totalCashIn || 0} /></span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Petty Cash / Payouts:</span>
+                    <span className="font-mono text-rose-400">-<CurrencyDisplay amount={summary.totalExpenses || 0} /></span>
+                  </div>
+                </div>
               </div>
               
-              <div className="bg-adu-background border border-adu-accent/30 rounded-[16px] p-6 relative">
-                <p className="text-micro font-medium text-adu-accent/70 uppercase tracking-tight mb-2">Actual Cash Counted</p>
-                <div className="flex items-center gap-2">
-                  <span className="text-xl tracking-tight font-light text-adu-text">₹</span>
-                  <input 
-                    type="number"
-                    value={cashCounted}
-                    onChange={(e) => setCashCounted(e.target.value)}
-                    className="w-full bg-transparent text-xl tracking-tight font-light text-adu-text outline-none border-b border-adu-border focus:border-adu-accent transition-colors py-1"
-                  />
+              <div className="bg-adu-background border border-adu-accent/30 rounded-[16px] p-6 relative flex flex-col justify-between">
+                <div>
+                  <p className="text-micro font-medium text-adu-accent/70 uppercase tracking-tight mb-2">Actual Cash Counted</p>
+                  <p className="text-xs text-adu-text-secondary mb-3">Count all physical currency bills and coins currently in the till.</p>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl tracking-tight font-light text-adu-text">₹</span>
+                    <input 
+                      type="number"
+                      value={cashCounted}
+                      onChange={(e) => setCashCounted(e.target.value)}
+                      className="w-full bg-transparent text-2xl font-semibold font-mono text-adu-text outline-none border-b border-adu-border focus:border-adu-accent transition-colors py-1"
+                    />
+                  </div>
                 </div>
               </div>
             </div>

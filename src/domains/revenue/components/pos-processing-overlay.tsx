@@ -1,43 +1,28 @@
 "use client"
 
-
-import { Banknote } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
 interface PosProcessingOverlayProps {
   open: boolean
 }
 
 export function PosProcessingOverlay({ open }: PosProcessingOverlayProps) {
+  if (!open) return null
+
   return (
-    <>
-      {open && (
-        <div 
-          className="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 animate-in fade-in duration-300"
-        >
-          <div className="relative flex flex-col items-center justify-center">
-            
-            {/* Glowing Orbs Behind */}
-            <div 
-              className="absolute w-48 h-48 rounded-full bg-adu-accent/50 blur-3xl animate-pulse"
-            />
-            <div 
-              className="absolute w-40 h-40 rounded-full bg-adu-accent/60 blur-2xl animate-pulse"
-              style={{ animationDelay: "500ms" }}
-            />
-
-            {/* Central Icon */}
-            <div className="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-fuchsia-500 to-violet-600 flex items-center justify-center -[0_0_40px_var(--surface)]">
-              <Banknote className="w-5 h-5 text-adu-text" />
-            </div>
-
-            {/* Text */}
-            <h2 className="relative z-10 mt-10 text-xl tracking-tight font-medium text-adu-text tracking-tight">
-              Processing payment
-            </h2>
-            
-          </div>
+    <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="flex flex-col items-center justify-center p-8 rounded-xl bg-card border border-border/50 shadow-2xl max-w-sm w-full mx-4 text-center">
+        <div className="w-12 h-12 rounded-full bg-muted/60 border border-border/60 flex items-center justify-center mb-4">
+          <Loader2 className="w-5 h-5 text-foreground animate-spin" />
         </div>
-      )}
-    </>
+
+        <h2 className="text-base font-medium text-foreground tracking-tight mb-1">
+          Processing Payment
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Recording settlement and finalizing transaction ledger...
+        </p>
+      </div>
+    </div>
   )
 }

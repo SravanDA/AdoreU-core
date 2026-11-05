@@ -46,7 +46,11 @@ export const toggleExtensionSchema = z.object({
 })
 
 export const workspacePreferencesSchema = z.object({
-  autoLockTimeout: z.number().int().min(1).max(1440),
+  autoLockTimeout: z.number().int().min(1).max(1440).optional(),
+  calendarInterval: z.number().int().min(5).max(60).optional(),
+  bookingBuffer: z.number().int().min(0).max(60).optional(),
+  allowStaffLogin: z.boolean().optional(),
+  requireApproval: z.boolean().optional(),
 })
 
 export type WorkspacePreferencesInput = z.infer<typeof workspacePreferencesSchema>

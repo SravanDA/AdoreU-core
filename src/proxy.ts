@@ -12,7 +12,7 @@ export async function proxy(request: NextRequest) {
   const { supabaseResponse, user } = await updateSession(request)
   response = supabaseResponse
 
-  const isDevBypass = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true" && request.cookies.has("adoreu_dev_bypass")
+  const isDevBypass = process.env.NODE_ENV !== "production" && process.env.DEV_BYPASS_AUTH === "true" && request.cookies.get("adoreu_dev_bypass")?.value === "ted@himym.com"
   const isAuthRoute = request.nextUrl.pathname.startsWith("/login") || request.nextUrl.pathname.startsWith("/signup")
   const isPublicRoute = request.nextUrl.pathname.startsWith("/kiosk") || request.nextUrl.pathname.startsWith("/feedback") || request.nextUrl.pathname.startsWith("/booking") || request.nextUrl.pathname.startsWith("/onboarding") || request.nextUrl.pathname.startsWith("/checkin")
 

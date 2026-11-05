@@ -10,6 +10,7 @@ export function usePermissions() {
   // or grant all if primary owner.
   const hasPermission = (capabilityCode: string | string[], requireAll = false) => {
     if (membership.isPrimaryOwner) return true
+    if (membership.capabilities.includes("*")) return true
     
     if (Array.isArray(capabilityCode)) {
       if (requireAll) {

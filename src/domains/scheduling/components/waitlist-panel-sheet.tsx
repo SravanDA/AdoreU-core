@@ -96,27 +96,25 @@ export function WaitlistPanelSheet({ open, onOpenChange, entries, onFulfill, onA
               <h3 className="text-caption font-medium text-adu-text uppercase tracking-tight mb-3">Best Matches</h3>
               <div className="space-y-4">
                 {matches.map(({ entry, score, matchDetails }: any, idx: number) => (
-                  <div key={`match-${entry.id}`} className="w-full text-left bg-gradient-to-r from-indigo-50 to-white rounded-[12px] p-4 border border-adu-accent relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-5 h-5 bg-adu-accent/5 blur-[30px] rounded-full" />
-                    
+                  <div key={`match-${entry.id}`} className="w-full text-left bg-card rounded-lg p-4 border border-border/50 relative overflow-hidden">
                     <div className="flex justify-between items-start mb-2 relative z-10">
-                      <span className="text-body font-medium text-adu-text">
+                      <span className="text-sm font-medium text-foreground">
                         {entry.customer?.fullName || "Unknown Client"}
                       </span>
-                      <span className="text-micro font-medium text-adu-accent bg-adu-accent/10 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-mono font-medium text-foreground bg-muted px-2 py-0.5 rounded border border-border/40">
                         {score} Score
                       </span>
                     </div>
                     
                     <div className="flex flex-wrap gap-1.5 mb-3">
                       {matchDetails.map((detail: string, i: number) => (
-                         <span key={i} className="text-[10px] bg-adu-surface border border-adu-accent text-adu-accent px-1.5 py-0.5 rounded">
+                         <span key={i} className="text-[10px] bg-muted/60 border border-border/40 text-muted-foreground px-1.5 py-0.5 rounded">
                            {detail}
                          </span>
                       ))}
                     </div>
 
-                    <Button onClick={() => handleSendOffer(entry)} className="w-full h-8 text-xs bg-adu-accent hover:bg-adu-accent text-white rounded-md flex items-center justify-center gap-1.5">
+                    <Button onClick={() => handleSendOffer(entry)} className="w-full h-8 text-xs bg-foreground text-background hover:bg-foreground/90 rounded-md flex items-center justify-center gap-1.5 font-medium transition-colors">
                       <Send className="w-3 h-3" /> Send Offer
                     </Button>
                   </div>

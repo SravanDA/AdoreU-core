@@ -108,9 +108,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         setBlueprints(eRes.data as any[])
       }
 
-    } catch (e) {
-      console.error("Failed to load catalog cache", e)
-      toast.error("Failed to load catalog data in background")
+    } catch (e: any) {
+      if (e?.name !== "AbortError" && !e?.message?.includes("aborted")) {
+        console.warn("Background catalog cache sync error:", e)
+      }
     } finally {
       setLoading(false)
       hasLoadedRef.current = true

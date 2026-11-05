@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
 import { StatusBadge } from "@/components/ui/status-badge"
 import { Zap, Play, Pause, MoreHorizontal, Settings, ArrowUpRight } from "lucide-react"
@@ -10,49 +10,42 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { AutomationCanvas } from "@/domains/automation/components/flow-builder/automation-canvas"
 
-const MOCK_AUTOMATIONS = [
-  {
-    id: "auto_1",
-    name: "Lapsed Client Re-engagement",
-    trigger: "No visit in 90 days",
-    status: "active",
-    sent: 142,
-    conversionRate: 12.5,
-    revenue: 4250,
-  },
-  {
-    id: "auto_2",
-    name: "Birthday Reward",
-    trigger: "7 days before birthday",
-    status: "active",
-    sent: 38,
-    conversionRate: 25.0,
-    revenue: 1900,
-  },
-  {
-    id: "auto_3",
-    name: "Post-Visit Thank You",
-    trigger: "24 hours after visit",
-    status: "paused",
-    sent: 840,
-    conversionRate: 2.1,
-    revenue: 420,
-  }
-]
+import { getAutomations, toggleAutomationStatus, type AutomationViewModel } from "@/domains/growth/actions/automations.actions"
 
 export function GrowthAutomationsView() {
-  const [data, setData] = useState(MOCK_AUTOMATIONS)
+  const [data, setData] = useState<AutomationViewModel[]>([])
+  const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState<string | null>(null)
 
-  const toggleStatus = (id: string) => {
-    setData(data.map(item => 
-      item.id === id 
-        ? { ...item, status: item.status === "active" ? "paused" : "active" } 
-        : item
-    ))
+  useEffect(() => {
+    getAutomations().then(fetchedData => {
+      setData(fetchedData)
+      setLoading(false)
+    }).catch(err => {
+      console.error("Failed to fetch automations", err)
+      setLoading(false)
+    })
+  }, [])
+
+  const toggleStatus = async (id: string) => {
+    const item = data.find(d => d.id === id)
+    if (!item) return
+
+    const newStatus = item.status === "active" ? "paused" : "active"
+    
+    // Optimistic UI update
+    setData(data.map(d => d.id === id ? { ...d, status: newStatus } : d))
+    
+    try {
+      await toggleAutomationStatus(id, newStatus)
+    } catch (err) {
+      console.error("Failed to toggle automation status", err)
+      // Revert on failure
+      setData(data.map(d => d.id === id ? { ...d, status: item.status } : d))
+    }
   }
 
-  const columns: DataTableColumn<typeof MOCK_AUTOMATIONS[0]>[] = [
+  const columns: DataTableColumn<AutomationViewModel>[] = [
     {
       id: "name",
       header: "Automation Name",
@@ -162,7 +155,7 @@ export function GrowthAutomationsView() {
               <DataTable
                 columns={columns}
                 data={data}
-                loading={false}
+                loading={loading}
                 keyAccessor={(row) => row.id}
               />
             </div>

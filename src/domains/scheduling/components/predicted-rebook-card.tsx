@@ -3,7 +3,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { CalendarPlus, Sparkles } from "lucide-react"
+import { CalendarPlus, CalendarDays } from "lucide-react"
 import { RebookPrediction } from "../services/rebook-prediction.service"
 
 interface PredictedRebookCardProps {
@@ -16,38 +16,47 @@ export function PredictedRebookCard({ predictions, customerName, onBookNow }: Pr
   if (!predictions || predictions.length === 0) return null
 
   return (
-    <Card className="border-border/40  bg-adu-surface">
-      <CardHeader className="pb-3 border-b border-adu-accent/50">
+    <Card className="border-border/50 bg-card rounded-lg">
+      <CardHeader className="pb-3 border-b border-border/40">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-subheading leading-relaxed font-medium flex items-center gap-2 text-adu-accent">
-            <Sparkles className="h-4 w-4 text-adu-accent" />
-            AI Rebook Prediction
+          <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 text-muted-foreground" />
+            Predicted Return Cycle
           </CardTitle>
         </div>
-        <p className="text-micro uppercase tracking-tight text-adu-accent/80 mt-1">
-          Based on {customerName}&apos;s visit history, here is when they should return.
+        <p className="text-xs text-muted-foreground mt-1">
+          Based on {customerName}&apos;s visit cadence, recommended return window.
         </p>
       </CardHeader>
-      <CardContent className="p-4 space-y-4">
+      <CardContent className="p-4 space-y-3">
         {predictions.map((prediction, i) => (
-          <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-adu-surface-hover0 p-3 rounded-[12px] border border-adu-accent">
+          <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/30 p-3.5 rounded-md border border-border/40">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-medium text-adu-text-inverse">{prediction.serviceName}</span>
-                <Badge variant="secondary" className={`text-micro uppercase tracking-tight ${ prediction.confidence === "high" ? "bg-adu-success text-adu-success/70" : prediction.confidence === "medium" ? "bg-adu-warning text-adu-warning/70" : "bg-adu-background text-adu-text" }`}>
-                  {prediction.confidence} confidence
+                <span className="text-sm font-medium text-foreground">{prediction.serviceName}</span>
+                <Badge variant="secondary" className={`text-[10px] font-mono uppercase ${
+                  prediction.confidence === "high" 
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" 
+                    : prediction.confidence === "medium" 
+                    ? "bg-amber-500/10 text-amber-400 border-amber-500/20" 
+                    : "bg-muted text-muted-foreground"
+                }`}>
+                  {prediction.confidence}
                 </Badge>
               </div>
-              <p className="text-caption font-medium tracking-tight font-medium text-adu-accent mt-1">
-                Target Date: {prediction.predictedDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+              <p className="text-xs text-muted-foreground mt-1">
+                Target: {prediction.predictedDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
               </p>
-                <span className="text-micro uppercase tracking-tight font-medium text-adu-text-inverse bg-adu-success/10 px-2 py-0.5 rounded-[12px]">
+              <span className="text-[11px] text-muted-foreground block mt-1">
                 {prediction.reasoning}
               </span>
             </div>
             <Button 
               size="sm" 
-              className="bg-adu-accent hover:bg-adu-accent shrink-0" onClick={() => onBookNow?.(prediction)} > <CalendarPlus className="h-4 w-4 mr-2" />
+              className="bg-foreground text-background hover:bg-foreground/90 shrink-0 text-xs h-8 px-3 rounded-md transition-colors" 
+              onClick={() => onBookNow?.(prediction)}
+            > 
+              <CalendarPlus className="h-3.5 w-3.5 mr-1.5" />
               Book Now
             </Button>
           </div>

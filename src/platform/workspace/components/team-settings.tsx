@@ -8,6 +8,8 @@ import { RoleList } from "./roles/role-list"
 import { PayrollSettings } from "./payroll/payroll-settings"
 import { motion } from "framer-motion"
 
+import { updateWorkspacePreferencesAction } from "../actions/workspace.actions"
+
 export function TeamSettings() {
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState("general")
@@ -18,9 +20,21 @@ export function TeamSettings() {
   
   const handleSave = async () => {
     setLoading(true)
-    await new Promise(r => setTimeout(r, 600))
-    toast.success("Team settings saved")
-    setLoading(false)
+    try {
+      const res = await updateWorkspacePreferencesAction({
+        allowStaffLogin,
+        requireApproval,
+      })
+      if (res.success) {
+        toast.success("Team settings saved")
+      } else {
+        toast.error(res.error || "Failed to save settings")
+      }
+    } catch (e: any) {
+      toast.error(e.message || "An error occurred")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (

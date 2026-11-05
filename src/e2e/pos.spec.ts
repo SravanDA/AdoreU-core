@@ -25,8 +25,10 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     const sheet = page.locator('[role="dialog"]').first()
     await expect(sheet).toBeVisible({ timeout: 15000 })
 
-    // Verify Add to cart header
-    await expect(page.getByRole('heading', { name: 'Current Cart' })).toBeVisible({ timeout: 10000 })
+    // Click Quick Sale on client selector
+    const clientSelectorQuickSale = page.getByRole('button', { name: /Quick Sale/i })
+    await expect(clientSelectorQuickSale).toBeVisible({ timeout: 10000 })
+    await clientSelectorQuickSale.click()
 
     // 3. Add an item from the catalog or quick sale items list
     // Ensure we are viewing Services
@@ -37,7 +39,10 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     // Click the first service/product button in the catalog list
     const firstItem = page.locator('[data-testid="pos-catalog-item"]').first()
     await expect(firstItem).toBeVisible({ timeout: 15000 })
-    await firstItem.click({ force: true })
+    await firstItem.click()
+
+    // Verify Add to cart header now that the cart has items
+    await expect(page.getByRole('heading', { name: 'Current Cart' })).toBeVisible({ timeout: 10000 })
 
     // Verify cart subtotal is updated
     await expect(page.getByText('To pay')).toBeVisible()
@@ -46,7 +51,7 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     // Verify cart has items (Checkout button becomes enabled)
     const continueToPaymentBtn = page.getByRole('button', { name: 'Checkout' })
     await expect(continueToPaymentBtn).toBeEnabled({ timeout: 15000 })
-    await continueToPaymentBtn.click({ force: true })
+    await continueToPaymentBtn.click()
 
     // Verify Select Payment view
     await expect(page.getByRole('heading', { name: /Payment/i })).toBeVisible({ timeout: 10000 })
@@ -54,7 +59,7 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     // 5. Select Cash tender
     const cashBtn = page.getByRole('button', { name: /Cash/i }).first()
     await expect(cashBtn).toBeVisible({ timeout: 10000 })
-    await cashBtn.click({ force: true })
+    await cashBtn.click()
 
     // Keypad dialog appears
     const keypad = page.getByRole('dialog').filter({ hasText: /Add Cash Tender/i })
@@ -63,7 +68,7 @@ test.describe("POS and Checkout End-to-End Tests", () => {
     // Settle payment with exact prefilled amount
     const settleBtn = keypad.getByRole('button', { name: /Settle Payment/i })
     await expect(settleBtn).toBeVisible({ timeout: 10000 })
-    await settleBtn.click({ force: true })
+    await settleBtn.click()
 
     // 6. Verify Success Overlay
     const overlay = page.locator('[data-testid="transaction-success-overlay"]')

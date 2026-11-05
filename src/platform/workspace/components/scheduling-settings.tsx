@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import { BusinessHoursSettings } from "./business-hours-settings"
 
+import { updateWorkspacePreferencesAction } from "../actions/workspace.actions"
+
 export function SchedulingSettings() {
   const [loading, setLoading] = useState(false)
   const [calendarInterval, setCalendarInterval] = useState("15")
@@ -13,10 +15,21 @@ export function SchedulingSettings() {
   
   const handleSave = async () => {
     setLoading(true)
-    // Simulate save
-    await new Promise(r => setTimeout(r, 600))
-    toast.success("Scheduling settings saved")
-    setLoading(false)
+    try {
+      const res = await updateWorkspacePreferencesAction({
+        calendarInterval: parseInt(calendarInterval, 10) || 15,
+        bookingBuffer: parseInt(bookingBuffer, 10) || 10,
+      })
+      if (res.success) {
+        toast.success("Scheduling settings saved")
+      } else {
+        toast.error(res.error || "Failed to save settings")
+      }
+    } catch (e: any) {
+      toast.error(e.message || "An error occurred")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (

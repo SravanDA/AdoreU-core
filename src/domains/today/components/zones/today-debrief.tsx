@@ -86,20 +86,23 @@ export function TodayDebrief({ mission, pulse, className }: TodayDebriefProps) {
                   <div className="flex items-center gap-2">
                     <AlertCircle className={cn(
                       "w-4 h-4",
-                      pendingCheckouts.length > 0 ? "text-amber-400" : "text-emerald-400"
+                      pendingCheckouts.length > 0 ? "text-amber-400" : "text-muted-foreground"
                     )} />
-                    <h3 className="text-[13px] font-medium text-zinc-200">Pending Checkouts</h3>
+                    <h3 className="text-[13px] font-medium text-foreground">Pending Checkouts</h3>
                   </div>
-                  <span className={cn(
-                    "text-[10px] font-mono px-2 py-0.5 rounded",
-                    pendingCheckouts.length > 0 ? "bg-amber-500/10 border border-amber-500/20 text-amber-300" : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
-                  )}>
-                    {pendingCheckouts.length} Unfinalized
-                  </span>
+                  {pendingCheckouts.length > 0 ? (
+                    <span className="text-[11px] font-mono font-medium text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
+                      {pendingCheckouts.length} pending
+                    </span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">
+                      All settled
+                    </span>
+                  )}
                 </div>
 
                 {pendingCheckouts.length === 0 ? (
-                  <div className="py-4 flex items-center gap-2 text-[12px] text-zinc-400">
+                  <div className="py-4 flex items-center gap-2 text-xs text-muted-foreground">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span>All invoices for today have been finalized and settled.</span>
                   </div>

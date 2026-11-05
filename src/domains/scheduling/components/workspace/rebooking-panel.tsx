@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarDays, Sparkles } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 import { addWeeks, format } from "date-fns"
 import { Button } from "@/components/ui/button"
 
@@ -26,22 +26,24 @@ export function RebookingPanel({ appointment }: Props) {
   const recommendedDate = addWeeks(new Date(appointment.startsAt), maxWeeks)
 
   return (
-    <div className="bg-gradient-to-br from-adu-surface to-adu-background border border-adu-periwinkle/20 p-5 mt-4">
-      <div className="flex items-start justify-between">
+    <div className="bg-card border border-border/50 rounded-lg p-5 mt-4">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-body font-medium text-adu-text flex items-center gap-2 mb-1">
-            <Sparkles className="w-4 h-4 text-adu-periwinkle" /> Recommended Rebooking
-          </h3>
-          <p className="text-caption2 text-adu-text-secondary">
-            Based on the services completed today, the optimal return time is {maxWeeks} weeks.
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
+              Recommended Return Cycle
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Based on completed services, optimal recall cadence is {maxWeeks} weeks.
           </p>
-          <p className="text-body font-medium text-adu-text mt-3 flex items-center gap-2">
-            <CalendarDays className="w-4 h-4 text-adu-text-secondary" />
+          <p className="text-sm font-medium text-foreground mt-3 flex items-center gap-2">
+            <CalendarDays className="w-4 h-4 text-muted-foreground" />
             Week of {format(recommendedDate, "MMMM d, yyyy")}
           </p>
         </div>
         
-        <Button className="bg-adu-periwinkle hover:bg-adu-periwinkle/90 text-adu-background text-caption2 font-medium transition-colors -[0_0_15px_var(--surface)]">
+        <Button className="bg-foreground text-background hover:bg-foreground/90 text-xs font-medium h-8 px-3 rounded-md transition-colors shrink-0">
           Book Next Visit
         </Button>
       </div>

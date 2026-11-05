@@ -18,6 +18,15 @@ export interface ActivityTimelineProps {
 }
 
 export function ActivityTimeline({ events }: ActivityTimelineProps) {
+  const parentRef = useRef<HTMLDivElement>(null)
+
+  const virtualizer = useVirtualizer({
+    count: events.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 80,
+    overscan: 5,
+  })
+
   if (events.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-adu-text-secondary">
@@ -44,15 +53,6 @@ export function ActivityTimeline({ events }: ActivityTimelineProps) {
     if (type.includes("duplicated")) return "Duplicated"
     return "Action performed"
   }
-
-  const parentRef = useRef<HTMLDivElement>(null)
-
-  const virtualizer = useVirtualizer({
-    count: events.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 80,
-    overscan: 5,
-  })
 
   return (
     <div 

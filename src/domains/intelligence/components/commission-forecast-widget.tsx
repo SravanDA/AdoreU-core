@@ -16,35 +16,35 @@ interface ForecastWidgetProps {
 
 export function CommissionForecastWidget({ data }: ForecastWidgetProps) {
   return (
-    <Card className="col-span-1  border-adu-border bg-gradient-to-br from-indigo-50/50 to-white">
+    <Card className="col-span-1 border-border/50 bg-card">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium text-adu-accent">Commission Forecast (30 Days)</CardTitle>
-          <div className="p-2 bg-adu-accent/10 rounded-full text-adu-accent">
+          <CardTitle className="text-sm font-medium text-foreground">Commission Forecast (30 Days)</CardTitle>
+          <div className="p-1.5 bg-muted/60 rounded-md text-muted-foreground border border-border/40">
             <TrendingUp className="h-4 w-4" />
           </div>
         </div>
-        <CardDescription>Projected payroll liability based on upcoming bookings</CardDescription>
+        <CardDescription className="text-xs text-muted-foreground">Projected payroll liability based on upcoming bookings</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-baseline space-x-2">
-          <h2 className="text-xl tracking-tight font-medium tracking-tight text-adu-text">
+          <h2 className="text-xl font-medium tracking-tight text-foreground">
             ${data.totalProjectedLiability.toFixed(2)}
           </h2>
         </div>
         <div className="mt-4 space-y-2">
           {data.staffBreakdown.length > 0 ? (
             data.staffBreakdown.map((staff) => (staff.projectedCommission > 0 && (
-              <div key={staff.staffId} className="flex justify-between items-center text-sm border-b border-adu-border pb-2 last:border-0">
-                <span className="text-adu-text-secondary flex items-center gap-2">
-                  <Banknote className="h-3 w-3 text-adu-text-muted" />
+              <div key={staff.staffId} className="flex justify-between items-center text-sm border-b border-border/40 pb-2 last:border-0">
+                <span className="text-muted-foreground flex items-center gap-2">
+                  <Banknote className="h-3.5 w-3.5 text-muted-foreground" />
                   {staff.staffName}
                 </span>
-                <span className="font-medium text-adu-text">${staff.projectedCommission.toFixed(2)}</span>
+                <span className="font-medium text-foreground">${staff.projectedCommission.toFixed(2)}</span>
               </div>
             )))
           ) : (
-            <p className="text-sm text-muted-foreground mt-2">No upcoming commission liabilities.</p>
+            <p className="text-xs text-muted-foreground mt-2">No upcoming commission liabilities.</p>
           )}
         </div>
       </CardContent>

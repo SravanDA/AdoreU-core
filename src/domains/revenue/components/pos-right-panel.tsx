@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { ShoppingCart, Search, Plus, X, Tag, Package, Sparkles } from "lucide-react"
 import { PosCartItem } from "./pos-cart-item"
 import { CheckoutFooter } from "@/components/ui/checkout-footer"
@@ -63,17 +64,22 @@ export function PosRightPanel({
   const filteredServices = services?.filter(s => s.name.toLowerCase().includes(search.toLowerCase())) || []
   const filteredProducts = products?.filter(p => p.name.toLowerCase().includes(search.toLowerCase())) || []
 
+  const [searchFocused, setSearchFocused] = useState(false)
+  const showSummary = cart.length > 0 && !searchFocused && search.length === 0
+
   return (
-    <div className="flex-1 flex h-full bg-adu-background relative">
+    <div className="flex-1 flex flex-col h-full bg-adu-background relative w-full">
       
       {/* Catalog Column */}
-      <div className="w-[360px] lg:w-[400px] border-r border-adu-border/20 flex flex-col h-full bg-adu-surface0">
+      {!showSummary && (
+      <div className="w-full flex flex-col h-full bg-adu-surface0">
         <div className="p-6 pb-2 shrink-0">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-adu-text-muted" />
             <Input 
               placeholder="Search services or products..." 
               value={search}
+              onFocus={() => setSearchFocused(true)}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 bg-adu-background border-adu-border text-adu-text h-6 rounded-md focus-visible:ring-1 focus-visible:ring-adu-border"
             />
@@ -103,7 +109,11 @@ export function PosRightPanel({
                 <button 
                   key={item.id}
                   data-testid="pos-catalog-item"
-                  onClick={() => onAddItem(item, viewState as "service" | "product")}
+                  onClick={() => {
+                    onAddItem(item, viewState === "services" ? "service" : "product")
+                    setSearchFocused(false)
+                    setSearch("")
+                  }}
                   className="w-full flex items-center justify-between py-2.5 px-3 rounded-lg bg-transparent hover:bg-adu-surface/30 transition-colors group text-left gap-3.5"
                 >
                   <div className={cn("w-[3px] h-[36px] rounded-full shrink-0", typeColor)} />
@@ -133,9 +143,11 @@ export function PosRightPanel({
           </div>
         </div>
       </div>
+      )}
 
       {/* Cart Column */}
-      <div className="flex-1 flex flex-col h-full relative">
+      {showSummary && (
+      <div className="flex-1 flex flex-col h-full relative w-full">
         <div className="p-6 border-b border-adu-border/20 shrink-0">
           <h2 className="text-body1 font-medium tracking-tight text-adu-text flex items-center gap-2">
             Current Cart
@@ -177,6 +189,14 @@ export function PosRightPanel({
               ))}
             </div>
           )}
+          {cart.length > 0 && (
+            <button 
+              onClick={() => setSearchFocused(true)} 
+              className="mt-5 flex items-center gap-2 h-6 px-5 rounded-full border border-adu-border text-[13px] font-medium text-adu-text hover:bg-adu-surface-hover transition-colors w-fit mx-auto lg:mx-0"
+            >
+              <Plus className="w-4 h-4" /> Add item
+            </button>
+          )}
         </div>
 
         {upsellRecommendations && upsellRecommendations.length > 0 && onAddUpsell && (
@@ -199,7 +219,10 @@ export function PosRightPanel({
           taxAmount={taxAmount}
           discountAmount={discountAmount}
           primaryActionLabel="Checkout"
-          onPrimaryAction={onContinueToPayment}
+          onPrimaryAction={() => {
+            console.log('pos-right-panel: Primary Checkout Action Clicked!');
+            onContinueToPayment();
+          }}
           primaryActionDisabled={cart.length === 0}
           quickActionItems={[
             {
@@ -228,6 +251,7 @@ export function PosRightPanel({
           ]}
         />
       </div>
+      )}
     </div>
   )
 }

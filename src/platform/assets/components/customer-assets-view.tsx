@@ -50,7 +50,7 @@ export function CustomerAssetsView({ assets = [] }: { assets: any[] }) {
           {filteredAssets.map((asset) => (
             <div 
               key={asset.id} 
-              className="group cursor-pointer transition-transform hover:scale-[1.02]"
+              className="group cursor-pointer transition-colors"
               onClick={() => setSelectedAsset(asset)}
             >
               <AssetCard

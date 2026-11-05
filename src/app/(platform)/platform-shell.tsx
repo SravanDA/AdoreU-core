@@ -28,8 +28,8 @@ const BlockTimeDialog = dynamic(() => import("@/domains/scheduling/components/bl
 const TransactionWorkspaceSheet = dynamic(() => import("@/domains/revenue/components/transaction-workspace-sheet").then(mod => mod.TransactionWorkspaceSheet), { ssr: false, loading: () => null })
 const PerformanceInsightsPanel = dynamic(() => import("@/components/layout/performance-insights-panel").then(m => ({ default: m.PerformanceInsightsPanel })), { ssr: false, loading: () => null })
 const NotificationPanel = dynamic(() => import("@/components/layout/notification-center").then(m => ({ default: m.NotificationPanel })), { ssr: false, loading: () => null })
-
-
+const CashDrawerDialog = dynamic(() => import("@/domains/revenue/components/cash-drawer-dialog").then(mod => mod.CashDrawerDialog), { ssr: false, loading: () => null })
+const ClientRecallSentinelDialog = dynamic(() => import("@/domains/guest/components/client-recall-sentinel-dialog").then(mod => mod.ClientRecallSentinelDialog), { ssr: false, loading: () => null })
 
 interface PlatformShellProps {
   session: WorkspaceContextValue
@@ -47,6 +47,8 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
   const [insightsOpen, setInsightsOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [cashDrawerOpen, setCashDrawerOpen] = useState(false)
+  const [recallSentinelOpen, setRecallSentinelOpen] = useState(false)
   const [submenuCollapsed, setSubmenuCollapsed] = useState(false)
 
   // Lock screen state
@@ -64,10 +66,14 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
     const handleOpenQuickSale = () => setQuickSaleOpen(true)
     const handleOpenBooking = () => setBookingOpen(true)
     const handleOpenBlockTime = () => setBlockTimeOpen(true)
+    const handleOpenCashDrawer = () => setCashDrawerOpen(true)
+    const handleOpenRecallSentinel = () => setRecallSentinelOpen(true)
     
     window.addEventListener("open-quick-sale", handleOpenQuickSale)
     window.addEventListener("open-booking", handleOpenBooking)
     window.addEventListener("open-block-time", handleOpenBlockTime)
+    window.addEventListener("open-cash-drawer", handleOpenCashDrawer)
+    window.addEventListener("open-recall-sentinel", handleOpenRecallSentinel)
 
     // F7: Global keyboard shortcuts
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -79,27 +85,15 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
         setBookingOpen(false)
         setBlockTimeOpen(false)
         setQuickSaleOpen(false)
-        setInsightsOpen(false)
-        setNotificationsOpen(false)
-        return
+        setSearchOpen(false)
+        setCashDrawerOpen(false)
+        setRecallSentinelOpen(false)
       }
-
-      // Only fire shortcuts without modifiers (no Cmd/Ctrl combos)
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-
-      switch (e.key.toLowerCase()) {
-        case "n": setBookingOpen(true); e.preventDefault(); break
-        case "s": setQuickSaleOpen(true); e.preventDefault(); break
-        case "w": setQuickSaleOpen(true); e.preventDefault(); break
-        case "b": setBlockTimeOpen(true); e.preventDefault(); break
-        case "/": setSearchOpen(true); e.preventDefault(); break
-        case "l": 
-          if (!localLocked) {
-            setLocalLocked(true)
-            lockScreenAction().catch(console.error)
-          }
-          e.preventDefault()
-          break
+      
+      // "/" opens search/command palette
+      if (e.key === "/" && !searchOpen) {
+        e.preventDefault()
+        setSearchOpen(true)
       }
     }
     window.addEventListener("keydown", handleKeyDown)
@@ -133,12 +127,14 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
       window.removeEventListener("open-quick-sale", handleOpenQuickSale)
       window.removeEventListener("open-booking", handleOpenBooking)
       window.removeEventListener("open-block-time", handleOpenBlockTime)
+      window.removeEventListener("open-cash-drawer", handleOpenCashDrawer)
+      window.removeEventListener("open-recall-sentinel", handleOpenRecallSentinel)
       window.removeEventListener("keydown", handleKeyDown)
       
       activityEvents.forEach(e => document.removeEventListener(e, onActivity, { capture: true }))
       clearTimeout(idleTimer)
     }
-  }, [localLocked, session.workspace.autoLockTimeout])
+  }, [localLocked, session.workspace.autoLockTimeout, searchOpen])
 
   return (
     <WorkspaceProvider value={session}>
@@ -152,6 +148,8 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onNewAppointment={() => setBookingOpen(true)}
           onBlockTime={() => setBlockTimeOpen(true)}
           onQuickSale={() => setQuickSaleOpen(true)}
+          onCashDrawerOpen={() => setCashDrawerOpen(true)}
+          onRecallSentinelOpen={() => setRecallSentinelOpen(true)}
           onNotificationsOpen={() => setNotificationsOpen(true)}
           onSearchOpen={() => setSearchOpen(true)}
         />
@@ -191,36 +189,31 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
               const currentPathAndQuery = currentTab ? `${pathname}?tab=${currentTab}` : pathname
 
               return (
-                <motion.div 
-                  initial={false}
-                  animate={{ width: submenuCollapsed ? 56 : 220 }}
-                  transition={luxurySpring.fluid}
-                  className="hidden md:flex flex-col shrink-0 border-r border-border/50 bg-adu-background z-40 relative whitespace-nowrap overflow-hidden"
-                >
-                  {/* Circular Collapse Toggle Button on the border */}
-                  <button 
-                    onClick={() => setSubmenuCollapsed(!submenuCollapsed)}
-                    className="absolute -right-[12px] top-6 w-6 h-6 bg-adu-background border border-border/20 rounded-full flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-tint/[0.04] transition-colors z-50 shadow-sm"
-                    aria-label="Toggle Submenu"
+                <div className="relative hidden md:flex h-full shrink-0 z-40">
+                  <motion.div 
+                    initial={false}
+                    animate={{ 
+                      width: submenuCollapsed ? 0 : 220,
+                      borderRightWidth: submenuCollapsed ? 0 : 1
+                    }}
+                    transition={luxurySpring.fluid}
+                    className="flex flex-col h-full border-border/50 bg-adu-background relative whitespace-nowrap overflow-hidden"
                   >
-                    {submenuCollapsed ? <ChevronRight size={14} strokeWidth={2.5} /> : <ChevronLeft size={14} strokeWidth={2.5} />}
-                  </button>
-
-                  <div className="px-5 py-4 border-b border-border/10 shrink-0 flex items-center min-h-[53px]">
-                    <AnimatePresence mode="wait">
-                      {!submenuCollapsed && (
-                        <motion.h2 
-                          variants={luxuryVariants.fadeSlide}
-                          initial="hidden"
-                          animate="visible"
-                          exit="exit"
-                          className="text-[13px] font-medium text-adu-text tracking-tight uppercase truncate"
-                        >
-                          {activeMainItem.label}
-                        </motion.h2>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                    <div className="px-5 py-4 border-b border-border/10 shrink-0 flex items-center min-h-[53px]">
+                      <AnimatePresence mode="wait">
+                        {!submenuCollapsed && (
+                          <motion.h2 
+                            variants={luxuryVariants.fadeSlide}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                            className="text-[13px] font-medium text-adu-text tracking-tight uppercase truncate"
+                          >
+                            {activeMainItem.label}
+                          </motion.h2>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   <nav className="flex-1 overflow-y-auto py-3 px-3 flex flex-col gap-1 hide-scrollbar">
                     {activeMainItem.subItems.map((sub) => {
                       const isActive = currentPathAndQuery === sub.href || 
@@ -231,45 +224,29 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
                           key={sub.id}
                           href={sub.href}
                           prefetch={true}
-                          title={submenuCollapsed ? sub.label : undefined}
-                          className={`py-2 text-[13px] font-medium rounded-[8px] transition-colors duration-150 flex items-center ${
-                            submenuCollapsed ? "justify-center px-0" : "px-3"
-                          } ${
+                          className={`py-2 px-3 text-[13px] font-medium rounded-[8px] transition-colors duration-150 flex items-center ${
                             isActive 
                               ? "bg-adu-tint/[0.08] text-adu-text shadow-sm" 
                               : "text-adu-text-secondary hover:text-adu-text hover:bg-adu-tint/[0.04]"
                           }`}
                         >
-                          <AnimatePresence mode="wait">
-                            {submenuCollapsed ? (
-                              <motion.span 
-                                key="icon"
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.8 }}
-                                transition={luxurySpring.snappy}
-                                className="w-6 h-6 flex items-center justify-center font-bold text-[14px]"
-                              >
-                                {sub.label.charAt(0)}
-                              </motion.span>
-                            ) : (
-                              <motion.span 
-                                key="label"
-                                variants={luxuryVariants.fadeSlide}
-                                initial="hidden"
-                                animate="visible"
-                                exit="exit"
-                                className="truncate block w-full"
-                              >
-                                {sub.label}
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
+                          <span className="truncate block w-full">
+                            {sub.label}
+                          </span>
                         </Link>
                       )
                     })}
                   </nav>
-                </motion.div>
+                  </motion.div>
+                  {/* Circular Collapse Toggle Button on the border */}
+                  <button 
+                    onClick={() => setSubmenuCollapsed(!submenuCollapsed)}
+                    className="absolute -right-[12px] top-6 w-6 h-6 bg-adu-background border border-border/20 rounded-full flex items-center justify-center text-adu-text-secondary hover:text-adu-text hover:bg-adu-tint/[0.04] transition-colors z-50 shadow-sm"
+                    aria-label="Toggle Submenu"
+                  >
+                    {submenuCollapsed ? <ChevronRight size={14} strokeWidth={2.5} /> : <ChevronLeft size={14} strokeWidth={2.5} />}
+                  </button>
+                </div>
               )
             }
             return null
@@ -324,6 +301,22 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           }}
         />
 
+        {/* Global Cash Drawer & Till Management */}
+        <CashDrawerDialog
+          open={cashDrawerOpen}
+          onOpenChange={setCashDrawerOpen}
+        />
+
+        {/* Global Client Recall Sentinel */}
+        <ClientRecallSentinelDialog
+          open={recallSentinelOpen}
+          onOpenChange={setRecallSentinelOpen}
+          onBookClient={(client) => {
+            setRecallSentinelOpen(false)
+            setBookingOpen(true)
+          }}
+        />
+
         {/* Performance Insights Panel */}
         <PerformanceInsightsPanel
           open={insightsOpen}
@@ -342,6 +335,8 @@ export function PlatformShell({ session, children }: PlatformShellProps) {
           onOpenChange={setSearchOpen}
           onNewAppointment={() => { setSearchOpen(false); setBookingOpen(true) }}
           onQuickSale={() => { setSearchOpen(false); setQuickSaleOpen(true) }}
+          onCashDrawerOpen={() => { setSearchOpen(false); setCashDrawerOpen(true) }}
+          onRecallSentinelOpen={() => { setSearchOpen(false); setRecallSentinelOpen(true) }}
         />
       </div>
     </WorkspaceProvider>

@@ -3,7 +3,10 @@ import { db } from '@/lib/db'
 import { LoyaltyService } from '../services/loyalty.service'
 import { LoyaltyProgramService } from '../services/loyalty-program.service'
 
-describe.skip('Loyalty Service', () => {
+const runDbTests = process.env.RUN_DB_TESTS === 'true'
+const describeDb = runDbTests ? describe : describe.skip
+
+describeDb('Loyalty Service [Integration: requires live database]', () => {
   let workspaceId: string
   let customerId: string
 

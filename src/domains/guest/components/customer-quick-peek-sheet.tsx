@@ -182,13 +182,13 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                 {/* Rebooking Intelligence Layer */}
                 {rebookingOpp && (
                   <div>
-                    <h3 className="text-micro font-medium text-adu-text-muted uppercase tracking-tight mb-4 flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-adu-periwinkle" /> Smart Rebooking
+                    <h3 className="text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                      Suggested Return Window
                     </h3>
-                    <div className="bg-gradient-to-br from-adu-periwinkle/10 to-transparent border border-adu-periwinkle/30 rounded-[16px] p-4 relative overflow-hidden">
+                    <div className="bg-card border border-border/50 rounded-lg p-4 relative overflow-hidden">
                       <div className="relative z-10">
-                        <p className="text-sm font-medium text-adu-text mb-1">{rebookingOpp.contextSentence}</p>
-                        <p className="text-xs text-adu-periwinkle mb-4">{rebookingOpp.actionSentence}</p>
+                        <p className="text-sm font-medium text-foreground mb-1">{rebookingOpp.contextSentence}</p>
+                        <p className="text-xs text-muted-foreground mb-4">{rebookingOpp.actionSentence}</p>
                         
                         <Button 
                           onClick={() => {
@@ -202,7 +202,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                                onOpenChange(false)
                              }
                           }}
-                          className="w-full bg-adu-periwinkle text-adu-text hover:bg-adu-periwinkle/90 font-medium h-6 rounded-[12px] shadow-[0_0_15px_var(--surface)] transition-all flex items-center justify-center gap-2"
+                          className="w-full bg-foreground text-background hover:bg-foreground/90 font-medium h-8 rounded-md transition-colors flex items-center justify-center gap-2"
                         >
                           <Calendar className="w-4 h-4" /> Book Suggested Date
                         </Button>
@@ -356,13 +356,13 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                     <div className="space-y-3">
                       {/* Memberships */}
                       {profile.memberships?.map((m: any) => (
-                        <div key={m.id} className="relative overflow-hidden bg-gradient-to-r from-adu-periwinkle/10 to-transparent border border-adu-periwinkle/20 rounded-[16px] p-4 group hover:border-adu-periwinkle/40 transition-colors">
+                        <div key={m.id} className="relative overflow-hidden bg-card border border-border/50 rounded-lg p-4 group hover:border-border transition-colors">
                           <div className="relative z-10 flex justify-between items-start mb-1">
                             <div>
-                              <p className="text-sm font-medium text-adu-text tracking-tight mb-0.5">{m.Membership?.name || "Membership"} Member</p>
-                              <p className="text-[11px] text-adu-periwinkle/80 font-medium uppercase tracking-tight">Renews {format(new Date(m.nextBillingDate), "MMM d")}</p>
+                              <p className="text-sm font-medium text-foreground tracking-tight mb-0.5">{m.Membership?.name || "Membership"} Member</p>
+                              <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-tight">Renews {format(new Date(m.nextBillingDate), "MMM d")}</p>
                             </div>
-                            <span className="bg-adu-periwinkle text-adu-text text-[10px] font-medium px-2 py-0.5 rounded-full uppercase tracking-tight shadow-subtle">Active</span>
+                            <span className="bg-muted text-foreground border border-border/40 text-[10px] font-medium px-2 py-0.5 rounded-full uppercase tracking-tight">Active</span>
                           </div>
                         </div>
                       ))}
@@ -372,7 +372,7 @@ export function CustomerQuickPeekSheet({ open, onOpenChange, customerId, onBook 
                         const total = p.package.packageServices.reduce((acc: number, ps: any) => acc + ps.sessionCount, 0)
                         const used = total - p.remainingSessions
                         return (
-                          <div key={p.id} className="bg-adu-surface border border-adu-border/50 rounded-[16px] p-4 hover:border-adu-border transition-colors">
+                          <div key={p.id} className="bg-card border border-border/50 rounded-lg p-4 hover:border-border transition-colors">
                             <div className="flex justify-between items-start mb-3">
                               <p className="text-sm font-medium text-adu-text tracking-tight">{p.package.name}</p>
                             </div>

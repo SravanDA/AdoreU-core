@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { createTeamMemberAction, updateTeamMemberAction, getTeamMemberAction } from "../actions/team.actions"
+import { createTeamMemberAction, updateTeamMemberAction, getTeamMemberAction, getStaffServicesAction } from "../actions/team.actions"
+import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { toast } from "sonner"
 import { User, Pen, Calendar, Store, Crown, Clock, Search } from "lucide-react"
 import { ImageCropUpload } from "@/components/ui/image-crop-upload"
@@ -51,6 +52,9 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
   const [endYear, setEndYear] = useState("")
   const [employmentType, setEmploymentType] = useState("")
   const [externalId, setExternalId] = useState("")
+
+  const [staffServices, setStaffServices] = useState<any[]>([])
+  const [loadingServices, setLoadingServices] = useState(false)
   const [notes, setNotes] = useState("")
   
   // Settings
@@ -80,6 +84,19 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
       setAvatarUrl(null)
     }
   }, [open, teamMemberId])
+
+  useEffect(() => {
+    if (activeTab === "services" && teamMemberId && staffServices.length === 0) {
+      setLoadingServices(true)
+      getStaffServicesAction(teamMemberId).then(res => {
+        if (res.success && res.data) setStaffServices(res.data)
+        setLoadingServices(false)
+      }).catch(err => {
+        console.error("Failed to load staff services", err)
+        setLoadingServices(false)
+      })
+    }
+  }, [activeTab, teamMemberId])
 
   const loadMember = async (id: string) => {
     setLoading(true)
@@ -452,63 +469,28 @@ export function TeamMemberModal({ open, onOpenChange, teamMemberId, onSuccess }:
                 </div>
 
                 <div className="space-y-6">
-                  {/* Mock services matching screenshot */}
-                  <div className="flex items-center gap-4 py-2">
-                    <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center">
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    </div>
-                    <span className="text-subheading font-medium text-adu-text">All services</span>
-                    <span className="bg-adu-surface0 text-adu-text text-caption2 font-medium px-2 py-0.5 rounded-full">3</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-4 py-2">
-                    <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center">
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    </div>
-                    <span className="text-subheading font-medium text-adu-text">Hair & styling</span>
-                    <span className="bg-adu-surface0 text-adu-text text-caption2 font-medium px-2 py-0.5 rounded-full">3</span>
-                  </div>
-
-                  <div className="pl-9 space-y-5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center shrink-0">
-                          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  {loadingServices ? (
+                    <div className="text-sm text-adu-text-secondary">Loading services...</div>
+                  ) : staffServices.length === 0 ? (
+                    <div className="text-sm text-adu-text-secondary">No services assigned.</div>
+                  ) : (
+                    staffServices.map(ss => (
+                      <div key={ss.serviceId} className="flex items-center justify-between py-2 border-b border-adu-border/50 last:border-0">
+                        <div className="flex items-center gap-4">
+                          <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center shrink-0">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                          </div>
+                          <div>
+                            <div className="text-subheading font-medium text-adu-text">{ss.service?.name}</div>
+                            <div className="text-caption text-adu-text-secondary">{ss.service?.durationMinutes} min</div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="text-subheading font-medium text-adu-text">Haircut</div>
-                          <div className="text-caption text-adu-text-secondary">1 hr, 30 min</div>
+                        <div className="text-subheading text-adu-text">
+                          <CurrencyDisplay amount={ss.service?.price || 0} />
                         </div>
                       </div>
-                      <div className="text-subheading text-adu-text">₹25</div>
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center shrink-0">
-                          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                        </div>
-                        <div>
-                          <div className="text-subheading font-medium text-adu-text">Golden Facial</div>
-                          <div className="text-caption text-adu-text-secondary">2 hr</div>
-                        </div>
-                      </div>
-                      <div className="text-subheading text-adu-text">₹3,899</div>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-5 h-5 rounded-[4px] bg-primary flex items-center justify-center shrink-0">
-                          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5L5 9L10 3" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                        </div>
-                        <div>
-                          <div className="text-subheading font-medium text-adu-text">Blow Dry</div>
-                          <div className="text-caption text-adu-text-secondary">1 hr, 30 min</div>
-                        </div>
-                      </div>
-                      <div className="text-subheading text-adu-text">₹25</div>
-                    </div>
-                  </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}

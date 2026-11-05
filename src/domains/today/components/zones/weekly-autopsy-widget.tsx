@@ -52,10 +52,10 @@ export function WeeklyAutopsyWidget() {
               Unbooked Opportunity
             </span>
             <div className="text-[18px] font-semibold text-rose-300 font-mono">
-              {workspace.currency}{(data.totalGapCost / 100).toLocaleString()}
+              {workspace.currency}{(data.totalGapCost || 0).toLocaleString()}
             </div>
             <div className="text-[11px] text-zinc-400 mt-1">
-              Worst: {data.worstDay} ({workspace.currency}{(data.worstDayCost / 100).toLocaleString()})
+              Worst: {data.worstDay || "N/A"} ({workspace.currency}{(data.worstDayCost || 0).toLocaleString()})
             </div>
           </div>
 
@@ -64,7 +64,7 @@ export function WeeklyAutopsyWidget() {
               Auto Recovered
             </span>
             <div className="text-[18px] font-semibold text-emerald-300 font-mono">
-              {workspace.currency}{(data.autoRecovered / 100).toLocaleString()}
+              {workspace.currency}{(data.autoRecovered || 0).toLocaleString()}
             </div>
             <div className="text-[11px] text-zinc-400 mt-1 flex items-center gap-1">
               <Zap className="w-3 h-3 text-emerald-400" /> Automated slot fills

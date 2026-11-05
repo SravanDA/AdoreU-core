@@ -4,7 +4,10 @@ import { checkoutService } from '../services/checkout.service'
 import { db } from '@/lib/db'
 import { eventBus } from '@/lib/events'
 
-describe.skip('Financial Kernel Integration', () => {
+const runDbTests = process.env.RUN_DB_TESTS === 'true'
+const describeDb = runDbTests ? describe : describe.skip
+
+describeDb('Financial Kernel Integration [Integration: requires live database]', () => {
   let workspaceId: string
   let invoiceId: string
 
