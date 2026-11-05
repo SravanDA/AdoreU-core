@@ -167,8 +167,8 @@ export async function setupNewWorkspace({
     })
 
     return { success: true, workspaceId: workspace.id }
-  } catch (dbError) {
+  } catch (dbError: any) {
     console.error("[WorkspaceSetup] Database error:", dbError)
-    return { error: "Failed to set up workspace. Please try again." }
+    return { error: dbError?.message || "Failed to set up workspace. Please ensure your database is running and migrated." }
   }
 }
