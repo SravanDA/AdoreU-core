@@ -1,5 +1,5 @@
-import { HospitalityLoadingOverlay } from "@/components/ui/hospitality-loading"
+import { ScheduleGridSkeleton } from "@/domains/scheduling/components/calendar-grid-skeleton"
 
 export default function Loading() {
-  return <HospitalityLoadingOverlay page="default" />
+  return <ScheduleGridSkeleton columnCount={4} />
 }

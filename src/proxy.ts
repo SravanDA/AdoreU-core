@@ -62,15 +62,13 @@ export async function proxy(request: NextRequest) {
   }
 
   // Set Security Headers (CSP, Nonce)
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const isDev = process.env.NODE_ENV !== "production";
   const cspHeader = `
     default-src 'self';
-    script-src 'self' ${isDev ? "'unsafe-eval' 'unsafe-inline'" : `'nonce-${nonce}' 'strict-dynamic'`};
+    script-src 'self' 'unsafe-eval' 'unsafe-inline' https: blob:;
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-    font-src 'self' https://fonts.gstatic.com;
-    img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://heroui-assets.nyc3.cdn.digitaloceanspaces.com;
-    connect-src 'self' https://*.supabase.co wss://*.supabase.co;
+    font-src 'self' https://fonts.gstatic.com data:;
+    img-src 'self' data: blob: https: https://images.unsplash.com https://*.supabase.co https://heroui-assets.nyc3.cdn.digitaloceanspaces.com;
+    connect-src 'self' https: wss: https://*.supabase.co wss://*.supabase.co;
     frame-ancestors 'none';
   `.replace(/\s{2,}/g, " ").trim();
 
@@ -81,7 +79,6 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), payment=(self)");
   response.headers.set("Content-Security-Policy", cspHeader);
-  response.headers.set("x-nonce", nonce);
 
   return response
 }

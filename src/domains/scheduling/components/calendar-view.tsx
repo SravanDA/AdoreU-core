@@ -42,7 +42,9 @@ import { gsap } from "gsap"
 import { Draggable } from "gsap/Draggable"
 import { CalendarDropZone } from "./calendar-drop-zone"
 
-gsap.registerPlugin(Draggable)
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(Draggable)
+}
 
 export interface PanInfo {
   offset: { x: number; y: number }
