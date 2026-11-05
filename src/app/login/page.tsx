@@ -79,7 +79,7 @@ export default function LoginPage() {
             className="object-cover object-center opacity-70"
           />
           {/* Subtle gradient overlay to push image back slightly */}
-          <div className="absolute inset-0 bg-adu-background" />
+          <div className="absolute inset-0 bg-adu-background/70 backdrop-blur-[2px]" />
         </div>
       </div>
       
@@ -95,7 +95,7 @@ export default function LoginPage() {
             width={120} 
             height={120} 
             priority
-            className="opacity-90 mix-blend-screen "
+            className="opacity-90 dark:mix-blend-screen"
           />
         </div>
       </div>
@@ -114,7 +114,7 @@ export default function LoginPage() {
               width={64} 
               height={64} 
               priority
-              className="opacity-90 mix-blend-screen"
+              className="opacity-90 dark:mix-blend-screen"
             />
           </div>
 
@@ -220,7 +220,7 @@ export default function LoginPage() {
           <div className="mt-12 text-center">
             <p className="text-caption2 font-medium text-adu-text-muted">
               Don&apos;t have a workspace?{" "}
-              <Link href="/signup" className="text-adu-text hover:text-adu-text transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-[-2px] after:w-full after:h-px after:bg-adu-surface0 hover:after:bg-adu-neon text-white border-transparent">
+              <Link href="/signup" className="text-adu-text hover:text-adu-primary transition-colors font-semibold underline underline-offset-4">
                 Create one now
               </Link>
             </p>

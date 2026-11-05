@@ -66,7 +66,6 @@ export default function SignupPage() {
       <div 
         ref={heroRef}
         className="hidden lg:flex w-[45%] relative items-center justify-center overflow-hidden bg-adu-surface border-r border-adu-border z-10"
-        style={{ transform: "translateX(-20px)", opacity: 0 }}
       >
         <div className="absolute inset-0 z-0">
           <Image 
@@ -87,7 +86,6 @@ export default function SignupPage() {
         <div 
           ref={logoRef}
           className="w-full max-w-[440px] mb-8"
-          style={{ opacity: 0, transform: "translateY(10px)" }}
         >
           <Image 
             src="/logo-aU.png" 
@@ -95,7 +93,7 @@ export default function SignupPage() {
             width={48} 
             height={48} 
             priority
-            className="mb-8 opacity-90 mix-blend-screen"
+            className="mb-8 opacity-90 dark:mix-blend-screen"
           />
           <h1 className="text-[40px] font-medium tracking-tight leading-[1.1] mb-4 text-adu-text">
             Your salon.<br/>Beautifully managed.
@@ -108,7 +106,6 @@ export default function SignupPage() {
         <div 
           ref={formRef}
           className="w-full max-w-[440px]"
-          style={{ opacity: 0, transform: "translateY(15px)" }}
         >
           {/* Error State */}
           {error && (
