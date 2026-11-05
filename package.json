@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "next dev --turbo",
     "build": "next build",
+    "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -82,6 +83,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^10.5.0",
+    "@netlify/plugin-nextjs": "^5.16.6",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
