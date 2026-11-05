@@ -70,7 +70,7 @@ cp .env.example .env
 ```
 
 The default values in `.env.example` are pre-configured to connect directly to the local Docker containers:
-- `DATABASE_URL="postgresql://postgres:postgres@localhost:5432/adoreu?sslmode=disable"`
+- `DATABASE_URL="postgresql://adoreu:adoreu@localhost:5432/adoreu"`
 - `REDIS_URL="redis://localhost:6379"`
 
 ### 5. Initialize Database & Seed Demo Data
@@ -123,3 +123,7 @@ If you discover a security vulnerability, please review our [Security Policy](SE
 ## License
 
 AdoreU is licensed under the [MIT License](LICENSE).
+
+### Third-Party License Notice
+
+This project uses [GSAP](https://gsap.com/) (GreenSock Animation Platform) for calendar drag-and-drop and page entrance animations. GSAP is free to use in projects like this under its ["No Charge" license](https://gsap.com/licensing/), but it is **not** MIT-licensed. If you fork this project for a product that charges users for GSAP-powered features, review GSAP's licensing terms. All other dependencies are MIT/Apache-2.0/ISC compatible.

@@ -58,6 +58,15 @@ checkout-debug.png
 .codex/
 .impeccable/
 scratch/
+AGENTS.md
+CLAUDE.md
+
+# Playwright auth state
+playwright/.auth/
+
+# Reference screenshots (internal)
+.github/Ref/
+docs/superpowers/
 
 # Internal docs (not for public repo)
 AdoreU core docs/

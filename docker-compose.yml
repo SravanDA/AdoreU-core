@@ -6,15 +6,15 @@ services:
     container_name: adoreu-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: adoreu
+      POSTGRES_PASSWORD: adoreu
       POSTGRES_DB: adoreu
     ports:
       - "5432:5432"
     volumes:
       - adoreu_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d adoreu"]
+      test: ["CMD-SHELL", "pg_isready -U adoreu -d adoreu"]
       interval: 5s
       timeout: 5s
       retries: 5
