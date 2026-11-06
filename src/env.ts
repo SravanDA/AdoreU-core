@@ -10,7 +10,6 @@ export const env = createEnv({
     NEXTAUTH_URL: z.string().url().optional(),
     CRON_SECRET: z.string().optional(),
     ADMIN_SECRET: z.string().optional(),
-    OPENAI_API_KEY: z.string().optional(),
     VERCEL_ENV: z.enum(["development", "test", "preview", "production"]).default("development"),
     DEV_BYPASS_AUTH: z.string().optional().default("false"),
   },

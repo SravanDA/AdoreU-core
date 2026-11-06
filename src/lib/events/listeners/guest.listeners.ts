@@ -1,11 +1,7 @@
 import { eventBus, EventTypes } from "@/lib/events"
-import { ProjectionEngineService } from "@/domains/intelligence/projections/projection-engine.service"
-import { GuestReturnEvaluatorService } from "@/domains/intelligence/engines/guest-return-evaluator.service"
 
 export function registerGuestListeners() {
   eventBus.on("customer.created", async (payload: any) => {
-    ProjectionEngineService.recalculateCustomer(payload.workspaceId, payload.entityId).catch(console.error)
-    
     // Sync to Mailchimp if applicable
     try {
       const { MailchimpService } = await import("@/domains/integrations/providers/mailchimp.provider")
@@ -28,18 +24,12 @@ export function registerGuestListeners() {
     }
   })
 
-  eventBus.on("visit.created", async (payload: any) => {
-    const customerId = payload.payload?.customerId;
-    if (customerId) {
-      ProjectionEngineService.recalculateCustomer(payload.workspaceId, customerId).catch(console.error)
-      // Evaluate if the guest returned early, late, or on time
-      GuestReturnEvaluatorService.evaluate(payload.workspaceId, customerId, new Date()).catch(console.error)
-    }
+  eventBus.on("visit.created", async (_payload: any) => {
+    // Barebones OS mode
   })
-  eventBus.on(EventTypes.GUEST_CHURNED, async (payload: any) => {
-    import("@/domains/intelligence/workflows/recovery-engine.service").then(({ RecoveryEngine }) => {
-      RecoveryEngine.initiateRecovery(payload.workspaceId, payload.entityId, "Guest Churned").catch(console.error)
-    })
+
+  eventBus.on(EventTypes.GUEST_CHURNED, async (_payload: any) => {
+    // Barebones OS mode
   })
 
   eventBus.on(EventTypes.INVOICE_FINALIZED, async (eventPayload: any) => {
@@ -52,17 +42,11 @@ export function registerGuestListeners() {
     }
   })
 
-  eventBus.on(EventTypes.GUEST_RISK_LEVEL_CHANGED, async (payload: any) => {
-    if (payload.payload?.newLevel === 'at_risk') {
-      import("@/domains/intelligence/workflows/recovery-engine.service").then(({ RecoveryEngine }) => {
-        RecoveryEngine.initiateRecovery(payload.workspaceId, payload.entityId, "Risk Level Changed to At Risk").catch(console.error)
-      })
-    }
+  eventBus.on(EventTypes.GUEST_RISK_LEVEL_CHANGED, async (_payload: any) => {
+    // Barebones OS mode
   })
 
-  // ─── Missing Cross-Domain Reactions ──────────────────────────────
-
-  // No-show: penalize customer health, create recovery inbox item
+  // No-show: penalize customer health
   eventBus.on(EventTypes.APPOINTMENT_NO_SHOW, async (event: any) => {
     try {
       const { db } = await import("@/lib/db")
@@ -75,15 +59,12 @@ export function registerGuestListeners() {
       // Apply health penalty
       const { healthService } = await import("@/domains/guest/services/health.service")
       await healthService.updateHealthScoreFromEvent(event.workspaceId, appt.customerId, EventTypes.APPOINTMENT_NO_SHOW, {})
-
-      // Recalculate full projections
-      await ProjectionEngineService.recalculateCustomer(event.workspaceId, appt.customerId)
     } catch (err) {
       console.error("[Guest Listener] No-show handler error:", err)
     }
   })
 
-  // Cancellation: penalize customer health, evaluate rebooking opportunity
+  // Cancellation: penalize customer health
   eventBus.on(EventTypes.APPOINTMENT_CANCELLED, async (event: any) => {
     try {
       const { db } = await import("@/lib/db")
@@ -96,9 +77,6 @@ export function registerGuestListeners() {
       // Apply health penalty
       const { healthService } = await import("@/domains/guest/services/health.service")
       await healthService.updateHealthScoreFromEvent(event.workspaceId, appt.customerId, EventTypes.APPOINTMENT_CANCELLED, {})
-
-      // Recalculate projections
-      await ProjectionEngineService.recalculateCustomer(event.workspaceId, appt.customerId)
     } catch (err) {
       console.error("[Guest Listener] Cancellation handler error:", err)
     }
@@ -169,7 +147,6 @@ export function registerGuestListeners() {
   eventBus.on(EventTypes.FEEDBACK_RECEIVED, async (event: any) => {
     try {
       const { db } = await import("@/lib/db")
-      // Try to find feedback with sentiment data
       const feedback = await (db as any).visitFeedback?.findUnique({
         where: { id: event.entityId },
         include: { visit: true }
@@ -189,4 +166,3 @@ export function registerGuestListeners() {
     }
   })
 }
-

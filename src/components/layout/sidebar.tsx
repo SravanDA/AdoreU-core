@@ -17,14 +17,12 @@ import {
   Smile,
   Tag,
   BookOpen,
-  LineChart,
   Sparkles,
   Megaphone,
   LayoutGrid,
   Settings,
   HelpCircle,
   LogOut,
-  BrainCircuit,
   ChevronDown,
 } from "lucide-react"
 
@@ -169,36 +167,8 @@ export const NAV_SECTIONS: NavSection[] = [
           { id: "broadcasts", label: "Broadcasts", href: "/growth?tab=broadcasts", section: "Marketing" },
         ],
       },
-      {
-        id: "intelligence",
-        label: "Intelligence",
-        href: "/intelligence",
-        icon: BrainCircuit,
-        showFor: ["owner_experience", "manager_experience"],
-      }
     ]
   },
-  {
-    title: "MEASURE",
-    items: [
-      {
-        id: "insights",
-        label: "Insights",
-        href: "/insights",
-        icon: LineChart,
-        showFor: ["owner_experience", "manager_experience"],
-        subItems: [
-          { id: "sales", label: "Sales Report", href: "/insights?tab=sales", section: "Analytics" },
-          { id: "staff", label: "Team Performance", href: "/insights?tab=staff", section: "Analytics" },
-          { id: "customer", label: "Guest Retention Report", href: "/insights?tab=customer", section: "Analytics" },
-          { id: "retention", label: "Retention & Health", href: "/insights?tab=retention", section: "Analytics" },
-          { id: "forecast", label: "Forecast & Projections", href: "/insights?tab=forecast", section: "Analytics" },
-          { id: "utilization", label: "Waitlist & Utilization", href: "/insights?tab=utilization", section: "Analytics" },
-        ],
-      }
-    ]
-  },
-
   {
     title: "CONFIGURE",
     items: [

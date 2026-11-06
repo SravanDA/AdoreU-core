@@ -1,6 +1,6 @@
 import { db } from "@/lib/db"
 import { JourneyHealthState, InboxItemType } from "@prisma/client"
-import { inboxService } from "@/domains/intelligence/services/inbox.service"
+import { inboxService } from "@/platform/notifications/services/inbox.service"
 
 export const journeyHealthService = {
   /**

@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { CurrencyDisplay } from "@/components/ui/currency-display"
 import { Download } from "lucide-react"
-import { exportToCsv } from "@/domains/intelligence/utils/csv-export"
+import { exportToCsv } from "@/lib/csv-export"
 
 export function RevenueManagement() {
   const [memberships, setMemberships] = useState<any[]>([])

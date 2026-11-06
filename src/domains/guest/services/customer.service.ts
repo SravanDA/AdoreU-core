@@ -66,8 +66,9 @@ export const customerService = {
     const oldState = await customerRepository.findById(workspaceId, id)
     const customer = await customerRepository.update(workspaceId, id, input)
 
-    const { ChangeTrackingService } = await import("@/domains/intelligence/core/change-tracking.service")
-    const changes = ChangeTrackingService.computeChanges(oldState || {}, input)
+    const changes = Object.entries(input)
+      .filter(([key, val]) => oldState && (oldState as any)[key] !== val)
+      .map(([field, newValue]) => ({ field, oldValue: (oldState as any)[field], newValue }))
 
     await eventBus.emit(EventTypes.CUSTOMER_UPDATED, {
       type: EventTypes.CUSTOMER_UPDATED,

@@ -22,7 +22,7 @@ export function registerInboxListeners() {
               type: "info",
               title: event.payload?.title || "New Inbox Item",
               body: event.payload?.description || "A new item requires your attention.",
-              actionUrl: `/intelligence`
+              actionUrl: `/today`
             }
           })
         }

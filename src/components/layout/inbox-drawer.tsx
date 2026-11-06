@@ -11,7 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { listInboxItemsAction, dismissInboxItemAction } from "@/domains/intelligence/actions/inbox.actions"
+import { listInboxItemsAction, dismissInboxItemAction } from "@/platform/notifications/actions/inbox.actions"
 import { formatDistanceToNow } from "date-fns"
 
 type Segment = "signals" | "actions" | "system"

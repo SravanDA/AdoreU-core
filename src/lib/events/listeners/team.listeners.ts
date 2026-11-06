@@ -1,16 +1,10 @@
 import { eventBus, EventTypes } from "@/lib/events"
 import { db } from "@/lib/db"
-import { ProjectionEngineService } from "@/domains/intelligence/projections/projection-engine.service"
 
 export function registerTeamListeners() {
-  // When a new team member is created, calculate their initial performance projection
-  eventBus.on(EventTypes.TEAM_MEMBER_CREATED, async (event: any) => {
-    try {
-      // Trigger workspace-wide staff recalculation so the new member gets a baseline projection
-      await ProjectionEngineService.calculateStaffPerformances(event.workspaceId)
-    } catch (err) {
-      console.error("[Team Listener] Failed to init staff projection:", err)
-    }
+  // When a new team member is created
+  eventBus.on(EventTypes.TEAM_MEMBER_CREATED, async (_event: any) => {
+    // Barebones OS mode
   })
 
   // When a team member is deactivated, notify the owner and flag any active appointments
@@ -52,7 +46,7 @@ export function registerTeamListeners() {
       if (futureAppts > 0) {
         // Create an inbox item for management to handle reassignment
         try {
-          const { inboxService } = await import("@/domains/intelligence/services/inbox.service")
+          const { inboxService } = await import("@/platform/notifications/services/inbox.service")
           await inboxService.createItem(event.workspaceId, {
             type: "action_required" as any,
             title: `Reassign ${futureAppts} appointments from ${member.fullName}`,
@@ -65,11 +59,11 @@ export function registerTeamListeners() {
             queue: "management"
           }, "system")
         } catch {
-          // inboxService may not support this type yet — notification is already sent above
+          // notification is already sent above
         }
       }
     } catch (err) {
-      console.error("[Team Listener] Failed to handle deactivation:", err)
+      console.error("[Team Listener] Deactivation handler error:", err)
     }
   })
 }

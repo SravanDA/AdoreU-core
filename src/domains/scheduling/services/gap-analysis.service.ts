@@ -1,7 +1,6 @@
 import { db } from "@/lib/db"
 import { startOfDay, addMinutes, isBefore } from "date-fns"
 import { businessHoursService } from "@/platform/workspace/services/business-hours.service"
-import { revenueIntelligenceService } from "@/domains/intelligence/engines/revenue-intelligence.service"
 
 export interface CalendarGap {
   id: string
@@ -75,20 +74,9 @@ export const gapAnalysisService = {
       }
     })
 
-    // Compute average revenue per minute (using trailing 30 days revenue / booked minutes as a heuristic)
-    // For this implementation, we'll fetch general revenue intell and use a standard fallback
-    const revenueData = await revenueIntelligenceService.getRevenueIntelligence(workspaceId)
-    // Use average revenue per month / standard 30 day capacity for a rough estimate
-    // e.g. 1,000,000 revenue / (30 days * 8 hours * 60 min * 5 staff)
-    const fallbackRevPerMin = 15; // 15 per minute as a base average if no data
+    // Base average revenue per minute
+    const revenuePerMinute = 15
     const activeStaffCount = schedules.length
-    
-    let revenuePerMinute = fallbackRevPerMin
-    if (revenueData && revenueData.month.current > 0) {
-      const estimatedTotalMinutes = 30 * 8 * 60 * Math.max(activeStaffCount, 1)
-      revenuePerMinute = revenueData.month.current / estimatedTotalMinutes
-      if (revenuePerMinute < 1) revenuePerMinute = 1
-    }
 
     const gaps: CalendarGap[] = []
     let totalGapMinutes = 0

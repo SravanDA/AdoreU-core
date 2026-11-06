@@ -18,11 +18,11 @@ export const inboxService = {
         ...(queue ? { queue } : {}),
         ...(status ? { status } : {}),
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "desc" }
     })
   },
 
-  async createItem(workspaceId: string, input: CreateInboxItemInput, createdById?: string) {
+  async createItem(workspaceId: string, input: CreateInboxItemInput, _createdById?: string) {
     return db.inboxItem.create({
       data: {
         workspaceId,
@@ -42,7 +42,7 @@ export const inboxService = {
     })
   },
 
-  async resolveItem(workspaceId: string, id: string, userId: string, resolutionData?: any) {
+  async resolveItem(workspaceId: string, id: string, userId: string, _resolutionData?: any) {
     return db.inboxItem.update({
       where: { id, workspaceId },
       data: { status: "resolved", claimedById: userId }

@@ -1,17 +1,10 @@
 import { eventBus, EventTypes } from "@/lib/events"
-import { ProjectionEngineService } from "@/domains/intelligence/projections/projection-engine.service"
+import { inboxService } from "@/platform/notifications/services/inbox.service"
 
 export function registerJourneyListeners() {
-  // When a journey completes, update customer lifecycle projections
-  eventBus.on(EventTypes.JOURNEY_COMPLETED, async (event: any) => {
-    try {
-      const customerId = event.payload?.customerId || event.entityId
-      if (customerId) {
-        await ProjectionEngineService.recalculateCustomer(event.workspaceId, customerId)
-      }
-    } catch (err) {
-      console.error("[Journey Listener] Failed to update lifecycle on completion:", err)
-    }
+  // When a journey completes, update customer lifecycle
+  eventBus.on(EventTypes.JOURNEY_COMPLETED, async (_event: any) => {
+    // Barebones OS mode: projections disabled
   })
 
   // When a journey stalls, create an inbox item for management intervention
@@ -24,8 +17,6 @@ export function registerJourneyListeners() {
         include: { customer: true }
       })
       if (!journey) return
-
-      const { inboxService } = await import("@/domains/intelligence/services/inbox.service")
 
       await inboxService.createItem(event.workspaceId, {
         type: "signal" as any,

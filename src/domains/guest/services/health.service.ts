@@ -2,7 +2,7 @@ import { formatCurrencyServer } from "@/lib/currency.server"
 import { db } from "@/lib/db"
 import { EventTypes } from "@/lib/events"
 import { InboxItemType } from "@prisma/client"
-import { inboxService } from "@/domains/intelligence/services/inbox.service"
+import { inboxService } from "@/platform/notifications/services/inbox.service"
 import { healthScoringService } from "./health-scoring.service"
 import { customerRepository } from "../repositories/customer.repository"
 

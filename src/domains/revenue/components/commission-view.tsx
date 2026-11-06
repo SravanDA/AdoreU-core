@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { exportToCsv } from "@/domains/intelligence/utils/csv-export"
+import { exportToCsv } from "@/lib/csv-export"
 
 type DatePreset = "7days" | "30days" | "month" | "all"
 

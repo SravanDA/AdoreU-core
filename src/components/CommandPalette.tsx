@@ -58,15 +58,6 @@ export function CommandPalette() {
         </CommandGroup>
         
         <CommandSeparator />
-        
-        <CommandGroup heading="Intelligence">
-          <CommandItem onSelect={() => runCommand(() => router.push("/workspace/intelligence"))}>
-            <Smile className="h-4 w-4" />
-            <span>Command Center</span>
-          </CommandItem>
-        </CommandGroup>
-
-        <CommandSeparator />
 
         <CommandGroup heading="Settings">
           <CommandItem onSelect={() => runCommand(() => router.push("/workspace/settings"))}>

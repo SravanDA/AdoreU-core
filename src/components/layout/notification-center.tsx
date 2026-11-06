@@ -31,7 +31,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { listInboxItemsAction, dismissInboxItemAction } from "@/domains/intelligence/actions/inbox.actions"
+import { listInboxItemsAction, dismissInboxItemAction } from "@/platform/notifications/actions/inbox.actions"
 import { formatDistanceToNow } from "date-fns"
 import { cn } from "@/lib/utils"
 

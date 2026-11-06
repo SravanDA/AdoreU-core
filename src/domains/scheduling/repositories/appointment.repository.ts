@@ -16,7 +16,6 @@ import {
   AppointmentServiceItem,
 } from "../types/appointment.types"
 import { schedulingIntegrityService } from "../services/scheduling-integrity.service"
-import { getYieldPricing } from "@/domains/intelligence/services/yield-engine.service"
 
 // ─── Helpers ─────────────────────────────────────────────────
 
@@ -161,8 +160,7 @@ export const appointmentRepository = {
         const basePrice = staffOverride?.priceOverride ? Number(staffOverride.priceOverride) : Number(serviceDef?.price ?? 0);
         let finalPrice = item.price;
         if (finalPrice === undefined || finalPrice === null) {
-          const yieldResult = await getYieldPricing(workspaceId, basePrice, input.startsAt);
-          finalPrice = yieldResult.finalPrice;
+          finalPrice = basePrice;
         }
         return {
           serviceId: item.serviceId,
@@ -303,8 +301,7 @@ export const appointmentRepository = {
           const basePrice = staffOverride?.priceOverride ? Number(staffOverride.priceOverride) : Number(serviceDef?.price ?? 0);
           let finalPrice = item.price;
           if (finalPrice === undefined || finalPrice === null) {
-            const yieldResult = await getYieldPricing(workspaceId, basePrice, aptInput.startsAt);
-            finalPrice = yieldResult.finalPrice;
+            finalPrice = basePrice;
           }
           return {
             serviceId: item.serviceId,

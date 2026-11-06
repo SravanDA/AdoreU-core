@@ -1,26 +1,9 @@
-import { eventBus, publishEvent, EventTypes } from "@/lib/events"
+import { eventBus } from "@/lib/events"
 import { db } from "@/lib/db"
-import { ProjectionEngineService } from "@/domains/intelligence/projections/projection-engine.service"
-import { SignalEngineService } from "@/domains/intelligence/engines/signal-engine.service"
 
 export function registerAppointmentListeners() {
-  // ponytail: booking confirmation is handled by automation.listeners.ts via automationOrchestrator.handleAppointmentBooked()
-  // which also schedules reminders in the same flow. No duplicate confirmation here.
-
   eventBus.on("appointment.completed", async (payload: any) => {
-    const customerId = payload.payload?.customerId;
-    if (customerId) {
-      // Invalidate and recalculate customer projection asynchronously
-      ProjectionEngineService.recalculateCustomer(payload.workspaceId, customerId).catch(console.error)
-      
-      // Evaluate AI signals for the customer
-      SignalEngineService.evaluateCustomer(payload.workspaceId, customerId).catch(console.error)
-      
-      // Check for rebooking opportunity
-      import("@/domains/scheduling/services/auto-rebook.service").then(({ AutoRebookService }) => {
-        AutoRebookService.evaluateRebookOpportunity(payload.workspaceId, payload.entityId || payload.appointmentId).catch(console.error)
-      })
-    }
+    // Barebones OS mode: AI projections and signals omitted
   })
 
   eventBus.on("appointment.checked_in", async (payload: any) => {
@@ -51,6 +34,4 @@ export function registerAppointmentListeners() {
       console.error("[Guest Arrival Notification Error]", err)
     }
   })
-
-
 }
